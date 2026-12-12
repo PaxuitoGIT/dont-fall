@@ -1,0 +1,142 @@
+import {cycle,correct,eligible,levels,lock,publicQuestion} from './quiz.js'
+import {place,arena,simulate,leaders,action} from './arena.js'
+
+const nameOf=value=>typeof value==='string'?value.trim().replace(/\s+/gu,' ').slice(0,14):''
+const phases=['draw','travel','ready','play']
+export class Room {
+  constructor(code,bank,random=Math.random) {
+    this.code=code;this.bank=bank;this.random=random
+    this.players=[];this.round=0;this.phase='lobby';this.end=0
+    this.topics=[...new Set(bank.map(q=>q.topic))]
+    this.config={topics:this.topics,level:'Mixta'}
+    this.count=bank.length;this.answers=new Map();this.history=[]
+  }
+  get host(){return this.players.find(p=>!p.bot)?.id}
+  add(id,name,bot=false){
+    if(this.phase!=='lobby'||this.players.length>=4||!nameOf(name))return false
+    const color=[0,1,2,3].find(c=>!this.players.some(p=>p.color===c))
+    const p={id,name:nameOf(name),color,hair:color,face:0,accessory:color===1?1:0,bot,active:true}
+    this.players.push(p);place(p,color);this.reset(p)
+    return true
+  }
+  reset(p){Object.assign(p,{score:0,coins:0,hits:0,falls:0,pushes:0,tomatoes:0,talk:0})}
+  leave(id,now){
+    this.players=this.players.filter(p=>p.id!==id)
+    this.answers.delete(id)
+    if(this.phase==='lobby'||this.phase==='final')return
+    if(this.players.length<2)return this.lobby(now)
+    if(phases.includes(this.phase)){
+      const alive=this.players.filter(p=>p.active)
+      if(alive.length<2)this.score(alive[0],now)
+    }
+  }
+  set(phase,now,ms=0){
+    this.phase=phase;this.start=now;this.end=ms?now+ms:0
+    for(const p of this.players){p.input={};p.talk=0}
+  }
+  lobby(now){
+    this.set('lobby',now);this.answerKey=null;this.q=null;this.arena=null;this.game=null;this.winner=null
+    this.history=[];this.answers.clear();this.deck=[]
+    this.players.forEach((p,i)=>{place(p,i);p.active=true;this.reset(p)})
+  }
+  question(now){
+    if(!this.deck.length)this.deck=cycle(eligible(this.bank,this.config),this.q?.id,this.random)
+    this.q=this.deck.shift();this.publicQ=publicQuestion(this.q,this.random)
+    this.round++;this.answers.clear();this.winner=null;this.game=null;this.arena=null
+    for(const p of this.players){p.active=true;p.coins=0}
+    this.set('question',now,10000)
+  }
+  reveal(now){
+    this.set('reveal',now,4000)
+    for(const p of this.players){
+      p.active=correct(this.q,this.answers.get(p.id))
+      if(p.active)p.hits++
+      else p.falls++
+    }
+  }
+  score(winner,now){
+    if(this.resolved===this.round)return
+    this.resolved=this.round
+    this.winner=winner?.id||null
+    if(winner&&++winner.score===5)this.set('final',now)
+    else this.set('result',now,2800)
+  }
+  resolve(players,now){
+    if(players.length<=1)return this.score(players[0],now)
+    arena(this,players.map(p=>p.id),true)
+    this.set('ready',now,2400)
+  }
+  tick(now,dt){
+    if(this.phase==='lobby')return simulate(this,dt)
+    if(this.phase==='question'){
+      for(const p of this.players)if(p.bot&&now-this.start>3100)lock(this,p.id,this.q.answer,now)
+      if(now>=this.end||this.answers.size===this.players.length)this.reveal(now)
+      return
+    }
+    if(this.phase==='play'){
+      if(now>=this.end)return this.resolve(leaders(this),now)
+      const result=simulate(this,dt)
+      if(result)this.resolve(result,now)
+      return
+    }
+    if(!this.end||now<this.end)return
+    if(this.phase==='reveal'){
+      const active=this.players.filter(p=>p.active)
+      if(active.length<2)return this.score(active[0],now)
+      const recent=this.history.slice(-2)
+      this.game=recent.length===2&&recent[0]===recent[1]?1-recent[0]:Math.floor(this.random()*2)
+      this.history.push(this.game)
+      arena(this,active.map(p=>p.id))
+      this.set('draw',now,2000)
+    }else if(this.phase==='draw')this.set('travel',now,2000)
+    else if(this.phase==='travel')this.set('ready',now,2000)
+    else if(this.phase==='ready')this.set('play',now,this.arena.overtime?9000:24000)
+    else if(this.phase==='result')this.question(now)
+  }
+  handle(id,m,now){
+    const p=this.players.find(p=>p.id===id)
+    if(!p||!m||typeof m!=='object')return
+    const host=id===this.host
+    if(m.type==='rematch'&&host&&this.phase==='final')return this.lobby(now)
+    if(this.phase==='lobby'){
+      if(m.type==='style'){
+        if(nameOf(m.name))p.name=nameOf(m.name)
+        for(const key of ['color','hair','accessory','face']){
+          if(![0,1,2,3].includes(m[key]))continue
+          if(key==='color'&&this.players.some(q=>q.color===m.color))continue
+          p[key]=m[key]
+        }
+      }
+      if(host&&m.type==='bot'){
+        const bot=this.players.find(q=>q.bot)
+        if(bot)this.leave(bot.id,now)
+        else this.add('bot','Pixel · IA',true)
+      }
+      if(host&&m.type==='config'&&Array.isArray(m.topics)&&[...levels,'Mixta'].includes(m.level)){
+        this.config={level:m.level,topics:this.topics.filter(t=>m.topics.includes(t))}
+        this.count=eligible(this.bank,this.config).length
+      }
+      if(host&&m.type==='start'&&this.count&&this.players.length>=2){
+        this.lobby(now);this.question(now)
+      }
+    }
+    if(m.round!==this.round||m.phase!==this.phase)return
+    if(m.type==='answer')lock(this,id,m.value,now)
+    if(m.type==='reaction'&&!p.active&&this.phase==='play'&&now>=p.talk&&['👏','🍅','👻'].includes(m.value)){
+      p.reaction=m.value;p.talk=now+1200
+      if(m.value==='🍅')p.tomatoes++
+    }
+    if(!p.active||!['lobby','play'].includes(this.phase))return
+    if(m.type==='move'&&[-1,0,1].includes(m.x)&&[-1,0,1].includes(m.z))p.input={x:m.x,z:m.z}
+    if(m.type==='action')action(this,p,m.value)
+  }
+  view(now){
+    const {code,config,topics,count,phase,round,start,end,game,arena,winner,host}=this
+    const show=phase==='reveal'
+    const players=this.players.map(({input,talk,reaction,...p})=>({...p,
+      reaction:talk>now?reaction:null,locked:this.answers.has(p.id),
+      answer:show?this.answers.get(p.id)||'Sin respuesta':undefined}))
+    return {code,host,players,config,topics,count,phase,round,start,end,now,game,arena,winner,
+      question:phase==='question'||show?this.publicQ:undefined,solution:show?this.q.answer:undefined}
+  }
+}
