@@ -12,6 +12,8 @@ app.http.listen(0, '127.0.0.1')
 await once(app.http, 'listening')
 const origin = 'http://127.0.0.1:' + app.http.address().port
 const errors = []
+const softwareCI = process.env.CI === 'true'
+const timeout = softwareCI ? 45000 : 13000
 let browser
 try {
   browser = await chromium.launch({
@@ -20,8 +22,18 @@ try {
   })
   const pages = await Promise.all(
     [0, 1].map(async () => {
-      const p = await browser.newPage({ viewport: { width: 1280, height: 720 } })
-      p.setDefaultTimeout(13000)
+      // Keep both WebGL clients and the desktop layout. Limit raster work on shared CPU runners.
+      const p = await browser.newPage({
+        viewport: { width: 1280, height: 720 },
+        deviceScaleFactor: softwareCI ? 0.5 : 1,
+      })
+      if (softwareCI) {
+        await p.addInitScript(() => {
+          const frame = window.requestAnimationFrame.bind(window)
+          window.requestAnimationFrame = (callback) => setTimeout(() => frame(callback), 150)
+        })
+      }
+      p.setDefaultTimeout(timeout)
       p.on('pageerror', (err) => {
         errors.push(err.message)
         console.error(err)
@@ -40,7 +52,7 @@ try {
   const [a, b] = pages
   async function capture(name) {
     await a.evaluate(() => document.fonts.ready)
-    await a.screenshot({ path: out + name + '.png', timeout: 12000 })
+    await a.screenshot({ path: out + name + '.png', timeout })
     console.log('Captured', name)
   }
   const wait = async (phase) => Promise.all(pages.map((p) => p.waitForSelector('body.' + phase)))
@@ -51,14 +63,16 @@ try {
     if (code) await p.fill('#code', code)
     await p.click('#enter button')
     await p.waitForSelector('.roomcode')
+    await p.waitForSelector('canvas')
+    await p.waitForSelector('#names span')
+    console.log('Lobby rendered for', name)
   }
   await capture('home')
   await enter(a, 'Binhao')
   const code = (await a.locator('.roomcode button').innerText()).trim()
   await enter(b, 'Daniel', code)
   const room = app.rooms.get(code)
-  await a.waitForSelector('canvas')
-  await a.waitForSelector('#names span')
+  await a.waitForSelector('#names span:nth-child(2)')
   await capture('lobby')
   await click(a, 'filters')
   await a.selectOption('#level', 'Fácil')
