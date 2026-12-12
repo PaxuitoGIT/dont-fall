@@ -1,131 +1,198 @@
-import {shuffled} from './quiz.js'
+import { shuffled } from './quiz.js'
 
-const clamp=(v,b)=>Math.max(-b,Math.min(v,b))
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
-const live=p=>p.active
-const grid=Array.from({length:15},(_,i)=>({x:i%5*3-6,z:Math.floor(i/5)*3-3}))
+const clamp = (v, b) => Math.max(-b, Math.min(v, b))
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+const live = (p) => p.active
+const grid = Array.from({ length: 15 }, (_, i) => ({ x: (i % 5) * 3 - 6, z: Math.floor(i / 5) * 3 - 3 }))
 
-export function place(p,index) {
-  Object.assign(p,{x:index%2?5:-5,z:index<2?-2.8:2.8,y:0,dx:0,dz:1,vx:0,vz:0,vy:0,
-    input:{},cool:0,shield:0,action:'',ball:false})
+export function place(p, index) {
+  Object.assign(p, {
+    x: index % 2 ? 5 : -5,
+    z: index < 2 ? -2.8 : 2.8,
+    y: 0,
+    dx: 0,
+    dz: 1,
+    vx: 0,
+    vz: 0,
+    vy: 0,
+    input: {},
+    cool: 0,
+    shield: 0,
+    action: '',
+    ball: false,
+  })
 }
 function tiles(a) {
   // One safe tile in each row, plus two more distributed across the board.
-  const numbers=shuffled([0,1,2])
-  a.tiles=grid.map((_,i)=>numbers[(i%5+Math.floor(i/5))%3])
-  a.target=numbers[a.wave%3]
-  a.closing=Math.max(1500,3800-240*a.wave-(a.overtime?900:0))
-  a.closed=false
+  const numbers = shuffled([0, 1, 2])
+  a.tiles = grid.map((_, i) => numbers[((i % 5) + Math.floor(i / 5)) % 3])
+  a.target = numbers[a.wave % 3]
+  a.closing = Math.max(1500, 3800 - 240 * a.wave - (a.overtime ? 900 : 0))
+  a.closed = false
 }
-export function arena(room,ids,overtime=false) {
-  const a=room.arena={coins:[],balls:[],shots:[],tiles:[],wave:0,overtime}
-  let idx=0
-  for(const p of room.players){
-    p.active=ids.includes(p.id)
-    if(!p.active)continue
-    place(p,idx++)
-    if(!overtime)p.coins=0
-    if(ids.length===2)p.z=0
-    if(overtime){
-      const angle=Math.PI*2*(idx-1)/ids.length
-      p.x=Math.cos(angle)*3.5;p.z=Math.sin(angle)*3.5
+export function arena(room, ids, overtime = false) {
+  const a = (room.arena = { coins: [], balls: [], shots: [], tiles: [], wave: 0, overtime })
+  let idx = 0
+  for (const p of room.players) {
+    p.active = ids.includes(p.id)
+    if (!p.active) continue
+    place(p, idx++)
+    if (!overtime) p.coins = 0
+    if (ids.length === 2) p.z = 0
+    if (overtime) {
+      const angle = (Math.PI * 2 * (idx - 1)) / ids.length
+      p.x = Math.cos(angle) * 3.5
+      p.z = Math.sin(angle) * 3.5
     }
   }
-  if(room.game===0){
-    a.coins=overtime?[{x:0,z:0}]:grid.map(c=>({...c}))
-    if(!overtime)a.balls=[{x:0,z:-4},{x:0,z:4}]
-  }else tiles(a)
+  if (room.game === 0) {
+    a.coins = overtime ? [{ x: 0, z: 0 }] : grid.map((c) => ({ ...c }))
+    if (!overtime)
+      a.balls = [
+        { x: 0, z: -4 },
+        { x: 0, z: 4 },
+      ]
+  } else tiles(a)
 }
-export function action(r,p,type) {
-  if(!['play','lobby'].includes(r.phase)||!p.active||p.cool>0||p.y>0)return
-  const lobby=r.phase==='lobby'
-  if(type==='jump'&&(lobby||r.game===0)){p.vy=6;p.cool=.42}
-  else if(type==='dive'&&!lobby&&r.game===1){p.vx=p.dx*13;p.vz=p.dz*13;p.cool=1.15}
-  else if(type==='use'&&p.ball&&!lobby){
-    r.arena.shots.push({x:p.x,z:p.z,vx:p.dx*12,vz:p.dz*12,owner:p.id})
-    p.cool=.5;p.ball=false
-  }else if(type==='use'&&(lobby||r.game===1)){
-    p.cool=2
-    for(const other of r.players)if(other!==p&&other.active&&dist(p,other)<2.05&&other.shield<=0){
-      const d=dist(p,other)||1
-      other.vx=10*(other.x-p.x)/d;other.vz=10*(other.z-p.z)/d;other.shield=1
-      if(!lobby)p.pushes++
-    }
-  }else return
-  p.action=type
-}
-function move(p,dt) {
-  let {x=0,z=0}=p.input
-  const len=Math.hypot(x,z)
-  if(len>0){p.dx=x/len;p.dz=z/len}
-  p.moving=!!len
-  p.x+=(x/Math.max(1,len)*5+p.vx)*dt
-  p.z+=(z/Math.max(1,len)*5+p.vz)*dt
-  p.vx*=Math.exp(-5*dt);p.vz*=Math.exp(-5*dt)
-  p.vy-=15*dt;p.y=Math.max(0,p.y+p.vy*dt)
-  if(!p.y)p.vy=0
-  p.cool=Math.max(0,p.cool-dt);p.shield=Math.max(0,p.shield-dt)
-  if(!p.cool)p.action=''
-}
-function collision(p,q){
-  const d=dist(p,q)
-  if(d>=.94||Math.abs(p.y-q.y)>.75)return
-  const dx=d?(p.x-q.x)/d:1,dz=d?(p.z-q.z)/d:0
-  const amt=(.94-d)/2
-  p.x+=dx*amt;p.z+=dz*amt;q.x-=dx*amt;q.z-=dz*amt
-}
-function nearest(p,items){
-  return items.reduce((best,c)=>!best||dist(p,c)<dist(p,best)?c:best,null)
-}
-export function simulate(r,dt) {
-  const all=r.players.filter(live),a=r.arena
-  for(const p of all){
-    if(p.bot&&r.phase==='play'){
-      const goals=r.game===0?a.coins.filter(c=>!c.delay):grid.filter((c,i)=>a.tiles[i]===a.target)
-      const goal=nearest(p,goals)
-      p.input=goal&&dist(p,goal)>.32?{x:(goal.x-p.x)*.42,z:(goal.z-p.z)*.42}:{}
-    }
-    move(p,dt)
-  }
-  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)collision(all[i],all[j])
-  for(const p of all){p.x=clamp(p.x,7.13);p.z=clamp(p.z,4.14)}
-  if(r.phase==='lobby')return
-  if(r.game===0){
-    for(const c of a.coins){
-      if(c.delay>0){c.delay=Math.max(0,c.delay-dt);continue}
-      const touching=all.filter(p=>dist(p,c)<.72&&p.y<.85)
-      if(!touching.length)continue
-      if(touching.length===1){touching[0].coins++;c.delay=3}
-      else if(a.overtime) return all
-      else c.delay=1
-    }
-    for(const ball of a.balls){
-      if(ball.delay>0){ball.delay-=dt;continue}
-      const p=all.find(p=>!p.ball&&dist(p,ball)<.8)
-      if(p){p.ball=true;ball.delay=6}
-    }
-    a.shots=a.shots.filter(s=>{
-      s.x+=s.vx*dt;s.z+=s.vz*dt
-      const p=all.find(p=>p.id!==s.owner&&p.shield<=0&&dist(p,s)<.72&&p.y<.65)
-      if(p){p.vx=s.vx;p.vz=s.vz;p.shield=1;return false}
-      return Math.abs(s.x)<8&&Math.abs(s.z)<5
-    })
-    if(a.overtime&&leaders(r).length===1)return leaders(r)
-  }else{
-    a.closing-=dt*1000
-    if(!a.closed&&a.closing<=0){
-      a.closed=true
-      for(const p of all){
-        const index=Math.floor((p.z+4.5)/3)*5+Math.floor((p.x+7.5)/3)
-        p.active=a.tiles[index]===a.target
+export function action(r, p, type) {
+  if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || p.y > 0) return
+  const lobby = r.phase === 'lobby'
+  if (type === 'jump' && (lobby || r.game === 0)) {
+    p.vy = 6
+    p.cool = 0.42
+  } else if (type === 'dive' && !lobby && r.game === 1) {
+    p.vx = p.dx * 13
+    p.vz = p.dz * 13
+    p.cool = 1.15
+  } else if (type === 'use' && p.ball && !lobby) {
+    r.arena.shots.push({ x: p.x, z: p.z, vx: p.dx * 12, vz: p.dz * 12, owner: p.id })
+    p.cool = 0.5
+    p.ball = false
+  } else if (type === 'use' && (lobby || r.game === 1)) {
+    p.cool = 2
+    for (const other of r.players)
+      if (other !== p && other.active && dist(p, other) < 2.05 && other.shield <= 0) {
+        const d = dist(p, other) || 1
+        other.vx = (10 * (other.x - p.x)) / d
+        other.vz = (10 * (other.z - p.z)) / d
+        other.shield = 1
+        if (!lobby) p.pushes++
       }
-      const remaining=all.filter(live)
-      if(remaining.length<2)return remaining.length?remaining:all
+  } else return
+  p.action = type
+}
+function move(p, dt) {
+  let { x = 0, z = 0 } = p.input
+  const len = Math.hypot(x, z)
+  if (len > 0) {
+    p.dx = x / len
+    p.dz = z / len
+  }
+  p.moving = !!len
+  p.x += ((x / Math.max(1, len)) * 5 + p.vx) * dt
+  p.z += ((z / Math.max(1, len)) * 5 + p.vz) * dt
+  p.vx *= Math.exp(-5 * dt)
+  p.vz *= Math.exp(-5 * dt)
+  p.vy -= 15 * dt
+  p.y = Math.max(0, p.y + p.vy * dt)
+  if (!p.y) p.vy = 0
+  p.cool = Math.max(0, p.cool - dt)
+  p.shield = Math.max(0, p.shield - dt)
+  if (!p.cool) p.action = ''
+}
+function collision(p, q) {
+  const d = dist(p, q)
+  if (d >= 0.94 || Math.abs(p.y - q.y) > 0.75) return
+  const dx = d ? (p.x - q.x) / d : 1,
+    dz = d ? (p.z - q.z) / d : 0
+  const amt = (0.94 - d) / 2
+  p.x += dx * amt
+  p.z += dz * amt
+  q.x -= dx * amt
+  q.z -= dz * amt
+}
+function nearest(p, items) {
+  return items.reduce((best, c) => (!best || dist(p, c) < dist(p, best) ? c : best), null)
+}
+export function simulate(r, dt) {
+  const all = r.players.filter(live),
+    a = r.arena
+  for (const p of all) {
+    if (p.bot && r.phase === 'play') {
+      const goals =
+        r.game === 0 ? a.coins.filter((c) => !c.delay) : grid.filter((c, i) => a.tiles[i] === a.target)
+      const goal = nearest(p, goals)
+      p.input =
+        goal && dist(p, goal) > 0.32 ? { x: (goal.x - p.x) * 0.42, z: (goal.z - p.z) * 0.42 } : {}
     }
-    if(a.closing< -850){a.wave++;tiles(a)}
+    move(p, dt)
+  }
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) collision(all[i], all[j])
+  for (const p of all) {
+    p.x = clamp(p.x, 7.13)
+    p.z = clamp(p.z, 4.14)
+    if (r.phase === 'lobby' && Math.abs(p.x) < 3.35 && Math.abs(p.z) < 2.06) {
+      if (3.35 - Math.abs(p.x) < 2.06 - Math.abs(p.z)) p.x = p.x < 0 ? -3.35 : 3.35
+      else p.z = p.z < 0 ? -2.06 : 2.06
+    }
+  }
+  if (r.phase === 'lobby') return
+  if (r.game === 0) {
+    for (const c of a.coins) {
+      if (c.delay > 0) {
+        c.delay = Math.max(0, c.delay - dt)
+        continue
+      }
+      const touching = all.filter((p) => dist(p, c) < 0.72 && p.y < 0.85)
+      if (!touching.length) continue
+      if (touching.length === 1) {
+        touching[0].coins++
+        c.delay = 3
+      } else if (a.overtime) return all
+      else c.delay = 1
+    }
+    for (const ball of a.balls) {
+      if (ball.delay > 0) {
+        ball.delay -= dt
+        continue
+      }
+      const p = all.find((p) => !p.ball && dist(p, ball) < 0.8)
+      if (p) {
+        p.ball = true
+        ball.delay = 6
+      }
+    }
+    a.shots = a.shots.filter((s) => {
+      s.x += s.vx * dt
+      s.z += s.vz * dt
+      const p = all.find((p) => p.id !== s.owner && p.shield <= 0 && dist(p, s) < 0.72 && p.y < 0.65)
+      if (p) {
+        p.vx = s.vx
+        p.vz = s.vz
+        p.shield = 1
+        return false
+      }
+      return Math.abs(s.x) < 8 && Math.abs(s.z) < 5
+    })
+    if (a.overtime && leaders(r).length === 1) return leaders(r)
+  } else {
+    a.closing -= dt * 1000
+    if (!a.closed && a.closing <= 0) {
+      a.closed = true
+      for (const p of all) {
+        const index = Math.floor((p.z + 4.5) / 3) * 5 + Math.floor((p.x + 7.5) / 3)
+        p.active = a.tiles[index] === a.target
+      }
+      const remaining = all.filter(live)
+      if (remaining.length < 2) return remaining.length ? remaining : all
+    }
+    if (a.closing < -850) {
+      a.wave++
+      tiles(a)
+    }
   }
 }
 export function leaders(r) {
-  const all=r.players.filter(live)
-  return r.game===1?all:all.filter(p=>p.coins===Math.max(...all.map(q=>q.coins)))
+  const all = r.players.filter(live)
+  return r.game === 1 ? all : all.filter((p) => p.coins === Math.max(...all.map((q) => q.coins)))
 }

@@ -1,0 +1,74 @@
+import { chromium } from 'playwright'
+import { io } from 'socket.io-client'
+import { createGame } from '../server/http.js'
+import { once } from 'node:events'
+import { mkdir } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const app = createGame()
+app.http.listen(0, '127.0.0.1')
+await once(app.http, 'listening')
+const origin = 'http://127.0.0.1:' + app.http.address().port
+const clients = []
+let browser
+try {
+  await mkdir('output/playwright', { recursive: true })
+  browser = await chromium.launch({
+    channel: process.platform === 'win32' ? 'chrome' : undefined,
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+  })
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.goto(origin)
+  const click = (act) => page.click('[data-act="' + act + '"]')
+  const capture = (name) => page.screenshot({ path: 'output/playwright/' + name + '.png' })
+  await click('create')
+  await page.fill('#name', 'Binhao')
+  await page.click('#enter button')
+  await page.waitForSelector('canvas')
+  const r = [...app.rooms.values()][0]
+  for (const name of ['Daniel', 'Marcos', 'Inés']) {
+    const c = io(origin, { forceNew: true })
+    clients.push(c)
+    c.emit('enter', { name, code: r.code })
+    await once(c, 'state')
+  }
+  await page.waitForSelector('.players div:nth-of-type(4)')
+  await click('filters')
+  await page.check('#rehearsal')
+  await page.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
+  await page.getByRole('button', { name: 'Listo' }).click()
+  await click('project')
+  await click('start')
+  await page.waitForSelector('.choice')
+  assert.equal(r.q.id, 'Q001')
+  const choices = r.publicQ.options
+  await page.keyboard.press(String(1 + choices.indexOf('Canberra')))
+  const style = await page
+    .locator('.choice')
+    .evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).background))
+  assert.equal(new Set(style).size, 1)
+  await page.keyboard.press(String(1 + choices.indexOf('Sídney')))
+  await page.waitForTimeout(500)
+  await capture('four')
+  await page.keyboard.press('Enter')
+  for (const c of clients)
+    c.emit('input', { type: 'answer', value: 'Canberra', phase: 'question', round: r.round })
+  await page.waitForSelector('body.reveal')
+  await capture('four-reveal')
+  assert.equal(r.players.filter((p) => p.active).length, 3)
+  await page.waitForSelector('body.play')
+  await click('camera')
+  await page.getByText('🍅', { exact: true }).click()
+  await page.waitForSelector('#target[data-reaction]')
+  assert.equal(r.players[0].tomatoes, 1)
+  await capture('spectator')
+  assert.deepEqual(errors, [])
+  console.log(
+    'PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal, spectator camera and reaction',
+  )
+} finally {
+  clients.forEach((c) => c.close())
+  await browser?.close()
+  app.io.close()
+}
