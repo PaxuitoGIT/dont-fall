@@ -37,6 +37,10 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 
 The original answer handler relied on the question phase. A message at 10.01 seconds could still arrive before the following simulation tick. The first deadline test [failed](../evidence/U6-red.txt). The handler now compares the server receipt time with the exclusive deadline. The [repeat run](../evidence/U6-green.txt) passed. The full suite repeats the check for every format. See [quiz rules](../../server/quiz.js) and [boundary test](../../test/quiz.test.js). The historical red log comes from before the fix in commit `b3b46d2`.
 
+## Hosted integration · S1
+
+The [first hosted run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) passed the rule tests and build. The second browser exceeded the 13-second lobby timeout. The smoke harness now waits for each client's canvas and player label before continuing. On CI the two 1280 × 720 browser layouts use half-density rasterization, reduced frame scheduling and a 45-second automation timeout. Production game timers are unchanged. Use the actual presentation laptop for S2 performance measurements.
+
 ## Visual record
 
 | Private question | Public reveal |
