@@ -1,0 +1,11 @@
+✔ U6 deadline is exclusive even between two simulation ticks (0.4734ms)
+✔ U2 accents fold, Ñ stays distinct (0.1727ms)
+✔ U9 small pools terminate and avoid immediate repeats (1.1505ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.0316
