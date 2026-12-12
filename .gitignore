@@ -3,6 +3,7 @@ node_modules/
 !.env.example
 tmp/
 output/playwright/
+output/pdf/
 coverage/
 *.log
 dist/

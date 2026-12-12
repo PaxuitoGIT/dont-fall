@@ -1,0 +1,92 @@
+# Don't Fall! · Plan del proyecto y documentación
+
+**Versión 0.4 · 12 de diciembre de 2026 · Preproducción**  
+Equipo de desarrollo de tres estudiantes, Daniel, Binhao y Marcos. Presentaciones del 21 y 22 de diciembre. Se propone dejar la versión ensayada el día 20 para cubrir la primera fecha. Las horas disponibles y el reparto individual siguen por confirmar.
+
+## Documentos del proyecto
+
+El [GDD vigente](GDD.md) explica la experiencia de juego. La [guía visual](arte/Guia-visual.md) reúne las referencias y diez minijuegos candidatos. La estimación contempla dos pruebas completas. El siguiente índice organiza los ocho apartados de documentación del Checkpoint 3, página 10. Los documentos describen el diseño previsto. La validación con usuarios, los resultados y la publicación dependen del desarrollo.
+
+| Entregable | Avance y evidencia pendiente |
+|---|---|
+| 1. [Caso de negocio](Caso-de-negocio.md) | Hipótesis y alternativas. Contrastar con jugadores. |
+| 2. [Especificación de requisitos](Requisitos.md) | Historias, casos de uso y criterios propuestos. Cerrar excepciones. |
+| 3. Plan de proyecto | Este documento. Acordar dedicación, responsables e hitos. |
+| 4. [Arquitectura lógica](Arquitectura-logica.md) | Componentes y secuencia de ronda. Revisar frente al código. |
+| 5. [Arquitectura física](Arquitectura-fisica.md) | Navegadores, servidor, datos y despliegue. Confirmar entorno de clase. |
+| 6. [Informe de pruebas](Pruebas.md) | Matriz del modelo en V. Sin ejecuciones todavía. |
+| 7. [Guía de usuario](Guia.md) | Recorrido previsto. Añadir URL, controles definitivos y capturas. |
+| 8. [Uso y evaluación de IA](IA.md) | Primeras decisiones documentadas. Añadir evidencias de programación y pruebas. |
+
+También se entregan código fuente, diagramas, diapositivas y MVP. El enunciado reserva un 40 % para entregables y un 60 % conjunto para innovación, planificación, arquitectura, funcionalidad, documentación y presentación.
+
+## Trabajo de los tres estudiantes
+
+El equipo parte de conocimientos básicos del grado de Ingeniería Informática. La primera sesión compartida debe permitir que cada uno arranque la base y explique el recorrido de una respuesta. Los tres programan, revisan cambios de un compañero, escriben las pruebas de su parte y actualizan los documentos relacionados. Reparto inicial orientativo, intercambiable según experiencia y horas.
+
+| Responsable propuesto | Trabajo y entregas | Dependencia |
+|---|---|---|
+| Daniel | Servidor, salas, reloj, puntos y pruebas de integración. Coordinar CI/CD y arquitectura física. | Contrato de eventos y reglas acordadas. |
+| Binhao | Plató, atriles, vestuario, avatares, movimiento de cámara y controles. Coordinar guía y demostración. | Estado de ejemplo y anclajes de los distritos. |
+| Marcos | Mecánicas de las dos pruebas, colisiones y pruebas unitarias. Coordinar balance e informe de pruebas. | Interfaz común de inicio, actualización y resultado. |
+| Los tres | Base compartida, interfaz de preguntas, banco revisado, validación del caso de negocio, registro de IA, diagramas y presentación. | Integración diaria con un único repositorio. |
+
+## Calendario propuesto para diciembre de 2026
+
+El desarrollo empieza tras cerrar el diseño con el equipo. Si se reduce el tiempo, conservar la prueba de extremo a extremo y el ensayo.
+
+| Fecha | Paquete de trabajo | Criterio para darlo por terminado |
+|---|---|---|
+| 12 | Revisar alcance, condiciones de la demo, participación de la grada, controles y tareas. | Se puede simular una ronda en papel y explicar todas sus salidas. |
+| 13 | Base común de JavaScript, servidor, dos navegadores, escena mínima y primera prueba automática. | Ambos ven la misma sala, se ejecuta una comprobación en CI y los tres pueden arrancar el proyecto. |
+| 14 | Pregunta privada en pantalla dividida, revelación de respuestas y comentario, trampilla y primera versión de Plaza Neón. | Dos clientes completan una ronda, ven el mismo punto y vuelven a responder. |
+| 15 | Maqueta, giro de ruleta, cámara por distrito, observación y primer despliegue de prueba. | Tres jugadores ven el mismo distrito desde equipos distintos y uno puede observar. |
+| 16 | Puerto Grúa, vestuario, victoria, revancha y límites de sala. | Se puede completar un concurso a cinco y empezar otro. |
+| 17 | Ocho formatos de pregunta, desconexiones, muerte súbita, robot e interacciones. | Se han probado cuatro clientes, incluidos fallos, y se decide si cabe algún extra. |
+| 18 | Congelar funciones y probar partidas con 2, 3 y 4 participantes. | Se registran duración, reparto de tiempo, esperas, fallos y versión del código. |
+| 19 | Corregir bloqueos, repetir pruebas, finalizar documentación y preparar diapositivas. | Se puede rastrear cada requisito a un resultado y cada afirmación de IA a una evidencia. |
+| 20 | Ensayo completo, prueba en red y copia local. | Versión identificada en Git, acceso comprobado, vídeo de respaldo y presentación en 10 minutos. |
+| 21 y 22 | Presentación. | Usar la versión ensayada. Evitar despliegues durante la demostración. |
+
+## Base compartida y CI/CD
+
+1. Acordar el nombre de los eventos, las fases de partida y un ejemplo de estado de sala. Crear después una base con cliente, servidor, reglas compartidas sin soluciones, contenido privado y pruebas.
+2. Trabajar en ramas cortas y revisar cada cambio con otra persona. Mantener una rama de integración que los tres puedan ejecutar.
+3. En cada solicitud de cambios y en la rama integrada, [GitHub Actions](https://docs.github.com/en/actions/tutorials/build-and-test-code/nodejs) instalará las dependencias fijadas, validará preguntas, ejecutará las pruebas de reglas y de sala y construirá el cliente. Conservar los informes.
+4. Si se elige [Render](https://render.com/docs/deploys), conectar la rama integrada y configurar el despliegue después de las comprobaciones de CI. Verificar que la nueva versión responde y acepta dos jugadores. Si falla, recuperar la última versión ensayada. La configuración aún no existe.
+
+## Riesgos y recortes
+
+| Señal de riesgo | Decisión propuesta |
+|---|---|
+| El 14 todavía no se puede terminar una ronda | Aplazar decoración, sonidos y reacciones. Trabajar juntos en la sincronización. |
+| El salto cambia de resultado entre equipos | Probar el mismo caso con latencia. Si persiste, sustituir la grúa por recogida de monedas. |
+| Los jugadores pasan más tiempo esperando que jugando | Medir el tiempo por persona, acortar la revelación y probar preguntas más accesibles. |
+| La red de clase impide conectarse | Ensayar una red propia permitida o varias ventanas en un portátil. Conservar un vídeo de una partida real. |
+| Faltan horas para documentar | Reservar el cierre de cada sesión para evidencias. Aplazar el tercer distrito y efectos extra. Mantener las categorías del vestuario con pocas opciones por categoría. |
+
+## Guion de presentación de 10 minutos
+
+| Duración | Contenido |
+|---|---|
+| 1 min | Necesidad, usuarios y propuesta. |
+| 1 min | Plan, responsabilidades y riesgo principal. |
+| 1 min | Arquitectura lógica. Seguir una respuesta hasta el sorteo. |
+| 1 min | Arquitectura física. Ubicar navegadores, servidor y banco de preguntas. |
+| 3 min | Demo propuesta con tres jugadores. Pregunta en pantalla dividida, caída, ruleta, viaje al distrito, duelo y marcador. Reservar un clip real del quinto punto. |
+| 1 min | IA, revisión humana y CI/CD. |
+| 1 min | Resultados de pruebas y lecciones aprendidas. |
+| 1 min | Valor observado, límites y posibles mejoras académicas. |
+
+### Ensayo de los tres minutos de demostración
+
+- **0–30 s.** Enseñar el código, los tres atriles y el presentador. Tener dos equipos ya conectados para que el tercero se una en directo.
+- **30–75 s.** Ensayar una pregunta tipo test con dos aciertos y un fallo para garantizar el duelo. Identificarla como ronda preparada. Usar teclas numéricas, sin mostrar la elección del jugador proyectado. Revelar las elecciones de todos. Mostrar el comentario del robot, las reacciones y la caída.
+- **75–135 s.** Ver la ruleta, entrar en el distrito que salga y disputar la prueba. Si se implementa la diana, pedir al tercer jugador que la use.
+- **135–180 s.** Comprobar el marcador y el regreso al atril. Mostrar la victoria con un clip corto identificado como grabación y pasar al proceso de IA.
+
+Si el aula o la red no permiten una partida en directo, proyectar la grabación real comentando los mismos pasos. El número de portátiles, la persona que proyectará y la red siguen sin confirmar.
+
+## Historial
+
+[Primera iteración](historial/Plan-v0.1.md) · El 12/12/2026 se adapta la planificación a la entrega web, tres desarrolladores y dos fechas de exposición. La [versión 0.2](historial/Plan-v0.2.md) se amplía con la realización televisiva y el ensayo de la demo en ocho bloques. La [versión 0.3](historial/Plan-v0.3.md) precede a la incorporación de referencias visuales, personalización, respuestas públicas al cierre y muerte súbita en la versión 0.4.
