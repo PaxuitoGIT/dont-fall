@@ -3,7 +3,7 @@
 **Binhao, Daniel and Marcos · 12 December 2026 · First playable build**  
 [Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
 
-This package covers the eight areas requested for the final pitch. Revision `5628a1c` runs locally. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
+This package covers the eight areas requested for the final pitch. Revision `31904fa` runs locally. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
 
 ## 1. Business case
 

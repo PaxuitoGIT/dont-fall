@@ -5,7 +5,7 @@ This repository is the shared starting point for Binhao, Daniel and Marcos. Work
 ## Start here
 
 1. Read the [handoff](.claude/handoffs/2026-12-12-224110-first-playable.md) for the baseline, suggested first tasks and pending validation. Check [CONTRIBUTING.md](CONTRIBUTING.md) for the actual Git commands.
-2. Run `git status -sb`, `git remote -v` and `git log -5 --oneline`. Preserve existing changes. Identify whether origin is a personal fork or the shared upstream. Never paste credentials into logs or PRs.
+2. Run `git status -sb`, `git remote -v` and `git log -5 --oneline`. Preserve existing changes. Identify whether origin is a personal fork or the shared upstream. Never paste credentials into logs or PRs. Before committing, check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`. Use the contributor's configured Git identity. Never override it with a tool name or another contributor's details.
 3. Match the requested change to [requirements](Docs/Requisitos.md) and [test cases](Docs/Pruebas.md). Use [the implementation map](Docs/en/Technical-plan.md) and current source to check what actually exists. [The GDD](Docs/GDD.md) includes future ideas. The files under Docs/historial are historical.
 4. Work on one short branch off the latest shared main. Use `codex/<short-task>` for agent branches. Push to the contributor's fork and target `PaxuitoGIT/dont-fall:main` when asked to submit. Binhao can use a topic branch on the original. Keep main for reviewed changes. Never force-push shared history.
 

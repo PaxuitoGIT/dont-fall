@@ -29,9 +29,11 @@ Codex generó la portada a partir de la referencia aprobada. El encargo pedía c
 
 | Evidencia local | Intervención y resultado |
 |---|---|
-| `b3b46d2` | Prueba del plazo de diez segundos. La primera ejecución admitió 10,01 s. Se añadió la validación del instante de recepción. [Fallo](evidence/U6-red.txt) y [repetición](evidence/U6-green.txt). |
-| `ae0f272` | Simulación de los distritos, puntuación, empate y revelación privada. Se probaron los cinco números posibles de aciertos. |
-| `1620a49` | Codex redactó 300 preguntas y sus soluciones. Se comprobaron los datos y la comunicación entre salas. Las preguntas requieren revisión humana. |
-| `5628a1c` | Playwright permitió revisar la ausencia de maqueta en el centro y el encuadre de caída. Se añadió [el plató](evidence/lobby.png) y el [corte general](evidence/trapdoor.png). La prueba de proyección detectó que un aviso tapaba el botón de confirmación. Se ocultó al cambiar de fase. [Resultados](en/Testing.md). |
+| `3a632ca` | Prueba del plazo de diez segundos. La primera ejecución admitió 10,01 s. Se añadió la validación del instante de recepción. [Fallo](evidence/U6-red.txt) y [repetición](evidence/U6-green.txt). |
+| `fd96ee4` | Simulación de los distritos, puntuación, empate y revelación privada. Se probaron los cinco números posibles de aciertos. |
+| `9659438` | Codex redactó 300 preguntas y sus soluciones. Se comprobaron los datos y la comunicación entre salas. Las preguntas requieren revisión humana. |
+| `31904fa` | Playwright permitió revisar la ausencia de maqueta en el centro y el encuadre de caída. Se añadió [el plató](evidence/lobby.png) y el [corte general](evidence/trapdoor.png). La prueba de proyección detectó que un aviso tapaba el botón de confirmación. Se ocultó al cambiar de fase. [Resultados](en/Testing.md). |
 
 La [primera ejecución en GitHub Actions](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) pasó las pruebas de reglas y la compilación. Al abrir el segundo navegador en Linux, la espera de la sala superó los 13 segundos. Codex ajustó la carga gráfica de la prueba de CI y añadió una comprobación del lienzo y de las etiquetas en ambos navegadores. Véase el [informe de pruebas](en/Testing.md). Quedan por registrar las revisiones de Daniel, Binhao y Marcos y las partidas con personas.
+
+Binhao autorizó a Codex a vincular los siete commits de la primera implementación a su cuenta de GitHub. Se conservaron los archivos de cada revisión y se actualizaron las referencias en la documentación. Las ejecuciones anteriores de CI conservan sus identificadores originales.

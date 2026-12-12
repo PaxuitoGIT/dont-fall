@@ -1,6 +1,6 @@
 # Testing report · First playable build
 
-**12 December 2026 · Game revision `5628a1c` · Local verification by Codex**  
+**12 December 2026 · Game revision `31904fa` · Local verification by Codex**\
 [Capstone](Capstone.md) · [Original acceptance matrix](../Pruebas.md) · [Source tests](../../test)
 
 ## Environment and scope
@@ -35,7 +35,7 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 
 ## Defect trace · U6
 
-The original answer handler relied on the question phase. A message at 10.01 seconds could still arrive before the following simulation tick. The first deadline test [failed](../evidence/U6-red.txt). The handler now compares the server receipt time with the exclusive deadline. The [repeat run](../evidence/U6-green.txt) passed. The full suite repeats the check for every format. See [quiz rules](../../server/quiz.js) and [boundary test](../../test/quiz.test.js). The historical red log comes from before the fix in commit `b3b46d2`.
+The original answer handler relied on the question phase. A message at 10.01 seconds could still arrive before the following simulation tick. The first deadline test [failed](../evidence/U6-red.txt). The handler now compares the server receipt time with the exclusive deadline. The [repeat run](../evidence/U6-green.txt) passed. The full suite repeats the check for every format. See [quiz rules](../../server/quiz.js) and [boundary test](../../test/quiz.test.js). The historical red log comes from before the fix in commit `3a632ca`.
 
 ## Hosted integration · S1
 
