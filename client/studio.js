@@ -1,0 +1,466 @@
+import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+
+const palette = ['#ff3556', '#287aff', '#00e29a', '#ffbb1b']
+const cube = new T.BoxGeometry(),
+  round = new RoundedBoxGeometry(1, 1, 1, 2, 0.22)
+const globe = new T.SphereGeometry(0.5, 16, 12),
+  gem = new T.DodecahedronGeometry(0.52),
+  coin = new T.CylinderGeometry(0.32, 0.32, 0.13, 20)
+const mats = new Map()
+function group(parent, x = 0, y = 0, z = 0) {
+  const g = new T.Group()
+  parent.add(g)
+  g.position.set(x, y, z)
+  return g
+}
+function shape(parent, geo, color, x, y, z, w = 1, h = 1, d = 1) {
+  const id = String(color)
+  if (!mats.has(id))
+    mats.set(
+      id,
+      id.startsWith('!')
+        ? new T.MeshBasicMaterial({ color: id.slice(1) })
+        : new T.MeshStandardMaterial({ color, roughness: 0.65 }),
+    )
+  const m = new T.Mesh(geo, mats.get(id))
+  m.position.set(x, y, z)
+  m.scale.set(w, h, d)
+  parent.add(m)
+  return m
+}
+const box = (g, c, ...spec) => shape(g, cube, c, ...spec)
+const soft = (g, c, ...spec) => shape(g, round, c, ...spec)
+const ball = (g, c, ...spec) => shape(g, globe, c, ...spec)
+const dark = '#18132b',
+  white = '#fffafa',
+  skin = '#ffad83'
+function character(p) {
+  const root = new T.Group(),
+    body = group(root),
+    head = group(body, 0, 1.52, 0),
+    color = palette[p.color]
+  const hair = ['#342039', '#141734', '#813122', '#421d27'][p.hair]
+  soft(body, color, 0, 0.78, 0, 0.76, 0.76, 0.55)
+  soft(body, '#22203e', 0, 0.43, 0, 0.68, 0.26, 0.48)
+  const legs = [],
+    arms = []
+  for (const side of [-1, 1]) {
+    const leg = group(body, 0.181 * side, 0.44, 0),
+      arm = group(body, 0.4 * side, 1, 0)
+    legs.push(leg)
+    arms.push(arm)
+    soft(leg, dark, 0, -0.17, 0, 0.29, 0.36, 0.33)
+    soft(leg, white, 0, -0.34, 0.045, 0.36, 0.21, 0.53)
+    soft(leg, color, 0, -0.33, 0.27, 0.25, 0.04, 0.05)
+    soft(arm, color, 0, -0.12, 0, 0.28, 0.4, 0.34)
+    ball(arm, skin, 0, -0.39, 0.025, 0.29, 0.35, 0.33)
+    ball(head, skin, 0.59 * side, 0, 0, 0.19, 0.31, 0.23)
+  }
+  soft(head, skin, 0, 0, 0, 1.17, 1.04, 0.98)
+  soft(head, hair, 0, 0.42, -0.07, 1.27, 0.46, 1.05)
+  for (let i = -2; i <= 2; i++) {
+    const h = shape(
+      head,
+      gem,
+      hair,
+      i * 0.236,
+      0.52 + (p.hair === 2 ? i * 0.08 : 0.03 * Math.cos(i * 3)),
+      0.325,
+      0.43,
+      p.hair === 0 ? 0.424 : 0.34,
+      0.46,
+    )
+    h.rotation.z = 0.27 + i * 0.32
+  }
+  if (p.hair === 1 || p.hair === 2) {
+    soft(head, hair, -0.075, 0.52, 0.345, 1.15, 0.36, 0.41).rotation.z = 0.22
+  }
+  for (const side of [-1, 1]) {
+    soft(head, hair, 0.535 * side, 0.25, 0.095, 0.2, 0.4, 0.65)
+    if (p.hair === 3)
+      for (let i = 0; i < 3; i++)
+        shape(head, gem, hair, 0.55 * side, 0.1 - i * 0.25, -0.2, 0.39, 0.45, 0.6)
+    ball(head, white, side * 0.206, 0.015, 0.48, 0.288, 0.308, 0.112)
+    ball(head, dark, side * 0.195, 0.008, 0.535, 0.129, 0.19, 0.056)
+    ball(head, '!#ffffff', side * 0.195 + 0.024, 0.049, 0.563, 0.043, 0.048, 0.016)
+    soft(head, hair, side * 0.22, 0.224, 0.505, 0.29, 0.072, 0.076).rotation.z =
+      side * [0.14, -0.27, 0.38, -0.1][p.face]
+    ball(head, '#ff836e', side * 0.39, -0.138, 0.466, 0.135, 0.066, 0.049)
+    if (p.accessory === 1) {
+      const ring = shape(head, new T.TorusGeometry(0.193, 0.03, 6, 26), dark, side * 0.228, 0.007, 0.574)
+      ring.userData.disposable = true
+    }
+    if (p.accessory === 2)
+      ball(head, hair, side * 0.085, -0.196, 0.545, 0.23, 0.089, 0.08).rotation.z = -side * 0.22
+  }
+  if (p.accessory === 1) soft(head, dark, 0, 0, 0.564, 0.1, 0.036, 0.055)
+  if (p.accessory === 3) {
+    soft(head, color, 0, 0.665, -0.01, 1.29, 0.34, 1.12)
+    soft(head, color, 0, 0.556, 0.614, 0.96, 0.08, 0.51)
+  }
+  ball(head, '#fa8962', 0, -0.084, 0.536, 0.163, 0.15, 0.142)
+  soft(head, '#4d1d39', 0, -0.255, 0.493, p.face === 1 ? 0.146 : 0.393, p.face === 2 ? 0.06 : 0.16, 0.04)
+  if (p.face !== 1 && p.face !== 2) soft(head, white, 0, -0.223, 0.516, 0.328, 0.074, 0.022)
+  if (p.face === 3) ball(head, '#fd5262', 0, -0.302, 0.516, 0.21, 0.056, 0.031)
+  const shade = ball(root, '#171749', 0, 0.012, 0, 1.09, 0.025, 0.81)
+  return { root, body, head, legs, arms, shade }
+}
+function scene() {
+  const s = new T.Scene()
+  const light = new T.DirectionalLight('#fff0de', 2.45)
+  light.position.set(-5, 9, 6)
+  const rim = new T.DirectionalLight('#aaccff', 2)
+  rim.position.set(6, 5, -4)
+  s.add(new T.HemisphereLight('#fffaff', '#e9c5ff', 1.72), light, rim)
+  return s
+}
+// Merge static scenery into one instanced draw per material.
+function batch(g) {
+  const batches = new Map()
+  for (const m of [...g.children]) {
+    const key = m.geometry.uuid + m.material.uuid
+    if (!batches.has(key)) batches.set(key, [])
+    batches.get(key).push(m)
+    g.remove(m)
+  }
+  for (const rows of batches.values()) {
+    const mesh = new T.InstancedMesh(rows[0].geometry, rows[0].material, rows.length)
+    rows.forEach((m, i) => {
+      m.updateMatrix()
+      mesh.setMatrixAt(i, m.matrix)
+    })
+    g.add(mesh)
+  }
+}
+function city(parent) {
+  const g = group(parent)
+  box(g, '#273159', 0, -1.05, 0, 54, 0.36, 30)
+  for (let i = -25; i <= 25; i++) {
+    for (const z of [-6.6, 6.6]) box(g, '!#fff0bf', i, -0.855, z, 0.55, 0.03, 0.084)
+    if (Math.abs(i) % 3 !== 1) continue
+    for (const sign of [-1, 1]) {
+      const z = sign * 9,
+        h = sign > 0 ? 1 : 2.1 + 2.6 * (1 + Math.sin(i * 799))
+      box(
+        g,
+        ['#4b65be', '#e05564', '#9444ac', '#2280bd'][Math.abs(i) % 4],
+        i,
+        h / 2 - 0.84,
+        z,
+        1.8,
+        h,
+        2,
+      )
+      box(g, '#adbff9', i, h - 0.84, z, 1.95, 0.18, 2.1)
+      for (let j = 0; j < h - 0.4; j += 0.63)
+        for (const x of [-0.47, 0, 0.47])
+          box(g, j > 2 ? '!#ffe997' : '!#a9eeff', i + x, j - 0.48, z + 1.01, 0.26, 0.27, 0.035)
+    }
+  }
+  for (const x of [-20, -2, 2, 20])
+    for (let z = -5; z <= 5; z += 2) {
+      box(g, '#a9543b', x, -0.3, z, 0.21, 1, 0.22)
+      shape(g, gem, '#18c697', x, 0.26, z, 1.12, 1.34, 1.12)
+    }
+  for (const x of [-16, -7, 7, 16]) {
+    box(g, '#ffb900', x, -0.54, -6.2, 1.74, 0.44, 0.73)
+    box(g, '#52b3ed', x, -0.24, -6.2, 0.92, 0.35, 0.63)
+    for (const side of [-1, 1]) ball(g, dark, x + side * 0.54, -0.65, -5.85, 0.44, 0.44, 0.14)
+  }
+  batch(g)
+}
+const tileColors = ['#fc4567', '#148cff', '#ffbd27']
+function tileIcon(g, t) {
+  const w = '!#ffffff'
+  if (t === 0) {
+    const ring = shape(g, new T.TorusGeometry(0.36, 0.087, 6, 20), w, 0, 0.074, 0)
+    ring.rotation.x = Math.PI / 2
+  }
+  if (t === 1)
+    for (const k of [-1, 1]) box(g, w, 0, 0.072, 0, 0.94, 0.045, 0.18).rotation.y = (k * Math.PI) / 4
+  if (t === 2) box(g, w, 0, 0.075, 0, 0.63, 0.05, 0.63).rotation.y = Math.PI / 4
+}
+function district(parent, game) {
+  const g = group(parent, game ? 10 : -10),
+    fixed = group(g),
+    tiles = [],
+    coins = [],
+    balls = []
+  box(fixed, '#131042', 0, -0.72, 0, 16, 0.21, 10)
+  box(fixed, game ? '!#ff5fdc' : '!#50fffc', 0, -0.54, 0, 15.78, 0.13, 9.78)
+  box(fixed, '#131042', 0, -0.41, 0, 15.64, 0.15, 9.62)
+  if (!game) {
+    for (let x = -7; x <= 7; x++)
+      for (let z = -4; z <= 4; z++)
+        box(fixed, (x + z) % 2 ? '#f4af72' : '#ffd083', x, -0.16, z, 0.99, 0.32, 0.99)
+    for (const x of [-5, 0, 5]) {
+      for (const side of [-1, 1]) box(fixed, '#863452', x + side * 1.25, 0.25, -5.1, 0.12, 2, 0.13)
+      for (let i = -3; i <= 3; i++)
+        box(fixed, i % 2 ? white : '#fe334b', x + i * 0.443, 1.31, -5.23, 0.448, 0.24, 1.52).rotation.x =
+          0.19
+      box(fixed, '#da5544', x, 0.066, -5.21, 3.04, 0.68, 1.01)
+    }
+    for (let i = 0; i < 15; i++) {
+      const c = group(g)
+      shape(c, coin, '#ffab00', 0, 0, 0).rotation.x = Math.PI / 2
+      for (const dir of [-1, 1])
+        box(c, '!#fff37c', 0, 0, dir * 0.074, 0.242, 0.24, 0.045).rotation.z = Math.PI / 4
+      coins.push(c)
+    }
+    for (let i = 0; i < 6; i++) balls.push(ball(g, '#ff2255', 0, 0, 0, 0.54, 0.54, 0.54))
+  } else {
+    for (let i = 0; i < 15; i++) {
+      const tile = group(g, (i % 5) * 3 - 6, 0, Math.floor(i / 5) * 3 - 3)
+      tiles.push(
+        tileColors.map((color, n) => {
+          const v = group(tile)
+          soft(v, color, 0, -0.15, 0, 2.94, 0.39, 2.94)
+          tileIcon(v, n)
+          return v
+        }),
+      )
+    }
+  }
+  batch(fixed)
+  return { g, tiles, coins, balls }
+}
+function host(g) {
+  const tv = group(g, 0, 1.35, -3.95)
+  soft(tv, dark, 0, -0.4, 0, 0.63, 1, 0.43)
+  soft(tv, white, 0, 0.55, 0, 1.6, 1.12, 0.91)
+  soft(tv, '#100d26', 0, 0.55, 0.42, 1.41, 0.94, 0.18)
+  for (const side of [-1, 1]) {
+    for (const k of [-1, 1])
+      box(tv, '!#ffdf23', 0.34 * side, 0.62 + k * 0.056, 0.525, 0.198, 0.048, 0.045).rotation.z =
+        side * k * 0.53
+    ball(tv, '#ffb10b', 0.81 * side, 0.56, 0, 0.28, 0.59, 0.56)
+    box(tv, white, side * 0.195, 1.26, 0, 0.046, 0.53, 0.046).rotation.z = -side * 0.71
+    ball(tv, '#ffc500', side * 0.37, 1.46, 0, 0.195, 0.195, 0.195)
+    soft(tv, '#ffb10b', side * 0.125, -0.11, 0.26, 0.23, 0.18, 0.12).rotation.z = side * 0.19
+    soft(tv, dark, side * 0.51, -0.42, 0, 0.23, 0.62, 0.27).rotation.z = side * 1.1
+    ball(tv, white, side * 0.81, -0.24, 0, 0.3, 0.3, 0.3)
+  }
+  for (let i = -3; i <= 3; i++)
+    box(tv, '!#ffda17', i * 0.053, 0.29 + 0.012 * i * i, 0.529, 0.056, 0.046, 0.028)
+  tv.rotation.x = -0.44
+  return tv
+}
+function stage(parent) {
+  const g = group(parent)
+  box(g, '#152257', 0, -0.4, 0, 15.8, 0.55, 9.8)
+  box(g, '!#42e4ff', 0, -0.12, 0, 15.74, 0.09, 9.74)
+  for (let x = -7; x <= 7; x++)
+    for (let z = -4; z <= 4; z++)
+      box(g, (x + z) % 2 ? '#2644a3' : '#203a93', x, -0.07, z, 0.99, 0.14, 0.99)
+  for (const x of [-7, -5, -3, -1, 1, 3, 5, 7]) {
+    box(g, '#0c1046', x, 0.6, -5.2, 1.88, 2, 1)
+    for (let j = 0; j < 4; j++) box(g, '!#ff65d8', x, 0.05 + j * 0.38, -4.68, 1.65, 0.094, 0.1)
+  }
+  for (const side of [-1, 1]) {
+    box(g, '#0e1142', side * 7.5, 1.15, -4.55, 0.65, 3, 0.6)
+    for (let j = 0; j < 5; j++) ball(g, '!#ffedcd', side * 7.5, j * 0.53 + 0.25, -4.19, 0.33, 0.33, 0.33)
+    for (const x of [2.4, 3.8, 5.25])
+      for (const z of [-4.6, 4.5]) box(g, '!#3cafff', x * side, 0.02, z, 1.12, 0.022, 0.066)
+  }
+  soft(g, '#111548', 0, 0.35, 0, 6, 0.83, 3.5)
+  soft(g, '!#5ce9ff', 0, 0.72, 0, 5.87, 0.18, 3.37)
+  soft(g, '#39215a', 0, 0.84, 0, 5.75, 0.12, 3.21)
+  const hatches = []
+  for (let i = 0; i < 4; i++) {
+    const x = i % 2 ? 5 : -5,
+      z = i < 2 ? -2.8 : 2.8
+    box(g, '!' + palette[i], x, 0.018, z, 2.23, 0.04, 1.8)
+    box(g, '!#fa1746', x, 0.04, z, 2.09, 0.04, 1.66)
+    box(g, '#230624', x, 0.07, z, 1.92, 0.025, 1.5)
+    const hatch = group(parent, x, 0.09, z)
+    hatches.push(hatch)
+    box(hatch, '#141339', 0, 0, 0, 2.08, 0.04, 1.64)
+    box(hatch, '!' + palette[i], 0, 0.04, 0.68, 1.44, 0.012, 0.08)
+  }
+  batch(g)
+  return { g, hatches, tv: host(parent) }
+}
+export function init(canvas) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio))
+  const world = scene(),
+    camera = new T.PerspectiveCamera(36, 1, 0.1, 120)
+  const lobby = stage(world),
+    town = group(world)
+  city(town)
+  const districts = [district(town, 0), district(town, 1)]
+  const people = new Map(),
+    point = new T.Vector3(),
+    cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20)
+  let w, h
+  function render(s, t, left, watch) {
+    if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
+      w = canvas.clientWidth
+      h = canvas.clientHeight
+      if (!w || !h) return
+      renderer.setSize(w, h, false)
+      camera.aspect = w / h
+      camera.updateProjectionMatrix()
+    }
+    const fall = s.phase === 'reveal' && left < 2300
+    const portrait = s.phase === 'question' || (s.phase === 'reveal' && !fall)
+    const home = s.phase === 'lobby' || s.phase === 'final' || s.game == null
+    town.visible = true
+    lobby.g.visible = lobby.tv.visible = home
+    lobby.tv.rotation.y = Math.sin(t * 2) * 0.17
+    lobby.tv.position.y = 1.48 + Math.sin(t * 3) * 0.07
+    town.scale.setScalar(home ? 0.103 : 1)
+    town.position.y = home ? 1.01 : 0
+    lobby.hatches.forEach((h, i) => {
+      h.visible = home
+      h.scale.x =
+        fall && s.players.some((p) => !p.active && p.color === i)
+          ? Math.max(0.001, 1 - (2300 - left) / 290)
+          : 1
+    })
+    const dest = s.game === 1 ? 10 : -10
+    const u =
+      s.phase === 'draw' ? 0 : s.phase === 'travel' ? Math.max(0, Math.min(1, 1 - left / 2000)) : 1
+    const ease = u * u * (3 - 2 * u)
+    const progress = home ? 1 : ease
+    const offset = home ? 0 : dest
+    const zoom = Math.max(1, 1.56 / camera.aspect)
+    camera.position.set(
+      offset * progress,
+      (home ? 12.4 : 30 - 14 * progress) * zoom,
+      (home ? 14 : 29 - 19 * progress) * zoom,
+    )
+    const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
+    if (followed) {
+      camera.position.set(offset + followed.x, 10 * zoom, followed.z + 7 * zoom)
+      camera.lookAt(offset + followed.x, 0, followed.z)
+    } else camera.lookAt(offset * progress, home ? 0.7 : 0, home ? 0 : 0.45)
+    for (const [id, p] of people)
+      if (!s.players.some((q) => q.id === id && p.signature === signature(q))) {
+        p.root.removeFromParent()
+        p.root.traverse((m) => {
+          if (m.userData.disposable) m.geometry.dispose()
+        })
+        people.delete(id)
+      }
+    const labels = []
+    renderer.setScissorTest(false)
+    renderer.clear()
+    for (const [i, p] of s.players.entries()) {
+      if (!people.has(p.id))
+        people.set(p.id, { ...character(p), portrait: scene(), signature: signature(p) })
+      const m = people.get(p.id),
+        root = m.root
+      const moving = p.moving && ['lobby', 'play'].includes(s.phase)
+      const stride = moving ? Math.sin(t * 14) * 0.62 : 0
+      const dropped = s.phase === 'reveal' && !p.active ? Math.max(0, 2.3 - left / 1000) : 0
+      m.legs[0].rotation.x = stride
+      m.legs[1].rotation.x = -stride
+      m.arms.forEach((arm, j) => {
+        arm.rotation.x = (j ? 1 : -1) * stride
+        arm.rotation.z =
+          (j ? 1 : -1) *
+          (p.action === 'use' && p.cool > 1.55
+            ? 1.4
+            : dropped || s.winner === p.id
+              ? 2.45
+              : portrait && s.phase === 'reveal'
+                ? p.active
+                  ? 2.45 + Math.sin(10 * t) * 0.15
+                  : 1.04
+                : 0.2)
+        if (portrait && s.phase === 'question' && p.locked) arm.rotation.x = -1.24
+      })
+      m.body.position.y = 0.025 * Math.sin(t * 3 + i) + Math.abs(stride) * 0.115
+      m.body.rotation.x = p.action === 'dive' && p.cool > 0.72 ? 1.08 : 0
+      m.head.rotation.z =
+        Math.sin(t * 2 + i) * 0.047 + (portrait && s.phase === 'reveal' && !p.active ? 0.24 : 0)
+      m.head.rotation.x = portrait && s.phase === 'reveal' && !p.active ? 0.17 : 0
+      m.head.rotation.y = portrait ? Math.sin(t * 1.8 + i) * 0.135 : 0
+      if (portrait) {
+        m.portrait.add(root)
+        root.visible = true
+        root.position.set(0, -dropped * dropped * 3, 0)
+        root.rotation.y = 0
+        root.scale.setScalar(1)
+        const width = w / s.players.length,
+          ratio = width / h,
+          scale = Math.max(0.94, 0.82 / ratio)
+        cam.top = scale
+        cam.bottom = -scale
+        cam.left = -scale * ratio
+        cam.right = scale * ratio
+        cam.updateProjectionMatrix()
+        cam.position.set(0, 1.39, 5)
+        renderer.setScissorTest(true)
+        renderer.setScissor(i * width, 0, width, h)
+        renderer.setViewport(i * width, 0, width, h)
+        renderer.render(m.portrait, cam)
+      } else {
+        world.add(root)
+        root.visible = (home || p.active) && dropped < 0.64
+        const parade = ['final', 'result'].includes(s.phase) && home
+        const x = parade ? (i - (s.players.length - 1) / 2) * 2.65 : p.x + offset
+        const z = parade ? 1 : p.z
+        if (!m.last || m.last !== s.phase) {
+          root.position.set(x, 0, z)
+          m.last = s.phase
+        }
+        root.position.lerp(point.set(x, parade ? 0 : p.y, z), 0.58)
+        if (dropped > 0) root.position.y = -dropped * dropped * 9
+        root.scale.setScalar(home ? 1.17 : 0.86)
+        root.rotation.y = parade ? 0 : Math.atan2(p.dx, p.dz)
+        m.shade.visible = p.y < 0.14
+        if (root.visible && dropped < 0.3) {
+          point.copy(root.position)
+          point.y += home ? 2.94 : 2.16
+          point.project(camera)
+          labels.push({ id: p.id, x: ((point.x + 1) * w) / 2, y: ((1 - point.y) * h) / 2 })
+        }
+      }
+    }
+    if (!portrait) {
+      if (home) {
+        districts[0].coins.forEach((c) => (c.visible = false))
+        districts[0].balls.forEach((c) => (c.visible = false))
+        districts[1].tiles.forEach((vs, i) =>
+          vs.forEach((v, n) => {
+            v.visible = n === i % 3
+          }),
+        )
+      } else if (s.arena) {
+        const a = s.arena,
+          d = districts[s.game]
+        if (s.game === 0) {
+          d.coins.forEach((c, i) => {
+            const item = a.coins[i]
+            c.visible = !!item && !item.delay
+            if (c.visible) {
+              c.position.set(item.x, 0.44 + Math.sin(4 * t + i) * 0.08, item.z)
+              c.rotation.y = t * 3 + i * 0.4
+            }
+          })
+          const balls = [...a.balls, ...a.shots]
+          d.balls.forEach((c, i) => {
+            const b = balls[i]
+            c.visible = !!b && !(b.delay > 0)
+            if (b) c.position.set(b.x, 0.4, b.z)
+          })
+        } else
+          d.tiles.forEach((variants, i) =>
+            variants.forEach((v, n) => {
+              v.visible = n === a.tiles[i] && (!a.closed || a.target === n)
+            }),
+          )
+      }
+      renderer.setViewport(0, 0, w, h)
+      renderer.render(world, camera)
+    }
+    return labels
+  }
+  return render
+}
+function signature(p) {
+  return [p.color, p.hair, p.accessory, p.face].join('-')
+}

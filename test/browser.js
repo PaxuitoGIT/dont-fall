@@ -1,0 +1,141 @@
+import { chromium } from 'playwright'
+import { createGame } from '../server/http.js'
+import { bank } from '../server/bank.js'
+import { mkdir } from 'node:fs/promises'
+import { once } from 'node:events'
+import assert from 'node:assert/strict'
+
+const out = 'output/playwright/'
+await mkdir(out, { recursive: true })
+const app = createGame(bank)
+app.http.listen(0, '127.0.0.1')
+await once(app.http, 'listening')
+const origin = 'http://127.0.0.1:' + app.http.address().port
+const errors = []
+let browser
+try {
+  browser = await chromium.launch({
+    channel: process.platform === 'win32' ? 'chrome' : undefined,
+    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+  })
+  const pages = await Promise.all(
+    [0, 1].map(async () => {
+      const p = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+      p.setDefaultTimeout(13000)
+      p.on('pageerror', (err) => {
+        errors.push(err.message)
+        console.error(err)
+      })
+      p.on('response', (r) => {
+        if (r.status() >= 400) console.error(r.status(), r.url())
+      })
+      p.on('console', (m) => {
+        if (m.type() === 'error') console.error(m.text())
+      })
+      await p.goto(origin)
+      await p.waitForSelector('.home')
+      return p
+    }),
+  )
+  const [a, b] = pages
+  async function capture(name) {
+    await a.evaluate(() => document.fonts.ready)
+    await a.screenshot({ path: out + name + '.png', timeout: 12000 })
+    console.log('Captured', name)
+  }
+  const wait = async (phase) => Promise.all(pages.map((p) => p.waitForSelector('body.' + phase)))
+  const click = (p, act) => p.locator('[data-act="' + act + '"]').click()
+  async function enter(p, name, code) {
+    await click(p, code ? 'join' : 'create')
+    await p.fill('#name', name)
+    if (code) await p.fill('#code', code)
+    await p.click('#enter button')
+    await p.waitForSelector('.roomcode')
+  }
+  await capture('home')
+  await enter(a, 'Binhao')
+  const code = (await a.locator('.roomcode button').innerText()).trim()
+  await enter(b, 'Daniel', code)
+  const room = app.rooms.get(code)
+  await a.waitForSelector('canvas')
+  await a.waitForSelector('#names span')
+  await capture('lobby')
+  await click(a, 'filters')
+  await a.selectOption('#level', 'Fácil')
+  await a.waitForFunction(() => document.querySelector('#pool')?.innerText.includes('150'))
+  await a.check('#rehearsal')
+  await a.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
+  await a.getByRole('button', { name: 'Listo' }).click()
+  room.random = () => 0.11
+  await click(a, 'start')
+  const answer = async (p, yes) => {
+    const q = room.q
+    if (q.options.length) {
+      const idx = room.publicQ.options.findIndex((x) => (x === q.answer) === yes)
+      await p.locator('.choice').nth(idx).click()
+    } else await p.fill('#typed', yes ? q.answer : 'error')
+    await p.click('#lock')
+  }
+  const expire = () => {
+    room.end = 1
+  }
+  for (let i = 0; i < 5; i++) {
+    await wait('question')
+    room.random = () => (i === 0 ? 0 : 0.91)
+    if (i === 0) {
+      assert.equal(room.q.id, 'Q001')
+      await capture('question')
+    }
+    await Promise.all([answer(a, true), answer(b, i < 2)])
+    await wait('reveal')
+    if (i === 2) {
+      await capture('reveal')
+      await a.waitForSelector('body.fall')
+      await capture('trapdoor')
+    }
+    expire()
+    if (i < 2) {
+      await wait('draw')
+      assert.equal(room.game, i)
+      expire()
+      await wait('travel')
+      expire()
+      await wait('ready')
+      expire()
+      await wait('play')
+      const before = room.players[0].x
+      await a.keyboard.down('d')
+      await a.waitForTimeout(360)
+      await a.keyboard.up('d')
+      assert.ok(room.players[0].x > before)
+      await capture(i === 0 ? 'market' : 'tiles')
+      // Deterministic terminal positions for a short smoke test.
+      if (!i) {
+        room.players[0].coins = 20
+        expire()
+      } else {
+        const ar = room.arena
+        for (const [j, p] of room.players.entries()) {
+          const at = ar.tiles.findIndex((x) => (x === ar.target) === (j === 0))
+          p.x = (at % 5) * 3 - 6
+          p.z = Math.floor(at / 5) * 3 - 3
+        }
+        ar.closing = 1
+      }
+    }
+    await wait(i === 4 ? 'final' : 'result')
+    assert.equal(room.players[0].score, i + 1)
+    if (i < 4) expire()
+  }
+  await capture('victory')
+  await click(a, 'rematch')
+  await wait('lobby')
+  assert.ok(room.players.every((p) => p.score === 0))
+  assert.deepEqual(errors, [])
+  console.log(
+    'PASS · two browsers, filter, two districts, movement, 5 points, rematch (accelerated server fixture)',
+  )
+} finally {
+  await browser?.close()
+  app.io.close()
+}

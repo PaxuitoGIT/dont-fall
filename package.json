@@ -8,8 +8,11 @@
  },
  "scripts": {
   "start": "node server/main.js",
+  "predev": "npm run build",
   "dev": "node --watch server/main.js",
-  "test": "node --test test/*.test.js",
+  "test": "node --test --test-timeout=15000 test/*.test.js",
+  "check": "prettier --check client server/*.js scripts test",
+  "practice": "node test/practice.js",
   "build": "node scripts/build.js",
   "smoke": "node test/browser.js"
  },
@@ -24,6 +27,7 @@
  "devDependencies": {
   "esbuild": "0.28.2",
   "playwright": "1.66.0",
+  "prettier": "3.10.2",
   "socket.io-client": "4.8.4"
  }
 }
