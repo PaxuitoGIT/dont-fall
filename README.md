@@ -2,6 +2,8 @@
 
 A Spanish-language browser game show for two to four classmates. Answer privately, watch the reveal and compete in a toy city. First to five wins.
 
+**Equipo · Empieza aquí** → [Guía de forks y pull requests](CONTRIBUTING.md) · [Contexto para tu agente](AGENTS.md) · [Primeras tareas y pendientes](.claude/handoffs/2026-12-12-224110-first-playable.md)
+
 ![Game menu](Docs/evidence/home.png)
 
 ## Run locally
@@ -28,7 +30,7 @@ Build first for browser tests. Tests use installed Chrome on Windows. On Linux, 
 
 ## Team and delivery
 
-Start from the same revision. Work on small branches and keep the requirement, code, tests and a short review note together. The [workflow](.github/workflows/game.yml) runs checks and packages the game on pull requests and main pushes once shared. Deployments remain off unless the project explicitly configures the demo environment, the ENABLE_DEPLOY variable and the DEPLOY_HOOK secret. A hosted instance needs the same Node build, a public interface through HOST, the assigned PORT and WebSocket support. Check the health endpoint and a complete round after deployment. Use the last rehearsed commit for rollback.
+Use short branches and submit pull requests to [PaxuitoGIT/dont-fall → main](https://github.com/PaxuitoGIT/dont-fall/pulls). Keep the requirement, code, tests and a short review note together. The [workflow](.github/workflows/game.yml) runs checks and packages the game on pull requests and main pushes. [Check current runs](https://github.com/PaxuitoGIT/dont-fall/actions/workflows/game.yml). Fork PRs use read-only access without repository secrets. Deployments remain off unless the project explicitly configures the demo environment, the ENABLE_DEPLOY variable and the DEPLOY_HOOK secret. A hosted instance needs the same Node build, a public interface through HOST, the assigned PORT and WebSocket support. Check the health endpoint and a complete round after deployment. Use the last rehearsed commit for rollback.
 
 - [Checkpoint 3 package](Docs/en/Capstone.md) · [Test report](Docs/en/Testing.md) · [Pitch](Docs/en/Pitch.md)
 - [Spanish user guide](Docs/Guia.md) · [Game design](Docs/GDD.md) · [Question review sheet](Docs/Banco-editorial.csv)

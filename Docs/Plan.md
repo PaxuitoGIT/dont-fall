@@ -5,7 +5,7 @@ Equipo de desarrollo de tres estudiantes, Daniel, Binhao y Marcos. Presentacione
 
 ## Documentos del proyecto
 
-La [primera ejecución](en/Testing.md) corresponde al código local `5628a1c`. Las fechas de la tabla son la planificación original. El equipo puede revisar la base y abrir tareas a partir de las limitaciones documentadas. Aún no se ha compartido la rama en GitHub.
+La [primera ejecución](en/Testing.md) corresponde al código `5628a1c`. Las fechas de la tabla son la planificación original. El equipo parte de [main](https://github.com/PaxuitoGIT/dont-fall), propone mejoras mediante [forks y pull requests](../CONTRIBUTING.md) y registra las tareas y pruebas con ayuda de [AGENTS.md](../AGENTS.md).
 
 El [GDD vigente](GDD.md) explica la experiencia de juego. La [guía visual](arte/Guia-visual.md) reúne las referencias y diez minijuegos ordenados por esfuerzo estimado. La estimación contempla Mercado a la fuga y Plaza Neón. La estética aprobada se mantiene. El siguiente índice organiza los ocho apartados de documentación del Checkpoint 3, página 10. Los documentos describen el diseño previsto. La validación con usuarios, los resultados y la publicación dependen del desarrollo.
 

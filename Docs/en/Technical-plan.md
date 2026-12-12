@@ -76,7 +76,7 @@ The [editorial worksheet](../Banco-editorial.csv) allocates 25 slots per topic. 
 
 ## Delivery workflow
 
-The first local implementation is on `codex/first-playable`. The [workflow](../../.github/workflows/game.yml) exists locally. The private remote has only the initial README. Hosted execution and deployment have not been enabled.
+The [shared baseline](https://github.com/PaxuitoGIT/dont-fall) is on main. The [team workflow](../../CONTRIBUTING.md) describes personal forks and pull requests. The [CI definition](../../.github/workflows/game.yml) verifies pull requests and pushes to main. Fork workflows have read-only access without repository secrets. [Run history](https://github.com/PaxuitoGIT/dont-fall/actions/workflows/game.yml) provides current evidence. Hosted game deployment remains optional and disabled by default.
 
 - Open one short branch per change. Include the requirement, a test and a screenshot or log where relevant. A second teammate reviews the change.
 - On pull requests and merges to main, GitHub Actions should install locked dependencies, validate content, run rule tests, exercise a room with multiple clients and build the web client. Use a small test fixture while authoring. Check all 300 reviewed entries for the release candidate.
