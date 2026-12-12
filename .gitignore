@@ -4,6 +4,7 @@ node_modules/
 tmp/
 output/playwright/
 output/pdf/
+output/Dont-Fall-*.zip
 coverage/
 *.log
 dist/
