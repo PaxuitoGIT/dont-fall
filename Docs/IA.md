@@ -1,0 +1,37 @@
+# Uso de agentes de IA y evaluación de su aportación
+
+## Registro de preproducción · 12 de diciembre de 2026
+
+| Trabajo | Herramienta y aportación observada | Revisión y límites |
+|---|---|---|
+| Lectura del enunciado | Codex y habilidad de PDF. Identificación de las ocho áreas de documentación y el contenido del pitch. | Contrastar el [índice](Plan.md) con las páginas 9 a 12. La interpretación académica corresponde al equipo. |
+| Análisis de reglas | Codex detectó una secuencia válida de nueve preguntas con marcador 5 a 4 y cero minijuegos. Incorporó un cálculo del reparto activo. | El equipo fijó cinco puntos y una prioridad 40/60. Los ejemplos matemáticos aún requieren pruebas de juego. |
+| Revisión de tecnología | Tras descartar Unity por decisión del equipo, Codex consultó documentación técnica y propuso JavaScript, Three.js y un servidor común. | El equipo eligió web. La propuesta técnica sigue pendiente de prueba y de comprobar la red del aula. |
+| Plan y trazabilidad | Codex y habilidad de documentación técnica. Redacción del GDD v0.2, decisión de arquitectura, matriz de requisitos y calendario. | Revisar los umbrales, el reparto de tareas y las estimaciones. El equipo aún no ha confirmado las horas disponibles. |
+| Diseño de la pregunta | El equipo propuso primeros planos simultáneos. Codex usó la herramienta integrada de generación de imágenes para preparar una [referencia y su instrucción completa](arte/Referencia.md) con tres avatares, marcador y robot. | Se comprobó la rotulación de la imagen. La interfaz real, su legibilidad en clase y la privacidad de la proyección siguen pendientes. |
+| Arte y diseño de mecánicas | Codex y generación de imágenes integrada. Seis láminas nuevas a partir de la referencia aprobada. [Registro de instrucciones](arte/Prompts-v0.4.md) y [catálogo comparativo](arte/Guia-visual.md). | Se revisó la correspondencia visual y se anotaron diferencias de escala, símbolos y grúa. Las reglas y el rendimiento requieren validación en el juego. |
+| Preproducción sonora y ajuste del alcance | Codex generó una [muestra de sílabas electrónicas](arte/audio/presentador-v0.5.wav) mediante síntesis local y ordenó el catálogo por trabajo adicional tras la sala libre. | El equipo aprobó la estética y eligió el tipo de sonido. La primera muestra resultó demasiado aguda para repetirla durante un concurso. |
+| Iteración de audio y filtros | Codex sintetizó las variantes graves [Retro](arte/audio/v0.6/robot-retro.wav) y [Locutor](arte/audio/v0.6/robot-locutor.wav), un motivo musical original y una [prueba de repetición](arte/audio/v0.6/prueba-repeticion.wav). Preparó la [distribución de preguntas](Preguntas.md). | Se comprobaron los archivos WAV, los niveles y los recuentos editoriales. Binhao eligió el locutor B como referencia. |
+| Música y banco v1.0 | Codex sintetizó una [maqueta original de 34 s](arte/audio/v1.0/gala-locutor-b.wav) con la voz B y preparó la [plantilla editorial](Banco-editorial.csv). | Se comprobaron duración, niveles y distribución de 300 fichas. Faltan la prueba de escucha repetida y la redacción y revisión de las preguntas. |
+
+**Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
+
+## Cómo evaluar el desarrollo y las pruebas
+
+1. Seleccionar una tarea de desarrollo y una de pruebas. Conservar el objetivo, el agente y entorno, las instrucciones relevantes y el cambio propuesto. Evitar secretos y datos de jugadores en las evidencias.
+2. Pedir a otro miembro del equipo que explique el cambio y lo revise. Anotar qué se aceptó, qué se corrigió y qué se descartó, junto con el motivo.
+3. Para pruebas, solicitar casos límite de sala llena, doble puntuación y empate. Comprobar que detectan un fallo conocido en un entorno de prueba antes de usar el resultado como evidencia.
+4. Asociar el cambio revisado, la ejecución de CI y la evidencia del comportamiento final. Registrar tiempo de revisión, fallos detectados y correcciones necesarias. Solo estimar ahorro si hay una comparación válida.
+
+## Primera implementación · 12 de diciembre de 2026
+
+Codex generó la portada a partir de la referencia aprobada. El encargo pedía conservar al concursante y al presentador a la derecha y dejar espacio para los controles. El plató jugable utiliza geometría de Three.js. La guía de desarrollo incremental sirvió para separar reglas, simulación, transporte y navegador. Las habilidades de arquitectura y dirección visual 3D guiaron el uso de una escena persistente, retratos y materiales reutilizables.
+
+| Evidencia local | Intervención y resultado |
+|---|---|
+| `b3b46d2` | Prueba del plazo de diez segundos. La primera ejecución admitió 10,01 s. Se añadió la validación del instante de recepción. [Fallo](evidence/U6-red.txt) y [repetición](evidence/U6-green.txt). |
+| `ae0f272` | Simulación de los distritos, puntuación, empate y revelación privada. Se probaron los cinco números posibles de aciertos. |
+| `1620a49` | Codex redactó 300 preguntas y sus soluciones. Se comprobaron los datos y la comunicación entre salas. Las preguntas requieren revisión humana. |
+| `5628a1c` | Playwright permitió revisar la ausencia de maqueta en el centro y el encuadre de caída. Se añadió [el plató](evidence/lobby.png) y el [corte general](evidence/trapdoor.png). La prueba de proyección detectó que un aviso tapaba el botón de confirmación. Se ocultó al cambiar de fase. [Resultados](en/Testing.md). |
+
+La integración continua está definida en un archivo local. Queda registrar las revisiones de Daniel, Binhao y Marcos, los cambios que acepten o modifiquen, las pruebas con personas y una ejecución alojada de CI cuando se comparta la rama.

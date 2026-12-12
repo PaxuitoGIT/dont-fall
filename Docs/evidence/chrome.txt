@@ -1,0 +1,9 @@
+Captured home
+Captured lobby
+Captured question
+Captured market
+Captured tiles
+Captured reveal
+Captured trapdoor
+Captured victory
+PASS · two browsers, filter, two districts, movement, 5 points, rematch (accelerated server fixture)

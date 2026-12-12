@@ -1,0 +1,4 @@
+Both locked, reveal at 3368 ms
+Real-time district start at 13448 ms
+One point at 21589 ms in Plaza
+PASS · practice opponent with real phase timings and return to question

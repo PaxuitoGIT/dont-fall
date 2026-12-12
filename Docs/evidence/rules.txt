@@ -1,0 +1,31 @@
+✔ I9 contested coins do not depend on order (1.5904ms)
+✔ U4 simultaneous falls trigger a tied restart (0.9784ms)
+✔ I5 audience cannot jump or move (0.2471ms)
+✔ U5/U8 300 distinct questions with valid keys and resources (4.1199ms)
+✔ U8 all 30 blocks are balanced and unique (1.2685ms)
+✔ U6 / Test · all keys, variants, deadlines and one reveal (14.0668ms)
+✔ U6 / Anagrama · all keys, variants, deadlines and one reveal (2.2226ms)
+✔ U6 / Verdadero o falso · all keys, variants, deadlines and one reveal (3.4034ms)
+✔ U6 / Imagen · all keys, variants, deadlines and one reveal (2.4545ms)
+✔ U6 / Completar palabra · all keys, variants, deadlines and one reveal (3.8515ms)
+✔ U6 / Reto visual · all keys, variants, deadlines and one reveal (1.6937ms)
+✔ U6 / Bandera · all keys, variants, deadlines and one reveal (1.1947ms)
+✔ U6 / Operación matemática · all keys, variants, deadlines and one reveal (1.4519ms)
+✔ I7 lobby motion, cosmetic reservations, statistics and practice reset (0.919ms)
+✔ I5 reaction rate limit and audience isolation during gameplay (0.7786ms)
+✔ U6 deadline is exclusive even between two simulation ticks (0.7538ms)
+✔ U2 accents fold, Ñ stays distinct (0.219ms)
+✔ U9 small pools terminate and avoid immediate repeats (1.3251ms)
+✔ U3/I2/I6 branching and privacy for 0 to 4 correct answers (3.952ms)
+✔ U1/U7 fifth point is final and rematch resets counters (0.2154ms)
+✔ I4 host handover and last player returns to lobby (0.2215ms)
+✔ I8/I10 only host can filter before the match (0.2278ms)
+✔ I1/I2/I3 capacity, privacy, rooms and shared draw over real sockets (435.3966ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 614.4118

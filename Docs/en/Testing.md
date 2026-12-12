@@ -1,0 +1,48 @@
+# Testing report · First playable build
+
+**12 December 2026 · Game revision `5628a1c` · Local verification by Codex**  
+[Capstone](Capstone.md) · [Original acceptance matrix](../Pruebas.md) · [Source tests](../../test)
+
+## Environment and scope
+
+Windows, Node.js 26.2.0, npm 12.0.2 and Google Chrome 158.0.8127.109. Playwright drove isolated Chrome contexts using software WebGL. Each browser exercise ran against its own Node server on the loopback interface. The smoke and studio runs used 1280 × 720. Practice used 1366 × 768. These runs establish behavior on one machine. They do not measure Wi-Fi latency, performance on the presentation laptop or player enjoyment.
+
+## Observed results
+
+| Evidence | Outcome | Limits |
+|---|---|---|
+| [Rule and socket log](../evidence/rules.txt) | 23 automated checks passed. All eight question formats were exercised across 300 records. The mixed pool yielded 30 unique blocks with five easy, three medium and two hard questions each. | Answer keys were checked against the application rules. Human fact checking and difficulty calibration remain open. |
+| [Two-browser log](../evidence/chrome.txt) | Both browsers joined by code, switched to 150 easy records, used the rehearsal question, entered each district, moved, reached five points and returned to a zero-score lobby. | The harness chose the draws, shortened waits and set terminal positions or coin totals. It tested transitions, not match duration or balance. |
+| [Studio log](../evidence/studio.txt) | A projected Chrome client and three Socket.IO clients showed four portraits. Selection backgrounds remained identical. Three correct replies led to a duel with a spectator who switched focus and sent a tomato. | Only one of the four clients rendered graphics. The reaction is cosmetic. |
+| [Practice log](../evidence/practice.txt) | Both contestants locked by 3.368 s. Plaza Neón started at 13.448 s. Exactly one point was recorded at 21.589 s and a new question appeared. | One fixed question against a scripted opponent. Normal server timers. Elapsed times include local rendering and automation. |
+
+The editor check and esbuild bundle also completed. npm audit reported zero known vulnerabilities for the installed dependency tree at the time of execution. Hosted CI and CD have no run history for this revision.
+
+## V-model traceability
+
+The 23 executable checks and the 30 planned acceptance cases have different granularity. One script may cover parts of several cases. The following table records the actual scope of the evidence.
+
+| Planned IDs | What was verified | Remaining work |
+|---|---|---|
+| U1–U4 | One fifth point, answer normalization with Ñ, zero to four correct responses and simultaneous tile falls. | Explore consecutive tied rounds and late disconnects. |
+| U5–U9 | IDs, options, correct variants, anagrams, flags, deadline, score reset, level distribution, small pools and boundary reuse. | Expand negative fixtures and award ties. Review content in pairs. |
+| I1–I4 | Six connections, invalid code, four-seat limit, room isolation, private reveal, shared draw and transfer of host controls. | Race the last seat and repeat disconnects in every phase. |
+| I5–I7 | Audience rate limit, reaction isolation, lobby reset and colour reservation. | Replay identical input streams with spectators, review special text rendering and reconnection behavior. |
+| I8–I10 | Host-only settings, one contested coin, player and topic counts. | Repeat full filter exhaustion through the UI and overtime pickups over the network. |
+| S1, S3, S6 | Two-browser match, rematch, settings, shared reveal and a four-portrait projection. | Complete a match on three and four real clients. Check wardrobe persistence and long aliases. |
+| S4, S5, S7, S8 | Partial evidence from rules, movement, tile symbols, audio cues and screenshots. | Exercise missing images, each action per seat, prolonged ties and audibility. |
+| S2, S9, A1, A2 | Pending. | Measure both districts on actual hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
+
+## Defect trace · U6
+
+The original answer handler relied on the question phase. A message at 10.01 seconds could still arrive before the following simulation tick. The first deadline test [failed](../evidence/U6-red.txt). The handler now compares the server receipt time with the exclusive deadline. The [repeat run](../evidence/U6-green.txt) passed. The full suite repeats the check for every format. See [quiz rules](../../server/quiz.js) and [boundary test](../../test/quiz.test.js). The historical red log comes from before the fix in commit `b3b46d2`.
+
+## Visual record
+
+| Private question | Public reveal |
+|---|---|
+| ![Four portraits before reveal](../evidence/four.png) | ![Named answers after closing](../evidence/four-reveal.png) |
+| ![Market](../evidence/market.png) | ![Symbol tiles](../evidence/tiles.png) |
+| ![Audience view](../evidence/spectator.png) | ![Five points and rematch](../evidence/victory.png) |
+
+For subsequent sessions record the revision, tester, browser, device, network, player count, chosen filter, expected behavior, observed result and linked evidence. Log question and minigame seconds independently of transitions. Record waiting time per person. Compare against the proposed 40/60 split only after playing full human matches.

@@ -1,0 +1,137 @@
+# Don't Fall! · Checkpoint 3
+
+**Binhao, Daniel and Marcos · 12 December 2026 · First playable build**  
+[Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
+
+This package covers the eight areas requested for the final pitch. Revision `5628a1c` runs locally. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
+
+## 1. Business case
+
+A group of classmates has a short break, a laptop each and different levels of trivia knowledge and gaming experience. Can they get into the same game quickly and still enjoy the round when they get an answer wrong?
+
+A browser room opens with a code. The screen divides into avatar close-ups. A wrong answer drops the contestant through a trapdoor for one round. Correct answers can send friends into a miniature city where movement and timing decide who earns the point. The audience can heckle the host without interfering with play.
+
+| Alternative | Benefit | What to investigate |
+|---|---|---|
+| Trivia alone | Simple controls | Do less knowledgeable players disengage? |
+| Skill challenges alone | Frequent action | Do inexperienced players feel competitive? |
+| Trivia and miniature districts | A shared reveal and two ways to earn points | How often does each person actually reach a district? |
+
+The academic MVP targets groups of two to four, two playable districts and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
+
+## 2. Requirements specification
+
+**Host story.** As a host, I want to choose the topics and difficulty and share a code so my group can enter the same contest. The host sees the eligible count, selects Start and receives a clear explanation if the room cannot begin.
+
+**Contestant story.** As a contestant, I want to lock my answer privately and see everyone's answers together at the reveal. If I qualify alongside a friend, we enter the same district and see the same winner.
+
+**Audience story.** As a player who fell, I want to follow a friend or throw a rubber tomato at the host's target while I wait. I return to my podium for the next question.
+
+The IDs below match the [working specification](../Requisitos.md). The last column identifies the planned verification cases.
+
+| Requirements | Observable acceptance criteria | Tests |
+|---|---|---|
+| RF-01, RF-04, RF-05, RF-06, RF-16 | Nobody correct means no point. A sole correct player scores directly. Multiple qualifiers enter one randomly selected district. Only tied leaders play sudden death. Exactly one winner can score. | U1, U3, U4, I3, I9, S7 |
+| RF-02, RF-08, RF-14, RF-17 | Join by code, enforce capacity, reserve colours, retain custom appearances and reset practice movement. Handle departure of a host or player. | I1, I4, I7, S6 |
+| RF-03, RF-09, RF-12, RF-15, RF-19 | Show two to four avatar close-ups above private inputs. Close after ten seconds or when everyone locks in. Reveal names, answers, solution and robot comment together. | U2, U6, I2, I6, S3 |
+| RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
+| RF-11, RF-13 | Move, jump, collide, push, dive and throw where the district allows. Spectators can change camera and react without changing the outcome. | I5, S5 |
+| RF-07, RF-21 | End on the fifth point. Show results and light-hearted awards. Rematch clears scores and statistics. | U7, S1 |
+| RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Allow muted play. | S8, A2 |
+| RNF-01, RNF-02, RNF-04, RNF-06 | Join from desktop browsers. Keep rooms isolated, conceal answers until reveal and maintain consistent results online and on an offline LAN. | I1, I2, I3, I6, S1, S9 |
+| RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. Measure waiting separately. | S2, S7, A1 |
+
+**Use case for the demo.** Daniel and Binhao select Canberra. Marcos selects Sydney. On reveal the robot comments, Marcos falls and the two qualifiers play. If only one contestant had answered correctly, the scoreboard would advance immediately. If none had, everyone would return for a new question.
+
+## 3. Project plan
+
+The [work breakdown and acceptance checks](Technical-plan.md) start with a shared round. Then each student adds a feature, tests it and reviews a teammate's change. Assignments and available hours still need team agreement.
+
+| December 2026 | Proposed work | Exit evidence |
+|---|---|---|
+| 12 | Agree on scope, art, sound and question filters. | Versioned design, sample audio and editorial allocation. |
+| 13–14 | All three build and understand the common client, server, quiz and Mercado a la fuga. | A recorded round with matching scores and the first automated rule test. |
+| 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. Both districts run. |
+| 18 | Freeze features. Test groups of two, three and four online and on LAN. | Test log, frame rate, participation and open defects. |
+| 19–20 | Fix blockers, rerun checks, finish the eight documents and slides, rehearse and record a backup. | Identified build and timed demonstration. |
+| 21–22 | Present the rehearsed revision. | Live demonstration or clearly labelled recording. |
+
+A narrow filter may repeat prompts. Show the count and let the host widen it. If content review falls behind, report the actual reviewed count. If synchronization fails, postpone cosmetic additions. If classroom devices cannot communicate, use the rehearsed local fallback and disclose the environment.
+
+## 4. Logical architecture
+
+```mermaid
+flowchart LR
+  UI[Private controls] -->|Input| Room[Room and phase clock]
+  Bank[(Private question bank)] --> Quiz[Question and answer checks]
+  Room --> Quiz
+  Quiz --> Gate{Correct players}
+  Gate -->|Zero| Room
+  Gate -->|One| Score[Resolve round once]
+  Gate -->|Several| Draw[One district draw]
+  Draw --> Play[Server simulation]
+  Play -->|Tie| Tie[Sudden death]
+  Tie --> Play
+  Play -->|Winner| Score
+  Score -->|Below five| Room
+  Score -->|Five| Final[Results and awards]
+  Room -->|Public state| View[Portraits, stage and sound]
+  Audience[Audience reactions] --> View
+```
+
+The server validates the sender, phase and round. The browser renders a shared state and keeps unconfirmed text local. Acknowledgements reveal only that a player has locked in. Answer keys stay private until the server closes the question. Each minigame follows the same setup, simulation and resolution interface. The [round contract](Technical-plan.md#round-contract) defines the branches.
+
+## 5. Physical architecture
+
+```mermaid
+flowchart TB
+  Git[Private GitHub repository] --> CI[Planned GitHub Actions checks]
+  CI --> Build[Verified build]
+  Build --> Cloud[One hosted Node.js process]
+  Build --> LAN[One classroom laptop running Node.js]
+  Remote[Desktop browsers on separate networks] <-->|HTTPS and WSS| Cloud
+  Local[Classroom browsers] <-->|Local network| LAN
+  Cloud --- A[(Private JSON and in-memory rooms)]
+  LAN --- B[(Local JSON and in-memory rooms)]
+```
+
+Each installation serves its own client, media and Socket.IO rooms. The private JSON file contains reviewed questions. The server stores session IDs, aliases, appearance, current filters, used question IDs, answers and match statistics in memory. Discard round answers after reveal and remove empty rooms. A restart loses active matches. A persistent database would add operational work for a demonstration with no accounts or history.
+
+Render aliases and submitted answers as plain text. Limit input length and reaction frequency. Reject invalid codes, stale messages and actions from ineligible players. Keep secrets outside Git. Start with 20 state updates per second and interpolate locally. Benchmark four clients. Scaling beyond one process would require a routing and room-state strategy. Hosting and final network conditions remain open.
+
+## 6. Testing report
+
+**23 automated checks passed locally.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise reached five points and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
+
+| Design basis | Planned verification | Examples of expected results |
+|---|---|---|
+| Rules and data | Unit tests U1–U9 | Duplicate resolution leaves five points unchanged. Accept a valid answer at 9.99 seconds and reject one at 10.01. Check 300 unique IDs, 30 mixed blocks, filters of 0, 1, 5, 16 and 17 and cycle boundaries. |
+| Component contracts | Integration tests I1–I10 | Race two requests for the last place. Check private replies, host departure, tie resolution, matching start times and audience isolation. |
+| Complete build | System tests S1–S9 | Finish and replay on two networks. Test every question format, missing media, camera framing, controls, captions, audio and performance. |
+| Group experience | Acceptance tests A1–A2 | Record willingness to replay, time spent observing and fatigue after repeated voice cues. |
+
+For each case in the [test matrix](../Pruebas.md), record date, commit, tester, environment, input, expected and observed behavior, status, evidence, linked defect and retest. Attach CI logs and disclose open failures. Exclude transitions from the play-time ratio. Ten full questions and six 24-second games would produce 41% and 59%. This is a timing estimate.
+
+## 7. User guide
+
+1. Use [the local address](http://127.0.0.1:3173) on the host computer after following the [run instructions](../../README.md). For multiple laptops, connect to the same LAN service. Select **Crear sala**, share the room code and have friends select **Unirse**. Check your names on screen.
+2. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
+3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
+4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga or reach a matching symbol in Plaza Neón. Shift dives where enabled. E throws when carrying a ball.
+5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, review the awards and select **Revancha** to play again.
+
+For solo practice add Pixel in the lobby. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.
+
+![Lobby with central city](../evidence/lobby.png)
+
+![Private quiz controls](../evidence/question.png)
+
+## 8. AI use and evaluation
+
+Codex supported brief analysis, rule review, scheduling and documentation. Image generation provided [concept art](../arte/Guia-visual.md). Local synthesis produced [voice B](../arte/audio/v0.6/robot-locutor.wav) and an [original music demonstration](../arte/audio/v1.0/gala-locutor-b.wav). Binhao found an early voice too high and chose the lower version for further listening.
+
+A useful design finding was that a 5–4 game with only one correct answer each round can contain zero minigames. This motivated measuring participation and making difficulty selectable. The effect on real players remains unknown.
+
+During development Codex wrote the server rules, the browser client and automated tests. The U6 deadline test failed on a late answer. Checking the server receipt time fixed the error. The [before](../evidence/U6-red.txt) and [after](../evidence/U6-green.txt) logs show the change. Browser screenshots revealed an empty stage centre and a missing wide shot during falls. The implementation now shows a miniature city and cuts to the trapdoors. The [test report](Testing.md) describes the harness and remaining gaps.
+
+Codex used incremental implementation, 3D visual direction and scene architecture, image generation, Playwright and CI/CD guidance. The resulting evidence covers design, development and testing. Students still need to review the code, correct any misleading generated questions and record which changes they accepted. There is no measured estimate of time saved or hosted workflow run yet.

@@ -1,0 +1,152 @@
+# Don't Fall! · Diseño del juego v0.4
+
+Nombre definitivo · 12 de diciembre de 2026 · Daniel, Binhao y Marcos  
+Preproducción del MVP universitario · [Plan y documentación](Plan.md)
+
+[Dirección artística y catálogo de pruebas](arte/Guia-visual.md) · [Versión anterior](historial/GDD-v0.3.md)
+
+## 1. La idea
+
+En un concurso televisivo para 2 a 4 amigos, cada participante ocupa una esquina del plató. Entre los cuatro hay una ciudad de juguete. Cuando se revelan las respuestas, las trampillas se abren bajo quienes han fallado. Si hay varios aciertos, la ruleta elige una prueba y la cámara se mete en la maqueta. Los concursantes compiten allí por un punto. Gana quien llegue primero a cinco.
+
+**Decisiones del equipo.** Se juega en navegador, todos contra todos, en salas privadas. Se busca un reparto aproximado del 40 % para preguntas y el 60 % para minijuegos. El humor nace de los tropiezos, las sorpresas y las reacciones de los demás. El objetivo es que den ganas de pedir otra partida, incluso después de caer.
+
+**Vigencia.** Las reglas de partida que siguen se basan en el [borrador original](historial/GDD-v0.1.md). Los tiempos, los distritos concretos, los desempates y los recortes de contenido son propuestas para validar. El alcance se limita a la entrega académica.
+
+## 2. Del atril a la ciudad
+
+| Momento | Qué ve y hace cada persona | Tiempo propuesto |
+|---|---|---|
+| Sala | El anfitrión comparte el código e inicia con 2 a 4 personas. Cada concursante elige nombre, color, peinado, expresión y accesorios. | Hasta empezar |
+| Pregunta | El plano general da paso a una pantalla dividida con los rostros de los avatares. Abajo aparecen el enunciado y la zona de respuesta privada. | Hasta 12 s |
+| Revelación | Se muestran la solución y las respuestas individuales. El robot comenta la jugada. Corte al plano general para ver caer a quienes fallan. | 4 s |
+| Ruleta | En la pantalla del plató pasan las tarjetas de todas las pruebas disponibles. Al frenar, se ilumina el distrito ganador. | 2 s |
+| Viaje | La cámara cruza el borde de la maqueta y encuadra la zona. Se ven las miniaturas de los clasificados y una instrucción. | 2 s |
+| Salida | Los avatares esperan en posiciones equivalentes hasta una señal común. | 2 s |
+| Minijuego | Cada distrito tiene su cámara. En la introducción se muestran solo los controles disponibles en esa prueba. | Hasta 24 s |
+| Resultado | El ganador suma un punto. La cámara sale de la ciudad y los cuatro puestos se preparan para la siguiente pregunta. Al quinto punto entra la celebración final. | 3 s |
+
+**Ejemplo de realización.** Daniel y Marcos aciertan. Binhao cae y un cartel de «Vuelvo en seguida» sale de su atril. La ruleta se detiene en Puerto Grúa. Parpadean las balizas del muelle y la cámara desciende entre dos almacenes. Sobre la plataforma, dos versiones diminutas de los concursantes esperan el pitido. Binhao puede ver quién salta demasiado pronto. Al volver al plató, su trampilla lo devuelve de un bote.
+
+La misma escena puede contener atriles y maqueta. Una copia pequeña de cada personaje aparece en el distrito al acercarse la cámara. No se necesita recorrer la ciudad a pie. La cuenta atrás depende del reloj de la sala y los controles permanecen bloqueados durante el viaje.
+
+### Identidad visual y vestuario
+
+La referencia de preguntas queda aprobada como dirección artística. El plató rodea una maqueta de ciudad estadounidense moderna con proporciones de juguete. Taxis amarillos, torres de ventanas grandes, puentes metálicos y calles de esquinas redondeadas sirven como referencias durante el viaje. Los edificios más altos quedan fuera de las líneas de visión de las pruebas.
+
+En la sala se puede previsualizar y cambiar el nombre, color, peinado, expresión facial y accesorios (gafas, sombreros y bigotes). Todas las opciones están disponibles desde el principio. Para el MVP se propone un catálogo corto por categoría y una opción de quitar cada accesorio. El color y símbolo del puesto ayudan a localizar al avatar. Si coinciden dos solicitudes del mismo color, el servidor conserva la primera e invita a elegir otro. Las expresiones de reacción son temporales. La personalización acompaña al jugador en los primeros planos, la maqueta, el podio y la revancha sin modificar las colisiones.
+
+### La pregunta como realización de televisión
+
+![Propuesta de pantalla de pregunta con tres avatares y el presentador](arte/pregunta-v0.3.png)
+
+[Referencia conceptual y texto de generación](arte/Referencia.md). Los avatares son ficticios.
+
+1. **Entrada.** El robot da paso a la pregunta. La pantalla se divide en dos, tres o cuatro columnas iguales según los participantes de la ronda. Son primeros planos de los avatares del juego. No se activa la cámara del portátil.
+2. **Lectura.** Reservar aproximadamente el 55 % superior para caras, nombre, puntos sobre cinco y un indicador de confirmación. Mantener el orden de los atriles durante la partida para reconocer a cada concursante de un vistazo.
+3. **Respuesta.** En la franja inferior, cada navegador presenta el enunciado, el reloj y sus propios controles. Cuatro opciones en dos filas, dos botones para verdadero o falso o un campo de escritura según el formato. Una imagen puede sustituir al retrato pequeño del presentador si hace falta espacio.
+4. **Tensión.** Un avatar puede levantar una ceja, mirar al de al lado o sudar en los últimos segundos. Al confirmar, aparece un candado neutro. Ningún gesto depende del acierto antes del cierre.
+5. **Revelación.** Al cerrar el plazo o confirmar todos, publicar simultáneamente la solución, la respuesta enviada por cada uno y su acierto o fallo bajo el rostro. Mostrar «Sin respuesta» si no confirmó. El robot comenta alguna elección. Volver a los atriles para que se entienda qué trampilla se abre. Si solo hubo un acierto se salta la ruleta.
+
+**Ejemplo de revelación.** En la pregunta de Australia, Daniel y Binhao eligieron Canberra y Marcos eligió Sídney. El robot mira al tercero y suelta «Sídney tendrá que esperar». Cae Marcos y los otros dos pasan a la ruleta. Para el MVP se propone un repertorio de frases escritas para errores frecuentes y otras generales para texto libre. No hace falta generar diálogos en directo.
+
+**Proyección en clase, propuesta.** Para la ronda de demostración, usar una pregunta de opciones y activar una vista discreta en el equipo proyectado. El concursante elige con 1–4 y confirma con Intro. Ocultar foco de selección, texto y resaltado de la opción en esa vista, manteniendo el aviso de respuesta recibida. Los demás equipos mantienen su interfaz privada habitual. Si se necesitan preguntas escritas en la demo, valorar una ventana de público separada.
+
+**Presentador confirmado.** Robot de esmoquin con cabeza de televisor y humor sarcástico. El rostro de píxeles cambia según la situación. Se propone que sus intervenciones sean breves, con texto y sonidos, sin restar tiempo de respuesta. El chiste va sobre el concurso o la situación. Ejemplos de frases:
+
+- Si fallan todos, «Qué coordinación. Las cuatro trampillas a la vez». Adaptar el número a los participantes.
+- Si solo uno acierta, «Un punto sin despeinarse. La grúa está decepcionada».
+- Al volver de una caída, «¿Qué tal el sótano? Lo acabamos de pintar».
+
+## 3. Reglas y casos límite
+
+| Situación | Resolución de trabajo | Estado |
+|---|---|---|
+| Nadie acierta | Todos vuelven a sus puestos y llega otra pregunta sin punto. | GDD inicial |
+| Solo uno acierta | Suma un punto directo, también si es el quinto. | Confirmado |
+| Aciertan entre dos y cuatro | La ruleta elige al azar una prueba compatible. Solo los clasificados compiten. | Confirmado |
+| Se alcanza el quinto punto | Final inmediato, clasificación y opción de revancha con los marcadores a cero. | Victoria confirmada |
+| Nadie responde a tiempo | El silencio cuenta como fallo. Un envío fuera de plazo no modifica el resultado. | GDD inicial |
+| Dos o más empatan en cabeza o caen juntos los últimos | Muerte súbita entre los empatados. Se aumenta la dificultad de la misma prueba hasta que haya un único ganador. | Confirmado |
+| Sale un jugador | Se retira de la prueba. Si quedan al menos dos en la sala, siguen jugando. Si queda uno, se vuelve a la sala sin proclamar ganador. | Propuesta |
+| Sale el anfitrión | El servidor asigna el botón de inicio al participante conectado más antiguo. | Propuesta |
+| Se agotan las preguntas | Barajar otro ciclo y evitar repetir la última de inmediato. | Excepción propuesta al GDD inicial |
+
+**Muerte súbita.** Si los últimos caen a la vez, se recolocan únicamente los empatados en salidas equivalentes. En Plaza Neón se reduce el tiempo para llegar al símbolo y en Puerto Grúa se acelera el giro. En pruebas de puntuación, vence quien deshaga primero la igualdad. Una nueva igualdad mantiene el desempate. El desempate no concede un segundo punto ni permite que vuelva un eliminado anterior. Se debe probar cuánto dura y acordar un límite de seguridad si se atasca.
+
+El servidor sortea una sola vez por ronda y todos ven el mismo resultado. Con dos pruebas, permitir una repetición y evitar tres iguales seguidas combina azar y variedad. No hay puntos por contestar antes, pérdida de puntos al caer ni eliminaciones permanentes.
+
+## 4. Dos barrios jugables para la primera versión
+
+| Distrito propuesto | Prueba y objetivo | Qué provoca la risa | Cómo se protege la igualdad |
+|---|---|---|---|
+| Plaza Neón | **Suelo de colores.** Un letrero anuncia un símbolo. Corre hasta una baldosa que lo tenga antes de que las demás se hundan. | Los muñecos corren en grupo y el suelo desaparece bajo sus pies. | Color más símbolo, destinos alcanzables, avisos comunes y espacio para que quepan todos en el suelo seguro. |
+| Puerto Grúa | **Barra giratoria.** Salta el brazo acolchado de una grúa en un muelle circular. Aumenta la velocidad. | Un impacto lanza al muñeco al agua con una postura exagerada. | Salidas equidistantes del centro, giro anticipado y una vuelta de aviso sin eliminar. |
+
+Gana el último en pie. El servidor resuelve posiciones y contactos con reglas sencillas. Los rebotes y aspavientos se dibujan después del impacto. Si falla el salto en red durante el prototipo, sustituir Puerto Grúa por **Mercado a la fuga**, una carrera por recoger monedas sin saltos, previa revisión del equipo. Un tercer distrito solo se plantea si los dos primeros funcionan.
+
+### Personajes y caos
+
+- Dirección visual aprobada. Humanos cabezones, bajos y rechonchos, manos grandes, piernas cortas y silueta low poly. Una base común con cuatro colores, símbolos y peinados.
+- Al moverse se bambolean. Al aterrizar se aplastan un instante. La reacción exagerada nunca prolonga la pérdida de control en la siguiente ronda.
+
+### Interacciones y cámaras
+
+Se confirman las colisiones físicas, saltos, empujones, planchas y lanzamientos. La combinación por distrito y los tiempos de recuperación son propuestas para probar. La cámara depende de la prueba.
+
+| Zona | Encuadre propuesto | Acciones y límites |
+|---|---|---|
+| Plaza Neón | Fijo y elevado. Todas las baldosas están a la vista. | Correr, chocar, empujar y lanzarse en plancha hacia una casilla. Una plancha termina con una pausa breve. |
+| Puerto Grúa | Oblicuo desde un lateral alto. El brazo y la altura del salto se distinguen juntos. | Correr, chocar y saltar. Probar lanzamientos de objetos blandos desde puntos simétricos del muelle. |
+
+En ambos distritos el contacto separa suavemente a los muñecos. Probar un empujón corto cada 3 s y 1 s de protección tras recibir un impulso para evitar cadenas. Una pelota recogida permite un solo lanzamiento y provoca un pequeño desplazamiento. Solo los concursantes activos pueden afectar a un rival. El objetivo es que un error se pueda corregir antes de caer. Comparar partidas con y sin interacción para ajustar el alcance.
+
+### Qué hacen los que caen
+
+**Propuesta de participación sin interferencias.** Quien cae pasa a la grada, puede aplaudir, abuchear y lanzar objetos de atrezo a una diana detrás del presentador. Un acierto cambia la cara del robot y provoca una frase en el siguiente descanso. Las reacciones quedan fuera de la zona jugable, tienen un límite de frecuencia y no puntúan. Si nadie cae, la prueba funciona igual.
+
+**Sin eventos aleatorios en esta versión.** La ruleta únicamente sortea la prueba. Se conservan las reglas anunciadas de cada distrito, incluido el aumento de dificultad durante la muerte súbita. Los espectadores no cambian las reglas.
+
+### Más posibilidades para la miniciudad
+
+Las referencias a puzles de piezas y a juegos de laberintos sirven para explorar otras habilidades. En **Obra exprés** se empujan pequeños módulos de edificios hasta su parcela. En **Estallido en cadena** se activan regalos de confeti y se busca cobertura tras las cajas. Ambas son propuestas. El [catálogo visual](arte/Guia-visual.md) compara diez candidatas para elegir las dos primeras.
+
+## 5. Preguntas, controles y ritmo
+
+**Formatos confirmados.** El banco conserva las cuatro modalidades originales y suma retos visuales, banderas, imágenes y operaciones. Propuesta de 30 preguntas iniciales revisadas en castellano con dos formas de entrada reutilizables.
+
+| Formato | Ejemplo | Entrada | Cantidad inicial |
+|---|---|---|---|
+| Test | ¿Cuál es la capital de Australia? | Cuatro opciones | 6 |
+| Completar palabra | Capital de Australia, C _ N B _ R R A | Escribir A y E | 4 |
+| Verdadero o falso | Los pulpos tienen tres corazones. | Dos botones | 4 |
+| Anagrama | F A J I R A, un animal de cuello largo | Escribir JIRAFA | 4 |
+| Reto visual | ¿Qué figura falta en la secuencia? | Elegir un símbolo | 3 |
+| Bandera | ¿De qué país es esta bandera? | Elegir país | 3 |
+| Imagen | ¿Qué monumento aparece en la foto? | Elegir nombre | 3 |
+| Operación matemática | ¿Cuánto es 7 × 6 − 8? | Escribir 34 | 3 |
+
+Los ejemplos de Australia son alternativas para ilustrar la interfaz. Evitar que una pregunta revele otra en la misma partida. Ignorar diferencias de mayúsculas y tildes conservando la distinción entre N y Ñ. Usar imágenes propias o con licencia compatible, registrar su procedencia y precargarlas antes de abrir la pregunta. Si la imagen no carga para alguien, sustituir la pregunta para todos sin consumir tiempo ni marcar fallos.
+
+**Controles propuestos para ordenador.** Clic o teclas 1 a 4 para elegir, teclado para escribir, Intro para confirmar, WASD o flechas para moverse y espacio para saltar, Mayús para la plancha y E para empujar o lanzar si se lleva una pelota. El monitor permite corregir hasta confirmar. Durante una pregunta, escribir nunca mueve el avatar.
+
+**Qué significa 40/60.** Proponemos medir el tiempo activo del concurso en preguntas y pruebas, excluyendo presentaciones, viajes y resultados. No altera el valor del punto. Medir aparte el tiempo que cada jugador pasa como espectador.
+
+Con 10 preguntas de 12 segundos y 8 pruebas de 24 segundos, el reparto sería 38,5 % y 61,5 %. Si solo hay 4 pruebas, cambia a 55,6 % y 44,4 %. Con dos jugadores, los dos deben acertar para que haya duelo. Probar primero preguntas asequibles y cierre al confirmar todos. Si hay pocas pruebas, ajustar dificultad y tiempos conservando el punto directo.
+
+Una ronda completa sin prórroga puede ocupar 49 segundos. Cinco a diecisiete rondas puntuables dan entre 4 min 05 s y 13 min 53 s si todas duran ese tiempo. Las rondas sin punto y los desempates pueden alargar la partida. El objetivo inicial de 5 a 15 minutos requiere pruebas.
+
+## 6. Límites y decisiones pendientes
+
+La prioridad es una partida web completa con sala, preguntas, trampillas, ruleta, transición a dos zonas, espectadores, victoria y revancha. Se quedan fuera del MVP las cuentas, tienda, clasificación persistente, exploración libre, físicas de cuerpo completo, modos por equipos y lanzamiento comercial.
+
+Para la siguiente revisión quedan la selección de los dos minijuegos, el papel de la grada, la duración de los desempates, los controles por distrito, el entorno de demo y las horas disponibles. Los requisitos verificables están en la [especificación](Requisitos.md).
+
+## Historial
+
+| Versión | Cambios |
+|---|---|
+| 0.1 | Concepto inicial, reglas, preguntas, minijuegos, arquitectura, tecnologías y planificación. |
+| 0.2 · 12/12/2026 | Se adopta el navegador por el plazo y la experiencia del equipo. Se fijan cinco puntos, cuatro esquinas, ruleta y miniciudad. Se propone un alcance reducido para probar el ritmo 40/60. |
+| 0.3 · 12/12/2026 | Se confirma el punto directo y se incorporan primeros planos simultáneos, presentador robot, cámaras por prueba, contacto físico y ocho formatos de pregunta. Se plantean dos grados de participación del público. |
+| 0.4 · 12/12/2026 | Se aprueba el nombre, la estética, la ciudad estadounidense de juguete, el vestuario, la revelación comentada y la muerte súbita. Se descartan los eventos aleatorios por ahora. Se presentan alternativas de minijuego. |

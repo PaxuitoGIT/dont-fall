@@ -1,2 +1,35 @@
-# dont-fall
-Don't Fall! A browser-based game show for 2–4 players, combining trivia, trapdoors and 3D minigames.
+# Don't Fall!
+
+A Spanish-language browser game show for two to four classmates. Answer privately, watch the reveal and compete in a toy city. First to five wins.
+
+![Game menu](Docs/evidence/home.png)
+
+## Run locally
+
+Use Node.js 22.14 or newer. From the project root, run `npm ci`, `npm run build` and `npm start`. On Windows PowerShell, use `npm.cmd` if script execution is restricted. Open [the local game](http://127.0.0.1:3173) in a desktop browser. Run the build again after changing client code. Use Ctrl+C to stop a foreground server.
+
+Choose **Crear sala**, enter a name and share the five-character code. A second window can join with **Unirse a sala**. For solo practice select **Añadir rival de práctica**. Pixel always knows the correct answer and uses simple movement rules. Avoid including practice matches in balance measurements.
+
+For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia** in the question settings. Enable the monitor icon before projecting. Choose using 1–4 and confirm with Enter. The answer order changes. For a live duel at least two people must select Canberra.
+
+The default server only accepts local connections. On a permitted classroom network start one server using `$env:HOST='0.0.0.0'` followed by `npm.cmd start` in a new PowerShell window. Other participants open the host laptop's LAN address on port 3173. All browsers must reach the same server. No external API or CDN is needed after installation. Rooms are temporary and a process restart ends every match.
+
+## Verify
+
+| Command | Evidence |
+|---|---|
+| `npm run check` | Consistent formatting across JS, HTML and CSS |
+| `npm test` | Rules, all 300 draft keys, mixed pools, deadlines and isolated Socket.IO rooms |
+| `npm run smoke` | Two isolated browser contexts, both districts, accelerated round ends, victory and rematch |
+| `node test/studio.js` | Projection and audience controls with one browser and three socket clients |
+| `npm run practice` | One round against Pixel at normal speed with a fixed prompt |
+
+Build first for browser tests. Tests use installed Chrome on Windows. On Linux, run `npx playwright install --with-deps chromium` first. Screenshots appear under `output/playwright`. Test clocks and controlled positions exist only in the local test harness.
+
+## Team and delivery
+
+Start from the same revision. Work on small branches and keep the requirement, code, tests and a short review note together. The [workflow](.github/workflows/game.yml) runs checks and packages the game on pull requests and main pushes once shared. Deployments remain off unless the project explicitly configures the demo environment, the ENABLE_DEPLOY variable and the DEPLOY_HOOK secret. A hosted instance needs the same Node build, a public interface through HOST, the assigned PORT and WebSocket support. Check the health endpoint and a complete round after deployment. Use the last rehearsed commit for rollback.
+
+- [Checkpoint 3 package](Docs/en/Capstone.md) · [Test report](Docs/en/Testing.md) · [Pitch](Docs/en/Pitch.md)
+- [Spanish user guide](Docs/Guia.md) · [Game design](Docs/GDD.md) · [Question review sheet](Docs/Banco-editorial.csv)
+- [AI evidence](Docs/IA.md) · [Third-party notices](Docs/en/Notices.md)

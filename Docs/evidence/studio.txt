@@ -1,0 +1,1 @@
+PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal, spectator camera and reaction
