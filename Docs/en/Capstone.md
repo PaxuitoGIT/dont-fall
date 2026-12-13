@@ -91,6 +91,8 @@ The server validates the sender, phase and round. The browser renders a shared s
 
 ## 5. Physical architecture
 
+For a repeatable local comparison, run `node test/frame-sample.js` after building. One Chrome viewport and three socket clients occupy the lobby. The 24 frame intervals exclude warm-up. Software rendering and the short sample cannot certify classroom performance.
+
 ```mermaid
 flowchart TB
   Git[Private GitHub repository] --> CI[GitHub Actions checks]
