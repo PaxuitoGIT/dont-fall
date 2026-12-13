@@ -65,6 +65,20 @@ For subsequent sessions record the revision, tester, browser, device, network, p
 
 Four idle simulations failed before the fix. With 50 ms server ticks, both districts returned to the scoreboard by 46.8 seconds of simulated time with two and four players. The cap includes two 2.4-second countdowns and two attempts of up to nine seconds after regulation. A separate contested coin test verified that only the two leaders progressed and a final unique pickup won the fifth point. All 28 Node 24 checks passed. Chrome smoke used accelerated timing. Normal practice against Pixel in Mercado scored once after 37.173 seconds. This does not measure human play.
 
+## RF-16 · 13 December 2026 · Repeated ties across all three districts (Marcos)
+
+Following the three-district merge (`de6ab30`), deterministic server simulations (`test/overtime.test.js`) were expanded to cover Mercado a la fuga, Plaza Neón and Lluvia de paquetes with two and four players, plus a regression fix in `Room.leave()` when a spectator or tied finalist disconnects while a tie resolution animation (`arena.outcome`) is pending.
+
+| District | Scenario (2p / 4p, 50 ms server ticks) | Regulation | Overtime total (`ready` + `play`) | Total to `result` |
+|---|---|---|---|---|
+| Mercado a la fuga | Idle tie (2p and 4p) | 24.00 s | 22.80 s (4.80 s + 18.00 s) | 46.80 s |
+| Plaza Neón | Repeated simultaneous falls (2p / 4p) | 4.60 s / 8.95 s | 11.30 s (4.80 s + 6.50 s) | 15.90 s / 20.25 s |
+| Plaza Neón | Surviving tie to clock cap (2p and 4p) | 24.00 s | 22.80 s (4.80 s + 18.00 s) | 46.80 s |
+| Lluvia de paquetes | Repeated simultaneous wipeouts (2p and 4p) | 1.80 s | 7.20 s (4.80 s + 2.40 s) | 9.00 s |
+| Lluvia de paquetes | Surviving tie to clock cap (2p and 4p) | 24.00 s | 22.80 s (4.80 s + 18.00 s) | 46.80 s |
+
+Deterministic four-player tests verified that only tied finalists advance to overtime, bystanders cannot collect the tiebreak coin, difficulty tightens on each attempt (`3800 → 2900 → 2000 ms` closing time in Plaza Neón; shorter warning windows and higher level in Lluvia de paquetes), at most one point is awarded, and a spectator leaving during `arena.outcome` does not cancel overtime whereas a tied finalist leaving awards the remaining qualifier. These timings come from deterministic server simulations and accelerated local smoke runs, not human playtests on separate laptops.
+
 ## Lluvia de paquetes and stage upgrades · 13 December 2026
 
 On Windows with Node 24.11.1 after merging PRs `#2`–`#9` into `main`, `codex/packages-and-stage` passed formatting (`npm run check`), 50 automated checks (`npm test`, including [packages.test.js](../../test/packages.test.js)), `npm run build`, `npm run preflight` (21 packaged assets including `paquetes.wav` and two WebSocket clients), `npm run smoke` (exercising Mercado a la fuga, Plaza Neón, Lluvia de paquetes, 3-card draw, trapdoor reveal, 3D podium with floating nameplates, 3-district JSON report and rematch), `node test/studio.js`, and `npm run practice` (real-time Plaza point at 15.871 s). Screenshots (`lobby.png`, `market.png`, `tiles.png`, `draw.png`, `packages.png`, `victory.png`) were visually inspected at 1280 × 720. Multi-laptop classroom playtests, human question review and classroom hardware FPS remain pending.
