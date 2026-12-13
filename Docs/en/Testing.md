@@ -86,3 +86,7 @@ Deterministic four-player tests verified that only tied finalists advance to ove
 ## Lluvia de paquetes and stage upgrades · 13 December 2026
 
 On Windows with Node 24.11.1 after merging PRs `#2`–`#9` into `main`, `codex/packages-and-stage` passed formatting (`npm run check`), 50 automated checks (`npm test`, including [packages.test.js](../../test/packages.test.js)), `npm run build`, `npm run preflight` (21 packaged assets including `paquetes.wav` and two WebSocket clients), `npm run smoke` (exercising Mercado a la fuga, Plaza Neón, Lluvia de paquetes, 3-card draw, trapdoor reveal, 3D podium with floating nameplates, 3-district JSON report and rematch), `node test/studio.js`, and `npm run practice` (real-time Plaza point at 15.871 s). Screenshots (`lobby.png`, `market.png`, `tiles.png`, `draw.png`, `packages.png`, `victory.png`) were visually inspected at 1280 × 720. Multi-laptop classroom playtests, human question review and classroom hardware FPS remain pending.
+
+## 2026-12-13 · Baseline de6ab30
+
+53 Node checks passed locally with Node 24.22.3. Preflight checked 21 assets and two sockets. Accelerated smoke covered all three districts and rematch. Projection and normal practice passed. The old practice logger conflated packages with Plaza, so the specific practice district is unconfirmed. S2, S9, A1 and A2 still require field evidence.
