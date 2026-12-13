@@ -220,7 +220,7 @@ export function sound(phase, game, overtime, hasWinner = false) {
     if (hasWinner) winJingle()
     else tieCue()
   } else if (phase === 'play') {
-    music(overtime ? 'prorroga' : ['mercado', 'neon', 'paquetes'][game] || 'mercado', true)
+    music(overtime ? 'prorroga' : ['mercado', 'neon', 'paquetes', 'neon'][game] || 'mercado', true)
     beep(850)
   } else if (phase === 'final') {
     music('final')

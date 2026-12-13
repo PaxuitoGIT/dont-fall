@@ -12,6 +12,10 @@ Codex añadió un podio de tres dimensiones y separó el encuadre del panel de p
 
 Binhao pidió preparar la demo sin publicarla. Codex creó el arranque en una interfaz privada y una comprobación local de la compilación. Gemini 4 Neon redactó la guía. Codex corrigió las instrucciones para el artefacto de CI y la contingencia sin internet. Pasaron 24 pruebas con Node 24, formato, compilación, partida acelerada y la comprobación de 17 recursos con dos clientes WebSocket locales. Siguen pendientes la LAN física y la prueba entre redes.
 
+## 2026-12-13 · Barrido municipal
+
+Binhao approved a fourth district. Codex implemented server-authoritative jumping, pushing, direction changes and simultaneous elimination. The district reuses the Neon music. Browser checks pause the opening rotation and force an exit. Physics tests cover moving arms separately. Gemini Neon identified the shared cooldown and slow reversal as risks. Codex separated the push timer, added a visible pause during reversal and tested both. 57 local tests, four-district Chrome smoke and projection passed. Human timing and fairness need review.
+
 ## Registro de preproducción · 12 de diciembre de 2026
 
 | Trabajo | Herramienta y aportación observada | Revisión y límites |

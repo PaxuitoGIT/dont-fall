@@ -17,6 +17,7 @@ export function place(p, index) {
     vy: 0,
     input: {},
     cool: 0,
+    pushWait: 0,
     shield: 0,
     stun: 0,
     action: '',
@@ -139,6 +140,17 @@ export function arena(room, ids, overtime = false) {
       p.z = Math.sin(angle) * 3.5
     }
   }
+  if (room.game === 3) {
+    a.angle = Math.PI / 2
+    a.speed = 0
+    let seat = 0
+    for (const p of room.players.filter(live)) {
+      const theta = Math.PI + (seat++ * 2 * Math.PI) / ids.length + (ids.length === 4 ? Math.PI / 4 : 0)
+      p.x = 2.85 * Math.cos(theta)
+      p.z = 2.85 * Math.sin(theta)
+    }
+    return
+  }
   if (room.game === 0) {
     if (overtime) a.coins = [{ x: 0, z: 0, value: 1, delay: 0, born: 0 }]
     else {
@@ -165,15 +177,19 @@ export function action(r, p, type) {
     p.cool = 0.5
     p.ball = false
   } else if (p.y > 0) return
-  else if (type === 'jump' && (lobby || r.game === 0)) {
+  else if (type === 'jump' && (lobby || r.game === 0 || r.game === 3)) {
     p.vy = 6
     p.cool = 0.42
   } else if (type === 'dive' && !lobby && (r.game === 1 || r.game === 2)) {
     p.vx = p.dx * 13
     p.vz = p.dz * 13
     p.cool = 1.15
-  } else if (type === 'use' && (lobby || r.game === 1 || r.game === 2)) {
-    p.cool = 2
+  } else if (type === 'use' && (lobby || r.game > 0)) {
+    if (r.game === 3) {
+      if (p.pushWait > 0) return
+      p.pushWait = 2
+      p.cool = 0.12
+    } else p.cool = 2
     for (const other of r.players)
       if (other !== p && other.active && dist(p, other) < 2.05 && other.shield <= 0) {
         const d = dist(p, other) || 1
@@ -205,6 +221,7 @@ function move(p, dt) {
   p.vy -= 15 * dt
   p.y = Math.max(0, p.y + p.vy * dt)
   if (!p.y) p.vy = 0
+  p.pushWait = Math.max(0, p.pushWait - dt)
   p.cool = Math.max(0, p.cool - dt)
   p.shield = Math.max(0, p.shield - dt)
   if (!p.cool) p.action = ''
@@ -230,7 +247,13 @@ export function simulate(r, dt) {
     if (p.bot && r.phase === 'play') {
       let goals
       if (r.game === 0) goals = a.coins.filter((c) => !c.delay)
-      else if (r.game === 1) goals = grid.filter((c, i) => a.tiles[i] === a.target)
+      else if (r.game === 3) {
+        const radius = Math.hypot(p.x, p.z) || 1
+        goals = [{ x: (2.7 * p.x) / radius, z: (2.7 * p.z) / radius }]
+        const ahead = a.angle + a.speed * 0.26
+        if (a.speed && !p.y && Math.abs(p.x * Math.sin(ahead) - p.z * Math.cos(ahead)) < 0.55)
+          action(r, p, 'jump')
+      } else if (r.game === 1) goals = grid.filter((c, i) => a.tiles[i] === a.target)
       else {
         goals = grid.filter((_, i) => !a.drops.some((d) => d.cell === i && d.remaining > -220))
         if (!goals.length) {
@@ -342,6 +365,40 @@ export function simulate(r, dt) {
       return Math.abs(s.x) < 8 && Math.abs(s.z) < 5
     })
     if (a.overtime && leaders(r).length === 1) return leaders(r)
+  } else if (r.game === 3) {
+    a.elapsed += dt
+    if (a.outcome) {
+      a.finishIn -= dt * 1000
+      if (a.finishIn <= 0) return a.outcome
+      return
+    }
+    const reverse = a.overtime ? 4.5 : 12
+    const pace = (a.overtime ? 1.65 : 1.04) + a.elapsed * 0.064
+    a.speed = a.elapsed < 0.85 ? 0 : pace * Math.max(-1, Math.min(1, (reverse - a.elapsed) / 0.8))
+    a.turning = Math.abs(reverse - a.elapsed) < 0.85
+    a.warning = reverse - a.elapsed < 2.2 && reverse > a.elapsed
+    const before = a.angle
+    a.angle += a.speed * dt
+    for (const p of all) {
+      const radius = Math.hypot(p.x, p.z)
+      if (radius < 1.45) {
+        const theta = Math.atan2(p.z, p.x)
+        p.x = 1.45 * Math.cos(theta)
+        p.z = 1.45 * Math.sin(theta)
+      }
+      const side = (angle) => p.x * Math.sin(angle) - p.z * Math.cos(angle)
+      if (
+        radius > 4 ||
+        (!a.turning && p.y < 0.5 && (Math.abs(side(a.angle)) < 0.39 || side(before) * side(a.angle) < 0))
+      )
+        p.active = false
+    }
+    const survivors = all.filter(live)
+    if (survivors.length < 2) {
+      a.outcome = survivors.length ? survivors : all
+      a.speed = 0
+      a.finishIn = 550
+    }
   } else if (r.game === 1) {
     a.closing -= dt * 1000
     if (!a.closed && a.closing <= 0) {

@@ -44,7 +44,7 @@ export class MatchReport {
       this.format.entries += room.players.length
     }
     if (phase === 'reveal') this.format.hits += room.players.filter((p) => p.active).length
-    if (phase === 'play' && (room.game === 1 || room.game === 2) && !room.arena.overtime) {
+    if (phase === 'play' && room.game > 0 && !room.arena.overtime) {
       this.plaza = room.players.filter((p) => p.active).map((p) => p.id)
       for (const id of this.plaza) this.seats.get(id).plazas++
     }
