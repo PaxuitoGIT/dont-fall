@@ -260,7 +260,7 @@ test('U4/S7 Lluvia de paquetes keeps only tied finalists across repeated ties, i
     [1, 0, 0, 0],
   )
 })
-for (const game of [1, 2]) {
+for (const game of [1, 2, 3]) {
   test(
     'RF-16/I4 departure during pending tie animation in district ' +
       game +
@@ -276,6 +276,11 @@ for (const game of [1, 2]) {
           Object.assign(a, unsafe)
           Object.assign(b, unsafe)
           r.arena.closing = 10
+          t += 50
+          r.tick(t, 0.05)
+        } else if (game === 3) {
+          a.x = -5
+          b.x = 5
           t += 50
           r.tick(t, 0.05)
         } else {

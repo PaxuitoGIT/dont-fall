@@ -53,7 +53,7 @@ export class MatchReport {
       this.format.hits += hits
       this.roundOutcomes[hits === 0 ? 'zero' : hits === 1 ? 'direct' : 'duel']++
     }
-    if (phase === 'play' && (room.game === 1 || room.game === 2) && !room.arena.overtime) {
+    if (phase === 'play' && room.game > 0 && !room.arena.overtime) {
       this.plaza = room.players.filter((p) => p.active).map((p) => p.id)
       for (const id of this.plaza) this.seats.get(id).plazas++
     }

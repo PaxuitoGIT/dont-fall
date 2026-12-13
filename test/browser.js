@@ -120,6 +120,7 @@ try {
     room.set = (phase, now, ms) => {
       // The elimination is triggered below after the movement screenshot. A slow capture
       // must not close the first wave and start sudden death before we place the players.
+      if (phase === 'play' && room.game === 3) room.arena.elapsed = -60
       if (phase === 'play' && room.game === 1) room.arena.closing = 60000
       if (phase === 'play' && room.game === 2) {
         room.arena.spawnTimer = 60000
@@ -151,7 +152,7 @@ try {
   }
   for (let i = 0; i < 5; i++) {
     await wait('question')
-    room.random = () => [0.11, 0.5, 0.85][i] ?? 0.11
+    room.random = () => [0.11, 0.35, 0.6, 0.85][i] ?? 0.11
     if (i === 0) {
       assert.equal(room.q.id, 'Q001')
       assert.equal(await a.locator('#lock').count(), 0)
@@ -159,10 +160,10 @@ try {
       assert.ok(hostBox && hostBox.width > 20 && hostBox.height > 20)
       await capture('question')
     }
-    await Promise.all([answer(a, true), answer(b, i < 3)])
+    await Promise.all([answer(a, true), answer(b, i < 4)])
     await wait('reveal')
-    assert.equal(room.players.filter((p) => p.active).length, i < 3 ? 2 : 1)
-    if (i === 3) {
+    assert.equal(room.players.filter((p) => p.active).length, i < 4 ? 2 : 1)
+    if (i === 4) {
       room.end += 8000
       await capture('reveal')
       await a.waitForSelector('body.fall')
@@ -170,7 +171,7 @@ try {
       await capture('trapdoor')
     }
     if (room.phase === 'reveal') expire()
-    if (i < 3) {
+    if (i < 4) {
       await wait('draw')
       assert.equal(room.game, i)
       if (i === 2) {
@@ -183,12 +184,13 @@ try {
       await wait('ready')
       if (room.phase === 'ready') expire()
       await wait('play')
+      if (i === 3) room.arena.elapsed = -60
       const before = room.players[0].x
       await a.keyboard.down('d')
       await a.waitForTimeout(360)
       await a.keyboard.up('d')
       assert.ok(room.players[0].x > before)
-      await capture(['market', 'tiles', 'packages'][i])
+      await capture(['market', 'tiles', 'packages', 'sweep'][i])
       // Deterministic terminal positions for a short smoke test.
       if (i === 0) {
         room.players[0].coins = 20
@@ -204,6 +206,8 @@ try {
           p.z = Math.floor(at / 5) * 3 - 3
         }
         ar.closing = 1
+      } else if (i === 3) {
+        room.players[1].x = 5
       } else {
         const ar = room.arena
         assert.equal(room.phase, 'play')
@@ -249,7 +253,7 @@ try {
   assert.equal(report.rounds, 5)
   assert.equal(report.rehearsal, true)
   assert.equal(report.players[0].score, 5)
-  assert.equal(report.fpsByDistrict.length, 3)
+  assert.equal(report.fpsByDistrict.length, 4)
   assert.ok(report.fpsByDistrict.every((n) => n === null || n > 0))
   assert.doesNotMatch(JSON.stringify(report), /Binhao|Canberra|Daniel/)
   await click(a, 'rematch')
@@ -258,7 +262,7 @@ try {
   assert.equal(room.round, 0)
   assert.deepEqual(errors, [])
   console.log(
-    'PASS · two browsers, filter, three districts, movement, 5 points, rematch (accelerated server fixture)',
+    'PASS · two browsers, filter, four districts, movement, 5 points, rematch (accelerated server fixture)',
   )
 } finally {
   await browser?.close()

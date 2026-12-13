@@ -31,6 +31,7 @@ import {
   quiz,
   competition,
   symbols,
+  games,
 } from './ui.js'
 
 const socket = io(),
@@ -223,7 +224,7 @@ socket.on('state', (s) => {
     if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
       bonk()
     if (
-      s.game === 1 &&
+      (s.game === 1 || s.game === 3) &&
       s.players.some((p) => !p.active && state.players.find((q) => q.id === p.id)?.active)
     )
       fallWhistle()
@@ -515,24 +516,28 @@ function simple(s) {
   const a = s.arena
   scene.innerHTML = s.question
     ? ''
-    : s.game === 2
-      ? Array.from({ length: 15 }, (_, i) => {
-          const drop = a?.drops?.find((d) => d.cell === i)
-          if (drop)
-            return `<div style="background:${drop.remaining <= 0 ? '#ffbd27' : '#ff4a5d'}">${drop.remaining <= 0 ? '💥' : '📦'}</div>`
-          return a?.zones?.includes(i)
-            ? '<div style="background:#ff4a5d">📦</div>'
-            : '<div style="background:#26305f">·</div>'
-        }).join('')
-      : (a?.tiles || [])
-          .map((n) => '<div style="background:' + colors[[0, 1, 3][n]] + '">' + symbols[n][0] + '</div>')
-          .join('') +
-        (a?.coins || [])
-          .filter((c) => !c.delay)
-          .map(
-            (c) => '<b style="left:' + (50 + c.x * 6.66) + '%;top:' + (50 + c.z * 11.11) + '%">🪙</b>',
-          )
-          .join('')
+    : s.game === 3
+      ? `<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="-7.5 -4.5 15 9" preserveAspectRatio="none"><circle r="4" fill="#20325e" stroke="#55ffcd" stroke-width=".08"/><path d="M-4 0H4" stroke="#ff592a" stroke-width=".28" transform="rotate(${((a?.angle ?? 0) * 180) / Math.PI})"/></svg>`
+      : s.game === 2
+        ? Array.from({ length: 15 }, (_, i) => {
+            const drop = a?.drops?.find((d) => d.cell === i)
+            if (drop)
+              return `<div style="background:${drop.remaining <= 0 ? '#ffbd27' : '#ff4a5d'}">${drop.remaining <= 0 ? '💥' : '📦'}</div>`
+            return a?.zones?.includes(i)
+              ? '<div style="background:#ff4a5d">📦</div>'
+              : '<div style="background:#26305f">·</div>'
+          }).join('')
+        : (a?.tiles || [])
+            .map(
+              (n) => '<div style="background:' + colors[[0, 1, 3][n]] + '">' + symbols[n][0] + '</div>',
+            )
+            .join('') +
+          (a?.coins || [])
+            .filter((c) => !c.delay)
+            .map(
+              (c) => '<b style="left:' + (50 + c.x * 6.66) + '%;top:' + (50 + c.z * 11.11) + '%">🪙</b>',
+            )
+            .join('')
   return s.players
     .filter((p) => p.active || s.question)
     .map((p) => ({
@@ -576,7 +581,7 @@ function frame(t) {
   }
   if (s.phase === 'draw') {
     const step = wheelStep(left)
-    const idx = wheelIndex(left, s.game, 3)
+    const idx = wheelIndex(left, s.game, games.length)
     const cue = step === -1 ? 'wheel-lock' : 'wheel-step-' + step
     if (previousCue !== cue) {
       previousCue = cue
@@ -589,7 +594,7 @@ function frame(t) {
         wheelTick(idx, step)
       }
     }
-    for (const i of [0, 1, 2]) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
+    for (const i of games.keys()) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
   }
   if (s.phase === 'travel' && !travelWarped && left <= 1040) {
     travelWarped = true
@@ -607,22 +612,29 @@ function frame(t) {
       }
     }
     const targetText =
-      s.game === 1
-        ? symbols[a.target] + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
-        : s.game === 2
-          ? (a.overtime ? '¡MUERTE SÚBITA! · ' : '') +
-            '📦 Nivel ' +
-            (a.level || 1) +
-            ' · ' +
-            fallingCount +
-            ' en caída'
-          : me()?.stun > 0
-            ? '💫 ¡Aturdido! ' + me().stun.toFixed(1) + ' s'
-            : me()?.ball
-              ? '🔴 ¡Pulsa E para lanzar y aturdir!'
-              : a.overtime
-                ? '¡Moneda de oro!'
-                : 'Recoge monedas · ⭐ +3'
+      s.game === 3
+        ? (a.overtime ? 'PRÓRROGA · ' : '') +
+          (a.turning
+            ? 'Barra desactivada · Cambio de giro'
+            : a.warning
+              ? '¡Va a cambiar el giro!'
+              : (a.speed < 0 ? '↶' : '↷') + ' · ¡Salta la barra!')
+        : s.game === 1
+          ? symbols[a.target] + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
+          : s.game === 2
+            ? (a.overtime ? '¡MUERTE SÚBITA! · ' : '') +
+              '📦 Nivel ' +
+              (a.level || 1) +
+              ' · ' +
+              fallingCount +
+              ' en caída'
+            : me()?.stun > 0
+              ? '💫 ¡Aturdido! ' + me().stun.toFixed(1) + ' s'
+              : me()?.ball
+                ? '🔴 ¡Pulsa E para lanzar y aturdir!'
+                : a.overtime
+                  ? '¡Moneda de oro!'
+                  : 'Recoge monedas · ⭐ +3'
     const targetEl = $('#target')
     if (targetEl && targetText !== lastTarget) {
       targetEl.textContent = targetText

@@ -145,7 +145,8 @@ export class Room {
               : winner.coins + ' monedas recogidas'
             : 'Empate tras 2 prórrogas'
           : winner
-            ? 'Último en pie en ' + (this.game === 1 ? 'Plaza Neón' : 'Lluvia de paquetes')
+            ? 'Último en pie en ' +
+              ['', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal'][this.game]
             : 'Empate tras 2 prórrogas')
     if (winner && ++winner.score === 5) this.set('final', now)
     else this.set('result', now, 3100)
@@ -183,8 +184,8 @@ export class Room {
       const recent = this.history.slice(-2)
       const pool =
         recent.length === 2 && recent[0] === recent[1]
-          ? [0, 1, 2].filter((g) => g !== recent[0])
-          : [0, 1, 2]
+          ? [0, 1, 2, 3].filter((g) => g !== recent[0])
+          : [0, 1, 2, 3]
       this.game = pool[Math.floor(this.random() * pool.length)]
       this.history.push(this.game)
       arena(
