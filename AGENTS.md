@@ -13,7 +13,7 @@ This repository is the shared starting point for Binhao, Daniel and Marcos. Work
 
 - Desktop browser, 2–4 players, 10 seconds per question. First to five wins. Zero correct gives no point, one correct scores directly, multiple correct players enter the same district. A tie only keeps tied leaders. Award at most one point per round.
 - Only the server validates membership, host actions, round IDs, deadlines, eligibility, collisions, winners and scores. Keep keys, private answers and accepted variants out of public snapshots until reveal. Spectators can change view or react without affecting play.
-- Keep the stage, split portraits, trapdoors, draw, camera travel and all playable districts. Mercado a la fuga uses coins. Plaza Neón uses shapes and colours. Lluvia de paquetes uses falling parcels. Preserve the rehearsal toggle, discreet keyboard projection, mute controls and LAN-ready local resources.
+- Keep the stage, split portraits, trapdoors, draw, camera travel and all playable districts. Mercado a la fuga uses coins. Plaza Neón uses shapes and colours. Lluvia de paquetes uses falling parcels. Barrido municipal uses a rotating arm, jump and push. Preserve the rehearsal toggle, discreet keyboard projection, mute controls and LAN-ready local resources.
 - The 300 Spanish questions are drafts. Update [the runtime JSON](server/questions.json) and [the review worksheet](Docs/Banco-editorial.csv) together by ID. Preserve Q001 for rehearsal, 12 topics, eight formats, 150 easy, 90 medium and 60 hard. Keep the 5/3/2 mixed queue and filter boundaries.
 
 ## Find the right module
@@ -29,7 +29,7 @@ This repository is the shared starting point for Binhao, Daniel and Marcos. Work
 
 ## Before handing back a change
 
-- Use Node 24 to match CI. Run `npm ci` on a fresh checkout, then `npm run check`, `npm test`, `npm run build`. Run `npm run smoke` after game changes. Use `node test/studio.js` for projection or audience changes and `npm run practice` for normal timing. See [README](README.md) for browser setup.
+- Use Node 24 to match CI. Run `npm ci` on a fresh checkout, then `npm run check`, `npm test`, `npm run build`. Run `npm run smoke` after game changes. Use `npm run group` for accelerated group scoring and `node test/acceptance.js` for a timed four-socket rehearsal. Use `node test/studio.js` for projection or audience changes and `npm run practice` for normal timing. See [README](README.md) for browser setup.
 - Add a focused regression test for bug fixes. Record what you actually ran, failures, remaining risks and the requirement covered. Keep generated output local unless selecting evidence for the course. Preserve earlier evidence and add dated results for new revisions.
 - Update the affected [academic sections](Docs/en/Capstone.md) and [AI log](Docs/IA.md). Distinguish the agent's suggestion, the student's decision and observed results. Never invent student work, sign-off, human playtests or CI runs.
 - Prepare the [PR template](.github/pull_request_template.md) and request review by a teammate. Keep production settings and deployment credentials out of gameplay changes.
