@@ -50,3 +50,7 @@ The [first hosted run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/4903
 | ![Audience view](../evidence/spectator.png) | ![Five points and rematch](../evidence/victory.png) |
 
 For subsequent sessions record the revision, tester, browser, device, network, player count, chosen filter, expected behavior, observed result and linked evidence. Log question and minigame seconds independently of transitions. Record waiting time per person. Compare against the proposed 40/60 split only after playing full human matches.
+
+## RF-16 · 13 December 2026 · U4, I9 and S7
+
+Four idle simulations failed before the fix. With 50 ms server ticks, both districts returned to the scoreboard by 46.8 seconds of simulated time with two and four players. The cap includes two 2.4-second countdowns and two attempts of up to nine seconds after regulation. A separate contested coin test verified that only the two leaders progressed and a final unique pickup won the fifth point. All 28 Node 24 checks passed. Chrome smoke used accelerated timing. Normal practice against Pixel in Mercado scored once after 37.173 seconds. This does not measure human play.
