@@ -29,6 +29,11 @@ test('A1 times only questions and actual play, measures spectator time and reset
     out.players.map((p) => p.avgAnswerMs),
     [1000, 2000, 3000],
   )
+  assert.deepEqual(out.roundOutcomes, { zero: 0, direct: 0, duel: 1 })
+  assert.equal(out.transitionMs, 10000)
+  assert.equal(out.questionPercent, 40)
+  assert.equal(out.gameMsByDistrict[r.game], 6000)
+  assert.equal(out.departures, 0)
   assert.equal(out.formats['Test / Media'].hits, 2)
   assert.doesNotMatch(JSON.stringify(out), /SECRET|One|Two|Three|ABCDE|MISS/)
   r.handle('One', { type: 'rematch' }, 20005)
@@ -54,7 +59,7 @@ test('S2 exclude idle time and show null when no frame interval was collected', 
   f.sample(30, null)
   f.sample(1000, 0)
   f.sample(1020, 0)
-  assert.deepEqual(f.averages(), [50, null, null])
+  assert.deepEqual(f.averages(), [50, null, null, null])
 })
 test('U7 survival award tracks both Plaza Neon and Lluvia de paquetes', () => {
   const r = new Room('ABCDE', [

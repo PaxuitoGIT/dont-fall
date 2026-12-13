@@ -64,6 +64,8 @@ An unexpected disconnect reserves the seat for 12 seconds from server detection.
 | `server/games` | Shared movement and district rules | Consume sequenced `player.input`. Each district implements prepare, step and resolve. Return ongoing, tied player IDs or one winner. |
 | `shared` | Phase names, event shapes, controls | No answer keys or server-only data. |
 
+Barrido municipal uses a radius of four units. The server checks signed distance to the rotating arm and jump height, then resolves the entire tick together. The client renders the reported angle and angular speed. The two-attempt cap also applies to a simultaneous wipeout.
+
 Use simple circular collision bounds and a separate height for jumps. Keep visual squash and wobble on the client. A coin can be collected once. Resolve simultaneous contested pickups fairly, for example by respawning that coin at an equal distance. In Plaza Neón, validate that each active player can reach a safe tile when a warning begins. In Lluvia de paquetes, guarantee at least one safe cell per row and a minimum safe-cell floor in every wave before impact.
 
 ## Question selection

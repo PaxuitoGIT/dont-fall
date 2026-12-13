@@ -57,7 +57,12 @@ test('U5 every editorial row matches its runtime question by ID', () => {
       assert.ok(!correct(q, missing.join('')), q.id)
       assert.ok(!correct(q, missing.join(' ')), q.id)
     }
+    const num = Number(q.id.slice(1))
+    if (num >= 101 && num <= 200) assert.ok(row[12].trim().length > 0, q.id + ' missing source')
   }
+  const tallin = raw.find((q) => q.id === 'Q068')
+  assert.ok(correct(tallin, 'TALLIN'))
+  assert.ok(correct(tallin, 'TALLINN'))
 })
 test('S4 omit missing and malformed flags before drawing a question', () => {
   const sample = raw.filter((q) => ['Q001', 'Q051', 'Q053', 'Q055'].includes(q.id))
