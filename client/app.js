@@ -26,6 +26,8 @@ import {
   lobby,
   filters,
   wardrobe,
+  poolText,
+  canRehearse,
   quiz,
   competition,
   symbols,
@@ -104,7 +106,9 @@ let state,
   fallPlayed = false,
   lastTimer = '',
   lastTarget = '',
-  lastReaction = ''
+  lastReaction = '',
+  pendingConfig = null,
+  pendingConfigUntil = 0
 const seenImpacts = new Set()
 const myId = () => seatId || socket.id
 const me = () => state?.players.find((p) => p.id === myId())
@@ -171,7 +175,9 @@ function draw(s) {
     id,
     s.players.map((p) => p.id).join(','),
     s.phase === 'lobby' || s.phase === 'final' ? s.host : '',
-    s.phase === 'lobby' ? JSON.stringify([s.config, s.players.map((p) => [p.id, p.name, p.color])]) : '',
+    s.phase === 'lobby'
+      ? JSON.stringify([s.config, s.players.map((p) => [p.id, p.name, p.color, !!p.offline])])
+      : '',
     s.phase === 'final' ? s.players.length : '',
   ].join('-')
   if (key === view) return
@@ -236,17 +242,7 @@ socket.on('state', (s) => {
   joining = false
   draw(s)
   if (newHost) notice('Ahora eres el anfitrión.')
-  if ($('#rehearsal')) {
-    const enabled =
-      s.config.topics.includes('Cultura general') && ['Mixta', 'Fácil'].includes(s.config.level)
-    $('#rehearsal').disabled = !enabled
-    if (!enabled) $('#rehearsal').checked = false
-  }
-  if ($('#pool'))
-    $('#pool').textContent =
-      s.count +
-      ' preguntas' +
-      (s.count < 17 ? ' · ' + (s.count ? 'Pueden repetirse' : 'Selecciona un tema') : '')
+  syncModal(s)
   if (s.phase === 'question') {
     for (const p of s.players) {
       const l = document.getElementById('lock-' + p.id)
@@ -305,11 +301,50 @@ document.addEventListener('submit', (e) => {
   }
   if (e.target.id === 'answer') confirmAnswer()
 })
+function syncModal(s) {
+  if (!modal.open) return
+  if (modal.dataset.kind === 'filters') {
+    const fieldset = modal.querySelector('fieldset')
+    if (fieldset) fieldset.disabled = s.host !== myId()
+    const enabled = canRehearse(s.config)
+    const serverKey = JSON.stringify({
+      level: s.config.level,
+      topics: s.config.topics,
+      rehearsal: !!s.config.rehearsal,
+    })
+    if (pendingConfig && (serverKey === pendingConfig || performance.now() >= pendingConfigUntil))
+      pendingConfig = null
+    if (!pendingConfig) {
+      if ($('#level')) $('#level').value = s.config.level
+      document
+        .querySelectorAll('.topics input')
+        .forEach((el) => (el.checked = s.config.topics.includes(s.topics[+el.value])))
+      if ($('#rehearsal')) $('#rehearsal').checked = !!s.config.rehearsal
+    }
+    if ($('#rehearsal')) {
+      $('#rehearsal').disabled = !enabled
+      if (!enabled) $('#rehearsal').checked = false
+    }
+    if ($('#pool')) $('#pool').textContent = poolText(s.count)
+  }
+  if (modal.dataset.kind === 'style') {
+    const selectColor = modal.querySelector('[data-style="color"]')
+    if (selectColor) {
+      for (const opt of selectColor.options) {
+        opt.disabled = s.players.some((q) => q.id !== myId() && q.color === +opt.value)
+      }
+    }
+  }
+}
 function updateFilters() {
   const topics = [...document.querySelectorAll('.topics input:checked')].map(
     (el) => state.topics[+el.value],
   )
-  send('config', { topics, level: $('#level').value, rehearsal: $('#rehearsal').checked })
+  const level = $('#level').value
+  const rehearsal = $('#rehearsal').checked && canRehearse({ topics, level })
+  pendingConfig = JSON.stringify({ level, topics, rehearsal })
+  pendingConfigUntil = performance.now() + 450
+  send('config', { topics, level, rehearsal })
 }
 document.addEventListener('input', (e) => {
   const el = e.target
@@ -378,6 +413,10 @@ document.addEventListener('click', async (e) => {
       break
     case 'all':
       document.querySelectorAll('.topics input').forEach((el) => (el.checked = true))
+      updateFilters()
+      break
+    case 'none':
+      document.querySelectorAll('.topics input').forEach((el) => (el.checked = false))
       updateFilters()
       break
     case 'copy':

@@ -1286,7 +1286,7 @@ export function init(canvas) {
       const age = t - (m.landing ?? -1)
       const squash =
         liveBody && m.landing > 0 && age < 0.26 ? 0.19 * Math.sin((Math.PI * age) / 0.26) : 0
-      const sy = 1 - squash + (airborne ? Math.min(0.1, Math.abs(p.vy) * 0.02) : 0)
+      const sy = 1 - squash + (airborne ? Math.min(0.1, Math.abs(p.vy || 0) * 0.02) : 0)
       m.body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
       const tuck = airborne ? Math.min(1, p.y * 1.6) : 0
       m.legs[0].rotation.x = stride + 0.95 * tuck
@@ -1333,7 +1333,7 @@ export function init(canvas) {
         m.body.position.y += Math.abs(Math.sin(t * (5.5 + i * 0.32))) * 0.28
       m.body.rotation.x =
         arenaDropped > 0
-          ? arenaDropped * (s.game === 1 ? 2.4 : -1.8)
+          ? arenaDropped * (s.game === 1 || s.game === 3 ? 2.4 : -1.8)
           : p.action === 'dive' && p.cool > 0.72
             ? 1.08
             : expr === 'sad'
@@ -1383,7 +1383,7 @@ export function init(canvas) {
         if (root.parent !== world) world.add(root)
         const fallVisible =
           s.phase === 'play'
-            ? s.game === 1
+            ? s.game === 1 || s.game === 3
               ? arenaDropped < 0.85
               : arenaDropped < 0.5
             : studioDropped < 0.92
@@ -1432,7 +1432,7 @@ export function init(canvas) {
           root.position.y = -11 * ft * ft
         } else if (arenaDropped > 0) {
           root.position.y =
-            s.game === 1
+            s.game === 1 || s.game === 3
               ? -12.5 * arenaDropped * arenaDropped
               : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
         }
@@ -1463,7 +1463,7 @@ export function init(canvas) {
         const a = s.arena,
           d = arenas[s.game]
         if (s.game === 3) {
-          d.arm.position.y = a.turning ? -0.6 : 0.26
+          d.arm.position.y += ((a.turning ? -0.6 : 0.26) - d.arm.position.y) * smoothAlpha
           d.arm.rotation.y = -(a.angle + (s.phase === 'play' ? a.speed * sinceSec : 0))
         } else if (s.game === 1) {
           d.beaconMat.color.set(s.phase === 'play' ? tileColors[a.target] : '#ff5fdc')

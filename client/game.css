@@ -428,6 +428,21 @@ fieldset {
 dialog[data-kind='filters'] {
   max-width: min(95vw, 34rem);
 }
+.topic-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.23rem;
+  flex-wrap: wrap;
+}
+.topic-head h3 {
+  margin: 0;
+}
+.topic-head div {
+  display: flex;
+  gap: 0.25rem;
+}
 .topics {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -542,6 +557,9 @@ em {
 }
 .players small {
   color: #8edfff;
+}
+.players small.offline {
+  color: #ffb1ad;
 }
 .minor {
   margin-top: 0.6rem;
