@@ -10,7 +10,7 @@ The following sections preserve the planned contract. The first implementation c
 | Boundary | Implemented files | Behavior |
 |---|---|---|
 | Views | [UI](../../client/ui.js), [controls](../../client/app.js) | Spanish HTML, keyboard selection, projection toggle, room setup and practice bot. |
-| Presentation | [Studio](../../client/studio.js), [sound](../../client/sound.js) | A persistent renderer draws a stage, miniature city and split portrait views. Local audio never drives the server clock. |
+| Presentation | [Studio](../../client/studio.js), [sound](../../client/sound.js) | A persistent renderer draws a lit stage with lecterns and audience, a 3-district miniature city with cruising vehicles and suspension bridge, split portrait views and a 3D victory podium. Local audio never drives the server clock. |
 | Transport | [HTTP and sockets](../../server/http.js) | Static files come from dist. A socket sends enter, input or exit and receives sanitized state snapshots or notices. The server ticks every 50 ms, skipping redundant snapshots in static phases. |
 | Domain | [Room](../../server/room.js), [arena](../../server/arena.js), [quiz](../../server/quiz.js) | Lobby, question, reveal, draw, travel, ready, play, result and final. Overtime reuses ready and play. |
 | Data | [Bank loader](../../server/bank.js), [private records](../../server/questions.json) | 300 playable drafts. Flag SVGs are packaged locally and sent inline. Pictures use pictograms. The loader skips missing flag files and rejects incomplete SVG wrappers before the draw. Browser rendering failures still need a device check. |
@@ -64,7 +64,7 @@ An unexpected disconnect reserves the seat for 12 seconds from server detection.
 | `server/games` | Shared movement and district rules | Consume sequenced `player.input`. Each district implements prepare, step and resolve. Return ongoing, tied player IDs or one winner. |
 | `shared` | Phase names, event shapes, controls | No answer keys or server-only data. |
 
-Use simple circular collision bounds and a separate height for jumps. Keep visual squash and wobble on the client. A coin can be collected once. Resolve simultaneous contested pickups fairly, for example by respawning that coin at an equal distance. In Plaza Neón, validate that each active player can reach a safe tile when a warning begins.
+Use simple circular collision bounds and a separate height for jumps. Keep visual squash and wobble on the client. A coin can be collected once. Resolve simultaneous contested pickups fairly, for example by respawning that coin at an equal distance. In Plaza Neón, validate that each active player can reach a safe tile when a warning begins. In Lluvia de paquetes, guarantee at least one safe cell per row and a minimum safe-cell floor in every wave before impact.
 
 ## Question selection
 

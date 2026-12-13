@@ -65,7 +65,7 @@ export function sound(phase, game, overtime) {
     music(null)
     beep(680)
   } else if (phase === 'play') {
-    music(overtime ? 'prorroga' : game === 1 ? 'neon' : 'mercado', true)
+    music(overtime ? 'prorroga' : ['mercado', 'neon', 'paquetes'][game] || 'mercado', true)
     beep(850)
   } else if (phase === 'final') {
     music('final')
