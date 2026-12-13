@@ -51,7 +51,7 @@ The [work breakdown and acceptance checks](Technical-plan.md) start with a share
 |---|---|---|
 | 12 | Agree on scope, art, sound and question filters. | Versioned design, sample audio and editorial allocation. |
 | 13–14 | All three build and understand the common client, server, quiz and Mercado a la fuga. | A recorded round with matching scores and the first automated rule test. |
-| 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. Both districts run. |
+| 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. All three districts run. |
 | 18 | Freeze features. Test groups of two, three and four online and on LAN. | Test log, frame rate, participation and open defects. |
 | 19–20 | Fix blockers, rerun checks, finish the eight documents and slides, rehearse and record a backup. | Identified build and timed demonstration. |
 | 21–22 | Present the rehearsed revision. | Live demonstration or clearly labelled recording. |
@@ -101,7 +101,7 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 ## 6. Testing report
 
-**50 automated checks passed locally.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise played all three districts, reached five points on the 3D podium and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
+**53 automated checks passed locally on the PR #14 baseline.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise played all three districts, reached five points on the 3D podium and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
 
 | Design basis | Planned verification | Examples of expected results |
 |---|---|---|

@@ -71,3 +71,7 @@ Binhao autorizó a Codex a vincular los siete commits de la primera implementaci
 ## Desempates · 13 de diciembre de 2026
 
 Codex reprodujo cuatro bloqueos con dos y cuatro plazas inactivas y propuso dos intentos sin desempate aleatorio. Gemini 4 Neon revisó el criterio de cierre y sugirió comprobar la última moneda y el relevo del anfitrión. Codex ajustó la regla, los avisos y las pruebas. Con Node 24 pasaron las 28 pruebas, formato, compilación, partida acelerada de dos navegadores y práctica a tiempo normal en Mercado. La duración y la regla quedan pendientes de valoración por el equipo.
+
+## 2026-12-13 · Baseline after #14
+
+Binhao reported continuing development with Gemini Neon. The merged changes in #11–14 cover seat identity and collisions, camera and audio timing, presenter expressions, single-click answers, falls and Mercado pickups. Codex reviewed the repository and updated district references and practice output. Binhao approved prioritising stabilisation and deferring slides. No individual review or hardware validation is implied.
