@@ -1282,7 +1282,7 @@ export function init(canvas) {
       const age = t - (m.landing ?? -1)
       const squash =
         liveBody && m.landing > 0 && age < 0.26 ? 0.19 * Math.sin((Math.PI * age) / 0.26) : 0
-      const sy = 1 - squash + (airborne ? Math.min(0.1, Math.abs(p.vy) * 0.02) : 0)
+      const sy = 1 - squash + (airborne ? Math.min(0.1, Math.abs(p.vy || 0) * 0.02) : 0)
       m.body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
       const tuck = airborne ? Math.min(1, p.y * 1.6) : 0
       m.legs[0].rotation.x = stride + 0.95 * tuck
