@@ -32,9 +32,9 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 |---|---|---|
 | U1–U4 | One fifth point, answer normalization with Ñ, zero to four correct responses and simultaneous tile falls. | Explore consecutive tied rounds and late disconnects. |
 | U5–U9 | IDs, options, correct variants, anagrams, flags, deadline, score reset, level distribution, small pools and boundary reuse. | Expand negative fixtures and award ties. Review content in pairs. |
-| I1–I4 | Six connections, invalid code, four-seat limit, room isolation, private reveal, shared draw and transfer of host controls. | Race the last seat and repeat disconnects in every phase. |
-| I5–I7 | Audience rate limit, reaction isolation, lobby reset and colour reservation. | Replay identical input streams with spectators, review special text rendering and reconnection behavior. |
-| I8–I10 | Host-only settings, one contested coin, player and topic counts. | Repeat full filter exhaustion through the UI and overtime pickups over the network. |
+| I1–I4 | Six-to-eight connections, invalid code, parallel race for the fourth seat, mid-match join rejection, concurrent room isolation, private reveal, shared draw, host transfer across all nine phases, dropping below two players, qualifier departure default win and offline-seat start guard. | Repeat real Wi-Fi interruptions on separate laptops. |
+| I5–I7 | Audience rate limit, reaction isolation, lobby reset, colour reservation, literal special-character text/choice reveals, Ñ handling and silence. | Replay identical input streams with spectators and test real multi-device reconnections. |
+| I8–I10 | Host-only settings over real sockets, shared counts, live guest filter modal sync, zero-pool start guard, pool exhaustion without widening, rematch filter persistence and one contested coin. | Validate overtime pickups and narrow-filter pacing with human groups. |
 | S1, S3, S6 | Two-browser match, rematch, settings, shared reveal and a four-portrait projection. | Complete a match on three and four real clients. Check wardrobe persistence and long aliases. |
 | S4, S5, S7, S8 | Partial evidence from rules, movement, tile symbols, audio cues and screenshots. | Exercise missing images, each action per seat, prolonged ties and audibility. |
 | S2, S9, A1, A2 | Pending. | Measure both districts on actual hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
