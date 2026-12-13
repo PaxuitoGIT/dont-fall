@@ -35,6 +35,10 @@ Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controle
 3. Para pruebas, solicitar casos límite de sala llena, doble puntuación y empate. Comprobar que detectan un fallo conocido en un entorno de prueba antes de usar el resultado como evidencia.
 4. Asociar el cambio revisado, la ejecución de CI y la evidencia del comportamiento final. Registrar tiempo de revisión, fallos detectados y correcciones necesarias. Solo estimar ahorro si hay una comparación válida.
 
+## Preguntas · 13 de diciembre de 2026
+
+Gemini 4 Neon señaló ambigüedades en Q199, Q243 y Q286 y el rechazo de letras separadas por espacios en Q084. Codex ajustó 18 enunciados o fichas en el JSON y el CSV, conservó la regla de usar las letras exactas de los anagramas e incorporó la comparación automática de los 300 identificadores. Se comprobaron los huecos con espacios y las banderas ausentes o incompletas antes de empezar. La revisión de fuentes, la dificultad y la aprobación de cada ficha siguen en manos del equipo.
+
 ## Primera implementación · 12 de diciembre de 2026
 
 Codex generó la portada a partir de la referencia aprobada. El encargo pedía conservar al concursante y al presentador a la derecha y dejar espacio para los controles. El plató jugable utiliza geometría de Three.js. La guía de desarrollo incremental sirvió para separar reglas, simulación, transporte y navegador. Las habilidades de arquitectura y dirección visual 3D guiaron el uso de una escena persistente, retratos y materiales reutilizables.

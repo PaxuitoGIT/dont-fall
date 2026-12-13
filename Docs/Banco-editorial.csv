@@ -21,9 +21,9 @@ Q019,Cultura general,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendi
 Q020,Cultura general,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué arte representan estas máscaras?,Pintura | Escultura | Teatro | Danza,Teatro,,🎭,
 Q021,Cultura general,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Objeto con agujas que marca la hora,,RELOJ,EJ,R _ L O _,
 Q022,Cultura general,Difícil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Palabra que se lee igual en ambos sentidos,,PALÍNDROMO,ANO,P _ L Í _ D R _ M O,
-Q023,Cultura general,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Vajilla para tomar café,,TAZA,,A Z T A,
+Q023,Cultura general,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Recipiente con asa para tomar café,,TAZA,,A Z T A,
 Q024,Cultura general,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Quién pintó la Mona Lisa?,Dalí | Goya | Picasso | Leonardo da Vinci,Leonardo da Vinci,,,
-Q025,Cultura general,Media,Reto visual,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué figura sigue?,◆ | ○ | △ | □,○,,◆ ○ ○ ◆ ○ ○ ◆ ?,
+Q025,Cultura general,Media,Reto visual,Binhao,Daniel,Borrador IA · pendiente de revisión,"Si se repite el patrón, ¿qué figura sigue?",◆ | ○ | △ | □,○,,◆ ○ ○ ◆ ○ ○ ◆ ?,
 Q026,Videojuegos,Difícil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,VSync incrementa siempre los fotogramas por segundo.,Verdadero | Falso,Falso,,,
 Q027,Videojuegos,Media,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué suele indicar en un juego de carreras?,Meta | Pausa | Salida falsa | Taller,Meta,,🏁,
 Q028,Videojuegos,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,En un juego cooperativo se puede colaborar.,Verdadero | Falso,Verdadero,,,
@@ -40,9 +40,9 @@ Q038,Videojuegos,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisi�
 Q039,Videojuegos,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Dispositivo con botones para jugar en consola,,MANDO,AO,M _ N D _,
 Q040,Videojuegos,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,El speedrun busca completar un objetivo en el menor tiempo posible.,Verdadero | Falso,Verdadero,,,
 Q041,Videojuegos,Difícil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Caja invisible que detecta impactos,,HITBOX,IO,H _ T B _ X,
-Q042,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué se elimina al completar una fila en Tetris clásico?,El marcador | La fila | El mando | El tablero,La fila,,,
+Q042,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,"En Tetris clásico, ¿qué desaparece al llenar una línea horizontal?",El marcador | La fila | El mando | El tablero,La fila,,,
 Q043,Videojuegos,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,Una partida local siempre requiere internet.,Verdadero | Falso,Falso,,,
-Q044,Videojuegos,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Objeto que desbloqueas al cumplir un reto,,LOGRO,,G R O O L,
+Q044,Videojuegos,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Reconocimiento que desbloqueas al cumplir un reto,,LOGRO,,G R O O L,
 Q045,Videojuegos,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué género suele incluir misiones y niveles de personaje?,Carreras | Deportes | RPG | Baile,RPG,,,
 Q046,Videojuegos,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué control ves?,Volante | Joystick | Teclado | Ratón,Joystick,,🕹️,
 Q047,Videojuegos,Difícil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,"En un juego de dardos, ¿cuánto vale el centro interior estándar?",25 | 50 | 60 | 100,50,,🎯,
@@ -77,7 +77,7 @@ Q075,Geografía,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisi
 Q076,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué civilización construyó las pirámides de Guiza?,Vikinga | Egipcia | Romana | Inca,Egipcia,,,
 Q077,Historia,Difícil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Ciudad italiana gobernada por los Médici,,FLORENCIA,,F C I O A E R N L,
 Q078,Historia,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué siglo incluye el año 1812?,XX | XIX | XVII | XVIII,XIX,,,
-Q079,Historia,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué tratado puso fin a la guerra entre Alemania y los Aliados en 1919?,Tordesillas | París de 1783 | Versalles | Utrecht,Versalles,,,
+Q079,Historia,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué tratado de paz firmó Alemania con los Aliados en 1919?,Tordesillas | París de 1783 | Versalles | Utrecht,Versalles,,,
 Q080,Historia,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La Revolución industrial comenzó en Japón.,Verdadero | Falso,Falso,,,
 Q081,Historia,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La caída de Constantinopla ocurrió en 1453.,Verdadero | Falso,Verdadero,,,
 Q082,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Dónde luchaban los gladiadores de Roma?,Coliseo | Alhambra | Louvre | Big Ben,Coliseo,,,
@@ -96,7 +96,7 @@ Q094,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de
 Q095,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿En qué país se tomó la Bastilla?,Polonia | Brasil | Francia | Canadá,Francia,,,
 Q096,Historia,Media,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Invento de Gutenberg para imprimir libros en Europa,,IMPRENTA,MEA,I _ P R _ N T _,
 Q097,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué muro cayó en 1989?,Ávila | Lugo | Adriano | Berlín,Berlín,,,
-Q098,Historia,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Pueblo nórdico de navegantes medievales,,VIKINGOS,,O N G I V S I K,
+Q098,Historia,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Navegantes nórdicos medievales,,VIKINGOS,,O N G I V S I K,
 Q099,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La Primera Guerra Mundial comenzó en 1940.,Verdadero | Falso,Falso,,,
 Q100,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La escritura ya existía en el antiguo Egipto.,Verdadero | Falso,Verdadero,,,
 Q101,Ciencia,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Fuerza que nos atrae hacia la Tierra,,GRAVEDAD,,R A G D D V A E,
@@ -142,7 +142,7 @@ Q140,Cine y series,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisió
 Q141,Cine y series,Fácil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Lugar donde se filma una escena en estudio,,PLATÓ,,L T A P Ó,
 Q142,Cine y series,Difícil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,El travelling exige mantener la cámara fija en el mismo sitio.,Verdadero | Falso,Falso,,,
 Q143,Cine y series,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué premio entrega la Academia de Hollywood?,Óscar | Pulitzer | Balón de Oro | Grammy,Óscar,,,
-Q144,Cine y series,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿En qué medio se estrena una película en salas?,Podcast | Prensa | Radio | Cine,Cine,,,
+Q144,Cine y series,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué texto traduce los diálogos en pantalla?,Créditos | Subtítulos | Guion | Sinopsis,Subtítulos,,,
 Q145,Cine y series,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué objeto se usa para marcar una toma?,Claqueta | Foco | Micrófono | Guion,Claqueta,,🎬,
 Q146,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Historia de una serie dividida en episodios de un mismo ciclo,,TEMPORADA,EOD,T _ M P _ R A _ A,
 Q147,Cine y series,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Quién dirigió la película de estas pistas?,Steven Spielberg | Alfonso Cuarón | Tim Burton | Christopher Nolan,Steven Spielberg,,🚲 🌕 👽,
@@ -175,7 +175,7 @@ Q173,Música,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,�
 Q174,Música,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Persona que interpreta canciones con su voz,,CANTANTE,AAE,C _ N T _ N T _,
 Q175,Música,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos pistones suele tener la trompeta moderna estándar?,6 | 4 | 2 | 3,3,,🎺,
 Q176,Deportes,Media,Reto visual,Daniel,Marcos,Borrador IA · pendiente de revisión,"Si cada balón vale un gol, ¿cuántos goles ves?",3 | 2 | 6 | 4,4,,⚽ ⚽ 🥅 ⚽ ⚽ 🥅,
-Q177,Deportes,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos jugadores tiene un equipo de fútbol en el campo al empezar completo?,9 | 11 | 12 | 7,11,,,
+Q177,Deportes,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,"En fútbol de campo, ¿cuántos titulares suma un equipo con el portero?",9 | 11 | 12 | 7,11,,,
 Q178,Deportes,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿En qué deporte se desliza esta piedra?,Patinaje | Hockey | Biatlón | Curling,Curling,,🥌,
 Q179,Deportes,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos puntos vale un tiro libre en baloncesto?,4 | 3 | 1 | 2,1,,,
 Q180,Deportes,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Objeto que se golpea con la raqueta de tenis,,PELOTA,ET,P _ L O _ A,
@@ -197,7 +197,7 @@ Q195,Deportes,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión
 Q196,Deportes,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,"Deporte que combina esgrima, natación, carrera y otras pruebas",,PENTATLÓN,,P T A T N N E Ó L,
 Q197,Deportes,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos kilómetros mide un maratón oficial?,"40 | 45 | 41,5 | 42,195","42,195",,,
 Q198,Deportes,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos puntos vale un ensayo en rugby union?,7 | 3 | 6 | 5,5,,,
-Q199,Deportes,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué arma de este deporte comparte nombre con un pez?,Sable | Espada | Florete | Ninguna,Espada,,🤺,
+Q199,Deportes,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántas personas disputan un partido de dobles de este deporte?,2 | 4 | 6 | 8,4,,🎾,
 Q200,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,El tenis de mesa se juega con un balón de fútbol.,Verdadero | Falso,Falso,,,
 Q201,Tecnología,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Dispositivo de mano para mover el puntero,,RATÓN,,Ó T R A N,
 Q202,Tecnología,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué periférico permite escribir en un ordenador?,Pantalla | Cámara | Altavoz | Teclado,Teclado,,,
@@ -241,7 +241,7 @@ Q239,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · p
 Q240,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 2⁵ − 3³?,,5,,,Cálculo aritmético
 Q241,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es √169 + 4²?,,29,,,Cálculo aritmético
 Q242,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 5 + 6 × 2?,,17,,,Cálculo aritmético
-Q243,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 25 % de 84 + 12?,,33,,,Cálculo aritmético
+Q243,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es (25 % de 84) + 12?,,33,,,Cálculo aritmético
 Q244,Matemáticas,Media,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 144 ÷ 12 + 7?,,19,,,Cálculo aritmético
 Q245,Matemáticas,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,El cero es un número primo.,Verdadero | Falso,Falso,,,
 Q246,Matemáticas,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos lados suman estos triángulos separados?,3 | 9 | 6 | 12,9,,▲ ▲ ▲,
@@ -271,29 +271,29 @@ Q269,Informática y programación,Difícil,Imagen,Marcos,Binhao,Borrador IA · p
 Q270,Informática y programación,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué protocolo se usa para servir páginas web cifradas?,FTP | HTTPS | SMTP | HTTP,HTTPS,,,
 Q271,Informática y programación,Difícil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Programa que traduce código fuente antes de ejecutarlo,,COMPILADOR,,C A D R O O M P I L,
 Q272,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos fallos se han eliminado?,1 | 2 | 3 | 0,2,,🐛 🐛 🐛 → 🐛,
-Q273,Informática y programación,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,"¿Qué complejidad temporal tiene la búsqueda binaria sobre un array ordenado, en el peor caso?",O(n) | O(1) | O(log n) | O(n²),O(log n),,,
+Q273,Informática y programación,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Orden de tiempo de la búsqueda binaria en un array ordenado en el peor caso?,O(n) | O(1) | O(log n) | O(n²),O(log n),,,
 Q274,Informática y programación,Difícil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Técnica por la que una función se llama a sí misma,,RECURSIÓN,ERÓ,R _ C U _ S I _ N,
 Q275,Informática y programación,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué valor devuelve typeof null en JavaScript?,number | object | undefined | null,object,,,
 Q276,Preguntas absurdas con respuesta real,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Al invertir el orden de las letras de reconocer se obtiene reconocer.,Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja
-Q277,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánta tierra hay dentro de un agujero vacío de un metro cúbico?,Media tonelada | Ninguna | Un kilo | Un metro cúbico,Ninguna,,,Razonamiento sobre el enunciado · verificar en pareja
+Q277,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánta tierra contiene un agujero de un metro cúbico?,Media tonelada | Ninguna | Un kilo | Un metro cúbico,Ninguna,,,Razonamiento sobre el enunciado · verificar en pareja
 Q278,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos meses tienen al menos 28 días?,11 | 12 | 1 | 2,12,,,Razonamiento sobre el enunciado · verificar en pareja
 Q279,Preguntas absurdas con respuesta real,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si ayer fue domingo, pasado mañana será miércoles.",Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja
-Q280,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si coges 3 de mis 5 manzanas, ¿cuántas tienes tú ahora si antes tenías 0?",3 | 8 | 2 | 5,3,,,Razonamiento sobre el enunciado · verificar en pareja
+Q280,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,No tienes fruta y coges 3 de mis 5 manzanas. ¿Cuántas tienes?,3 | 8 | 2 | 5,3,,,Razonamiento sobre el enunciado · verificar en pareja
 Q281,Preguntas absurdas con respuesta real,Fácil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,La palabra cinco tiene cinco letras.,Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja
 Q282,Preguntas absurdas con respuesta real,Media,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Se moja al secarte después de la ducha,,TOALLA,OL,T _ A L _ A,Razonamiento sobre el enunciado · verificar en pareja
 Q283,Preguntas absurdas con respuesta real,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Un triángulo puede tener cuatro esquinas.,Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja
 Q284,Preguntas absurdas con respuesta real,Fácil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Tiene dientes y arregla el pelo sin morder,,PEINE,EE,P _ I N _,Razonamiento sobre el enunciado · verificar en pareja
 Q285,Preguntas absurdas con respuesta real,Media,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Tiene cuello y tapón pero no cabeza,,BOTELLA,OL,B _ T E _ L A,Razonamiento sobre el enunciado · verificar en pareja
-Q286,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,"En este reloj, ¿cuántos grados separan las agujas?",180 | 90 | 360 | 0,0,,🕛,Razonamiento sobre el enunciado · verificar en pareja
-Q287,Preguntas absurdas con respuesta real,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si tres gatos cazan tres ratones en tres minutos, cada gato caza necesariamente uno.",Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja
-Q288,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,"Contando ocho brazos por pulpo y diez patas por cangrejo, ¿cuánto suman?",28 | 18 | 24 | 26,26,,🐙 🐙 🦀,Razonamiento sobre el enunciado · verificar en pareja
-Q289,Preguntas absurdas con respuesta real,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,"Con cuatro cortes rectos, ¿en cuántos trozos como máximo divides una pizza plana sin moverla?",11 | 16 | 10 | 8,11,,,Razonamiento sobre el enunciado · verificar en pareja
+Q286,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos grados mide el menor ángulo entre las agujas?,180 | 90 | 45 | 0,0,,🕛,Razonamiento sobre el enunciado · verificar en pareja
+Q287,Preguntas absurdas con respuesta real,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si tres gatos cazan tres ratones en total, cada gato tuvo que cazar uno.",Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja
+Q288,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,Cada pulpo suma 8 y cada cangrejo 10. ¿Cuánto suman?,28 | 18 | 24 | 26,26,,🐙 🐙 🦀,Razonamiento sobre el enunciado · verificar en pareja
+Q289,Preguntas absurdas con respuesta real,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Máximo de trozos con 4 cortes rectos sin mover la pizza plana?,11 | 16 | 10 | 8,11,,,Razonamiento sobre el enunciado · verificar en pareja
 Q290,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si adelantas al segundo en una carrera, ¿en qué puesto estás?",Segundo | Tercero | Primero | Último,Segundo,,,Razonamiento sobre el enunciado · verificar en pareja
 Q291,Preguntas absurdas con respuesta real,Media,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si solo cuentas patas de gallinas, ¿cuántas hay?",5 | 4 | 10 | 6,4,,🐔 🥚 🥚 🐔 🥚,Razonamiento sobre el enunciado · verificar en pareja
 Q292,Preguntas absurdas con respuesta real,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Fruta cuyo nombre también es un color,,NARANJA,,A A J A R N N,Razonamiento sobre el enunciado · verificar en pareja
 Q293,Preguntas absurdas con respuesta real,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Objeto que sube y baja personas sin cambiar de edificio,,ASCENSOR,,N A S O S R C E,Razonamiento sobre el enunciado · verificar en pareja
 Q294,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,"¿Qué pesa más, un kilo de plumas o un kilo de hierro?",Depende del color | Las plumas | Pesan igual | El hierro,Pesan igual,,,Razonamiento sobre el enunciado · verificar en pareja
-Q295,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿De qué color son las mangas de un chaleco sin mangas?,Del mismo color | Blancas | No tiene | Transparentes,No tiene,,,Razonamiento sobre el enunciado · verificar en pareja
+Q295,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿De qué color son las mangas de un chaleco?,Del mismo color | Blancas | No tiene | Transparentes,No tiene,,,Razonamiento sobre el enunciado · verificar en pareja
 Q296,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos huevos enteros pone un gallo en una semana?,14 | 0 | 7 | 1,0,,,Razonamiento sobre el enunciado · verificar en pareja
 Q297,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántas veces puedes restar 1 a 10 antes de dejar de tener 10?,Nueve | Diez | Cero | Una,Una,,,Razonamiento sobre el enunciado · verificar en pareja
 Q298,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué palabra de estas está escrita literalmente al revés de AMOR?,ROMA | ARMO | RAMO | MORA,ROMA,,,Razonamiento sobre el enunciado · verificar en pareja
