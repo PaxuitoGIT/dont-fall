@@ -90,6 +90,19 @@ try {
   await a.check('#rehearsal')
   await a.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
   await a.getByRole('button', { name: 'Listo' }).click()
+  if (softwareCI) {
+    const set = room.set.bind(room)
+    room.set = (phase, now, ms) => {
+      if (phase === 'play' && room.game === 1) room.arena.closing = 60000
+      set(phase, now, ['question', 'play'].includes(phase) ? 60000 : ms)
+    }
+    const tick = room.tick.bind(room)
+    room.tick = (now, dt) => {
+      const manual = ['reveal', 'draw', 'travel', 'ready', 'result'].includes(room.phase)
+      if (manual && room.end !== 1 && now >= room.end) return
+      tick(now, dt)
+    }
+  }
   room.random = () => 0.11
   await click(a, 'start')
   const answer = async (p, yes) => {
