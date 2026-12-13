@@ -51,6 +51,75 @@ function speak(name) {
     .then(refresh)
     .catch(() => {})
 }
+export function wheelTick(idx = 0, step = 0) {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  const o = context.createOscillator()
+  const gain = context.createGain()
+  const freq = 520 + (12 - Math.min(12, Math.max(0, step))) * 32 + idx * 18
+  o.type = 'triangle'
+  o.frequency.setValueAtTime(freq, t)
+  o.frequency.exponentialRampToValueAtTime(freq * 0.65, t + 0.042)
+  gain.gain.setValueAtTime(0.16 * mix.fx, t)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.048)
+  o.connect(gain)
+  gain.connect(context.destination)
+  o.start(t)
+  o.stop(t + 0.05)
+}
+export function wheelLock() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  ;[523.25, 659.25, 783.99].forEach((freq, i) => {
+    const o = context.createOscillator()
+    const gain = context.createGain()
+    const at = t + i * 0.045
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(freq, at)
+    gain.gain.setValueAtTime(0.16 * mix.fx, at)
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.19)
+    o.connect(gain)
+    gain.connect(context.destination)
+    o.start(at)
+    o.stop(at + 0.2)
+  })
+}
+export function whoosh() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  const o = context.createOscillator()
+  const gain = context.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(210, t)
+  o.frequency.exponentialRampToValueAtTime(640, t + 0.22)
+  o.frequency.exponentialRampToValueAtTime(280, t + 0.38)
+  gain.gain.setValueAtTime(0.01, t)
+  gain.gain.linearRampToValueAtTime(0.15 * mix.fx, t + 0.12)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38)
+  o.connect(gain)
+  gain.connect(context.destination)
+  o.start(t)
+  o.stop(t + 0.39)
+}
+export function thud() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  const o = context.createOscillator()
+  const gain = context.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(140, t)
+  o.frequency.exponentialRampToValueAtTime(42, t + 0.13)
+  gain.gain.setValueAtTime(0.22 * mix.fx, t)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14)
+  o.connect(gain)
+  gain.connect(context.destination)
+  o.start(t)
+  o.stop(t + 0.15)
+}
 export function sound(phase, game, overtime) {
   voice?.pause()
   if (phase === 'lobby') {
@@ -60,8 +129,11 @@ export function sound(phase, game, overtime) {
   else if (phase === 'reveal') {
     music('trampilla')
     speak('ironia')
-  } else if (phase === 'draw') music('ruleta')
-  else if (phase === 'ready' || phase === 'result') {
+  } else if (phase === 'draw') music(null)
+  else if (phase === 'travel') {
+    music(null)
+    whoosh()
+  } else if (phase === 'ready' || phase === 'result') {
     music(null)
     beep(680)
   } else if (phase === 'play') {
@@ -70,5 +142,5 @@ export function sound(phase, game, overtime) {
   } else if (phase === 'final') {
     music('final')
     speak('victoria')
-  } else if (phase !== 'travel') music(null)
+  } else music(null)
 }

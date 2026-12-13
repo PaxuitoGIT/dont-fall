@@ -9,13 +9,7 @@ const globe = new T.SphereGeometry(0.5, 16, 12),
   gem = new T.DodecahedronGeometry(0.52),
   coin = new T.CylinderGeometry(0.32, 0.32, 0.13, 20)
 const mats = new Map()
-function group(parent, x = 0, y = 0, z = 0) {
-  const g = new T.Group()
-  parent.add(g)
-  g.position.set(x, y, z)
-  return g
-}
-function shape(parent, geo, color, x, y, z, w = 1, h = 1, d = 1) {
+function matOf(color) {
   const id = String(color)
   if (!mats.has(id))
     mats.set(
@@ -24,7 +18,16 @@ function shape(parent, geo, color, x, y, z, w = 1, h = 1, d = 1) {
         ? new T.MeshBasicMaterial({ color: id.slice(1) })
         : new T.MeshStandardMaterial({ color, roughness: 0.65 }),
     )
-  const m = new T.Mesh(geo, mats.get(id))
+  return mats.get(id)
+}
+function group(parent, x = 0, y = 0, z = 0) {
+  const g = new T.Group()
+  parent.add(g)
+  g.position.set(x, y, z)
+  return g
+}
+function shape(parent, geo, color, x, y, z, w = 1, h = 1, d = 1) {
+  const m = new T.Mesh(geo, matOf(color))
   m.position.set(x, y, z)
   m.scale.set(w, h, d)
   parent.add(m)
@@ -36,6 +39,8 @@ const ball = (g, c, ...spec) => shape(g, globe, c, ...spec)
 const dark = '#18132b',
   white = '#fffafa',
   skin = '#ffad83'
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
 function character(p) {
   const root = new T.Group(),
     body = group(root),
@@ -77,18 +82,32 @@ function character(p) {
   if (p.hair === 1 || p.hair === 2) {
     soft(head, hair, -0.075, 0.52, 0.345, 1.15, 0.36, 0.41).rotation.z = 0.22
   }
-  const eyes = group(head)
+  const eyes = group(head),
+    pupils = group(eyes),
+    happyEyes = group(head),
+    dizzyEyes = group(head)
+  const brows = [],
+    blush = []
   for (const side of [-1, 1]) {
     soft(head, hair, 0.535 * side, 0.25, 0.095, 0.2, 0.4, 0.65)
     if (p.hair === 3)
       for (let i = 0; i < 3; i++)
         shape(head, gem, hair, 0.55 * side, 0.1 - i * 0.25, -0.2, 0.39, 0.45, 0.6)
     ball(eyes, white, side * 0.206, 0.015, 0.48, 0.288, 0.308, 0.112)
-    ball(eyes, dark, side * 0.195, 0.008, 0.535, 0.129, 0.19, 0.056)
-    ball(eyes, '!#ffffff', side * 0.195 + 0.024, 0.049, 0.563, 0.043, 0.048, 0.016)
-    soft(head, hair, side * 0.22, 0.224, 0.505, 0.29, 0.072, 0.076).rotation.z =
-      side * [0.14, -0.27, 0.38, -0.1][p.face]
-    ball(head, '#ff836e', side * 0.39, -0.138, 0.466, 0.135, 0.066, 0.049)
+    ball(pupils, dark, side * 0.195, 0.008, 0.535, 0.129, 0.19, 0.056)
+    ball(pupils, '!#ffffff', side * 0.195 + 0.024, 0.049, 0.563, 0.043, 0.048, 0.016)
+    box(happyEyes, dark, side * 0.205 - 0.055, 0.03, 0.515, 0.145, 0.05, 0.05).rotation.z = 0.52
+    box(happyEyes, dark, side * 0.205 + 0.055, 0.03, 0.515, 0.145, 0.05, 0.05).rotation.z = -0.52
+    box(dizzyEyes, dark, side * 0.205, 0.02, 0.52, 0.22, 0.048, 0.05).rotation.z = Math.PI / 4
+    box(dizzyEyes, dark, side * 0.205, 0.02, 0.52, 0.22, 0.048, 0.05).rotation.z = -Math.PI / 4
+    const baseRot = side * [0.14, -0.27, 0.38, -0.1][p.face]
+    const brow = soft(head, hair, side * 0.22, 0.224, 0.505, 0.29, 0.072, 0.076)
+    brow.rotation.z = baseRot
+    brow.userData = { side, baseY: 0.224, baseRot }
+    brows.push(brow)
+    const blushBall = ball(head, '#ff836e', side * 0.39, -0.138, 0.466, 0.135, 0.066, 0.049)
+    blushBall.userData.baseScale = blushBall.scale.clone()
+    blush.push(blushBall)
     if (p.accessory === 1) {
       const ring = shape(head, new T.TorusGeometry(0.193, 0.03, 6, 26), dark, side * 0.228, 0.007, 0.574)
       ring.userData.disposable = true
@@ -96,19 +115,158 @@ function character(p) {
     if (p.accessory === 2)
       ball(head, hair, side * 0.085, -0.196, 0.545, 0.23, 0.089, 0.08).rotation.z = -side * 0.22
   }
+  happyEyes.visible = false
+  dizzyEyes.visible = false
   if (p.accessory === 1) soft(head, dark, 0, 0, 0.564, 0.1, 0.036, 0.055)
   if (p.accessory === 3) {
     soft(head, color, 0, 0.665, -0.01, 1.29, 0.34, 1.12)
     soft(head, color, 0, 0.556, 0.614, 0.96, 0.08, 0.51)
   }
   ball(head, '#fa8962', 0, -0.084, 0.536, 0.163, 0.15, 0.142)
-  soft(head, '#4d1d39', 0, -0.255, 0.493, p.face === 1 ? 0.146 : 0.393, p.face === 2 ? 0.06 : 0.16, 0.04)
-  if (p.face !== 1 && p.face !== 2) soft(head, white, 0, -0.223, 0.516, 0.328, 0.074, 0.022)
-  if (p.face === 3) ball(head, '#fd5262', 0, -0.302, 0.516, 0.21, 0.056, 0.031)
+  const mouthBase = group(head)
+  soft(
+    mouthBase,
+    '#4d1d39',
+    0,
+    -0.255,
+    0.493,
+    p.face === 1 ? 0.146 : 0.393,
+    p.face === 2 ? 0.06 : 0.16,
+    0.04,
+  )
+  if (p.face !== 1 && p.face !== 2) soft(mouthBase, white, 0, -0.223, 0.516, 0.328, 0.074, 0.022)
+  if (p.face === 3) ball(mouthBase, '#fd5262', 0, -0.302, 0.516, 0.21, 0.056, 0.031)
+
+  const mouthSmile = group(head)
+  soft(mouthSmile, '#4d1d39', 0, -0.255, 0.495, 0.44, 0.18, 0.04)
+  soft(mouthSmile, white, 0, -0.218, 0.518, 0.38, 0.078, 0.024)
+  ball(mouthSmile, '#fd5262', 0, -0.305, 0.516, 0.21, 0.06, 0.03)
+  mouthSmile.visible = false
+
+  const mouthOpen = group(head)
+  ball(mouthOpen, '#4d1d39', 0, -0.26, 0.5, 0.22, 0.23, 0.07)
+  mouthOpen.visible = false
+
+  const mouthTense = group(head)
+  soft(mouthTense, '#4d1d39', 0, -0.255, 0.495, 0.38, 0.12, 0.04)
+  soft(mouthTense, white, 0, -0.255, 0.518, 0.33, 0.065, 0.024)
+  mouthTense.visible = false
+
+  const mouthSad = group(head)
+  soft(mouthSad, '#4d1d39', 0, -0.275, 0.495, 0.28, 0.068, 0.04)
+  mouthSad.rotation.z = 0.08
+  mouthSad.visible = false
+
+  const sweat = group(head, 0.56, 0.24, 0.44)
+  ball(sweat, '!#59f1ff', 0, 0, 0, 0.14, 0.21, 0.12)
+  sweat.rotation.z = -0.25
+  sweat.visible = false
+
   const shade = ball(root, '#171749', 0, 0.012, 0, 1.09, 0.025, 0.81)
   const carried = ball(body, '#ff1757', 0.56, 1.3, 0.33, 0.57, 0.57, 0.57)
-  return { root, body, head, legs, arms, shade, eyes, carried }
+  return {
+    root,
+    body,
+    head,
+    legs,
+    arms,
+    shade,
+    eyes,
+    pupils,
+    happyEyes,
+    dizzyEyes,
+    brows,
+    blush,
+    mouths: { base: mouthBase, smile: mouthSmile, open: mouthOpen, tense: mouthTense, sad: mouthSad },
+    sweat,
+    carried,
+  }
 }
+
+function expressionFor(p, s, left, rank) {
+  if (s.phase === 'question') {
+    if (p.locked) return 'locked'
+    if (left <= 3500) return 'panic'
+    return 'think'
+  }
+  if (s.phase === 'reveal') return p.active ? 'win' : 'shock'
+  if (s.phase === 'result') return s.winner === p.id ? 'win' : 'sad'
+  if (s.phase === 'final') return rank === 0 ? 'win' : 'sad'
+  if (s.phase === 'play') {
+    if (p.shield > 0.35) return 'stun'
+    if (p.moving || p.action === 'dive' || p.action === 'use') return 'effort'
+  }
+  return 'idle'
+}
+
+function applyExpression(m, expr, t, i, dropped) {
+  const blink = (t + i * 0.69) % (3.15 + i * 0.23)
+  const blinkY = blink < 0.16 ? 0.08 + (0.92 * Math.abs(blink - 0.08)) / 0.08 : 1
+  const happy = expr === 'win'
+  const dizzy = expr === 'stun' || (expr === 'shock' && dropped > 0.05)
+
+  m.eyes.visible = !happy && !dizzy
+  m.happyEyes.visible = happy
+  m.dizzyEyes.visible = dizzy
+  m.eyes.scale.set(
+    expr === 'panic' || expr === 'shock' ? 1.15 : 1,
+    (expr === 'panic' || expr === 'shock' ? 1.22 : 1) * blinkY,
+    1,
+  )
+
+  const glanceX =
+    expr === 'panic'
+      ? Math.sin(t * 11 + i) * 0.036
+      : expr === 'think'
+        ? Math.sin(t * 2.4 + i * 1.7) * 0.032
+        : 0
+  const glanceY = expr === 'think' ? 0.015 : 0
+  m.pupils.position.set(glanceX, glanceY, 0)
+
+  for (const brow of m.brows) {
+    const { side, baseY, baseRot } = brow.userData
+    let y = baseY
+    let rot = baseRot
+    if (expr === 'panic') {
+      y = baseY + 0.055 + Math.sin(t * 14 + i) * 0.015
+      rot = side * -0.42
+    } else if (expr === 'shock') {
+      y = baseY + 0.08
+      rot = side * -0.35
+    } else if (expr === 'win') {
+      y = baseY + 0.05
+      rot = side * 0.28
+    } else if (expr === 'sad') {
+      y = baseY - 0.025
+      rot = side * -0.32
+    } else if (expr === 'effort' || expr === 'locked') {
+      y = baseY - 0.01
+      rot = side * 0.34
+    }
+    brow.position.y = y
+    brow.rotation.z = rot
+  }
+
+  for (const b of m.blush) b.scale.copy(b.userData.baseScale).multiplyScalar(happy ? 1.38 : 1)
+
+  const activeMouth =
+    expr === 'win' || expr === 'locked'
+      ? 'smile'
+      : expr === 'shock'
+        ? 'open'
+        : expr === 'panic' || expr === 'stun'
+          ? 'tense'
+          : expr === 'sad'
+            ? 'sad'
+            : 'base'
+  for (const [k, node] of Object.entries(m.mouths)) node.visible = k === activeMouth
+
+  m.sweat.visible = expr === 'panic'
+  if (m.sweat.visible) {
+    m.sweat.position.y = 0.26 - ((t * 1.6 + i * 0.3) % 0.45) * 0.35
+  }
+}
+
 function scene() {
   const s = new T.Scene()
   const light = new T.DirectionalLight('#fff0de', 2.45)
@@ -118,6 +276,7 @@ function scene() {
   s.add(new T.HemisphereLight('#fffaff', '#e9c5ff', 1.72), light, rim)
   return s
 }
+
 // Merge static scenery into one instanced draw per material.
 function batch(g) {
   const batches = new Map()
@@ -136,50 +295,208 @@ function batch(g) {
     g.add(mesh)
   }
 }
-const districtX = [-17.5, 0, 17.5]
-function city(parent) {
+
+// Detailed miniature toy-city centerpiece resting directly on top of the studio center table.
+function tableCity(parent) {
+  const root = group(parent, 0, 0.905, 0)
+  const fixed = group(root)
+
+  // Island base, road loop & water canal.
+  soft(fixed, '#20285a', 0, 0.04, 0, 5.56, 0.09, 3.04)
+  box(fixed, '#2a3466', 0, 0.088, 0, 5.36, 0.02, 2.86)
+  box(fixed, '#171c43', 0, 0.098, 0, 4.75, 0.022, 2.28)
+  box(fixed, '#273164', 0, 0.106, 0, 4.12, 0.024, 1.66)
+  for (let x = -2.1; x <= 2.1; x += 0.42) {
+    box(fixed, '!#ffe588', x, 0.114, 0.99, 0.18, 0.012, 0.04)
+    box(fixed, '!#ffe588', x, 0.114, -0.99, 0.18, 0.012, 0.04)
+  }
+  for (const z of [-0.72, 0.72]) box(fixed, '!#ffffff', 0.22, 0.114, z, 0.28, 0.01, 0.12)
+  box(fixed, '!#25d8ff', 1.62, 0.105, 0.18, 1.32, 0.028, 2.48)
+  box(fixed, '#4d65ba', 1.62, 0.115, 0.18, 1.42, 0.02, 0.14)
+
+  // Miniature red suspension bridge spanning the canal.
+  box(fixed, '#3e4d82', 1.62, 0.25, 0.18, 1.56, 0.05, 0.34)
+  for (const sx of [-1, 1]) {
+    const px = 1.62 + sx * 0.42
+    box(fixed, '#e83d54', px, 0.44, 0.04, 0.075, 0.56, 0.075)
+    box(fixed, '#e83d54', px, 0.44, 0.32, 0.075, 0.56, 0.075)
+    box(fixed, '#e83d54', px, 0.62, 0.18, 0.08, 0.06, 0.35)
+    box(fixed, '!#ffe06b', px, 0.75, 0.04, 0.055, 0.055, 0.055)
+    box(fixed, '!#ffe06b', px, 0.75, 0.32, 0.055, 0.055, 0.055)
+  }
+  for (let i = -5; i <= 5; i++) {
+    const h = 0.22 + 0.28 * Math.abs(Math.sin((i / 6) * Math.PI))
+    box(fixed, '!#ffe89a', 1.62 + i * 0.12, 0.22 + h * 0.42, 0.04, 0.016, h, 0.016)
+    box(fixed, '!#ffe89a', 1.62 + i * 0.12, 0.22 + h * 0.42, 0.32, 0.016, h, 0.016)
+  }
+
+  // Central roundabout fountain & broadcast spire tower.
+  ball(fixed, '#181c4a', 0, 0.12, 0, 0.88, 0.08, 0.88)
+  ball(fixed, '!#56f4ff', 0, 0.15, 0, 0.68, 0.05, 0.68)
+  soft(fixed, '#29409e', 0, 0.48, 0, 0.34, 0.74, 0.34)
+  soft(fixed, '#4570df', 0, 0.92, 0, 0.26, 0.32, 0.26)
+  box(fixed, '!#59f1ff', 0, 0.84, 0, 0.42, 0.05, 0.42)
+  box(fixed, '!#ffcb2f', 0, 1.12, 0, 0.29, 0.05, 0.29)
+  box(fixed, '#d6e3ff', 0, 1.32, 0, 0.05, 0.46, 0.05)
+  ball(fixed, '!#ff579a', 0, 1.56, 0, 0.11, 0.11, 0.11)
+
+  // Detailed colorful city blocks with windows, roof caps, neon signs & helipad.
+  const bldgSpecs = [
+    [-2.25, -0.58, 0.48, 0.95, 0.46, '#e05564', true],
+    [-1.72, -0.56, 0.44, 0.72, 0.44, '#4b65be', false],
+    [-1.18, -0.58, 0.46, 1.18, 0.46, '#2280bd', true],
+    [-0.64, -0.54, 0.42, 0.64, 0.42, '#9444ac', false],
+    [0.64, -0.54, 0.44, 0.88, 0.44, '#24a38f', true],
+    [-2.26, 0.56, 0.46, 0.68, 0.44, '#ffb129', false],
+    [-1.74, 0.56, 0.44, 1.02, 0.44, '#9444ac', true],
+    [-1.18, 0.55, 0.44, 0.58, 0.44, '#e05564', false],
+    [-0.64, 0.56, 0.42, 0.78, 0.42, '#4b65be', false],
+    [0.64, 0.56, 0.44, 0.62, 0.44, '#e05564', false],
+    [2.32, -0.58, 0.4, 0.86, 0.42, '#4b65be', true],
+    [2.34, 0.66, 0.38, 0.64, 0.4, '#2280bd', false],
+    [-2.38, 0.02, 0.36, 0.52, 0.52, '#24a38f', false],
+    [-0.18, -0.62, 0.38, 0.52, 0.38, '#ffb129', false],
+    [1.1, -0.58, 0.34, 0.48, 0.38, '#506be0', false],
+  ]
+  for (const [bx, bz, bw, bh, bd, col, tall] of bldgSpecs) {
+    box(fixed, col, bx, 0.11 + bh / 2, bz, bw, bh, bd)
+    box(fixed, '#b6c7fa', bx, 0.12 + bh, bz, bw + 0.04, 0.045, bd + 0.04)
+    for (let y = 0.24; y < 0.1 + bh - 0.08; y += 0.16) {
+      for (const ox of [-bw * 0.26, 0, bw * 0.26]) {
+        box(
+          fixed,
+          y > 0.62 ? '!#ffe997' : '!#a9eeff',
+          bx + ox,
+          y,
+          bz + bd / 2 + 0.01,
+          0.075,
+          0.085,
+          0.015,
+        )
+        box(
+          fixed,
+          y > 0.62 ? '!#ffe997' : '!#a9eeff',
+          bx + ox,
+          y,
+          bz - bd / 2 - 0.01,
+          0.075,
+          0.085,
+          0.015,
+        )
+      }
+    }
+    if (tall) {
+      box(fixed, '#dae6ff', bx + 0.06, 0.22 + bh, bz, 0.03, 0.22, 0.03)
+      ball(fixed, '!#ff6ad5', bx + 0.06, 0.34 + bh, bz, 0.06, 0.06, 0.06)
+      box(fixed, '!#59f1ff', bx, 0.06 + bh, bz + bd / 2 + 0.02, bw * 0.72, 0.04, 0.02)
+    } else if (bx < -1.1 && bz > 0) {
+      box(fixed, '#202652', bx, 0.15 + bh, bz, 0.24, 0.02, 0.24)
+      box(fixed, '!#ffe869', bx, 0.165 + bh, bz, 0.12, 0.015, 0.04)
+    }
+  }
+
+  // Mini waterfront park with trees and streetlamps.
+  soft(fixed, '#18b885', -1.45, 0.112, 0.02, 0.78, 0.03, 0.44)
+  for (const [tx, tz] of [
+    [-1.72, -0.05],
+    [-1.52, 0.1],
+    [-1.24, -0.04],
+    [-0.95, 0.05],
+    [0.95, 0.78],
+    [2.16, 0.12],
+    [-2.5, -1.25],
+    [2.48, -1.25],
+  ]) {
+    box(fixed, '#9f4e37', tx, 0.18, tz, 0.045, 0.14, 0.045)
+    shape(fixed, gem, '#19cf9b', tx, 0.28, tz, 0.19, 0.23, 0.19)
+  }
+  for (const lx of [-1.85, -0.9, 0.9, 1.95]) {
+    for (const lz of [-1.22, 1.22]) {
+      box(fixed, '#21295c', lx, 0.24, lz, 0.03, 0.28, 0.03)
+      ball(fixed, '!#fff1a8', lx, 0.39, lz, 0.07, 0.07, 0.07)
+    }
+  }
+  batch(fixed)
+
+  // Rotating Ferris wheel on the southeast plaza.
+  const ferrisBase = group(root, 2.28, 0.12, 1.05)
+  box(ferrisBase, '#d4e2ff', -0.14, 0.28, 0, 0.04, 0.62, 0.04).rotation.z = -0.26
+  box(ferrisBase, '#d4e2ff', 0.14, 0.28, 0, 0.04, 0.62, 0.04).rotation.z = 0.26
+  const wheel = group(ferrisBase, 0, 0.52, 0.05)
+  const rim = shape(wheel, new T.TorusGeometry(0.32, 0.024, 6, 18), '!#5ff2ff', 0, 0, 0)
+  rim.userData.disposable = false
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI * 2) / 6
+    box(wheel, '#ffe26f', Math.cos(a) * 0.16, Math.sin(a) * 0.16, 0, 0.32, 0.02, 0.02).rotation.z = a
+    box(wheel, palette[i % 4], Math.cos(a) * 0.33, Math.sin(a) * 0.33, 0, 0.08, 0.08, 0.08)
+  }
+
+  // Spinning radar dish on the broadcast spire.
+  const radar = group(root, 0, 1.25, 0)
+  box(radar, '!#67faff', 0.12, 0, 0, 0.22, 0.06, 0.06)
+
+  // 6 mini vehicles cruising the outer studio-table ring avenue.
+  const loopCars = [
+    [0, '#ffb900'],
+    [1.6, '#4cd3ff'],
+    [3.1, '#ff5f7e'],
+    [4.4, '#1ce6a0'],
+    [5.6, '#ffb900'],
+    [6.7, '#9e7aff'],
+  ].map(([phase, col], idx) => {
+    const car = group(root, 0, 0.145, 0)
+    box(car, col, 0, 0, 0, 0.24, 0.08, 0.12)
+    box(car, '#8be4ff', 0, 0.05, 0, 0.13, 0.05, 0.1)
+    car.userData = { phase, speed: idx % 2 ? 0.55 : -0.48 }
+    return car
+  })
+
+  return { root, wheel, radar, loopCars }
+}
+
+// Surrounding city skyline & moving boulevards framing whichever minigame arena is active at (0, 0, 0).
+function backdrop(parent) {
   const g = group(parent)
-  box(g, '#273159', 0, -1.05, 0, 56, 0.36, 30)
-  for (let i = -26; i <= 26; i++) {
-    for (const z of [-6.6, 6.6]) box(g, '!#fff0bf', i, -0.855, z, 0.55, 0.03, 0.084)
+  box(g, '#252f59', 0, -1.06, 0, 44, 0.36, 30)
+  for (let i = -20; i <= 20; i++) {
+    for (const z of [-6.8, 6.8]) box(g, '!#fff0bf', i * 1.05, -0.86, z, 0.55, 0.03, 0.084)
     if (Math.abs(i) % 3 !== 1) continue
     for (const sign of [-1, 1]) {
-      const z = sign * 9,
-        h = sign > 0 ? 1 : 2.1 + 2.6 * (1 + Math.sin(i * 799))
+      const z = sign * 9.3,
+        h = sign > 0 ? 1.1 : 2.3 + 2.6 * (1 + Math.sin(i * 799))
       box(
         g,
         ['#4b65be', '#e05564', '#9444ac', '#2280bd'][Math.abs(i) % 4],
-        i,
-        h / 2 - 0.84,
+        i * 1.05,
+        h / 2 - 0.85,
         z,
-        1.8,
+        1.85,
         h,
         2,
       )
-      box(g, '#adbff9', i, h - 0.84, z, 1.95, 0.18, 2.1)
+      box(g, '#adbff9', i * 1.05, h - 0.85, z, 1.98, 0.18, 2.1)
       if (sign < 0 && h > 4.2) {
-        box(g, '#cad8ff', i, h - 0.25, z, 0.1, 1.05, 0.1)
-        ball(g, '!#ff6ad5', i, h + 0.3, z, 0.22, 0.22, 0.22)
+        box(g, '#cad8ff', i * 1.05, h - 0.26, z, 0.1, 1.05, 0.1)
+        ball(g, '!#ff6ad5', i * 1.05, h + 0.3, z, 0.22, 0.22, 0.22)
       } else if (sign < 0 && Math.abs(i) % 2 === 1) {
-        box(g, '!#59f1ff', i, h - 0.68, z + 1.04, 1.35, 0.12, 0.06)
+        box(g, '!#59f1ff', i * 1.05, h - 0.68, z + 1.04, 1.35, 0.12, 0.06)
       }
       for (let j = 0; j < h - 0.4; j += 0.63)
         for (const x of [-0.47, 0, 0.47])
-          box(g, j > 2 ? '!#ffe997' : '!#a9eeff', i + x, j - 0.48, z + 1.01, 0.26, 0.27, 0.035)
+          box(g, j > 2 ? '!#ffe997' : '!#a9eeff', i * 1.05 + x, j - 0.48, z + 1.01, 0.26, 0.27, 0.035)
     }
   }
-  // Red suspension bridge along the north skyline.
-  box(g, '#394678', 0, 0.15, -12.3, 36, 0.36, 1.55)
+  box(g, '#394678', 0, 0.15, -12.6, 36, 0.36, 1.55)
   for (const side of [-1, 1]) {
-    box(g, '#e23d4f', side * 7.8, 2.35, -12.3, 0.62, 4.9, 0.95)
-    box(g, '#e23d4f', side * 7.8, 3.9, -12.3, 1.25, 0.35, 1.1)
-    box(g, '!#ffd66b', side * 7.8, 4.92, -12.3, 0.24, 0.24, 0.24)
+    box(g, '#e23d4f', side * 7.8, 2.35, -12.6, 0.62, 4.9, 0.95)
+    box(g, '#e23d4f', side * 7.8, 3.9, -12.6, 1.25, 0.35, 1.1)
+    box(g, '!#ffd66b', side * 7.8, 4.92, -12.6, 0.24, 0.24, 0.24)
   }
   for (let i = -14; i <= 14; i += 2) {
     const arch = 1.65 + 2.2 * Math.abs(Math.sin((i / 15.6) * Math.PI))
-    box(g, '!#ffe89e', i, arch, -11.7, 0.08, arch * 1.4, 0.08)
+    box(g, '!#ffe89e', i, arch, -12, 0.08, arch * 1.4, 0.08)
   }
-  for (const x of [-26, -8.75, 8.75, 26])
+  for (const x of [-10.5, 10.5])
     for (let z = -5; z <= 5; z += 2) {
       box(g, '#a9543b', x, -0.3, z, 0.21, 1, 0.22)
       shape(g, gem, '#18c697', x, 0.26, z, 1.12, 1.34, 1.12)
@@ -190,12 +507,12 @@ function city(parent) {
     }
   batch(g)
   const vehicles = [
-    [-18, -6.2, 2.5, '#ffb900'],
-    [-6, -6.2, 2.5, '#ffb900'],
-    [6, -6.2, 2.5, '#ffb900'],
-    [18, -6.2, 2.5, '#ffb900'],
-    [-12, 6.2, -2.1, '#4cd3ff'],
-    [12, 6.2, -2.1, '#ff7551'],
+    [-16, -6.3, 2.5, '#ffb900'],
+    [-4, -6.3, 2.5, '#ffb900'],
+    [8, -6.3, 2.5, '#ffb900'],
+    [-12, 6.3, -2.1, '#4cd3ff'],
+    [2, 6.3, -2.1, '#ff7551'],
+    [14, 6.3, -2.1, '#1ce6a0'],
   ].map(([x, z, speed, color]) => {
     const car = group(parent, x, -0.54, z)
     box(car, color, 0, 0, 0, 1.74, 0.44, 0.73)
@@ -206,6 +523,7 @@ function city(parent) {
   })
   return { vehicles }
 }
+
 const tileColors = ['#fc4567', '#148cff', '#ffbd27']
 function tileIcon(g, t) {
   const w = '!#ffffff'
@@ -217,8 +535,9 @@ function tileIcon(g, t) {
     for (const k of [-1, 1]) box(g, w, 0, 0.072, 0, 0.94, 0.045, 0.18).rotation.y = (k * Math.PI) / 4
   if (t === 2) box(g, w, 0, 0.075, 0, 0.63, 0.05, 0.63).rotation.y = Math.PI / 4
 }
-function district(parent, game) {
-  const g = group(parent, districtX[game]),
+
+function arenaStage(parent, game) {
+  const g = group(parent, 0, 0, 0),
     fixed = group(g),
     tiles = [],
     coins = [],
@@ -293,6 +612,13 @@ function district(parent, game) {
       box(fixed, '#191d46', x, 0.55, -4.71, 2.1, 1.32, 0.08)
       box(fixed, '!#ffe346', x, 1.48, -4.7, 1.6, 0.22, 0.06)
     }
+    // Overhead logistics gantry arches framing the courtyard.
+    for (const x of [-6.4, 6.4]) {
+      box(fixed, '#ffae2b', x, 2.45, -5.1, 0.36, 5.1, 0.36)
+      ball(fixed, '!#ff4769', x, 5.15, -5.1, 0.34, 0.34, 0.34)
+    }
+    box(fixed, '#ffae2b', 0, 4.95, -5.1, 13.4, 0.34, 0.42)
+
     const ringGeo = new T.TorusGeometry(1.12, 0.08, 6, 20)
     const shockGeo = new T.TorusGeometry(1.18, 0.1, 6, 20)
     for (let i = 0; i < 15; i++) {
@@ -313,27 +639,133 @@ function district(parent, game) {
   batch(fixed)
   return { g, tiles, coins, balls, drops, beaconMat }
 }
-function host(g) {
-  const tv = group(g, 0, 1.35, -3.95)
-  soft(tv, dark, 0, -0.4, 0, 0.63, 1, 0.43)
-  soft(tv, white, 0, 0.55, 0, 1.6, 1.12, 0.91)
-  soft(tv, '#100d26', 0, 0.55, 0.42, 1.41, 0.94, 0.18)
+
+function buildHost(parent, x = 0, y = 0, z = 0) {
+  const tv = group(parent, x, y, z)
+  const glowMat = new T.MeshBasicMaterial({ color: '#58eaff' })
+  const glowBar = new T.Mesh(round, glowMat)
+  glowBar.position.set(0, 0.55, 0.4)
+  glowBar.scale.set(1.52, 1.04, 0.12)
+  tv.add(glowBar)
+
+  soft(tv, dark, 0, -0.34, 0, 0.68, 0.88, 0.46)
+  box(tv, '#ff3556', 0, -0.05, 0.24, 0.24, 0.11, 0.06)
+  const head = group(tv, 0, 0.55, 0)
+  soft(head, white, 0, 0, 0, 1.6, 1.12, 0.91)
+  soft(head, '#100d26', 0, 0, 0.42, 1.41, 0.94, 0.18)
+
+  const eyesNormal = group(head),
+    eyesHappy = group(head),
+    eyesWide = group(head),
+    eyesCross = group(head),
+    antennas = []
   for (const side of [-1, 1]) {
+    box(eyesNormal, '!#ffdf23', 0.32 * side, 0.08, 0.525, 0.18, 0.22, 0.04)
     for (const k of [-1, 1])
-      box(tv, '!#ffdf23', 0.34 * side, 0.62 + k * 0.056, 0.525, 0.198, 0.048, 0.045).rotation.z =
+      box(eyesHappy, '!#ffdf23', 0.34 * side, 0.07 + k * 0.056, 0.525, 0.198, 0.048, 0.045).rotation.z =
         side * k * 0.53
-    ball(tv, '#ffb10b', 0.81 * side, 0.56, 0, 0.28, 0.59, 0.56)
-    box(tv, white, side * 0.195, 1.26, 0, 0.046, 0.53, 0.046).rotation.z = -side * 0.71
-    ball(tv, '#ffc500', side * 0.37, 1.46, 0, 0.195, 0.195, 0.195)
-    soft(tv, '#ffb10b', side * 0.125, -0.11, 0.26, 0.23, 0.18, 0.12).rotation.z = side * 0.19
-    soft(tv, dark, side * 0.51, -0.42, 0, 0.23, 0.62, 0.27).rotation.z = side * 1.1
-    ball(tv, white, side * 0.81, -0.24, 0, 0.3, 0.3, 0.3)
+    ball(eyesWide, '!#fff178', 0.32 * side, 0.09, 0.525, 0.27, 0.28, 0.06)
+    box(eyesCross, '!#ff5f7e', 0.32 * side, 0.09, 0.525, 0.24, 0.052, 0.045).rotation.z = Math.PI / 4
+    box(eyesCross, '!#ff5f7e', 0.32 * side, 0.09, 0.525, 0.24, 0.052, 0.045).rotation.z = -Math.PI / 4
+
+    ball(head, '#ffb10b', 0.81 * side, 0.01, 0, 0.28, 0.59, 0.56)
+    const ant = group(head, side * 0.195, 0.56, 0)
+    box(ant, white, 0, 0.18, 0, 0.046, 0.44, 0.046).rotation.z = -side * 0.55
+    ball(ant, '#ffc500', side * 0.14, 0.36, 0, 0.195, 0.195, 0.195)
+    antennas.push(ant)
   }
+
+  const mouthSmile = group(head)
   for (let i = -3; i <= 3; i++)
-    box(tv, '!#ffda17', i * 0.053, 0.29 + 0.012 * i * i, 0.529, 0.056, 0.046, 0.028)
-  tv.rotation.x = -0.44
-  return tv
+    box(mouthSmile, '!#ffda17', i * 0.053, -0.25 + 0.012 * i * i, 0.529, 0.056, 0.046, 0.028)
+  const mouthOpen = ball(head, '!#ff647f', 0, -0.22, 0.528, 0.22, 0.21, 0.05)
+  const mouthWry = box(head, '!#ffda17', 0.03, -0.22, 0.529, 0.34, 0.052, 0.03)
+  mouthWry.rotation.z = -0.18
+  mouthOpen.visible = false
+  mouthWry.visible = false
+  eyesNormal.visible = false
+  eyesWide.visible = false
+  eyesCross.visible = false
+
+  const sweat = ball(head, '!#59f1ff', 0.65, 0.32, 0.46, 0.15, 0.22, 0.11)
+  sweat.rotation.z = -0.25
+  sweat.visible = false
+
+  const leftArm = group(tv, -0.49, 0.05, 0)
+  soft(leftArm, dark, -0.12, -0.22, 0.05, 0.22, 0.56, 0.25).rotation.z = 0.4
+  ball(leftArm, white, -0.24, -0.48, 0.08, 0.29, 0.29, 0.29)
+
+  const rightArm = group(tv, 0.49, 0.05, 0)
+  soft(rightArm, dark, 0.12, -0.22, 0.05, 0.22, 0.56, 0.25).rotation.z = -0.4
+  ball(rightArm, white, 0.24, -0.48, 0.08, 0.29, 0.29, 0.29)
+
+  return {
+    tv,
+    head,
+    glowMat,
+    eyesNormal,
+    eyesHappy,
+    eyesWide,
+    eyesCross,
+    mouthSmile,
+    mouthOpen,
+    mouthWry,
+    sweat,
+    antennas,
+    leftArm,
+    rightArm,
+  }
 }
+
+function animateHost(rig, mood, t) {
+  rig.tv.position.y = 0.35 + Math.sin(t * 3.4) * 0.045
+  rig.head.rotation.z = 0
+  rig.head.rotation.y = 0
+  rig.eyesNormal.visible = mood === 'present'
+  rig.eyesHappy.visible = mood === 'waiting' || mood === 'celebrate'
+  rig.eyesWide.visible = mood === 'urgent'
+  rig.eyesCross.visible = mood === 'tease'
+  rig.mouthSmile.visible = mood === 'present' || mood === 'waiting' || mood === 'celebrate'
+  rig.mouthOpen.visible = mood === 'urgent'
+  rig.mouthWry.visible = mood === 'tease'
+  rig.sweat.visible = mood === 'urgent'
+
+  if (mood === 'present') {
+    rig.glowMat.color.set('#58eaff')
+    rig.tv.rotation.y = 0.34 + Math.sin(t * 1.9) * 0.07
+    rig.head.rotation.x = Math.sin(t * 2.5) * 0.05
+    rig.rightArm.rotation.set(-0.55, 0, 1.38 + Math.sin(t * 4.2) * 0.14)
+    rig.leftArm.rotation.set(0.15, 0, -0.25 + Math.sin(t * 2.4) * 0.06)
+  } else if (mood === 'urgent') {
+    rig.glowMat.color.set('#ff4769')
+    rig.tv.position.y += Math.abs(Math.sin(t * 12)) * 0.07
+    rig.tv.rotation.y = 0.26 + Math.sin(t * 9) * 0.12
+    rig.head.rotation.z = Math.sin(t * 13) * 0.09
+    rig.rightArm.rotation.set(-0.4, 0, 1.8 + Math.sin(t * 14) * 0.45)
+    rig.leftArm.rotation.set(-0.35, 0, -1.7 - Math.sin(t * 14) * 0.45)
+    rig.sweat.position.y = 0.34 - ((t * 2.1) % 0.35) * 0.45
+  } else if (mood === 'waiting') {
+    rig.glowMat.color.set('#ffd646')
+    rig.tv.rotation.y = 0.2 + Math.sin(t * 1.6) * 0.1
+    rig.head.rotation.x = Math.sin(t * 3.8) * 0.09
+    rig.rightArm.rotation.set(-0.4, 0, 1.05)
+    rig.leftArm.rotation.set(0.2, 0, -0.35)
+  } else if (mood === 'celebrate') {
+    rig.glowMat.color.set('#1de99a')
+    rig.tv.position.y += Math.abs(Math.sin(t * 7)) * 0.14
+    rig.tv.rotation.y = Math.sin(t * 3.2) * 0.18
+    rig.rightArm.rotation.set(0, 0, 2.35 + Math.sin(t * 11) * 0.22)
+    rig.leftArm.rotation.set(0, 0, -2.35 - Math.sin(t * 11) * 0.22)
+  } else {
+    rig.glowMat.color.set('#ff5fdc')
+    rig.tv.rotation.y = -0.15 + Math.sin(t * 2.1) * 0.12
+    rig.head.rotation.z = -0.18
+    rig.rightArm.rotation.set(0.3, 0, 0.72 + Math.sin(t * 5) * 0.15)
+    rig.leftArm.rotation.set(-0.2, 0, -0.45)
+  }
+  rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 5 + i * 1.5) * 0.1))
+}
+
 function stage(parent) {
   const g = group(parent)
   box(g, '#152257', 0, -0.4, 0, 15.8, 0.55, 9.8)
@@ -351,7 +783,6 @@ function stage(parent) {
     for (const x of [2.4, 3.8, 5.25])
       for (const z of [-4.6, 4.5]) box(g, '!#3cafff', x * side, 0.02, z, 1.12, 0.022, 0.066)
   }
-  // Overhead glowing studio header arch behind the host.
   for (const side of [-1, 1]) box(g, '#151952', side * 8.1, 2.3, -6.9, 0.55, 4.4, 0.55)
   box(g, '#151952', 0, 4.45, -6.9, 16.8, 0.45, 0.6)
   box(g, '!#5ce9ff', 0, 4.22, -6.62, 15.6, 0.12, 0.1)
@@ -359,7 +790,7 @@ function stage(parent) {
   soft(g, '#111548', 0, 0.35, 0, 6, 0.83, 3.5)
   soft(g, '!#5ce9ff', 0, 0.72, 0, 5.87, 0.18, 3.37)
   soft(g, '#39215a', 0, 0.84, 0, 5.75, 0.12, 3.21)
-  // Three tiers of spectators in a dedicated batched group so they can bounce gently.
+
   const crowd = group(parent)
   for (let row = 0; row < 3; row++) {
     for (let i = 0; i < 24; i++) {
@@ -383,7 +814,6 @@ function stage(parent) {
     box(g, '!' + palette[i], x, 0.018, z, 2.23, 0.04, 1.8)
     box(g, '!#fa1746', x, 0.04, z, 2.09, 0.04, 1.66)
     box(g, '#230624', x, 0.07, z, 1.92, 0.025, 1.5)
-    // Individual contestant lectern beside each trapdoor bay.
     const lx = i % 2 ? 6.48 : -6.48
     soft(g, '#141955', lx, 0.46, z, 0.66, 0.92, 0.94)
     box(g, '!' + palette[i], lx, 0.94, z, 0.52, 0.08, 0.78)
@@ -413,8 +843,11 @@ function stage(parent) {
     pivot.add(cone)
     return pivot
   })
-  return { g, hatches, tv: host(parent), crowd, beams }
+  const tv = buildHost(parent, 0, 1.35, -3.95)
+  tv.tv.rotation.x = -0.35
+  return { g, hatches, tv, crowd, beams, diorama: tableCity(g) }
 }
+
 function ceremony(world) {
   const set = group(world)
   const fixed = group(set)
@@ -470,29 +903,52 @@ export function init(canvas) {
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio))
   const world = scene(),
     camera = new T.PerspectiveCamera(36, 1, 0.1, 120)
+  const hostWorld = scene(),
+    hostCam = new T.PerspectiveCamera(32, 1, 0.1, 20),
+    quizHost = buildHost(hostWorld, 0, 0.2, 0)
   const gala = ceremony(world)
   const lobby = stage(world),
-    town = group(world)
-  const metro = city(town)
-  const districts = [district(town, 0), district(town, 1), district(town, 2)]
+    town = group(world),
+    cityRing = backdrop(town),
+    arenas = [arenaStage(town, 0), arenaStage(town, 1), arenaStage(town, 2)]
   const people = new Map(),
     point = new T.Vector3(),
-    cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20)
-  let w, h
-  function render(s, t, left, watch) {
+    cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
+    camPos = new T.Vector3(0, 12.2, 13.8),
+    camLook = new T.Vector3(0, 0.7, 0),
+    targetPos = new T.Vector3(),
+    targetLook = new T.Vector3()
+  let w = 0,
+    h = 0,
+    lastTime = 0,
+    lastCamPhase = '',
+    camFov = 36
+
+  function render(s, t, left, watch, meta = {}) {
     if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
       w = canvas.clientWidth
       h = canvas.clientHeight
-      if (!w || !h) return
+      if (!w || !h) return []
       renderer.setSize(w, h, false)
-      camera.aspect = w / h
-      camera.updateProjectionMatrix()
     }
+    const dt = lastTime ? clamp(t - lastTime, 0.001, 0.05) : 0.016
+    lastTime = t
+    const sinceSec = (meta.sinceState ?? 0) / 1000
+    const smoothAlpha = clamp(1 - Math.exp(-18 * dt), 0, 1)
+
     const fall = s.phase === 'reveal' && left < 2300
     const portrait = s.phase === 'question' || (s.phase === 'reveal' && !fall)
-    const home = s.phase === 'lobby' || s.phase === 'final' || s.game == null
+    const travelRatio = s.phase === 'travel' ? clamp(1 - left / 2000, 0, 1) : 1
+    const inStudio =
+      s.phase === 'lobby' ||
+      s.phase === 'draw' ||
+      s.phase === 'result' ||
+      fall ||
+      (s.phase === 'travel' && travelRatio < 0.5) ||
+      s.game == null
     const final = s.phase === 'final'
     const layout = final ? podiumLayout(s.players) : []
+
     gala.set.visible = final
     if (final) {
       gala.blocks.forEach((b, index) => {
@@ -510,53 +966,124 @@ export function init(canvas) {
         gala.halo.rotation.z = t * 1.6
       } else gala.halo.visible = false
     }
-    town.visible = !final
-    lobby.g.visible = lobby.tv.visible = lobby.crowd.visible = home && !final
-    if (home && !final) {
+
+    lobby.g.visible = lobby.tv.tv.visible = lobby.crowd.visible = !final && inStudio
+    town.visible = !final && !inStudio
+    if (town.visible) {
+      arenas.forEach((a, idx) => (a.g.visible = s.game === idx))
+      cityRing.vehicles.forEach((car) => {
+        car.position.x = ((((car.userData.base + car.userData.speed * t + 20) % 40) + 40) % 40) - 20
+      })
+    }
+
+    if (lobby.g.visible) {
       lobby.crowd.position.y =
-        s.phase === 'lobby' || s.phase === 'reveal' ? Math.abs(Math.sin(t * 4.5)) * 0.09 : 0
+        s.phase === 'lobby' || s.phase === 'reveal' || s.phase === 'draw'
+          ? Math.abs(Math.sin(t * 4.5)) * 0.09
+          : 0
       lobby.beams.forEach((b, i) => {
         b.rotation.z = Math.sin(t * 1.15 + i * 1.4) * 0.28
         b.rotation.x = Math.cos(t * 0.9 + i) * 0.12
       })
+      lobby.diorama.wheel.rotation.z = t * 0.52
+      lobby.diorama.radar.rotation.y = t * 2.1
+      lobby.diorama.loopCars.forEach((car) => {
+        const a = t * car.userData.speed + car.userData.phase
+        const px = Math.cos(a) * 2.22
+        const pz = Math.sin(a) * 0.98
+        const tx = -Math.sin(a) * 2.22 * car.userData.speed
+        const tz = Math.cos(a) * 0.98 * car.userData.speed
+        car.position.set(px, 0.145, pz)
+        car.rotation.y = Math.atan2(tx, tz) - Math.PI / 2
+      })
+      lobby.tv.tv.position.y = 1.48 + Math.sin(t * 3) * 0.07
+      lobby.tv.tv.rotation.y = Math.sin(t * 2) * 0.17
     }
-    metro.vehicles.forEach((car) => {
-      car.position.x = ((((car.userData.base + car.userData.speed * t + 26) % 52) + 52) % 52) - 26
-    })
-    lobby.tv.rotation.y = Math.sin(t * 2) * 0.17
-    lobby.tv.position.y = 1.48 + Math.sin(t * 3) * 0.07
-    town.scale.setScalar(home ? 0.098 : 1)
-    town.position.y = home ? 1.01 : 0
+
     lobby.hatches.forEach((h, i) => {
-      h.visible = home && !final
+      h.visible = lobby.g.visible
       h.scale.x =
         fall && s.players.some((p) => !p.active && p.color === i)
           ? Math.max(0.001, 1 - (2300 - left) / 290)
           : 1
     })
-    const dest = districtX[s.game] ?? 0
-    const u =
-      s.phase === 'draw' ? 0 : s.phase === 'travel' ? Math.max(0, Math.min(1, 1 - left / 2000)) : 1
-    const ease = u * u * (3 - 2 * u)
-    const progress = home ? 1 : ease
-    const offset = home ? 0 : dest
-    const zoom = Math.max(1, 1.56 / camera.aspect)
-    camera.position.set(
-      offset * progress,
-      (home ? 12.4 : 30 - 14 * progress) * zoom,
-      (home ? 14 : 29 - 19 * progress) * zoom,
-    )
-    const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
-    if (followed) {
-      camera.position.set(offset + followed.x, 10 * zoom, followed.z + 7 * zoom)
-      camera.lookAt(offset + followed.x, 0, followed.z)
-    } else camera.lookAt(offset * progress, home ? 0.7 : 0, home ? 0 : 0.45)
+
+    const topViewportH = fall ? Math.max(1, Math.round(h * 0.81)) : h
+    const activeAspect = w / topViewportH
+    const zoom = Math.max(1, 1.56 / activeAspect)
+    let targetFov = 36
+    const camStageKey = final
+      ? 'final'
+      : inStudio
+        ? s.phase === 'draw' || s.phase === 'travel'
+          ? 'studio-zoom'
+          : 'studio'
+        : 'arena'
+
     if (final) {
-      camera.position.set(0, 4.45, Math.max(10.2, 14.4 / camera.aspect))
-      camera.lookAt(0, 2.1, 0)
+      targetPos.set(0, 4.45, Math.max(10.2, 14.4 / activeAspect))
+      targetLook.set(0, 2.1, 0)
+    } else if (s.phase === 'draw') {
+      targetPos.set(Math.sin(t * 0.75) * 1.15, 5.1 * zoom, 6.0 * zoom)
+      targetLook.set(0, 1.32, 0)
+      targetFov = 34
+    } else if (s.phase === 'travel') {
+      if (travelRatio < 0.5) {
+        const u = travelRatio * 2
+        const e = u * u * u
+        targetPos.set(
+          Math.sin(t * 0.75) * 1.15 * (1 - e),
+          (5.1 - 3.35 * e) * zoom,
+          (6.0 - 4.7 * e) * zoom,
+        )
+        targetLook.set(0, 1.32 - 0.15 * e, 0)
+        targetFov = 34 + 14 * e
+      } else {
+        const u = (travelRatio - 0.5) * 2
+        const e = 1 - Math.pow(1 - u, 3)
+        targetPos.set((1 - e) * 4.2, (22 - 6 * e) * zoom, (21 - 11 * e) * zoom)
+        targetLook.set(0, 0, 0.45)
+        targetFov = 46 - 10 * e
+      }
+    } else if (inStudio) {
+      targetPos.set(0, 12.2 * zoom, 13.8 * zoom)
+      targetLook.set(0, 0.7, 0)
+    } else {
+      const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
+      if (followed) {
+        targetPos.set(followed.x, 10 * zoom, followed.z + 7 * zoom)
+        targetLook.set(followed.x, 0, followed.z)
+      } else {
+        targetPos.set(0, 16 * zoom, 10 * zoom)
+        targetLook.set(0, 0, 0.45)
+      }
     }
+
+    const snapCamera =
+      !lastCamPhase ||
+      final ||
+      lastCamPhase === 'final' ||
+      (lastCamPhase === 'studio-zoom' && camStageKey === 'arena') ||
+      (lastCamPhase !== camStageKey && s.phase === 'lobby')
+    lastCamPhase = camStageKey
+    if (snapCamera) {
+      camPos.copy(targetPos)
+      camLook.copy(targetLook)
+      camFov = targetFov
+    } else {
+      const camAlpha = clamp(1 - Math.exp(-10 * dt), 0, 1)
+      camPos.lerp(targetPos, camAlpha)
+      camLook.lerp(targetLook, camAlpha)
+      camFov += (targetFov - camFov) * camAlpha
+    }
+    camera.fov = camFov
+    camera.aspect = activeAspect
+    camera.updateProjectionMatrix()
+    camera.position.copy(camPos)
+    camera.lookAt(camLook)
     camera.updateMatrixWorld()
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert()
+
     for (const [id, p] of people)
       if (!s.players.some((q) => q.id === id && p.signature === signature(q))) {
         p.root.removeFromParent()
@@ -565,16 +1092,29 @@ export function init(canvas) {
         })
         people.delete(id)
       }
+
     const labels = []
     renderer.setScissorTest(false)
     renderer.clear()
+    const facesH = meta.facesRect
+      ? Math.round((meta.facesRect.height / (canvas.clientHeight || h)) * h)
+      : Math.round(h * 0.52)
+
     for (const [i, p] of s.players.entries()) {
       if (!people.has(p.id))
-        people.set(p.id, { ...character(p), portrait: scene(), signature: signature(p) })
+        people.set(p.id, { ...character(p), portrait: scene(), signature: signature(p), yaw: 0 })
       const m = people.get(p.id),
         root = m.root
-      const blink = (t + i * 0.69) % (3.15 + i * 0.23)
-      m.eyes.scale.y = blink < 0.16 ? 0.08 + (0.92 * Math.abs(blink - 0.08)) / 0.08 : 1
+      const rank = layout.findIndex((row) => row.id === p.id)
+      const expr = expressionFor(p, s, left, rank)
+      applyExpression(
+        m,
+        expr,
+        t,
+        i,
+        s.phase === 'reveal' && !p.active ? Math.max(0, 2.3 - left / 1000) : 0,
+      )
+
       m.carried.visible = !!(p.ball && s.game === 0 && s.phase === 'play')
       const moving = p.moving && ['lobby', 'play'].includes(s.phase)
       const stride = moving ? Math.sin(t * 14) * 0.62 : 0
@@ -582,42 +1122,66 @@ export function init(canvas) {
       m.legs[0].rotation.x = stride
       m.legs[1].rotation.x = -stride
       m.arms.forEach((arm, j) => {
-        arm.rotation.x = (j ? 1 : -1) * stride
+        const sign = j ? 1 : -1
+        arm.rotation.x = sign * stride
         arm.rotation.z =
-          (j ? 1 : -1) *
+          sign *
           (p.action === 'use' && p.cool > 1.55
             ? 1.4
-            : dropped || s.winner === p.id
+            : dropped || s.winner === p.id || (final && rank === 0)
               ? 2.45
-              : portrait && s.phase === 'reveal'
-                ? p.active
-                  ? 2.45 + Math.sin(10 * t) * 0.15
-                  : 1.04
-                : 0.2)
-        if (portrait && s.phase === 'question')
-          arm.rotation.x = p.locked ? -1.24 : -0.42 + Math.sin(7 * t + i + j) * 0.11
+              : expr === 'panic'
+                ? 1.85 + Math.sin(t * 14 + j) * 0.2
+                : portrait && s.phase === 'reveal'
+                  ? p.active
+                    ? 2.45 + Math.sin(10 * t) * 0.15
+                    : 1.04
+                  : 0.2)
+        if (portrait && s.phase === 'question') {
+          arm.rotation.x = p.locked
+            ? -1.24
+            : expr === 'panic'
+              ? -1.6 + Math.sin(t * 16 + j) * 0.18
+              : -0.42 + Math.sin(7 * t + i + j) * 0.11
+        }
         if (m.carried.visible && j === 1) arm.rotation.x = -2.3
       })
-      m.body.position.y = 0.025 * Math.sin(t * 3 + i) + Math.abs(stride) * 0.115
+      m.body.position.y =
+        0.025 * Math.sin(t * 3 + i) +
+        Math.abs(stride) * 0.115 +
+        (expr === 'panic' ? Math.abs(Math.sin(t * 12 + i)) * 0.045 : 0)
       m.body.rotation.z = dropped
         ? Math.sin(dropped * 8) * 0.55
         : p.shield > 0.65
           ? Math.sin(t * 26) * 0.22
-          : 0
-      if (s.winner === p.id) m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
-      m.body.rotation.x = p.action === 'dive' && p.cool > 0.72 ? 1.08 : 0
+          : expr === 'panic'
+            ? Math.sin(t * 18 + i) * 0.06
+            : 0
+      if (s.winner === p.id || (final && rank === 0))
+        m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
+      m.body.rotation.x = p.action === 'dive' && p.cool > 0.72 ? 1.08 : expr === 'sad' ? 0.1 : 0
       m.head.rotation.z =
-        Math.sin(t * 2 + i) * 0.047 + (portrait && s.phase === 'reveal' && !p.active ? 0.24 : 0)
-      m.head.rotation.x = portrait && s.phase === 'reveal' && !p.active ? 0.17 : 0
-      m.head.rotation.y = portrait ? Math.sin(t * 1.8 + i) * 0.135 : 0
+        Math.sin(t * 2 + i) * 0.047 +
+        (expr === 'shock' && portrait ? 0.24 : expr === 'think' ? Math.sin(t * 1.5 + i) * 0.09 : 0)
+      m.head.rotation.x =
+        expr === 'shock' && portrait
+          ? 0.17
+          : expr === 'sad'
+            ? 0.2
+            : expr === 'locked'
+              ? Math.sin(t * 4) * 0.06
+              : 0
+      m.head.rotation.y = portrait ? Math.sin(t * (expr === 'panic' ? 6 : 1.8) + i) * 0.135 : 0
+
       if (portrait) {
         m.portrait.add(root)
+        m.last = s.phase
         root.visible = true
         root.position.set(0, -dropped * dropped * 3, 0)
         root.rotation.y = 0
         root.scale.setScalar(1)
         const width = w / s.players.length,
-          ratio = width / h,
+          ratio = width / Math.max(1, facesH),
           scale = Math.max(0.94, 0.82 / ratio)
         cam.top = scale
         cam.bottom = -scale
@@ -626,65 +1190,74 @@ export function init(canvas) {
         cam.updateProjectionMatrix()
         cam.position.set(0, 1.39, 5)
         renderer.setScissorTest(true)
-        renderer.setScissor(i * width, 0, width, h)
-        renderer.setViewport(i * width, 0, width, h)
+        const sy = Math.max(0, h - facesH)
+        renderer.setScissor(i * width, sy, width, facesH)
+        renderer.setViewport(i * width, sy, width, facesH)
         renderer.render(m.portrait, cam)
       } else {
         world.add(root)
-        root.visible = (home || p.active) && dropped < 0.64
-        const parade = ['final', 'result'].includes(s.phase) && home
+        root.visible =
+          (inStudio || p.active) &&
+          dropped < 0.64 &&
+          s.phase !== 'draw' &&
+          !(s.phase === 'travel' && inStudio)
+        const parade = ['final', 'result'].includes(s.phase)
         const seat = layout.find((row) => row.id === p.id)
-        const x = seat ? seat.x : parade ? (i - (s.players.length - 1) / 2) * 2.65 : p.x + offset
-        const z = seat ? 0 : parade ? 1 : p.z
-        if (!m.last || m.last !== s.phase) {
-          root.position.set(x, seat?.height ?? 0, z)
+        const predX =
+          s.phase === 'play' || s.phase === 'lobby'
+            ? clamp(p.x + ((p.moving ? p.dx * 5 : 0) + (p.vx || 0)) * sinceSec * 0.45, -7.13, 7.13)
+            : p.x
+        const predZ =
+          s.phase === 'play' || s.phase === 'lobby'
+            ? clamp(p.z + ((p.moving ? p.dz * 5 : 0) + (p.vz || 0)) * sinceSec * 0.45, -4.14, 4.14)
+            : p.z
+        const x = seat ? seat.x : parade ? (i - (s.players.length - 1) / 2) * 2.65 : predX
+        const z = seat ? 0 : parade ? 1.55 : predZ
+        const y = seat ? seat.height : parade ? 0 : p.y
+        const targetYaw = parade ? 0 : Math.atan2(p.dx, p.dz)
+
+        if (!m.last || m.last !== s.phase || parade || final) {
+          root.position.set(x, y, z)
+          m.yaw = targetYaw
           m.last = s.phase
+        } else {
+          root.position.lerp(point.set(x, y, z), smoothAlpha)
+          const diff = Math.atan2(Math.sin(targetYaw - m.yaw), Math.cos(targetYaw - m.yaw))
+          m.yaw += diff * smoothAlpha
         }
-        root.position.lerp(point.set(x, seat ? seat.height : parade ? 0 : p.y, z), 0.58)
         if (dropped > 0) root.position.y = -dropped * dropped * 9
-        root.scale.setScalar(final ? 1 : home ? 1.17 : 0.86)
-        root.rotation.y = parade ? 0 : Math.atan2(p.dx, p.dz)
+        root.scale.setScalar(final ? 1 : inStudio ? 1.17 : 0.86)
+        root.rotation.y = m.yaw
         m.shade.visible = p.y < 0.14
-        if (root.visible && dropped < 0.3) {
+        if (root.visible && dropped < 0.3 && s.phase !== 'draw' && !(s.phase === 'travel' && inStudio)) {
           point.copy(root.position)
-          point.y += final ? 2.74 : home ? 2.94 : 2.16
+          point.y += final ? 2.74 : inStudio ? 2.94 : 2.16
           point.project(camera)
-          labels.push({ id: p.id, x: ((point.x + 1) * w) / 2, y: ((1 - point.y) * h) / 2 })
+          labels.push({
+            id: p.id,
+            x: ((point.x + 1) * w) / 2,
+            y: ((1 - point.y) * topViewportH) / 2,
+          })
         }
       }
     }
+
     if (!portrait) {
-      districts[1].beaconMat.color.set(
-        !home && s.phase === 'play' && s.game === 1 && s.arena ? tileColors[s.arena.target] : '#ff5fdc',
-      )
-      if (home) {
-        for (const variants of districts[1].tiles)
-          for (const v of variants) {
-            v.position.y = 0
-            v.rotation.z = 0
-          }
-        districts[0].coins.forEach((c) => (c.visible = false))
-        districts[0].balls.forEach((c) => (c.visible = false))
-        districts[1].tiles.forEach((vs, i) =>
-          vs.forEach((v, n) => {
-            v.visible = n === i % 3
-          }),
-        )
-        districts[2].drops.forEach((dr, i) => {
-          dr.shadow.visible = dr.ring.visible = dr.shock.visible = false
-          dr.crate.visible = i === 2 || i === 6 || i === 12
-          dr.crate.position.y = 0.68
-          dr.crate.rotation.y = i * 0.6
-          dr.crate.scale.set(1, 1, 1)
-        })
-      } else if (s.arena) {
+      if (!final && town.visible && s.arena) {
         const a = s.arena,
-          d = districts[s.game]
-        if (s.game !== 2)
-          districts[2].drops.forEach((dr) => {
-            dr.shadow.visible = dr.ring.visible = dr.shock.visible = dr.crate.visible = false
-          })
-        if (s.game === 0) {
+          d = arenas[s.game]
+        if (s.game === 1) {
+          d.beaconMat.color.set(s.phase === 'play' ? tileColors[a.target] : '#ff5fdc')
+          const liveClosing = a.closing - sinceSec * 1000
+          d.tiles.forEach((variants, i) =>
+            variants.forEach((v, n) => {
+              const danger = n !== a.target && s.phase === 'play'
+              v.visible = n === a.tiles[i] && (!danger || !a.closed || liveClosing > -460)
+              v.position.y = danger && a.closed ? -0.000035 * liveClosing * liveClosing : 0
+              v.rotation.z = danger && !a.closed && liveClosing < 680 ? Math.sin(38 * t + i) * 0.046 : 0
+            }),
+          )
+        } else if (s.game === 0) {
           d.coins.forEach((c, i) => {
             const item = a.coins[i]
             c.visible = !!item && !item.delay
@@ -694,53 +1267,88 @@ export function init(canvas) {
               c.scale.setScalar(a.overtime ? 1.55 + Math.sin(t * 6) * 0.15 : 1)
             }
           })
-          const balls = [...a.balls, ...a.shots]
+          const balls = [
+            ...a.balls,
+            ...a.shots.map((sh) => ({ ...sh, x: sh.x + sh.vx * sinceSec, z: sh.z + sh.vz * sinceSec })),
+          ]
           d.balls.forEach((c, i) => {
             const b = balls[i]
             c.visible = !!b && !(b.delay > 0)
             if (b) c.position.set(b.x, 0.4, b.z)
           })
-        } else if (s.game === 1)
-          d.tiles.forEach((variants, i) =>
-            variants.forEach((v, n) => {
-              const danger = n !== a.target && s.phase === 'play'
-              v.visible = n === a.tiles[i] && (!danger || !a.closed || a.closing > -460)
-              v.position.y = danger && a.closed ? -0.000035 * a.closing * a.closing : 0
-              v.rotation.z = danger && !a.closed && a.closing < 680 ? Math.sin(38 * t + i) * 0.046 : 0
-            }),
-          )
-        else {
+        } else {
+          const dropMap = new Map((a.drops || []).map((drop) => [drop.cell, drop]))
           const active = s.phase === 'play'
-          const frac = Math.max(0, a.closing / Math.max(1, a.warnMs))
-          const impact = a.closed ? Math.max(0, Math.min(1, -a.closing / 750)) : 0
           d.drops.forEach((dr, i) => {
-            const hit = active && a.zones.includes(i)
-            dr.shadow.visible = dr.ring.visible = hit && !a.closed
-            dr.crate.visible = hit && (!a.closed || impact < 0.75)
-            dr.shock.visible = hit && a.closed && impact < 0.8
-            if (!hit) return
-            if (!a.closed) {
+            const drop = active ? dropMap.get(i) : null
+            if (!drop) {
+              dr.shadow.visible = dr.ring.visible = dr.shock.visible = dr.crate.visible = false
+              return
+            }
+            const rem = drop.remaining - sinceSec * 1000
+            const frac = clamp(rem / Math.max(1, drop.warnMs), 0, 1)
+            const impact = rem <= 0 ? clamp(-rem / 550, 0, 1) : 0
+            dr.shadow.visible = dr.ring.visible = rem > 0
+            dr.crate.visible = rem > 0 || impact < 0.78
+            dr.shock.visible = rem <= 0 && impact < 0.85
+            if (rem > 0) {
               dr.shadow.scale.setScalar(0.65 + 0.45 * (1 - frac))
-              dr.ring.scale.setScalar(0.84 + 0.16 * Math.sin(t * 16 + i))
-              dr.crate.position.y = 0.62 + 6.4 * frac ** 1.55
-              dr.crate.rotation.y = frac * 1.1 + i * 0.4
+              dr.ring.scale.setScalar(0.84 + 0.16 * Math.sin(t * (12 + (1 - frac) * 14) + i))
+              dr.crate.position.y = 0.62 + 7.0 * frac ** 1.55
+              dr.crate.rotation.y = frac * 1.3 + i * 0.4
               dr.crate.scale.set(1, 1, 1)
             } else {
-              const bounce = Math.max(0, 1 - impact * 3)
+              const bounce = Math.max(0, 1 - impact * 2.8)
               dr.crate.position.y = 0.62 - 0.12 * bounce
               dr.crate.scale.set(1 + 0.25 * bounce, 1 - 0.28 * bounce, 1 + 0.25 * bounce)
-              dr.shock.scale.setScalar(0.75 + impact * 1.6)
+              dr.shock.scale.setScalar(0.75 + impact * 1.75)
             }
           })
         }
       }
-      renderer.setViewport(0, 0, w, h)
+      renderer.setScissorTest(fall)
+      if (fall) renderer.setScissor(0, h - topViewportH, w, topViewportH)
+      renderer.setViewport(0, h - topViewportH, w, topViewportH)
       renderer.render(world, camera)
     }
+
+    if (meta.hostRect && (s.phase === 'question' || s.phase === 'reveal')) {
+      const local = s.players.find((p) => p.id === meta.myId)
+      const mood =
+        s.phase === 'reveal'
+          ? local?.active
+            ? 'celebrate'
+            : 'tease'
+          : local?.locked
+            ? 'waiting'
+            : left <= 3500
+              ? 'urgent'
+              : 'present'
+      animateHost(quizHost, mood, t)
+      const canvasRect = canvas.getBoundingClientRect()
+      const sxScale = w / (canvasRect.width || w)
+      const syScale = h / (canvasRect.height || h)
+      const sx = Math.max(0, Math.round((meta.hostRect.left - canvasRect.left) * sxScale))
+      const sy = Math.max(0, Math.round((canvasRect.bottom - meta.hostRect.bottom) * syScale))
+      const sw = Math.min(w - sx, Math.max(1, Math.round(meta.hostRect.width * sxScale)))
+      const sh = Math.min(h - sy, Math.max(1, Math.round(meta.hostRect.height * syScale)))
+      if (sw > 4 && sh > 4) {
+        hostCam.aspect = sw / sh
+        hostCam.updateProjectionMatrix()
+        hostCam.position.set(0, 0.72, 4.15)
+        hostCam.lookAt(0.08, 0.62, 0)
+        renderer.setScissorTest(true)
+        renderer.setScissor(sx, sy, sw, sh)
+        renderer.setViewport(sx, sy, sw, sh)
+        renderer.render(hostWorld, hostCam)
+      }
+    }
+
     return labels
   }
   return render
 }
+
 function signature(p) {
   return [p.color, p.hair, p.accessory, p.face].join('-')
 }

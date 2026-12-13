@@ -19,40 +19,50 @@ function setup(seats = 2, overtime = false) {
   return r
 }
 
-test('U4/S5 Lluvia de paquetes initializes zones and preserves reachable safe cells across 50 waves', () => {
+test('U4/S5 Lluvia de paquetes spawns asynchronous drops with escalating difficulty and preserves safe lanes', () => {
   for (const overtime of [false, true]) {
     const r = setup(3, overtime)
-    assert.ok(Array.isArray(r.arena.zones))
-    assert.ok(r.arena.warnMs > 0)
-    assert.equal(r.arena.closing, r.arena.warnMs)
-    assert.equal(r.arena.closed, false)
-    assert.equal(r.arena.wave, 0)
-    for (let w = 0; w < 50; w++) {
-      const safe = Array.from({ length: 15 }, (_, i) => i).filter((i) => !r.arena.zones.includes(i))
+    assert.ok(Array.isArray(r.arena.drops))
+    assert.ok(r.arena.drops.length >= 2)
+    assert.ok(new Set(r.arena.drops.map((d) => d.remaining)).size > 1)
+    const initialWarn = r.arena.drops[0].warnMs
+    let maxWarnSeen = initialWarn
+    let minWarnSeen = initialWarn
+    for (let tick = 0; tick < 450; tick++) {
+      const safe = Array.from({ length: 15 }, (_, i) => i).filter(
+        (i) => !r.arena.drops.some((d) => d.cell === i && d.remaining > -300),
+      )
       assert.ok(safe.length >= (overtime ? 3 : 4))
       for (const row of [0, 1, 2]) {
         assert.ok(safe.some((i) => Math.floor(i / 5) === row))
       }
-      r.arena.closing = -800
       r.players.forEach((p) => {
         const at = center(safe[0])
         p.x = at.x
         p.z = at.z
       })
       simulate(r, 0.05)
+      for (const d of r.arena.drops) {
+        maxWarnSeen = Math.max(maxWarnSeen, d.warnMs)
+        minWarnSeen = Math.min(minWarnSeen, d.warnMs)
+      }
     }
+    assert.ok(minWarnSeen < initialWarn)
+    assert.ok(r.arena.level >= (overtime ? 5 : 4))
   }
 })
 
-test('U4/S5 impact eliminates targeted players and spares safe players so sole survivor scores', () => {
+test('U4/S5 individual async drop impact eliminates targeted player and awards survivor', () => {
   const r = setup(2)
-  const safe = Array.from({ length: 15 }, (_, i) => i).find((i) => !r.arena.zones.includes(i))
-  const hit = r.arena.zones[0]
+  const safe = Array.from({ length: 15 }, (_, i) => i).find(
+    (i) => !r.arena.drops.some((d) => d.cell === i),
+  )
+  const target = r.arena.drops[0]
   Object.assign(r.players[0], center(safe))
-  Object.assign(r.players[1], center(hit))
-  r.arena.closing = 1
+  Object.assign(r.players[1], center(target.cell))
+  target.remaining = 10
+  for (const d of r.arena.drops.slice(1)) d.remaining = 5000
   const out = simulate(r, 0.05)
-  assert.equal(r.arena.closed, true)
   assert.equal(r.players[0].active, true)
   assert.equal(r.players[1].active, false)
   assert.deepEqual(
@@ -70,9 +80,10 @@ test('S7 simultaneous wipeout in Lluvia de paquetes caps at two overtime attempt
   let restarts = 0
   for (let step = 0; step < 1200 && r.phase !== 'result'; step++) {
     if (r.phase === 'play') {
-      const hit = center(r.arena.zones[0])
+      const target = r.arena.drops.find((d) => d.remaining > 0)
+      const hit = center(target.cell)
       for (const p of r.players) Object.assign(p, hit)
-      r.arena.closing = 1
+      target.remaining = 1
     }
     const prev = r.phase
     r.tick((step + 1) * 50, 0.05)
@@ -104,8 +115,8 @@ test('S5 dive and push work in Lluvia de paquetes while jump is disabled and Pix
 
   const rBot = setup(2)
   rBot.players[1].bot = true
-  rBot.players[1].x = center(rBot.arena.zones[0]).x
-  rBot.players[1].z = center(rBot.arena.zones[0]).z
+  rBot.players[1].x = center(rBot.arena.drops[0].cell).x
+  rBot.players[1].z = center(rBot.arena.drops[0].cell).z
   simulate(rBot, 0.05)
   assert.ok(Math.hypot(rBot.players[1].input.x || 0, rBot.players[1].input.z || 0) > 0)
 })
