@@ -18,6 +18,10 @@ Windows, Node.js 26.2.0, npm 12.0.2 and Google Chrome 158.0.8127.109. Playwright
 
 The editor check and esbuild bundle also completed. npm audit reported zero known vulnerabilities for the installed dependency tree at the time of execution. Hosted CI and CD have no run history for this revision.
 
+## S1 · Local timed rehearsal
+
+Run `node test/acceptance.js` after building. Four local sockets let Q001 expire unanswered, then submit five single-winner rounds. The test checks the ten-second deadline, score agreement and clean rematch. On 13 December 2026 the local run completed in 49.938 seconds with Node 24.22.3. Use [the field protocol](Field-check.md) for S2, S9, A1 and A2.
+
 ## A1, S2 and U7 · 13 December 2026
 
 The optional final download contains milliseconds since the first question, active question and game time, spectator time during active play for each remaining seat, and totals by format and level. The gap between entries and answers counts unanswered prompts, including departures. Use uninterrupted sessions, keep the page visible and exclude rehearsals, bots and automated fixtures from player research. Frame rates estimate visible animation callbacks on that browser. Include hardware, resolution and browser version with each report. No files are uploaded.
