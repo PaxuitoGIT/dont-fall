@@ -1173,3 +1173,62 @@ body[data-project] [data-act='project'] {
     transform: rotate(6deg) translateY(-0.25rem);
   }
 }
+
+.gala {
+  gap: 0.52rem;
+  max-width: min(94vw, 37rem);
+  padding: 1rem 2rem;
+}
+.gala > svg {
+  height: 2.4rem;
+}
+.gala h3,
+.gala p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.gala small {
+  font-size: 0.92rem;
+  color: #ffe36e;
+}
+.medals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.medals p {
+  font-size: 0.86rem;
+  background: #50459960;
+  padding: 0.3rem;
+  border-radius: 0.5rem;
+}
+.final #ui:before,
+.final #ui:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 10% 12%, #ffb634 0 3px, transparent 4px) 0 0/79px 119px,
+    radial-gradient(ellipse at 70% 80%, #10e5c4 0 3px, transparent 4px) 0 0/145px 95px;
+}
+.final #ui:after {
+  transform: scaleX(-1);
+  filter: hue-rotate(160deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .final #ui:before,
+  .final #ui:after {
+    animation: shower 2.5s linear infinite;
+  }
+  .final #ui:after {
+    animation-duration: 3.5s;
+  }
+}
+@keyframes shower {
+  to {
+    background-position:
+      0 238px,
+      0 285px;
+  }
+}

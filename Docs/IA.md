@@ -30,6 +30,8 @@ Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controle
 
 ## Cómo evaluar el desarrollo y las pruebas
 
+Para el ensayo del 13 de diciembre de 2026, Codex implementó el informe local de tiempos sin nombres ni respuestas. La prueba A1 detectó tres aciertos al esperar dos. Se corrigió el orden del recuento y una simulación con 4 segundos de pregunta y 6 de prueba produjo el 60 % esperado. Es un caso sintético. Sigue pendiente medir partidas humanas y revisar si el ritmo es divertido.
+
 1. Seleccionar una tarea de desarrollo y una de pruebas. Conservar el objetivo, el agente y entorno, las instrucciones relevantes y el cambio propuesto. Evitar secretos y datos de jugadores en las evidencias.
 2. Pedir a otro miembro del equipo que explique el cambio y lo revise. Anotar qué se aceptó, qué se corrigió y qué se descartó, junto con el motivo.
 3. Para pruebas, solicitar casos límite de sala llena, doble puntuación y empate. Comprobar que detectan un fallo conocido en un entorno de prueba antes de usar el resultado como evidencia.

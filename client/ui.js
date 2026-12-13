@@ -1,3 +1,4 @@
+import { awards } from './results.js'
 import plus from 'lucide-static/icons/plus.svg'
 import users from 'lucide-static/icons/users.svg'
 import trophy from 'lucide-static/icons/trophy.svg'
@@ -191,28 +192,17 @@ export function competition(s, id) {
       .join('') +
     '</div>'
   if (s.phase === 'final') {
-    const awards = [
-      ['hits', 'Enciclopedia con patas'],
-      ['falls', 'Cliente del sótano'],
-      ['pushes', 'Manos inquietas'],
-      ['tomatoes', 'Tomate de oro'],
-    ]
+    const report = s.report
     return `<div class="center gala">${trophy}<h1>¡Gana ${esc(s.winnerName)}!</h1>
    ${[...s.players]
      .sort((a, b) => b.score - a.score)
      .map((p) => '<h3>' + dot(p) + esc(p.name) + ' · ' + p.score + '/5</h3>')
      .join('')}
-   ${awards
-     .map(([key, title]) => {
-       const max = Math.max(...s.players.map((p) => p[key]))
-       const best = s.players.filter((p) => p[key] === max)
-       return max && best.length < s.players.length
-         ? '<p>' + title + ' · ' + best.map((p) => esc(p.name)).join(', ') + '</p>'
-         : ''
-     })
-     .join(
-       '',
-     )}${s.host === id ? button('rematch', 'Revancha', 'primary') : 'Esperando al anfitrión…'}${button('exit', 'Salir', 'plain')}</div>`
+   <div class="medals">${awards(s.players, report.players)
+     .map(([label, best]) => '<p>' + label + ' · ' + best.map((p) => esc(p.name)).join(', ') + '</p>')
+     .join('')}</div>
+     <small>${report.rounds} rondas · ${Math.round(report.elapsedMs / 1000)} s · ${report.gamePercent ?? 0} % en minijuegos</small>
+     ${button('report', 'Descargar estadísticas', 'minor')}${s.host === id ? button('rematch', 'Revancha', 'primary') : 'Esperando al anfitrión…'}${button('exit', 'Salir', 'plain')}</div>`
   }
   if (s.phase === 'result')
     return (

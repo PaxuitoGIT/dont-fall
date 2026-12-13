@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Room } from '../server/room.js'
+import { awards, frameCounter } from '../client/results.js'
+test('A1 times only questions and actual play, measures spectator time and resets', () => {
+  const r = new Room('ABCDE', [
+    { id: 'p', topic: 't', format: 'Test', answer: 'SECRET', difficulty: 'Media', options: [] },
+  ])
+  for (const name of ['One', 'Two', 'Three']) r.add(name, name)
+  r.handle('One', { type: 'start' }, 0)
+  for (const [i, p] of r.players.entries())
+    r.handle(
+      p.id,
+      { type: 'answer', phase: 'question', round: r.round, value: i < 2 ? 'SECRET' : 'MISS' },
+      (i + 1) * 1000,
+    )
+  r.tick(4000, 0.05)
+  assert.equal(r.view(4000).report, undefined)
+  for (const t of [8000, 10000, 12000, 14000]) r.tick(t, 0.05)
+  r.players[0].score = 4
+  r.score(r.players[0], 20000)
+  const out = r.view(20000).report
+  assert.deepEqual([out.elapsedMs, out.questionMs, out.gameMs, out.gamePercent], [20000, 4000, 6000, 60])
+  assert.deepEqual(
+    out.players.map((p) => p.watchMs),
+    [0, 0, 6000],
+  )
+  assert.deepEqual(
+    out.players.map((p) => p.avgAnswerMs),
+    [1000, 2000, 3000],
+  )
+  assert.equal(out.formats['Test / Media'].hits, 2)
+  assert.doesNotMatch(JSON.stringify(out), /SECRET|One|Two|Three|ABCDE|MISS/)
+  r.handle('One', { type: 'rematch' }, 20005)
+  assert.equal(r.metrics, null)
+  assert.equal(r.view(20006).report, undefined)
+})
+test('U7 share awards and ignore missing data and universal ties', () => {
+  const p = [{ hits: 2 }, { hits: 2 }, { hits: 1 }]
+  const rows = [
+    { avgAnswerMs: null, plazas: 0 },
+    { avgAnswerMs: 4, plazas: 1, survived: 0 },
+    { avgAnswerMs: 4, plazas: 1, survived: 1 },
+  ]
+  assert.deepEqual(awards(p, rows), [
+    ['Enciclopedia con patas', p.slice(0, 2)],
+    ['Visto y no visto', [p[1]]],
+  ])
+})
+test('S2 exclude idle time and show null when no frame interval was collected', () => {
+  const f = frameCounter()
+  f.sample(0, 0)
+  f.sample(20, 0)
+  f.sample(30, null)
+  f.sample(1000, 0)
+  f.sample(1020, 0)
+  assert.deepEqual(f.averages(), [50, null])
+})

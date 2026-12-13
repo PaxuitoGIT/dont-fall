@@ -90,9 +90,13 @@ try {
   await a.check('#rehearsal')
   await a.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
   await a.getByRole('button', { name: 'Listo' }).click()
+  // This fixture advances short phases explicitly. Slow software renderers can otherwise
+  // miss a complete draw between Playwright polls or time out before the second answer.
   if (softwareCI) {
     const set = room.set.bind(room)
     room.set = (phase, now, ms) => {
+      // The elimination is triggered below after the movement screenshot. A slow capture
+      // must not close the first wave and start sudden death before we place the players.
       if (phase === 'play' && room.game === 1) room.arena.closing = 60000
       set(phase, now, ['question', 'play'].includes(phase) ? 60000 : ms)
     }
@@ -125,6 +129,7 @@ try {
     }
     await Promise.all([answer(a, true), answer(b, i < 2)])
     await wait('reveal')
+    assert.equal(room.players.filter((p) => p.active).length, i < 2 ? 2 : 1)
     if (i === 2) {
       await capture('reveal')
       await a.waitForSelector('body.fall')
@@ -152,6 +157,9 @@ try {
         expire()
       } else {
         const ar = room.arena
+        assert.equal(room.phase, 'play')
+        assert.equal(ar.closed, false)
+        assert.equal(ar.overtime, false)
         for (const [j, p] of room.players.entries()) {
           const at = ar.tiles.findIndex((x) => (x === ar.target) === (j === 0))
           p.x = (at % 5) * 3 - 6
@@ -165,6 +173,15 @@ try {
     if (i < 4) expire()
   }
   await capture('victory')
+  const download = a.waitForEvent('download')
+  await click(a, 'report')
+  const file = await download
+  const report = JSON.parse(await (await import('node:fs/promises')).readFile(await file.path(), 'utf8'))
+  assert.equal(report.rounds, 5)
+  assert.equal(report.rehearsal, true)
+  assert.equal(report.players[0].score, 5)
+  assert.ok(report.fpsByDistrict.every((n) => n === null || n > 0))
+  assert.doesNotMatch(JSON.stringify(report), /Binhao|Canberra|Daniel/)
   await click(a, 'rematch')
   await wait('lobby')
   assert.ok(room.players.every((p) => p.score === 0))

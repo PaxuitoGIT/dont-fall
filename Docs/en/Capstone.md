@@ -39,7 +39,7 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 | RF-07, RF-21 | End on the fifth point. Show results and light-hearted awards. Rematch clears scores and statistics. | U7, S1 |
 | RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Allow muted play. | S8, A2 |
 | RNF-01, RNF-02, RNF-04, RNF-06 | Join from desktop browsers. Keep rooms isolated, conceal answers until reveal and maintain consistent results online and on an offline LAN. | I1, I2, I3, I6, S1, S9 |
-| RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. Measure waiting separately. | S2, S7, A1 |
+| RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. At the final screen, download the anonymous JSON. Divide play time by the sum of play and question time. The export separates inactive time during play, transition time by subtraction and per-browser frame rates. | S2, S7, A1 |
 
 **Use case for the demo.** Daniel and Binhao select Canberra. Marcos selects Sydney. On reveal the robot comments, Marcos falls and the two qualifiers play. If only one contestant had answered correctly, the scoreboard would advance immediately. If none had, everyone would return for a new question.
 
@@ -118,7 +118,7 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 2. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
 3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
 4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga or reach a matching symbol in Plaza Neón. Shift dives where enabled. E throws when carrying a ball.
-5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, review the awards and select **Revancha** to play again.
+5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The two frame-rate entries cover Mercado and Plaza respectively. A null value means no interval was measured.
 
 For solo practice add Pixel in the lobby. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.
 
