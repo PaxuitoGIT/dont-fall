@@ -1049,3 +1049,127 @@ body[data-project] [data-act='project'] {
     padding: 0.7rem;
   }
 }
+
+/* Broadcast graphics */
+.face .tag {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  width: max-content;
+  max-width: 94%;
+}
+.face .tag b {
+  flex: none;
+  margin: 0;
+}
+.face .tag .alias {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.face .given {
+  overflow-wrap: anywhere;
+  max-height: 58%;
+  line-height: 1.16;
+}
+.lottery {
+  padding: 1.4rem 1.8rem;
+  gap: 1.05rem;
+  background: radial-gradient(ellipse at 50% 0%, #4038ad, #100e42 75%);
+  border: 3px solid #aebeff;
+  box-shadow:
+    0 0 0 0.45rem #201068,
+    0 0.7rem 0 0.45rem #090837,
+    0 2rem 6rem #080328ab;
+  overflow: visible;
+}
+.lottery small {
+  font: 1.65rem Show;
+  color: #fff49e;
+  letter-spacing: 0.04em;
+}
+.lottery .wheel {
+  gap: 1.25rem;
+}
+.lottery .wheel div {
+  width: min(30vw, 15rem);
+  padding: 0.45rem 0.45rem 0.95rem;
+  opacity: 0.72;
+  background: linear-gradient(150deg, #2c55bb, #151664);
+  transition:
+    transform 85ms,
+    opacity 85ms;
+}
+.lottery .wheel div:nth-child(2) {
+  background: linear-gradient(145deg, #8e2ab6, #292478);
+}
+.lottery .wheel div.chosen {
+  color: white;
+  opacity: 1;
+  border-color: #ffe346;
+  box-shadow:
+    0 0 0 3px #f59218,
+    0 0.4rem 1.5rem #ffb02d8c;
+  transform: translateY(-0.22rem) scale(1.035);
+}
+.lottery .wheel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 0.25rem;
+}
+.lottery .wheel strong {
+  font: 1.24rem Show;
+}
+.draw-track {
+  height: 0.35rem;
+  background: repeating-linear-gradient(90deg, #ffdf40 0 0.8rem, transparent 0.8rem 1rem);
+  border-radius: 1rem;
+}
+.timer.urgent {
+  background: #ae113f;
+  border-color: white;
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .urgent {
+    animation: beat 0.5s ease-in-out alternate infinite;
+  }
+  .question .face .tag,
+  .reveal .given,
+  .district {
+    animation: lower-third 0.28s ease-out both;
+  }
+  .reveal .robot {
+    animation: quip 0.42s ease-in-out alternate 3;
+  }
+  .draw-track {
+    animation: choose 1.55s ease-out both;
+  }
+}
+@keyframes choose {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes beat {
+  to {
+    box-shadow:
+      0 0 0 0.22em #ff4d7f44,
+      0 0 1.2em #ff366799;
+  }
+}
+@keyframes lower-third {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes quip {
+  to {
+    transform: rotate(6deg) translateY(-0.25rem);
+  }
+}
