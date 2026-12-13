@@ -13,7 +13,7 @@ The following sections preserve the planned contract. The first implementation c
 | Presentation | [Studio](../../client/studio.js), [sound](../../client/sound.js) | A persistent renderer draws a stage, miniature city and split portrait views. Local audio never drives the server clock. |
 | Transport | [HTTP and sockets](../../server/http.js) | Static files come from dist. A socket sends enter, input or exit and receives sanitized state snapshots or notices. The server ticks every 50 ms, skipping redundant snapshots in static phases. |
 | Domain | [Room](../../server/room.js), [arena](../../server/arena.js), [quiz](../../server/quiz.js) | Lobby, question, reveal, draw, travel, ready, play, result and final. Overtime reuses ready and play. |
-| Data | [Bank loader](../../server/bank.js), [private records](../../server/questions.json) | 300 playable drafts. Flag SVGs are packaged locally and sent inline. Pictures use pictograms. Missing-resource recovery during a round remains open. |
+| Data | [Bank loader](../../server/bank.js), [private records](../../server/questions.json) | 300 playable drafts. Flag SVGs are packaged locally and sent inline. Pictures use pictograms. The loader skips missing flag files and rejects incomplete SVG wrappers before the draw. Browser rendering failures still need a device check. |
 
 The browser clock estimates remaining time from receipt of each snapshot. Server receipt before the deadline determines validity. A clock synchronization protocol and media acknowledgements are future refinements. The current reaction is cosmetic. A moving target, additional awards and an independent spectator feed remain optional follow-up work.
 
