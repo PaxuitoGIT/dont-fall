@@ -114,6 +114,8 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 
 ## 7. User guide
 
+Set the presenter slider to zero to keep the music at its chosen volume throughout speech cues. If the browser blocks audio preference storage, changes apply to the current session.
+
 1. Use [the local address](http://127.0.0.1:3173) on the host computer after following the [run instructions](../../README.md). For multiple laptops, connect to the same LAN service. Select **Crear sala**, share the room code and have friends select **Unirse**. Check your names on screen.
 2. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
 3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
