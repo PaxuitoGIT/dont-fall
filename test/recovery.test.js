@@ -24,8 +24,8 @@ async function game(t, grace = 12000) {
   a.emit('enter', { name: 'Uno' })
   const [ticket] = await once(a, 'seat')
   b.emit('enter', { name: 'Dos', code: ticket.code })
-  await once(b, 'seat')
-  return { app, a, b, ticket, connect, r: app.rooms.get(ticket.code) }
+  const [second] = await once(b, 'seat')
+  return { app, a, b, ticket, second, connect, r: app.rooms.get(ticket.code) }
 }
 function wait(c, accept) {
   return new Promise((resolve, reject) => {
@@ -137,5 +137,95 @@ test(
     c.emit('resume', ticket)
     await once(c, 'expired')
     assert.equal(app.rooms.size, 0)
+  },
+)
+test(
+  'I4 simultaneous host and second disconnects transfer host and recover in reverse order',
+  { timeout: 5000 },
+  async (t) => {
+    const { a, b, ticket, second, connect, r } = await game(t)
+    const c = await connect()
+    const d = await connect()
+    const thirdSeat = once(c, 'seat')
+    c.emit('enter', { name: 'Tres', code: ticket.code })
+    const [third] = await thirdSeat
+    const fourthSeat = once(d, 'seat')
+    d.emit('enter', { name: 'Cuatro', code: ticket.code })
+    const [fourth] = await fourthSeat
+    const ids = [ticket.id, second.id, third.id, fourth.id]
+    const started = [a, b, c, d].map((client) => wait(client, (s) => s.phase === 'question'))
+    a.emit('input', { type: 'start' })
+    await Promise.all(started)
+    const scores = [3, 2, 4, 1]
+    for (const [i, p] of r.players.entries()) p.score = scores[i]
+    const transferred = [c, d].map((client) =>
+      wait(client, (s) => s.host === third.id && s.players[0].offline && s.players[1].offline),
+    )
+    a.close()
+    b.close()
+    for (const snapshot of await Promise.all(transferred)) {
+      const seenIds = snapshot.players.map((p) => p.id)
+      const seenScores = snapshot.players.map((p) => p.score)
+      assert.equal(snapshot.host, third.id)
+      assert.deepEqual(seenIds, ids)
+      assert.deepEqual(seenScores, scores)
+    }
+    const b2 = await connect()
+    const secondSeat = once(b2, 'seat')
+    const afterSecond = [b2, c, d].map((client) =>
+      wait(client, (s) => s.players[0].offline && !s.players[1].offline && s.host === second.id),
+    )
+    b2.emit('resume', second)
+    const [secondNext] = await secondSeat
+    assert.notEqual(secondNext.token, second.token)
+    assert.equal(secondNext.id, second.id)
+    assert.equal(secondNext.code, ticket.code)
+    for (const snapshot of await Promise.all(afterSecond)) {
+      const seenIds = snapshot.players.map((p) => p.id)
+      const seenScores = snapshot.players.map((p) => p.score)
+      assert.equal(snapshot.host, second.id)
+      assert.deepEqual(seenIds, ids)
+      assert.deepEqual(seenScores, scores)
+    }
+    const probe = await connect()
+    for (const stale of [second, secondNext]) {
+      const rejected = once(probe, 'expired')
+      probe.emit('resume', stale)
+      await rejected
+    }
+    const a2 = await connect()
+    const firstSeat = once(a2, 'seat')
+    const afterFirst = [a2, b2, c, d].map((client) =>
+      wait(client, (s) => s.players.every((p) => !p.offline) && s.host === ticket.id),
+    )
+    a2.emit('resume', ticket)
+    const [firstNext] = await firstSeat
+    assert.notEqual(firstNext.token, ticket.token)
+    assert.notEqual(firstNext.token, secondNext.token)
+    assert.equal(firstNext.id, ticket.id)
+    assert.equal(firstNext.code, ticket.code)
+    const finalStates = await Promise.all(afterFirst)
+    for (const stale of [ticket, firstNext]) {
+      const rejected = once(probe, 'expired')
+      probe.emit('resume', stale)
+      await rejected
+    }
+    const tokens = [ticket.token, second.token, secondNext.token, firstNext.token]
+    for (const snapshot of finalStates) {
+      const seenIds = snapshot.players.map((p) => p.id)
+      const seenScores = snapshot.players.map((p) => p.score)
+      const raw = JSON.stringify(snapshot)
+      assert.equal(snapshot.phase, 'question')
+      assert.equal(snapshot.host, ticket.id)
+      assert.equal(snapshot.players.length, 4)
+      assert.equal(new Set(seenIds).size, 4)
+      assert.deepEqual(seenIds, ids)
+      assert.deepEqual(seenScores, scores)
+      assert.ok(tokens.every((token) => !raw.includes(token)))
+    }
+    assert.equal(r.players.length, 4)
+    assert.equal(r.host, ticket.id)
+    const serverScores = r.players.map((p) => p.score)
+    assert.deepEqual(serverScores, scores)
   },
 )

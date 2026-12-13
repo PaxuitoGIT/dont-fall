@@ -101,7 +101,9 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 ## 6. Testing report
 
-**53 automated checks passed locally on the PR #14 baseline.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise played all three districts, reached five points on the 3D podium and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
+S1 and I4 use complementary checks. Run `npm run group` for direct scoring and rematch with three then four browser contexts. Recovery tests use real local sockets. Neither measures classroom network performance.
+
+**53 automated checks passed locally on the PR #14 baseline.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise played all three districts, reached five points on the 3D podium and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
 
 | Design basis | Planned verification | Examples of expected results |
 |---|---|---|
