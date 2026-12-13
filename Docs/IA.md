@@ -42,6 +42,10 @@ Binhao approved a fourth district. Codex implemented server-authoritative jumpin
 | Iteración de audio y filtros | Codex sintetizó las variantes graves [Retro](arte/audio/v0.6/robot-retro.wav) y [Locutor](arte/audio/v0.6/robot-locutor.wav), un motivo musical original y una [prueba de repetición](arte/audio/v0.6/prueba-repeticion.wav). Preparó la [distribución de preguntas](Preguntas.md). | Se comprobaron los archivos WAV, los niveles y los recuentos editoriales. Binhao eligió el locutor B como referencia. |
 | Música y banco v1.0 | Codex sintetizó una [maqueta original de 34 s](arte/audio/v1.0/gala-locutor-b.wav) con la voz B y preparó la [plantilla editorial](Banco-editorial.csv). | Se comprobaron duración, niveles y distribución de 300 fichas. Faltan la prueba de escucha repetida y la redacción y revisión de las preguntas. |
 
+## 2026-12-13 · Studio
+
+Binhao prioritised atmosphere. Codex split the audience into six batched sections with a timed wave during reveals, draws and results. Individual spectators have no physics.
+
 ## Realización · 13 de diciembre de 2026
 
 Codex dibujó tarjetas originales para los dos distritos y añadió gestos, público, señales de peligro y avisos sonoros. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada. La prueba de proyección con una ventana Chrome y tres clientes Socket.IO conservó el marcador con cuatro retratos a 1280 × 720. Los nombres muy anchos se abrevian. Faltan pruebas de legibilidad y sonido en el aula.
