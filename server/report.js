@@ -19,6 +19,9 @@ export class MatchReport {
       ]),
     )
     this.byFormat = {}
+    this.roundOutcomes = { zero: 0, direct: 0, duel: 0 }
+    this.overtimeMs = 0
+    this.gameMsByDistrict = {}
   }
   advance(room, now) {
     const dt = Math.max(0, now - this.previous)
@@ -26,6 +29,8 @@ export class MatchReport {
     if (room.phase === 'question') this.questionMs += dt
     if (room.phase !== 'play') return
     this.gameMs += dt
+    if (room.arena?.overtime) this.overtimeMs += dt
+    this.gameMsByDistrict[room.game] = (this.gameMsByDistrict[room.game] ?? 0) + dt
     for (const p of room.players) if (!p.active) this.seats.get(p.id).watchMs += dt
   }
   recordAnswer(room, id, now) {
@@ -43,7 +48,11 @@ export class MatchReport {
       this.format = this.byFormat[key] ??= { entries: 0, answers: 0, responseMs: 0, hits: 0 }
       this.format.entries += room.players.length
     }
-    if (phase === 'reveal') this.format.hits += room.players.filter((p) => p.active).length
+    if (phase === 'reveal') {
+      const hits = room.players.filter((p) => p.active).length
+      this.format.hits += hits
+      this.roundOutcomes[hits === 0 ? 'zero' : hits === 1 ? 'direct' : 'duel']++
+    }
     if (phase === 'play' && room.game > 0 && !room.arena.overtime) {
       this.plaza = room.players.filter((p) => p.active).map((p) => p.id)
       for (const id of this.plaza) this.seats.get(id).plazas++
@@ -57,6 +66,12 @@ export class MatchReport {
     const active = this.questionMs + this.gameMs
     return {
       playerCount: this.seats.size,
+      departures: this.seats.size - room.players.length,
+      roundOutcomes: this.roundOutcomes,
+      gameMsByDistrict: this.gameMsByDistrict,
+      overtimeMs: this.overtimeMs,
+      transitionMs: this.previous - this.start - active,
+      questionPercent: active ? 100 - Math.round((100 * this.gameMs) / active) : null,
       bot: this.bot,
       rehearsal: this.rehearsal,
       rounds: this.rounds,

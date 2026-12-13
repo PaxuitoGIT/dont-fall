@@ -29,6 +29,11 @@ test('A1 times only questions and actual play, measures spectator time and reset
     out.players.map((p) => p.avgAnswerMs),
     [1000, 2000, 3000],
   )
+  assert.deepEqual(out.roundOutcomes, { zero: 0, direct: 0, duel: 1 })
+  assert.equal(out.transitionMs, 10000)
+  assert.equal(out.questionPercent, 40)
+  assert.equal(out.gameMsByDistrict[r.game], 6000)
+  assert.equal(out.departures, 0)
   assert.equal(out.formats['Test / Media'].hits, 2)
   assert.doesNotMatch(JSON.stringify(out), /SECRET|One|Two|Three|ABCDE|MISS/)
   r.handle('One', { type: 'rematch' }, 20005)
