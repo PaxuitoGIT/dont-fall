@@ -111,6 +111,7 @@ export function filters(s, id) {
 }
 export function wardrobe(s, id) {
   const p = s.players.find((p) => p.id === id)
+  if (!p) return ''
   const row = (title, k, values) =>
     '<label>' +
     title +

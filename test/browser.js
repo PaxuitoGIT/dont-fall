@@ -74,6 +74,11 @@ try {
   const room = app.rooms.get(code)
   await a.waitForSelector('#names span:nth-child(2)')
   await capture('lobby')
+  assert.equal(await a.locator("[data-act='bot']").isVisible(), true)
+  assert.equal(await a.locator("[data-act='start']").isEnabled(), true)
+  await click(a, 'style')
+  await a.waitForSelector('#alias')
+  await a.getByRole('button', { name: 'Listo' }).click()
   const originalId = room.host
   await click(a, 'project')
   await a.reload()

@@ -163,9 +163,22 @@ export function simulate(r, dt) {
   for (const p of all) {
     p.x = clamp(p.x, 7.13)
     p.z = clamp(p.z, 4.14)
-    if (r.phase === 'lobby' && Math.abs(p.x) < 3.35 && Math.abs(p.z) < 2.06) {
-      if (3.35 - Math.abs(p.x) < 2.06 - Math.abs(p.z)) p.x = p.x < 0 ? -3.35 : 3.35
-      else p.z = p.z < 0 ? -2.06 : 2.06
+    if (r.phase === 'lobby') {
+      if (Math.abs(p.x) < 3.35 && Math.abs(p.z) < 2.06) {
+        if (3.35 - Math.abs(p.x) < 2.06 - Math.abs(p.z)) p.x = p.x < 0 ? -3.35 : 3.35
+        else p.z = p.z < 0 ? -2.06 : 2.06
+      }
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const lz = sz * 2.8
+          if (p.x * sx > 5.73 && Math.abs(p.z - lz) < 0.89) {
+            const dx = p.x * sx - 5.73
+            const dz = 0.89 - Math.abs(p.z - lz)
+            if (dx < dz) p.x = sx * 5.73
+            else p.z = lz + (p.z < lz ? -0.89 : 0.89)
+          }
+        }
+      }
     }
   }
   if (r.phase === 'lobby') return

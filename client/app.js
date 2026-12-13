@@ -57,6 +57,7 @@ socket.on('connect', () => {
 socket.on('seat', (data) => {
   if (ticket?.project) document.body.dataset.project = 'yes'
   saveSeat(data)
+  if (state) draw(state)
 })
 socket.on('expired', () => {
   saveSeat(null)
@@ -73,7 +74,8 @@ let state,
   joining = false,
   timer,
   loading
-const me = () => state?.players.find((p) => p.id === seatId)
+const myId = () => seatId || socket.id
+const me = () => state?.players.find((p) => p.id === myId())
 const send = (type, data = {}) =>
   socket.emit('input', { type, round: state?.round, phase: state?.phase, ...data })
 function notice(msg) {
@@ -130,9 +132,11 @@ function startScene() {
     })
 }
 function draw(s) {
+  const id = myId()
   const key = [
     s.phase,
     s.round,
+    id,
     s.players.map((p) => p.id).join(','),
     s.phase === 'lobby' || s.phase === 'final' ? s.host : '',
     s.phase === 'lobby' ? JSON.stringify([s.config, s.players.map((p) => [p.id, p.name, p.color])]) : '',
@@ -151,14 +155,13 @@ function draw(s) {
     sound(s.phase, s.game, s.arena?.overtime)
   }
   document.body.className = s.phase
-  ui.innerHTML =
-    s.phase === 'lobby' ? lobby(s, seatId) : s.question ? quiz(s, seatId) : competition(s, seatId)
+  ui.innerHTML = s.phase === 'lobby' ? lobby(s, id) : s.question ? quiz(s, id) : competition(s, id)
   names.replaceChildren()
   tools()
   if ($('#typed')) $('#typed').focus()
 }
 socket.on('state', (s) => {
-  const newHost = state && state.host !== s.host && s.host === seatId
+  const newHost = state && state.host !== s.host && s.host === myId()
   const before = me()
   const after = s.players.find((p) => p.id === before?.id)
   if (s.phase === 'play' && state?.phase === 'play' && after) {
@@ -298,10 +301,10 @@ document.addEventListener('click', async (e) => {
       popup(entry(act === 'join'))
       break
     case 'style':
-      popup(wardrobe(state, seatId), 'style')
+      if (me()) popup(wardrobe(state, myId()), 'style')
       break
     case 'filters':
-      popup(filters(state, seatId), 'filters')
+      popup(filters(state, myId()), 'filters')
       break
     case 'all':
       document.querySelectorAll('.topics input').forEach((el) => (el.checked = true))
@@ -489,7 +492,7 @@ function frame(t) {
     }
     el.style.setProperty('--player', colors[p.color])
     el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)'
-    el.textContent = (p.id === seatId ? '★ ' : '') + p.name
+    el.textContent = (p.id === myId() ? '★ ' : '') + p.name
     el.classList.toggle('watch', watch === id)
   }
   const reactions = s.players
