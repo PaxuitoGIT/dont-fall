@@ -172,6 +172,18 @@ try {
     assert.equal(room.players[0].score, i + 1)
     if (i < 4) expire()
   }
+  await a.waitForSelector('body.final #names span:nth-child(2)')
+  const stage = await a.locator('#scene').boundingBox()
+  const results = await a.locator('.gala').boundingBox()
+  assert.ok(stage.x + stage.width <= results.x + 1)
+  for (const k of [0, 1]) {
+    const box = await a.locator('#names span').nth(k).boundingBox()
+    assert.ok(box)
+    assert.ok(box.x >= stage.x - 4)
+    assert.ok(box.x + box.width <= results.x + 1)
+    assert.ok(box.y >= stage.y)
+    assert.ok(box.y + box.height <= stage.y + stage.height)
+  }
   await capture('victory')
   const download = a.waitForEvent('download')
   await click(a, 'report')

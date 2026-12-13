@@ -972,6 +972,28 @@ body[data-project] [data-act='project'] {
 .fall .robot span {
   font-size: 2.6vw;
 }
+@media (min-aspect-ratio: 6/5) {
+  .final #scene,
+  .final #names {
+    right: 44%;
+    top: 5%;
+    bottom: 4%;
+  }
+  .final .gala {
+    left: 77%;
+    width: 41vw;
+    max-width: 41vw;
+    max-height: 85vh;
+    top: 54%;
+  }
+  .final .gala h1 {
+    font-size: clamp(1.45rem, 3vw, 2.8rem);
+    overflow-wrap: anywhere;
+  }
+  .final #names span {
+    max-width: 12vw;
+  }
+}
 .final #set:after {
   content: '';
   position: absolute;

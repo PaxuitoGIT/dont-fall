@@ -1,3 +1,4 @@
+import { podiumLayout } from './podium.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -298,11 +299,43 @@ function stage(parent) {
   batch(g)
   return { g, hatches, tv: host(parent) }
 }
+function ceremony(world) {
+  const set = group(world)
+  const fixed = group(set)
+  soft(fixed, '#131449', 0, -0.25, 0, 10, 0.5, 4)
+  box(fixed, '!#37deff', 0, -0.19, 1.98, 9.3, 0.065, 0.09)
+  for (let row = 0; row < 3; row++) {
+    for (const side of [-1, 1]) {
+      const x = (4.8 - row * 0.3) * side
+      box(fixed, '#201453', x, 2.38, -2.8, 0.22, 5.1, 0.24).rotation.z = side * -0.22
+      box(fixed, row === 1 ? '!#ff5db9' : '!#58c2ff', x, 2.38, -2.65, 0.085, 5.08, 0.06).rotation.z =
+        side * -0.22
+    }
+  }
+  for (let i = -9; i <= 9; i++) {
+    ball(fixed, '!#fff59b', i * 0.43, 0.08, -1.7, 0.16, 0.16, 0.16)
+    box(fixed, '!#9f68ff', i * 0.43, 0.93, -3, 0.18, 1.25 + 0.5 * Math.cos(i), 0.18)
+  }
+  batch(fixed)
+  const blocks = Array.from({ length: 4 }, (_, i) => {
+    const stand = group(set)
+    soft(stand, '#292297', 0, 0.49, 0, 2, 0.98, 1.92)
+    soft(stand, i ? '#6a8ce9' : '#ffb215', 0, 0.89, 0, 2.04, 0.18, 2)
+    box(stand, i ? '!#68f3ff' : '!#fff07a', 0, 0.73, 0.96, 1.86, 0.06, 0.04)
+    if (!i)
+      for (const x of [-0.35, 0, 0.35])
+        box(stand, '!#ffe751', x, 0.4, 0.97, 0.18, 0.18, 0.04).rotation.z = Math.PI / 4
+    return stand
+  })
+  return { set, blocks }
+}
+
 export function init(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio))
   const world = scene(),
     camera = new T.PerspectiveCamera(36, 1, 0.1, 120)
+  const gala = ceremony(world)
   const lobby = stage(world),
     town = group(world)
   city(town)
@@ -323,14 +356,25 @@ export function init(canvas) {
     const fall = s.phase === 'reveal' && left < 2300
     const portrait = s.phase === 'question' || (s.phase === 'reveal' && !fall)
     const home = s.phase === 'lobby' || s.phase === 'final' || s.game == null
-    town.visible = true
-    lobby.g.visible = lobby.tv.visible = home
+    const final = s.phase === 'final'
+    const layout = final ? podiumLayout(s.players) : []
+    gala.set.visible = final
+    if (final)
+      gala.blocks.forEach((b, index) => {
+        const seat = layout[index]
+        b.visible = !!seat
+        if (!seat) return
+        b.position.x = seat.x
+        b.scale.y = seat.height
+      })
+    town.visible = !final
+    lobby.g.visible = lobby.tv.visible = home && !final
     lobby.tv.rotation.y = Math.sin(t * 2) * 0.17
     lobby.tv.position.y = 1.48 + Math.sin(t * 3) * 0.07
     town.scale.setScalar(home ? 0.103 : 1)
     town.position.y = home ? 1.01 : 0
     lobby.hatches.forEach((h, i) => {
-      h.visible = home
+      h.visible = home && !final
       h.scale.x =
         fall && s.players.some((p) => !p.active && p.color === i)
           ? Math.max(0.001, 1 - (2300 - left) / 290)
@@ -353,6 +397,12 @@ export function init(canvas) {
       camera.position.set(offset + followed.x, 10 * zoom, followed.z + 7 * zoom)
       camera.lookAt(offset + followed.x, 0, followed.z)
     } else camera.lookAt(offset * progress, home ? 0.7 : 0, home ? 0 : 0.45)
+    if (final) {
+      camera.position.set(0, 4.45, Math.max(10.2, 14.4 / camera.aspect))
+      camera.lookAt(0, 2.1, 0)
+    }
+    camera.updateMatrixWorld()
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert()
     for (const [id, p] of people)
       if (!s.players.some((q) => q.id === id && p.signature === signature(q))) {
         p.root.removeFromParent()
@@ -429,20 +479,21 @@ export function init(canvas) {
         world.add(root)
         root.visible = (home || p.active) && dropped < 0.64
         const parade = ['final', 'result'].includes(s.phase) && home
-        const x = parade ? (i - (s.players.length - 1) / 2) * 2.65 : p.x + offset
-        const z = parade ? 1 : p.z
+        const seat = layout.find((row) => row.id === p.id)
+        const x = seat ? seat.x : parade ? (i - (s.players.length - 1) / 2) * 2.65 : p.x + offset
+        const z = seat ? 0 : parade ? 1 : p.z
         if (!m.last || m.last !== s.phase) {
-          root.position.set(x, 0, z)
+          root.position.set(x, seat?.height ?? 0, z)
           m.last = s.phase
         }
-        root.position.lerp(point.set(x, parade ? 0 : p.y, z), 0.58)
+        root.position.lerp(point.set(x, seat ? seat.height : parade ? 0 : p.y, z), 0.58)
         if (dropped > 0) root.position.y = -dropped * dropped * 9
-        root.scale.setScalar(home ? 1.17 : 0.86)
+        root.scale.setScalar(final ? 1 : home ? 1.17 : 0.86)
         root.rotation.y = parade ? 0 : Math.atan2(p.dx, p.dz)
         m.shade.visible = p.y < 0.14
         if (root.visible && dropped < 0.3) {
           point.copy(root.position)
-          point.y += home ? 2.94 : 2.16
+          point.y += final ? 2.6 : home ? 2.94 : 2.16
           point.project(camera)
           labels.push({ id: p.id, x: ((point.x + 1) * w) / 2, y: ((1 - point.y) * h) / 2 })
         }
