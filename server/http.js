@@ -148,7 +148,7 @@ export function createGame(questions = bank, graceMs = 12000) {
       room.lastStamp = stamp
       broadcast(room)
     }
-  }, 50)
+  }, 33)
   http.on('close', () => clearInterval(timer))
   return { http, io, rooms }
 }

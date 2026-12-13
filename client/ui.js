@@ -143,7 +143,6 @@ export function wardrobe(s, id) {
     button('close', 'Listo', 'primary')
   )
 }
-const robot = `<div class="robot"><span>› ‹<br>⌣</span></div>`
 import { drawCards, line } from './broadcast.js'
 export function quiz(s, id) {
   const q = s.question,
@@ -155,7 +154,7 @@ export function quiz(s, id) {
       ? '<img class="flag" alt="Bandera del concurso" src="' + q.visual + '">'
       : esc(q.visual)
   return `<section class="faces">${s.players.map((p) => `<div class="face" style="--player:${colors[p.color]}"><div class="tag">${p.id === id ? '★ ' : ''}<span class="alias">${esc(p.name)}</span> <b>${p.score}/5</b> <span id="lock-${p.id}">${!reveal && p.locked ? '✓' : ''}</span></div>${reveal ? '<div class="given ' + (p.active ? 'win' : 'lose') + '">' + (p.active ? '✓ ' : '✕ ') + esc(p.answer) + '</div>' : ''}</div>`).join('')}</section>
- <section class="desk"><div class="announcer">${robot}<small>RONDA ${s.round}</small></div>
+ <section class="desk"><div class="desk-bar"><i id="desk-progress"></i></div><div class="announcer"><div class="host-stage" id="host-stage" aria-hidden="true"></div><small>RONDA ${s.round}</small></div>
  <div class="quiz"><small>${esc(q.topic)} &nbsp;·&nbsp; ${q.format}</small>
  <div class="prompt">${q.visual ? '<span class="visual">' + visual + '</span>' : ''}<h2>${esc(q.prompt)}</h2></div>
  ${

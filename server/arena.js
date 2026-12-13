@@ -31,20 +31,59 @@ function tiles(a) {
   a.closing = Math.max(1500, 3800 - 240 * a.wave - 900 * a.attempt)
   a.closed = false
 }
-function packages(a, random = Math.random) {
-  // Keep at least one safe cell per row so every wave has an escape lane.
-  const safe = new Set()
-  for (let row = 0; row < 3; row++) safe.add(row * 5 + Math.floor(random() * 5))
-  const keep = Math.max(a.overtime ? 3 : 4, (a.overtime ? 6 : 9) - a.wave)
-  const rest = shuffled(
-    Array.from({ length: 15 }, (_, i) => i).filter((i) => !safe.has(i)),
-    random,
+function packageDifficulty(a) {
+  const progress = Math.min(1, a.elapsed / 19)
+  const warnMs = Math.round(
+    a.overtime
+      ? Math.max(780, 1220 - 320 * progress - 140 * a.attempt)
+      : Math.max(920, 1950 - 980 * progress),
   )
-  while (safe.size < keep && rest.length) safe.add(rest.pop())
-  a.zones = Array.from({ length: 15 }, (_, i) => i).filter((i) => !safe.has(i))
-  a.warnMs = Math.max(1150, 2600 - 160 * a.wave - 550 * a.attempt)
-  a.closing = a.warnMs
-  a.closed = false
+  const intervalMs = Math.round(
+    a.overtime
+      ? Math.max(165, 340 - 150 * progress - 40 * a.attempt)
+      : Math.max(210, 620 - 390 * progress),
+  )
+  const maxActive = a.overtime
+    ? Math.min(12, 7 + Math.floor(progress * 5) + a.attempt)
+    : Math.min(11, 5 + Math.floor(progress * 6))
+  const minSafe = a.overtime ? 3 : 4
+  const level = 1 + Math.floor(a.elapsed / 5) + (a.overtime ? 2 + a.attempt : 0)
+  return { warnMs, intervalMs, maxActive, minSafe, level }
+}
+function spawnPackage(a, random = Math.random, remainingOverride = null) {
+  const { warnMs, maxActive, minSafe } = packageDifficulty(a)
+  const occupied = new Set(a.drops.filter((d) => d.remaining > -300).map((d) => d.cell))
+  if (occupied.size >= Math.min(maxActive, 15 - minSafe)) return false
+  const rowFree = [0, 0, 0]
+  for (let i = 0; i < 15; i++) if (!occupied.has(i)) rowFree[Math.floor(i / 5)]++
+  const candidates = []
+  for (let i = 0; i < 15; i++) {
+    if (!occupied.has(i) && rowFree[Math.floor(i / 5)] >= 2) candidates.push(i)
+  }
+  if (!candidates.length) return false
+  const cellIndex = candidates[Math.floor(random() * candidates.length)]
+  a.drops.push({
+    id: a.nextDropId++,
+    cell: cellIndex,
+    warnMs,
+    remaining: remainingOverride ?? warnMs,
+  })
+  return true
+}
+function syncZones(a) {
+  a.zones = a.drops.filter((d) => d.remaining > 0).map((d) => d.cell)
+}
+function initPackages(a, random = Math.random) {
+  const { warnMs, intervalMs, level } = packageDifficulty(a)
+  a.drops = []
+  a.elapsed = 0
+  a.nextDropId = 1
+  a.level = level
+  for (const factor of [0.65, 0.85, 1.05]) {
+    spawnPackage(a, random, Math.round(warnMs * factor))
+  }
+  a.spawnTimer = Math.round(intervalMs * 0.55)
+  syncZones(a)
 }
 export function arena(room, ids, overtime = false) {
   const attempt = overtime ? (room.arena?.attempt ?? 0) + 1 : 0
@@ -55,6 +94,11 @@ export function arena(room, ids, overtime = false) {
     shots: [],
     tiles: [],
     zones: [],
+    drops: [],
+    elapsed: 0,
+    spawnTimer: 0,
+    nextDropId: 1,
+    level: 1,
     warnMs: 0,
     wave: 0,
     overtime,
@@ -80,7 +124,7 @@ export function arena(room, ids, overtime = false) {
         { x: 0, z: 4 },
       ]
   } else if (room.game === 1) tiles(a)
-  else packages(a, room.random)
+  else initPackages(a, room.random)
 }
 export function action(r, p, type) {
   if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || p.y > 0) return
@@ -147,12 +191,25 @@ export function simulate(r, dt) {
     a = r.arena
   for (const p of all) {
     if (p.bot && r.phase === 'play') {
-      const goals =
-        r.game === 0
-          ? a.coins.filter((c) => !c.delay)
-          : r.game === 1
-            ? grid.filter((c, i) => a.tiles[i] === a.target)
-            : grid.filter((_, i) => !a.zones.includes(i))
+      let goals
+      if (r.game === 0) goals = a.coins.filter((c) => !c.delay)
+      else if (r.game === 1) goals = grid.filter((c, i) => a.tiles[i] === a.target)
+      else {
+        goals = grid.filter((_, i) => !a.drops.some((d) => d.cell === i && d.remaining > -220))
+        if (!goals.length) {
+          let bestIdx = 0
+          let bestRem = -Infinity
+          for (let i = 0; i < 15; i++) {
+            const drop = a.drops.find((d) => d.cell === i && d.remaining > 0)
+            const rem = drop ? drop.remaining : Infinity
+            if (rem > bestRem) {
+              bestRem = rem
+              bestIdx = i
+            }
+          }
+          goals = [grid[bestIdx]]
+        }
+      }
       const goal = nearest(p, goals)
       p.input =
         goal && dist(p, goal) > 0.32 ? { x: (goal.x - p.x) * 0.42, z: (goal.z - p.z) * 0.42 } : {}
@@ -233,17 +290,33 @@ export function simulate(r, dt) {
       tiles(a)
     }
   } else {
-    a.closing -= dt * 1000
-    if (!a.closed && a.closing <= 0) {
-      a.closed = true
-      for (const p of all) p.active = !a.zones.includes(cell(p))
-      const remaining = all.filter(live)
-      if (remaining.length < 2) return remaining.length ? remaining : all
+    a.elapsed += dt
+    const { warnMs, intervalMs, level } = packageDifficulty(a)
+    a.level = level
+    for (const d of a.drops) {
+      const prev = d.remaining
+      d.remaining -= dt * 1000
+      if (prev > 0 && d.remaining <= 0) {
+        for (const p of all) {
+          if (cell(p) === d.cell) p.active = false
+        }
+      }
     }
-    if (a.closing < -750) {
-      a.wave++
-      packages(a, r.random)
+    const remaining = all.filter(live)
+    if (remaining.length < 2) {
+      syncZones(a)
+      return remaining.length ? remaining : all
     }
+    a.drops = a.drops.filter((d) => d.remaining >= -550)
+    a.spawnTimer -= dt * 1000
+    while (a.spawnTimer <= 0) {
+      spawnPackage(a, r.random)
+      if ((a.elapsed > 10 || a.overtime) && r.random() < 0.28) {
+        spawnPackage(a, r.random, warnMs + 160)
+      }
+      a.spawnTimer += Math.max(120, Math.round(intervalMs * (0.82 + 0.36 * r.random())))
+    }
+    syncZones(a)
   }
 }
 export function leaders(r) {

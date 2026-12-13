@@ -75,6 +75,9 @@ try {
   await a.waitForSelector('#names span:nth-child(2)')
   await capture('lobby')
   assert.equal(await a.locator("[data-act='bot']").isVisible(), true)
+  const botBtnBox = await a.locator("[data-act='bot']").boundingBox()
+  const botIconBox = await a.locator("[data-act='bot'] svg").boundingBox()
+  assert.ok(botBtnBox && botIconBox && botIconBox.x < botBtnBox.x + botBtnBox.width * 0.45)
   assert.equal(await a.locator("[data-act='start']").isEnabled(), true)
   await click(a, 'style')
   await a.waitForSelector('#alias')
@@ -102,7 +105,11 @@ try {
     room.set = (phase, now, ms) => {
       // The elimination is triggered below after the movement screenshot. A slow capture
       // must not close the first wave and start sudden death before we place the players.
-      if (phase === 'play' && (room.game === 1 || room.game === 2)) room.arena.closing = 60000
+      if (phase === 'play' && room.game === 1) room.arena.closing = 60000
+      if (phase === 'play' && room.game === 2) {
+        room.arena.spawnTimer = 60000
+        for (const d of room.arena.drops) d.remaining = 60000
+      }
       set(phase, now, ['question', 'play'].includes(phase) ? 60000 : ms)
     }
     const tick = room.tick.bind(room)
@@ -130,6 +137,8 @@ try {
     room.random = () => [0.11, 0.5, 0.85][i] ?? 0.11
     if (i === 0) {
       assert.equal(room.q.id, 'Q001')
+      const hostBox = await a.locator('#host-stage').boundingBox()
+      assert.ok(hostBox && hostBox.width > 20 && hostBox.height > 20)
       await capture('question')
     }
     await Promise.all([answer(a, true), answer(b, i < 3)])
@@ -175,16 +184,17 @@ try {
       } else {
         const ar = room.arena
         assert.equal(room.phase, 'play')
-        assert.equal(ar.closed, false)
         assert.equal(ar.overtime, false)
-        const safe = Array.from({ length: 15 }, (_, idx) => idx).find((idx) => !ar.zones.includes(idx))
-        const hit = ar.zones[0]
+        const target = ar.drops.find((d) => d.remaining > 0)
+        const safe = Array.from({ length: 15 }, (_, idx) => idx).find(
+          (idx) => !ar.drops.some((d) => d.cell === idx),
+        )
         for (const [j, p] of room.players.entries()) {
-          const at = j === 0 ? safe : hit
+          const at = j === 0 ? safe : target.cell
           p.x = (at % 5) * 3 - 6
           p.z = Math.floor(at / 5) * 3 - 3
         }
-        ar.closing = 1
+        target.remaining = 1
       }
     }
     await wait(i === 4 ? 'final' : 'result')

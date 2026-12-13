@@ -1,7 +1,7 @@
-import { wheelIndex } from './broadcast.js'
+import { wheelIndex, wheelStep } from './broadcast.js'
 import { io } from 'socket.io-client'
 import { renderAudience, shoot } from './audience.js'
-import { sound, beep, audioSettings, volume } from './sound.js'
+import { sound, beep, wheelTick, wheelLock, whoosh, thud, audioSettings, volume } from './sound.js'
 import {
   $,
   ic,
@@ -24,11 +24,24 @@ const socket = io(),
   ui = $('#ui'),
   modal = $('#modal'),
   scene = $('#scene'),
-  names = $('#names')
+  names = $('#names'),
+  curtain = $('#curtain')
 import { frameCounter } from './results.js'
 let frames = frameCounter()
 const held = new Set()
-let seatId, ticket
+let seatId, ticket, curtainTimer
+function triggerCurtain(cls, label = '') {
+  if (!curtain) return
+  clearTimeout(curtainTimer)
+  curtain.className = ''
+  curtain.innerHTML = label ? '<strong>' + label + '</strong>' : ''
+  void curtain.offsetWidth
+  curtain.className = cls
+  curtainTimer = setTimeout(() => {
+    curtain.className = ''
+    curtain.replaceChildren()
+  }, 750)
+}
 try {
   ticket = JSON.parse(sessionStorage.getItem('seat'))
 } catch {
@@ -66,14 +79,20 @@ socket.on('expired', () => {
   notice('Tu reserva ha caducado. Vuelve a entrar cuando la sala esté libre.')
 })
 let state,
-  stamp,
+  stamp = 0,
   view = '',
   choice = -1,
   render,
   watch,
   joining = false,
   timer,
-  loading
+  loading,
+  previousPhase = '',
+  travelWarped = false,
+  lastTimer = '',
+  lastTarget = '',
+  lastReaction = ''
+const seenImpacts = new Set()
 const myId = () => seatId || socket.id
 const me = () => state?.players.find((p) => p.id === myId())
 const send = (type, data = {}) =>
@@ -143,15 +162,32 @@ function draw(s) {
     s.phase === 'final' ? s.players.length : '',
   ].join('-')
   if (key === view) return
+  const fromPhase = previousPhase
   const changed = view.split('-')[0] !== s.phase
   view = key
   if (changed) {
+    previousPhase = s.phase
+    previousCue = ''
+    travelWarped = false
+    seenImpacts.clear()
+    lastTimer = ''
+    lastTarget = ''
+    lastReaction = ''
     modal.close()
     $('#toast').hidden = true
     choice = -1
     held.clear()
     if (s.phase === 'lobby') frames = frameCounter()
-    if (s.phase === 'question') watch = null
+    if (s.phase === 'question') {
+      watch = null
+      if (fromPhase === 'lobby') {
+        triggerCurtain('curtain-start', '¡ARRANCA EL SHOW!')
+        whoosh()
+      } else if (fromPhase === 'result') {
+        triggerCurtain('curtain-round', 'RONDA ' + s.round)
+      }
+    }
+    if (s.phase === 'draw' && fromPhase === 'reveal') triggerCurtain('curtain-draw')
     sound(s.phase, s.game, s.arena?.overtime)
   }
   document.body.className = s.phase
@@ -408,15 +444,16 @@ function simple(s) {
   scene.innerHTML = s.question
     ? ''
     : s.game === 2
-      ? Array.from({ length: 15 }, (_, i) =>
-          a?.zones?.includes(i)
+      ? Array.from({ length: 15 }, (_, i) => {
+          const drop = a?.drops?.find((d) => d.cell === i)
+          if (drop)
+            return `<div style="background:${drop.remaining <= 0 ? '#ffbd27' : '#ff4a5d'}">${drop.remaining <= 0 ? '💥' : '📦'}</div>`
+          return a?.zones?.includes(i)
             ? '<div style="background:#ff4a5d">📦</div>'
-            : '<div style="background:#26305f">·</div>',
-        ).join('')
+            : '<div style="background:#26305f">·</div>'
+        }).join('')
       : (a?.tiles || [])
-          .map(
-            (n, i) => '<div style="background:' + colors[[0, 1, 3][n]] + '">' + symbols[n][0] + '</div>',
-          )
+          .map((n) => '<div style="background:' + colors[[0, 1, 3][n]] + '">' + symbols[n][0] + '</div>')
           .join('') +
         (a?.coins || [])
           .filter((c) => !c.delay)
@@ -438,47 +475,100 @@ function frame(t) {
   const s = state
   if (!s) return
   frames.sample(t, s.phase === 'play' && !document.hidden ? s.game : null)
+  const sinceState = Math.max(0, Math.min(150, t - stamp))
   const left = Math.max(0, s.end - s.now - t + stamp)
   document.body.classList.toggle('fall', s.phase === 'reveal' && left < 2300)
-  if ($('#timer')) $('#timer').textContent = Math.ceil(left / 1000)
+  const timerEl = $('#timer')
+  if (timerEl) {
+    const nextTimer = String(Math.ceil(left / 1000))
+    if (nextTimer !== lastTimer) {
+      timerEl.textContent = nextTimer
+      lastTimer = nextTimer
+    }
+  }
+  const progressEl = $('#desk-progress')
+  if (progressEl && s.phase === 'question') {
+    progressEl.style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / 10000)) + ')'
+    progressEl.classList.toggle('urgent', left <= 3500)
+  }
   if (s.phase === 'question' || s.phase === 'ready') {
     const second = Math.ceil(left / 1000)
-    $('#timer')?.classList.toggle('urgent', second <= 3)
+    timerEl?.classList.toggle('urgent', second <= 3)
     const cue = s.phase + second
     if (second > 0 && second <= 3 && cue !== previousCue) beep(490 + (3 - second) * 95)
     previousCue = cue
   }
   if (s.phase === 'draw') {
+    const step = wheelStep(left)
     const idx = wheelIndex(left, s.game, 3)
-    if (left < 480) $('#draw-title').textContent = '¡DISTRITO ELEGIDO!'
-    const cue = 'wheel' + idx
-    if (previousCue !== cue) beep(left < 480 ? 920 : 340 + idx * 120)
-    previousCue = cue
+    const cue = step === -1 ? 'wheel-lock' : 'wheel-step-' + step
+    if (previousCue !== cue) {
+      previousCue = cue
+      if (step === -1) {
+        wheelLock()
+        const title = $('#draw-title')
+        if (title) title.textContent = '¡DISTRITO ELEGIDO!'
+        $('#wheel' + idx)?.classList.add('locked')
+      } else {
+        wheelTick(idx, step)
+      }
+    }
     for (const i of [0, 1, 2]) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
+  }
+  if (s.phase === 'travel' && !travelWarped && left <= 1040) {
+    travelWarped = true
+    triggerCurtain('curtain-warp')
   }
   if (s.phase === 'play' || s.phase === 'ready') {
     const a = s.arena
-    $('#target').textContent =
+    const fallingCount = (a.drops || []).filter((d) => d.remaining - sinceState > 0).length
+    if (s.phase === 'play' && s.game === 2 && a.drops) {
+      for (const d of a.drops) {
+        if (d.remaining - sinceState <= 0 && !seenImpacts.has(d.id)) {
+          seenImpacts.add(d.id)
+          thud()
+        }
+      }
+    }
+    const targetText =
       s.game === 1
         ? symbols[a.target] + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
         : s.game === 2
-          ? a.closed
-            ? '¡IMPACTO!'
-            : '📦 Oleada ' + (a.wave + 1) + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
+          ? (a.overtime ? '¡MUERTE SÚBITA! · ' : '') +
+            '📦 Nivel ' +
+            (a.level || 1) +
+            ' · ' +
+            fallingCount +
+            ' en caída'
           : me()?.ball
             ? '¡E para lanzar!'
             : a.overtime
               ? '¡Moneda de oro!'
               : 'Recoge monedas'
+    const targetEl = $('#target')
+    if (targetEl && targetText !== lastTarget) {
+      targetEl.textContent = targetText
+      lastTarget = targetText
+    }
     $('#audience').hidden = me()?.active || s.phase !== 'play'
     if (!$('#audience').hidden) renderAudience($('#audience'), s.end - s.start - left, left)
     $('.keys').hidden = !me()?.active
     for (const p of s.players) {
       const el = document.getElementById('stat-' + p.id)
-      if (el) el.textContent = p.active ? (s.game ? '' : '🪙 ' + p.coins) : 'Grada'
+      const nextStat = p.active ? (s.game ? '' : '🪙 ' + p.coins) : 'Grada'
+      if (el && el.textContent !== nextStat) el.textContent = nextStat
     }
   }
-  const labels = render ? render(s, t / 1000, left, watch) : simple(s)
+  const hostBox = $('#host-stage')?.getBoundingClientRect()
+  const facesBox = $('.faces')?.getBoundingClientRect()
+  const labels = render
+    ? render(s, t / 1000, left, watch, {
+        myId: myId(),
+        sinceState,
+        hostRect: hostBox && hostBox.width > 0 && hostBox.height > 0 ? hostBox : null,
+        facesRect: facesBox && facesBox.width > 0 && facesBox.height > 0 ? facesBox : null,
+      })
+    : simple(s)
   const active = new Set(labels.map((l) => l.id))
   for (const el of [...names.children]) if (!active.has(el.dataset.id)) el.remove()
   for (const { id, x, y } of labels) {
@@ -490,17 +580,34 @@ function frame(t) {
       el.dataset.id = id
       names.append(el)
     }
-    el.style.setProperty('--player', colors[p.color])
+    const color = colors[p.color]
+    if (el._color !== color) {
+      el.style.setProperty('--player', color)
+      el._color = color
+    }
     el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)'
-    el.textContent = (p.id === myId() ? '★ ' : '') + p.name
-    el.classList.toggle('watch', watch === id)
+    const nextLabel = (p.id === myId() ? '★ ' : '') + p.name
+    if (el._label !== nextLabel) {
+      el.textContent = nextLabel
+      el._label = nextLabel
+    }
+    const isWatch = watch === id
+    if (el._watch !== isWatch) {
+      el.classList.toggle('watch', isWatch)
+      el._watch = isWatch
+    }
   }
   const reactions = s.players
     .filter((p) => p.reaction)
     .map((p) => p.name + ' ' + p.reaction)
     .join('   ')
-  if (reactions) $('#target').dataset.reaction = reactions
-  else if ($('#target')?.dataset.reaction) delete $('#target').dataset.reaction
+  if (reactions !== lastReaction) {
+    lastReaction = reactions
+    if ($('#target')) {
+      if (reactions) $('#target').dataset.reaction = reactions
+      else delete $('#target').dataset.reaction
+    }
+  }
 }
 reset()
 requestAnimationFrame(frame)

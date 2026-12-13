@@ -1,7 +1,12 @@
 // The server chooses the district. The local wheel is only a broadcast effect.
-export function wheelIndex(remaining, winner, count = 3) {
+export function wheelStep(remaining) {
+  if (remaining <= 460) return -1
   const offset = Math.max(0, Math.min(1, (remaining - 460) / 1540))
-  return (winner + Math.floor(12 * offset ** 1.65)) % count
+  return Math.floor(12 * offset ** 1.65)
+}
+export function wheelIndex(remaining, winner, count = 3) {
+  const step = wheelStep(remaining)
+  return step < 0 ? winner : (winner + step) % count
 }
 
 function preview(index) {
