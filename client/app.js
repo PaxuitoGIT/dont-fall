@@ -9,6 +9,7 @@ import {
   whoosh,
   thud,
   fallWhistle,
+  bonk,
   audioSettings,
   volume,
 } from './sound.js'
@@ -212,16 +213,22 @@ socket.on('state', (s) => {
   const newHost = state && state.host !== s.host && s.host === myId()
   const before = me()
   const after = s.players.find((p) => p.id === before?.id)
-  if (s.phase === 'play' && state?.phase === 'play' && after) {
+  if (s.phase === 'play' && state?.phase === 'play') {
+    if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
+      bonk()
     if (
       s.game === 1 &&
       s.players.some((p) => !p.active && state.players.find((q) => q.id === p.id)?.active)
     )
       fallWhistle()
-    if (after.tomatoes > before.tomatoes) shoot($('#audience'))
-    if (after.coins > before.coins) beep(990)
-    else if (after.shield > before.shield) beep(100)
-    else if (after.action && after.action !== before.action) beep(after.action === 'jump' ? 540 : 220)
+    if (after) {
+      if (after.tomatoes > before.tomatoes) shoot($('#audience'))
+      if (after.coins - before.coins >= 3) beep(1180)
+      else if (after.coins > before.coins) beep(990)
+      else if (before.ball && !after.ball && after.action === 'use') beep(340)
+      else if (after.shield > before.shield) beep(100)
+      else if (after.action && after.action !== before.action) beep(after.action === 'jump' ? 540 : 220)
+    }
   }
   state = s
   stamp = performance.now()
@@ -570,11 +577,13 @@ function frame(t) {
             ' · ' +
             fallingCount +
             ' en caída'
-          : me()?.ball
-            ? '¡E para lanzar!'
-            : a.overtime
-              ? '¡Moneda de oro!'
-              : 'Recoge monedas'
+          : me()?.stun > 0
+            ? '💫 ¡Aturdido! ' + me().stun.toFixed(1) + ' s'
+            : me()?.ball
+              ? '🔴 ¡Pulsa E para lanzar y aturdir!'
+              : a.overtime
+                ? '¡Moneda de oro!'
+                : 'Recoge monedas · ⭐ +3'
     const targetEl = $('#target')
     if (targetEl && targetText !== lastTarget) {
       targetEl.textContent = targetText

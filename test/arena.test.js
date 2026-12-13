@@ -71,3 +71,62 @@ test('I7 lobby lecterns block movement without trapping players', () => {
     }
   }
 })
+test('S5 dodgeball hit stuns rival and blocks movement, actions and pickups while stunned', () => {
+  const r = match(0)
+  const [a, b] = r.players
+  a.x = -2
+  a.z = 0
+  a.dx = 1
+  a.dz = 0
+  a.ball = true
+  b.x = 0
+  b.z = 0
+  b.ball = true
+  r.arena.coins[0].x = -6.5
+  r.arena.coins[0].z = -3.8
+  action(r, a, 'use')
+  assert.equal(a.ball, false)
+  assert.equal(r.arena.shots.length, 1)
+  for (let i = 0; i < 6 && b.stun <= 0; i++) simulate(r, 0.05)
+  assert.ok(b.stun > 1.5)
+  assert.ok(b.shield > 2)
+  assert.equal(b.ball, false)
+  r.arena.coins[0].x = b.x
+  r.arena.coins[0].z = b.z
+  const bx = b.x
+  b.input = { x: 1, z: 0 }
+  const prevVy = b.vy
+  action(r, b, 'jump')
+  assert.equal(b.vy, prevVy)
+  simulate(r, 0.05)
+  assert.equal(b.moving, false)
+  assert.equal(b.coins, 0)
+  for (let i = 0; i < 48; i++) simulate(r, 0.05)
+  assert.equal(b.stun, 0)
+  b.input = { x: 1, z: 0 }
+  simulate(r, 0.05)
+  assert.equal(b.moving, true)
+  assert.ok(b.x >= bx)
+})
+test('S5 Mercado spawns non-grid random coins with bonus +3 coin and randomizes respawns', () => {
+  const r = match(0)
+  const coins = r.arena.coins
+  assert.equal(coins.length, 12)
+  assert.equal(coins.filter((c) => c.value === 3).length, 1)
+  assert.ok(coins.slice(1).every((c) => Math.abs(c.x) <= 6.4 && Math.abs(c.z) <= 3.5))
+  assert.ok(coins.slice(1).some((c) => !Number.isInteger(c.x) || !Number.isInteger(c.z)))
+  const target = coins[2]
+  const origX = target.x
+  const origZ = target.z
+  r.players[0].x = origX
+  r.players[0].z = origZ
+  r.players[1].x = -7
+  r.players[1].z = -4
+  simulate(r, 0.05)
+  assert.equal(r.players[0].coins, target.value || 1)
+  assert.ok(target.delay > 0 && target.pending)
+  for (let i = 0; i < 55 && target.delay > 0; i++) simulate(r, 0.05)
+  assert.equal(target.delay, 0)
+  assert.equal(target.pending, false)
+  assert.ok(target.x !== origX || target.z !== origZ)
+})

@@ -172,6 +172,33 @@ export function fallWhistle() {
   o.start(t)
   o.stop(t + 0.35)
 }
+export function bonk() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  const o = context.createOscillator()
+  const gain = context.createGain()
+  o.type = 'triangle'
+  o.frequency.setValueAtTime(260, t)
+  o.frequency.exponentialRampToValueAtTime(115, t + 0.14)
+  gain.gain.setValueAtTime(0.24 * mix.fx, t)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16)
+  o.connect(gain)
+  gain.connect(context.destination)
+  o.start(t)
+  o.stop(t + 0.17)
+  const w = context.createOscillator()
+  const wg = context.createGain()
+  w.type = 'sine'
+  w.frequency.setValueAtTime(520, t + 0.08)
+  w.frequency.linearRampToValueAtTime(390, t + 0.24)
+  wg.gain.setValueAtTime(0.11 * mix.fx, t + 0.08)
+  wg.gain.exponentialRampToValueAtTime(0.001, t + 0.26)
+  w.connect(wg)
+  wg.connect(context.destination)
+  w.start(t + 0.08)
+  w.stop(t + 0.27)
+}
 export function sound(phase, game, overtime, hasWinner = false) {
   voice?.pause()
   if (phase === 'lobby') {
