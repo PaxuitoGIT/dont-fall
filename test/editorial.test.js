@@ -53,8 +53,9 @@ test('U5 every editorial row matches its runtime question by ID', () => {
     if (q.format === 'Completar palabra') {
       const letters = q.visual.split(' ')
       const missing = [...q.answer].filter((_, i) => letters[i] === '_')
-      assert.ok(correct(q, missing.join(' ')), q.id)
-      assert.ok(!correct(q, missing.join('') + '!'), q.id)
+      assert.ok(correct(q, q.answer), q.id)
+      assert.ok(!correct(q, missing.join('')), q.id)
+      assert.ok(!correct(q, missing.join(' ')), q.id)
     }
   }
 })

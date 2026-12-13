@@ -1,7 +1,17 @@
 import { wheelIndex, wheelStep } from './broadcast.js'
 import { io } from 'socket.io-client'
 import { renderAudience, shoot } from './audience.js'
-import { sound, beep, wheelTick, wheelLock, whoosh, thud, audioSettings, volume } from './sound.js'
+import {
+  sound,
+  beep,
+  wheelTick,
+  wheelLock,
+  whoosh,
+  thud,
+  fallWhistle,
+  audioSettings,
+  volume,
+} from './sound.js'
 import {
   $,
   ic,
@@ -89,6 +99,7 @@ let state,
   loading,
   previousPhase = '',
   travelWarped = false,
+  fallPlayed = false,
   lastTimer = '',
   lastTarget = '',
   lastReaction = ''
@@ -169,6 +180,7 @@ function draw(s) {
     previousPhase = s.phase
     previousCue = ''
     travelWarped = false
+    fallPlayed = false
     seenImpacts.clear()
     lastTimer = ''
     lastTarget = ''
@@ -188,7 +200,7 @@ function draw(s) {
       }
     }
     if (s.phase === 'draw' && fromPhase === 'reveal') triggerCurtain('curtain-draw')
-    sound(s.phase, s.game, s.arena?.overtime)
+    sound(s.phase, s.game, s.arena?.overtime, !!s.winner)
   }
   document.body.className = s.phase
   ui.innerHTML = s.phase === 'lobby' ? lobby(s, id) : s.question ? quiz(s, id) : competition(s, id)
@@ -201,6 +213,11 @@ socket.on('state', (s) => {
   const before = me()
   const after = s.players.find((p) => p.id === before?.id)
   if (s.phase === 'play' && state?.phase === 'play' && after) {
+    if (
+      s.game === 1 &&
+      s.players.some((p) => !p.active && state.players.find((q) => q.id === p.id)?.active)
+    )
+      fallWhistle()
     if (after.tomatoes > before.tomatoes) shoot($('#audience'))
     if (after.coins > before.coins) beep(990)
     else if (after.shield > before.shield) beep(100)
@@ -227,10 +244,15 @@ socket.on('state', (s) => {
       const l = document.getElementById('lock-' + p.id)
       if (l) l.textContent = p.locked ? '✓' : ''
     }
-    if (me()?.locked && $('#lock') && !$('#lock').classList.contains('done')) {
-      $('#lock').textContent = 'Enviada ✓'
-      $('#lock').classList.add('done')
-      for (const el of $('#answer').elements) el.disabled = true
+    if (me()?.locked) {
+      if ($('#lock') && !$('#lock').classList.contains('done')) {
+        $('#lock').textContent = 'Enviada ✓'
+        $('#lock').classList.add('done')
+        for (const el of $('#answer').elements) el.disabled = true
+      } else if ($('#answer-status') && $('#answer-status').hidden) {
+        $('#answer-status').hidden = false
+        for (const el of $('#answer').elements) el.disabled = true
+      }
     }
   }
 })
@@ -247,14 +269,18 @@ socket.on('disconnect', () => {
 })
 socket.on('connect_error', () => notice('No hay conexión con el servidor.'))
 function select(i) {
-  if (!state?.question?.options[i] || me().locked) return
+  if (!state?.question?.options[i] || me()?.locked) return
   choice = i
-  document.querySelectorAll('.choice').forEach((el, j) => el.classList.toggle('selected', i === j))
-  $('#lock').disabled = false
+  document.querySelectorAll('.choice').forEach((el, j) => {
+    el.classList.toggle('selected', i === j)
+    el.disabled = true
+  })
+  if ($('#answer-status')) $('#answer-status').hidden = false
+  send('answer', { value: state.question.options[i] })
 }
 function confirmAnswer() {
   if (me()?.locked) return
-  const value = $('#typed')?.value.trim() || state.question.options[choice]
+  const value = $('#typed')?.value.trim()
   if (value) send('answer', { value })
 }
 document.addEventListener('submit', (e) => {
@@ -478,6 +504,10 @@ function frame(t) {
   const sinceState = Math.max(0, Math.min(150, t - stamp))
   const left = Math.max(0, s.end - s.now - t + stamp)
   document.body.classList.toggle('fall', s.phase === 'reveal' && left < 2300)
+  if (s.phase === 'reveal' && left < 2050 && !fallPlayed && s.players.some((p) => !p.active)) {
+    fallPlayed = true
+    fallWhistle()
+  }
   const timerEl = $('#timer')
   if (timerEl) {
     const nextTimer = String(Math.ceil(left / 1000))

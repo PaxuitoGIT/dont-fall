@@ -168,14 +168,15 @@ export function quiz(s, id) {
                  button('option', '<b>' + 'ABCD'[i] + '</b>' + esc(v), 'choice', 'data-idx="' + i + '"'),
                )
                .join('') +
-             '</div>'
+             '</div><div id="answer-status" class="answer-status" hidden>Respuesta enviada ✓</div>'
            : '<input required id="typed" maxlength="60" autocomplete="off" placeholder="' +
              (q.format === 'Completar palabra'
-               ? 'Escribe la palabra o las letras que faltan'
+               ? 'Escribe la palabra completa'
                : 'Escribe tu respuesta') +
-             '">'
-       }
- <button id="lock" class="primary" disabled>Confirmar ${check}</button></form>`
+             '"><button id="lock" class="primary" disabled>Confirmar ' +
+             check +
+             '</button>'
+       }</form>`
  }</div>
  <div class="timer" id="timer"></div></section>`
 }
@@ -185,9 +186,10 @@ export function competition(s, id) {
   const board =
     '<div class="scores">' +
     s.players
-      .map(
-        (x) => `<div>${dot(x)}${esc(x.name)} <b>${x.score}/5</b><span id="stat-${x.id}"></span></div>`,
-      )
+      .map((x) => {
+        const scored = s.phase === 'result' && s.winner === x.id
+        return `<div class="${scored ? 'scored' : ''}">${dot(x)}${esc(x.name)} <b>${x.score}/5</b>${scored ? '<em class="plus">+1</em>' : ''}<span id="stat-${x.id}"></span></div>`
+      })
       .join('') +
     '</div>'
   if (s.phase === 'final') {
@@ -203,17 +205,28 @@ export function competition(s, id) {
      <small>${report.rounds} rondas · ${Math.round(report.elapsedMs / 1000)} s · ${report.gamePercent ?? 0} % en minijuegos</small>
      ${button('report', 'Descargar estadísticas', 'minor')}${s.host === id ? button('rematch', 'Revancha', 'primary') : 'Esperando al anfitrión…'}${button('exit', 'Salir', 'plain')}</div>`
   }
-  if (s.phase === 'result')
+  if (s.phase === 'result') {
+    const winPlayer = s.players.find((p) => p.id === s.winner)
+    const kicker = s.game != null ? '🏆 GANADOR DE ' + games[s.game].toUpperCase() : 'RONDA ' + s.round
+    const title = s.winnerName
+      ? '¡Punto para ' + esc(s.winnerName) + '!'
+      : s.arena?.overtime
+        ? 'Empate · Ronda sin punto'
+        : '¡Nadie puntúa!'
+    const pips = winPlayer
+      ? '<div class="pips">' +
+        Array.from({ length: 5 }, (_, i) => {
+          const filled = i < winPlayer.score
+          const fresh = i === winPlayer.score - 1
+          return `<i class="pip ${filled ? 'filled' : ''} ${fresh ? 'fresh' : ''}"></i>`
+        }).join('') +
+        `<span>${winPlayer.score}/5 <b>+1</b></span></div>`
+      : ''
     return (
       board +
-      '<div class="center"><h1>' +
-      (s.winnerName
-        ? '¡Punto para ' + esc(s.winnerName) + '!'
-        : s.arena?.overtime
-          ? 'Empate · Ronda sin punto'
-          : '¡Nadie puntúa!') +
-      '</h1><p>Volvemos al plató…</p></div>'
+      `<div class="result-banner ${winPlayer ? 'has-winner' : 'no-winner'}" style="--winner:${winPlayer ? colors[winPlayer.color] : '#728afa'}"><small>${kicker}</small><h1>${title}</h1>${s.winReason ? '<p class="win-reason">' + esc(s.winReason) + '</p>' : ''}${pips}<em class="next-cue">Volvemos al plató…</em></div>`
     )
+  }
   if (s.phase === 'draw') return drawCards(games)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
   const help =

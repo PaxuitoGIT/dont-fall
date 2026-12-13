@@ -102,6 +102,8 @@ export function arena(room, ids, overtime = false) {
     warnMs: 0,
     wave: 0,
     overtime,
+    outcome: null,
+    finishIn: 0,
   })
   let idx = 0
   for (const p of room.players) {
@@ -283,13 +285,20 @@ export function simulate(r, dt) {
       a.closed = true
       for (const p of all) p.active = a.tiles[cell(p)] === a.target
       const remaining = all.filter(live)
-      if (remaining.length < 2) return remaining.length ? remaining : all
+      if (remaining.length < 2) a.outcome = remaining.length ? remaining : all
     }
-    if (a.closing < -850) {
+    if (a.closing <= -780) {
+      if (a.outcome) return a.outcome
       a.wave++
       tiles(a)
     }
   } else {
+    if (a.outcome) {
+      a.finishIn -= dt * 1000
+      for (const d of a.drops) d.remaining -= dt * 1000
+      if (a.finishIn <= 0) return a.outcome
+      return
+    }
     a.elapsed += dt
     const { warnMs, intervalMs, level } = packageDifficulty(a)
     a.level = level
@@ -304,8 +313,10 @@ export function simulate(r, dt) {
     }
     const remaining = all.filter(live)
     if (remaining.length < 2) {
+      a.outcome = remaining.length ? remaining : all
+      a.finishIn = 460
       syncZones(a)
-      return remaining.length ? remaining : all
+      return
     }
     a.drops = a.drops.filter((d) => d.remaining >= -550)
     a.spawnTimer -= dt * 1000

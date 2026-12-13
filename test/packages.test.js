@@ -62,9 +62,10 @@ test('U4/S5 individual async drop impact eliminates targeted player and awards s
   Object.assign(r.players[1], center(target.cell))
   target.remaining = 10
   for (const d of r.arena.drops.slice(1)) d.remaining = 5000
-  const out = simulate(r, 0.05)
+  let out = simulate(r, 0.05)
   assert.equal(r.players[0].active, true)
   assert.equal(r.players[1].active, false)
+  for (let i = 0; i < 15 && !out; i++) out = simulate(r, 0.05)
   assert.deepEqual(
     out.map((p) => p.id),
     ['0'],
@@ -78,8 +79,8 @@ test('U4/S5 individual async drop impact eliminates targeted player and awards s
 test('S7 simultaneous wipeout in Lluvia de paquetes caps at two overtime attempts with zero points', () => {
   const r = setup(2)
   let restarts = 0
-  for (let step = 0; step < 1200 && r.phase !== 'result'; step++) {
-    if (r.phase === 'play') {
+  for (let step = 0; step < 1400 && r.phase !== 'result'; step++) {
+    if (r.phase === 'play' && !r.arena.outcome) {
       const target = r.arena.drops.find((d) => d.remaining > 0)
       const hit = center(target.cell)
       for (const p of r.players) Object.assign(p, hit)

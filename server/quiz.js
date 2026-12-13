@@ -60,10 +60,5 @@ export function lock(room, id, value, now) {
 export function correct(q, value) {
   if (!value) return false
   const answer = normalize(value)
-  if (
-    q.format === 'Completar palabra' &&
-    q.variants?.some((v) => normalize(v) === answer.replace(/\s+/gu, ''))
-  )
-    return true
   return [q.answer, ...(q.variants || [])].some((a) => normalize(a) === answer)
 }

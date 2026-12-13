@@ -811,16 +811,20 @@ function stage(parent) {
   for (let i = 0; i < 4; i++) {
     const x = i % 2 ? 5 : -5,
       z = i < 2 ? -2.8 : 2.8
-    box(g, '!' + palette[i], x, 0.018, z, 2.23, 0.04, 1.8)
-    box(g, '!#fa1746', x, 0.04, z, 2.09, 0.04, 1.66)
-    box(g, '#230624', x, 0.07, z, 1.92, 0.025, 1.5)
+    box(g, '!' + palette[i], x, 0.018, z, 2.26, 0.04, 1.82)
+    box(g, '!#fa1746', x, 0.04, z, 2.12, 0.04, 1.68)
+    box(g, '#070314', x, 0.055, z, 1.98, 0.03, 1.54)
     const lx = i % 2 ? 6.48 : -6.48
     soft(g, '#141955', lx, 0.46, z, 0.66, 0.92, 0.94)
     box(g, '!' + palette[i], lx, 0.94, z, 0.52, 0.08, 0.78)
     const hatch = group(parent, x, 0.09, z)
-    hatches.push(hatch)
-    box(hatch, '#141339', 0, 0, 0, 2.08, 0.04, 1.64)
-    box(hatch, '!' + palette[i], 0, 0.04, 0.68, 1.44, 0.012, 0.08)
+    const leftPivot = group(hatch, -1.04, 0, 0)
+    const rightPivot = group(hatch, 1.04, 0, 0)
+    box(leftPivot, '#141339', 0.515, 0, 0, 1.03, 0.05, 1.62)
+    box(leftPivot, '!' + palette[i], 0.515, 0.032, 0.68, 0.76, 0.014, 0.08)
+    box(rightPivot, '#141339', -0.515, 0, 0, 1.03, 0.05, 1.62)
+    box(rightPivot, '!' + palette[i], -0.515, 0.032, 0.68, 0.76, 0.014, 0.08)
+    hatches.push({ group: hatch, left: leftPivot, right: rightPivot })
   }
   batch(g)
   const beamGeo = new T.ConeGeometry(1.45, 8.2, 14, 1, true)
@@ -843,38 +847,58 @@ function stage(parent) {
     pivot.add(cone)
     return pivot
   })
+  const resultSpot = group(parent, 0, 0.05, 2.55)
+  const resultRingMat = new T.MeshBasicMaterial({ color: '#ffbb1b' })
+  const resultRing = new T.Mesh(new T.TorusGeometry(1.42, 0.11, 8, 28), resultRingMat)
+  resultRing.rotation.x = Math.PI / 2
+  resultRing.position.y = 0.06
+  resultSpot.add(resultRing)
+  ball(resultSpot, '#151c5e', 0, 0, 0, 2.75, 0.12, 2.75)
+  const resultBeam = new T.Mesh(
+    new T.ConeGeometry(1.7, 7.4, 16, 1, true),
+    new T.MeshBasicMaterial({
+      color: '#ffe570',
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+  )
+  resultBeam.position.y = 3.7
+  resultSpot.add(resultBeam)
+  resultSpot.visible = false
   const tv = buildHost(parent, 0, 1.35, -3.95)
   tv.tv.rotation.x = -0.35
-  return { g, hatches, tv, crowd, beams, diorama: tableCity(g) }
+  return { g, hatches, tv, crowd, beams, diorama: tableCity(g), resultSpot, resultRingMat }
 }
 
 function ceremony(world) {
   const set = group(world)
   const fixed = group(set)
-  soft(fixed, '#131449', 0, -0.25, 0, 10, 0.5, 4)
-  box(fixed, '!#37deff', 0, -0.19, 1.98, 9.3, 0.065, 0.09)
+  soft(fixed, '#131449', 0, -0.26, 0, 8.8, 0.52, 3.8)
+  box(fixed, '!#37deff', 0, -0.19, 1.88, 8.2, 0.065, 0.09)
   for (let row = 0; row < 3; row++) {
     for (const side of [-1, 1]) {
-      const x = (4.8 - row * 0.3) * side
+      const x = (4.6 - row * 0.28) * side
       box(fixed, '#201453', x, 2.38, -2.8, 0.22, 5.1, 0.24).rotation.z = side * -0.22
       box(fixed, row === 1 ? '!#ff5db9' : '!#58c2ff', x, 2.38, -2.65, 0.085, 5.08, 0.06).rotation.z =
         side * -0.22
     }
   }
-  for (let i = -9; i <= 9; i++) ball(fixed, '!#fff59b', i * 0.43, 0.08, -1.7, 0.16, 0.16, 0.16)
+  for (let i = -8; i <= 8; i++) ball(fixed, '!#fff59b', i * 0.45, 0.08, -1.7, 0.15, 0.15, 0.15)
   batch(fixed)
   const eq = []
-  for (let i = -9; i <= 9; i++)
-    eq.push(box(set, '!#9f68ff', i * 0.43, 0.93, -3, 0.18, 1.25 + 0.5 * Math.cos(i), 0.18))
-  const galaBeamGeo = new T.ConeGeometry(1.5, 7.4, 14, 1, true)
+  for (let i = -8; i <= 8; i++)
+    eq.push(box(set, '!#9f68ff', i * 0.45, 0.93, -3, 0.18, 1.25 + 0.5 * Math.cos(i), 0.18))
+  const galaBeamGeo = new T.ConeGeometry(1.45, 7.4, 14, 1, true)
   const beams = ['#ffe36b', '#ff6bd6'].map((c, idx) => {
-    const pivot = group(set, idx ? 3.8 : -3.8, 6.2, -1.6)
+    const pivot = group(set, idx ? 3.5 : -3.5, 6.2, -1.6)
     const cone = new T.Mesh(
       galaBeamGeo,
       new T.MeshBasicMaterial({
         color: c,
         transparent: true,
-        opacity: 0.1,
+        opacity: 0.11,
         depthWrite: false,
         side: T.DoubleSide,
       }),
@@ -883,19 +907,43 @@ function ceremony(world) {
     pivot.add(cone)
     return pivot
   })
-  const halo = shape(set, new T.TorusGeometry(0.68, 0.075, 8, 24), '!#ffe751', 0, 4.3, 0)
-  halo.rotation.x = Math.PI / 2
+  const crown = group(set, 0, 4.3, 0)
+  const crownBand = shape(crown, new T.TorusGeometry(0.42, 0.065, 8, 22), '!#ffe751', 0, 0, 0)
+  crownBand.rotation.x = Math.PI / 2
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2
+    box(crown, '!#ffd22b', Math.cos(a) * 0.36, 0.16, Math.sin(a) * 0.36, 0.14, 0.24, 0.14)
+    ball(crown, '!#ff4778', Math.cos(a) * 0.36, 0.3, Math.sin(a) * 0.36, 0.12, 0.12, 0.12)
+  }
+  const confetti = Array.from({ length: 34 }, (_, i) => {
+    const c = box(
+      set,
+      '!' + palette[i % 4],
+      ((i * 1.73) % 8.4) - 4.2,
+      (i * 0.57) % 5.4,
+      ((i * 1.19) % 3.2) - 1.6,
+      0.13,
+      0.03,
+      0.2,
+    )
+    c.userData = { speed: 0.75 + (i % 5) * 0.22, sway: i * 0.9, spin: 2.2 + (i % 4) }
+    return c
+  })
   const blocks = Array.from({ length: 4 }, (_, i) => {
     const stand = group(set)
-    soft(stand, '#292297', 0, 0.49, 0, 2, 0.98, 1.92)
-    soft(stand, i ? '#6a8ce9' : '#ffb215', 0, 0.89, 0, 2.04, 0.18, 2)
-    box(stand, i ? '!#68f3ff' : '!#fff07a', 0, 0.73, 0.96, 1.86, 0.06, 0.04)
-    if (!i)
-      for (const x of [-0.35, 0, 0.35])
-        box(stand, '!#ffe751', x, 0.4, 0.97, 0.18, 0.18, 0.04).rotation.z = Math.PI / 4
-    return stand
+    const pillar = soft(stand, '#292297', 0, 0.5, 0, 1.98, 1, 1.9)
+    const cap = soft(stand, i ? '#6a8ce9' : '#ffb215', 0, 0.9, 0, 2.08, 0.18, 2.02)
+    const trim = box(stand, i ? '!#68f3ff' : '!#fff07a', 0, 0.74, 0.98, 1.88, 0.055, 0.04)
+    const emblem = group(stand, 0, 0.4, 0.98)
+    if (!i) {
+      for (const dx of [-0.36, 0, 0.36])
+        box(emblem, '!#ffe751', dx, 0, 0, 0.18, 0.18, 0.04).rotation.z = Math.PI / 4
+    } else {
+      box(emblem, '!#8ee8ff', 0, 0, 0, 0.78, 0.06, 0.04)
+    }
+    return { stand, pillar, cap, trim, emblem }
   })
-  return { set, blocks, eq, beams, halo }
+  return { set, blocks, eq, beams, crown, confetti }
 }
 
 export function init(canvas) {
@@ -953,21 +1001,37 @@ export function init(canvas) {
     if (final) {
       gala.blocks.forEach((b, index) => {
         const seat = layout[index]
-        b.visible = !!seat
+        b.stand.visible = !!seat
         if (!seat) return
-        b.position.x = seat.x
-        b.scale.y = seat.height
+        b.stand.position.x = seat.x
+        const ph = Math.max(0.24, seat.height - 0.18)
+        b.pillar.scale.set(1.98, ph, 1.9)
+        b.pillar.position.y = ph / 2
+        b.cap.position.y = seat.height - 0.09
+        b.trim.position.y = seat.height - 0.25
+        b.emblem.position.y = Math.min(ph * 0.52, Math.max(0.28, seat.height - 0.52))
       })
       gala.eq.forEach((bar, i) => (bar.scale.y = 0.8 + 0.42 * Math.sin(t * 5 + i * 0.55)))
       gala.beams.forEach((b, i) => (b.rotation.z = Math.sin(t * 1.3 + i * 1.9) * 0.34))
       if (layout[0]) {
-        gala.halo.visible = true
-        gala.halo.position.set(layout[0].x, layout[0].height + 2.22 + Math.sin(t * 3) * 0.06, 0)
-        gala.halo.rotation.z = t * 1.6
-      } else gala.halo.visible = false
+        gala.crown.visible = true
+        gala.crown.position.set(layout[0].x, layout[0].height + 2.54 + Math.sin(t * 3.2) * 0.06, 0)
+        gala.crown.rotation.y = t * 1.4
+      } else gala.crown.visible = false
+      gala.confetti.forEach((c, i) => {
+        const fallY = 5.4 - ((t * c.userData.speed + i * 0.45) % 5.6)
+        c.position.y = fallY
+        c.position.x += Math.sin(t * 2 + c.userData.sway) * 0.004
+        c.rotation.set(t * c.userData.spin, t * 1.8, Math.sin(t * 3 + i) * 0.8)
+      })
     }
 
     lobby.g.visible = lobby.tv.tv.visible = lobby.crowd.visible = !final && inStudio
+    lobby.resultSpot.visible = lobby.g.visible && s.phase === 'result' && !!s.winner
+    if (lobby.resultSpot.visible) {
+      const winnerPlayer = s.players.find((p) => p.id === s.winner)
+      if (winnerPlayer) lobby.resultRingMat.color.set(palette[winnerPlayer.color])
+    }
     town.visible = !final && !inStudio
     if (town.visible) {
       arenas.forEach((a, idx) => (a.g.visible = s.game === idx))
@@ -978,7 +1042,7 @@ export function init(canvas) {
 
     if (lobby.g.visible) {
       lobby.crowd.position.y =
-        s.phase === 'lobby' || s.phase === 'reveal' || s.phase === 'draw'
+        s.phase === 'lobby' || s.phase === 'reveal' || s.phase === 'draw' || s.phase === 'result'
           ? Math.abs(Math.sin(t * 4.5)) * 0.09
           : 0
       lobby.beams.forEach((b, i) => {
@@ -1000,12 +1064,22 @@ export function init(canvas) {
       lobby.tv.tv.rotation.y = Math.sin(t * 2) * 0.17
     }
 
-    lobby.hatches.forEach((h, i) => {
-      h.visible = lobby.g.visible
-      h.scale.x =
-        fall && s.players.some((p) => !p.active && p.color === i)
-          ? Math.max(0.001, 1 - (2300 - left) / 290)
-          : 1
+    const elapsedFall = fall ? Math.max(0, (2300 - left) / 1000) : 0
+    lobby.hatches.forEach((hatch, i) => {
+      hatch.group.visible = lobby.g.visible && s.phase !== 'result'
+      const opening = fall && s.players.some((p) => !p.active && p.color === i)
+      let angle = 0
+      let rattle = 0
+      if (opening) {
+        if (elapsedFall < 0.08) rattle = Math.sin(t * 58) * 0.045
+        else {
+          const swing = clamp((elapsedFall - 0.08) / 0.28, 0, 1)
+          const ease = 1 - Math.pow(1 - swing, 3)
+          angle = 1.52 * ease
+        }
+      }
+      hatch.left.rotation.z = -angle + rattle
+      hatch.right.rotation.z = angle - rattle
     })
 
     const topViewportH = fall ? Math.max(1, Math.round(h * 0.81)) : h
@@ -1014,15 +1088,21 @@ export function init(canvas) {
     let targetFov = 36
     const camStageKey = final
       ? 'final'
-      : inStudio
-        ? s.phase === 'draw' || s.phase === 'travel'
-          ? 'studio-zoom'
-          : 'studio'
-        : 'arena'
+      : s.phase === 'result' && s.winner
+        ? 'result-winner'
+        : inStudio
+          ? s.phase === 'draw' || s.phase === 'travel'
+            ? 'studio-zoom'
+            : 'studio'
+          : 'arena'
 
     if (final) {
       targetPos.set(0, 4.45, Math.max(10.2, 14.4 / activeAspect))
       targetLook.set(0, 2.1, 0)
+    } else if (s.phase === 'result' && s.winner) {
+      targetPos.set(0, 4.15 * zoom, 8.2 * zoom)
+      targetLook.set(0, 0.82, 2.3)
+      targetFov = 35
     } else if (s.phase === 'draw') {
       targetPos.set(Math.sin(t * 0.75) * 1.15, 5.1 * zoom, 6.0 * zoom)
       targetLook.set(0, 1.32, 0)
@@ -1102,23 +1182,38 @@ export function init(canvas) {
 
     for (const [i, p] of s.players.entries()) {
       if (!people.has(p.id))
-        people.set(p.id, { ...character(p), portrait: scene(), signature: signature(p), yaw: 0 })
+        people.set(p.id, {
+          ...character(p),
+          portrait: scene(),
+          signature: signature(p),
+          yaw: 0,
+          wasActive: false,
+          dropTimer: 0,
+        })
       const m = people.get(p.id),
         root = m.root
-      const rank = layout.findIndex((row) => row.id === p.id)
-      const expr = expressionFor(p, s, left, rank)
-      applyExpression(
-        m,
-        expr,
-        t,
-        i,
-        s.phase === 'reveal' && !p.active ? Math.max(0, 2.3 - left / 1000) : 0,
-      )
+      if (s.phase === 'play') {
+        if (p.active) {
+          m.wasActive = true
+          m.dropTimer = 0
+        } else if (m.wasActive) {
+          m.dropTimer += dt
+        }
+      } else {
+        m.wasActive = false
+        m.dropTimer = 0
+      }
 
-      m.carried.visible = !!(p.ball && s.game === 0 && s.phase === 'play')
-      const moving = p.moving && ['lobby', 'play'].includes(s.phase)
+      const rank = layout.findIndex((row) => row.id === p.id)
+      const studioDropped = s.phase === 'reveal' && !p.active ? Math.max(0, 2.3 - left / 1000) : 0
+      const arenaDropped = s.phase === 'play' && !p.active && m.wasActive ? m.dropTimer : 0
+      const dropped = studioDropped || arenaDropped
+      const expr = arenaDropped > 0 ? 'shock' : expressionFor(p, s, left, rank)
+      applyExpression(m, expr, t, i, dropped)
+
+      m.carried.visible = !!(p.ball && s.game === 0 && s.phase === 'play' && p.active)
+      const moving = p.moving && ['lobby', 'play'].includes(s.phase) && p.active
       const stride = moving ? Math.sin(t * 14) * 0.62 : 0
-      const dropped = s.phase === 'reveal' && !p.active ? Math.max(0, 2.3 - left / 1000) : 0
       m.legs[0].rotation.x = stride
       m.legs[1].rotation.x = -stride
       m.arms.forEach((arm, j) => {
@@ -1151,7 +1246,7 @@ export function init(canvas) {
         Math.abs(stride) * 0.115 +
         (expr === 'panic' ? Math.abs(Math.sin(t * 12 + i)) * 0.045 : 0)
       m.body.rotation.z = dropped
-        ? Math.sin(dropped * 8) * 0.55
+        ? Math.sin(dropped * 11) * 0.45
         : p.shield > 0.65
           ? Math.sin(t * 26) * 0.22
           : expr === 'panic'
@@ -1159,7 +1254,14 @@ export function init(canvas) {
             : 0
       if (s.winner === p.id || (final && rank === 0))
         m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
-      m.body.rotation.x = p.action === 'dive' && p.cool > 0.72 ? 1.08 : expr === 'sad' ? 0.1 : 0
+      m.body.rotation.x =
+        arenaDropped > 0
+          ? arenaDropped * (s.game === 1 ? 2.4 : -1.8)
+          : p.action === 'dive' && p.cool > 0.72
+            ? 1.08
+            : expr === 'sad'
+              ? 0.1
+              : 0
       m.head.rotation.z =
         Math.sin(t * 2 + i) * 0.047 +
         (expr === 'shock' && portrait ? 0.24 : expr === 'think' ? Math.sin(t * 1.5 + i) * 0.09 : 0)
@@ -1177,7 +1279,7 @@ export function init(canvas) {
         m.portrait.add(root)
         m.last = s.phase
         root.visible = true
-        root.position.set(0, -dropped * dropped * 3, 0)
+        root.position.set(0, -studioDropped * studioDropped * 3, 0)
         root.rotation.y = 0
         root.scale.setScalar(1)
         const width = w / s.players.length,
@@ -1196,42 +1298,74 @@ export function init(canvas) {
         renderer.render(m.portrait, cam)
       } else {
         world.add(root)
+        const fallVisible =
+          s.phase === 'play'
+            ? s.game === 1
+              ? arenaDropped < 0.85
+              : arenaDropped < 0.5
+            : studioDropped < 0.92
         root.visible =
-          (inStudio || p.active) &&
-          dropped < 0.64 &&
+          (inStudio || p.active || m.wasActive) &&
+          fallVisible &&
           s.phase !== 'draw' &&
           !(s.phase === 'travel' && inStudio)
         const parade = ['final', 'result'].includes(s.phase)
         const seat = layout.find((row) => row.id === p.id)
         const predX =
-          s.phase === 'play' || s.phase === 'lobby'
+          (s.phase === 'play' && p.active) || s.phase === 'lobby'
             ? clamp(p.x + ((p.moving ? p.dx * 5 : 0) + (p.vx || 0)) * sinceSec * 0.45, -7.13, 7.13)
             : p.x
         const predZ =
-          s.phase === 'play' || s.phase === 'lobby'
+          (s.phase === 'play' && p.active) || s.phase === 'lobby'
             ? clamp(p.z + ((p.moving ? p.dz * 5 : 0) + (p.vz || 0)) * sinceSec * 0.45, -4.14, 4.14)
             : p.z
-        const x = seat ? seat.x : parade ? (i - (s.players.length - 1) / 2) * 2.65 : predX
-        const z = seat ? 0 : parade ? 1.55 : predZ
-        const y = seat ? seat.height : parade ? 0 : p.y
+        const losers = s.players.filter((q) => q.id !== s.winner)
+        const loserIdx = losers.findIndex((q) => q.id === p.id)
+        const isResultWinner = s.phase === 'result' && s.winner === p.id
+        const resultOther = s.phase === 'result' && !!s.winner && !isResultWinner
+        const x = seat
+          ? seat.x
+          : isResultWinner
+            ? 0
+            : resultOther
+              ? (loserIdx % 2 ? 1 : -1) * (4.4 + Math.floor(loserIdx / 2) * 1.4)
+              : parade
+                ? (i - (s.players.length - 1) / 2) * 2.65
+                : predX
+        const z = seat ? 0 : isResultWinner ? 2.55 : resultOther ? -2.7 : parade ? 1.55 : predZ
+        const y = seat ? seat.height : isResultWinner ? 0.14 : parade ? 0 : p.y
         const targetYaw = parade ? 0 : Math.atan2(p.dx, p.dz)
 
         if (!m.last || m.last !== s.phase || parade || final) {
           root.position.set(x, y, z)
           m.yaw = targetYaw
           m.last = s.phase
-        } else {
+        } else if (p.active || s.phase === 'lobby') {
           root.position.lerp(point.set(x, y, z), smoothAlpha)
           const diff = Math.atan2(Math.sin(targetYaw - m.yaw), Math.cos(targetYaw - m.yaw))
           m.yaw += diff * smoothAlpha
         }
-        if (dropped > 0) root.position.y = -dropped * dropped * 9
+        if (studioDropped > 0.12) {
+          const ft = studioDropped - 0.12
+          root.position.y = -11 * ft * ft
+        } else if (arenaDropped > 0) {
+          root.position.y =
+            s.game === 1
+              ? -12.5 * arenaDropped * arenaDropped
+              : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
+        }
         root.scale.setScalar(final ? 1 : inStudio ? 1.17 : 0.86)
         root.rotation.y = m.yaw
-        m.shade.visible = p.y < 0.14
-        if (root.visible && dropped < 0.3 && s.phase !== 'draw' && !(s.phase === 'travel' && inStudio)) {
+        m.shade.visible = p.y < 0.14 && !dropped
+        if (
+          root.visible &&
+          studioDropped < 0.25 &&
+          arenaDropped < 0.25 &&
+          s.phase !== 'draw' &&
+          !(s.phase === 'travel' && inStudio)
+        ) {
           point.copy(root.position)
-          point.y += final ? 2.74 : inStudio ? 2.94 : 2.16
+          point.y += final ? (rank === 0 ? 3.04 : 2.68) : inStudio ? 2.94 : 2.16
           point.project(camera)
           labels.push({
             id: p.id,
@@ -1252,9 +1386,19 @@ export function init(canvas) {
           d.tiles.forEach((variants, i) =>
             variants.forEach((v, n) => {
               const danger = n !== a.target && s.phase === 'play'
-              v.visible = n === a.tiles[i] && (!danger || !a.closed || liveClosing > -460)
-              v.position.y = danger && a.closed ? -0.000035 * liveClosing * liveClosing : 0
-              v.rotation.z = danger && !a.closed && liveClosing < 680 ? Math.sin(38 * t + i) * 0.046 : 0
+              v.visible = n === a.tiles[i] && (!danger || !a.closed || liveClosing > -760)
+              if (danger && a.closed) {
+                const dropSec = Math.max(0, -liveClosing / 1000)
+                v.position.y = -13 * dropSec * dropSec
+                const tilt = Math.min(1, dropSec / 0.24)
+                v.rotation.x = tilt * 1.15
+                v.rotation.z = (i % 2 ? 1 : -1) * tilt * 0.42
+              } else {
+                v.position.y = 0
+                v.rotation.x = 0
+                v.rotation.z =
+                  danger && !a.closed && liveClosing < 680 ? Math.sin(38 * t + i) * 0.046 : 0
+              }
             }),
           )
         } else if (s.game === 0) {

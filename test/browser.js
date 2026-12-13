@@ -7,12 +7,12 @@ import assert from 'node:assert/strict'
 
 const out = 'output/playwright/'
 await mkdir(out, { recursive: true })
-const app = createGame(bank)
+const softwareCI = process.env.CI === 'true'
+const app = createGame(bank, softwareCI ? 60000 : 12000)
 app.http.listen(0, '127.0.0.1')
 await once(app.http, 'listening')
 const origin = 'http://127.0.0.1:' + app.http.address().port
 const errors = []
-const softwareCI = process.env.CI === 'true'
 const timeout = softwareCI ? 45000 : 13000
 let browser
 try {
@@ -126,8 +126,10 @@ try {
     if (q.options.length) {
       const idx = room.publicQ.options.findIndex((x) => (x === q.answer) === yes)
       await p.locator('.choice').nth(idx).click()
-    } else await p.fill('#typed', yes ? q.answer : 'error')
-    await p.click('#lock')
+    } else {
+      await p.fill('#typed', yes ? q.answer : 'error')
+      await p.click('#lock')
+    }
   }
   const expire = () => {
     room.end = 1
@@ -137,6 +139,7 @@ try {
     room.random = () => [0.11, 0.5, 0.85][i] ?? 0.11
     if (i === 0) {
       assert.equal(room.q.id, 'Q001')
+      assert.equal(await a.locator('#lock').count(), 0)
       const hostBox = await a.locator('#host-stage').boundingBox()
       assert.ok(hostBox && hostBox.width > 20 && hostBox.height > 20)
       await capture('question')
@@ -145,20 +148,25 @@ try {
     await wait('reveal')
     assert.equal(room.players.filter((p) => p.active).length, i < 3 ? 2 : 1)
     if (i === 3) {
+      room.end += 8000
       await capture('reveal')
       await a.waitForSelector('body.fall')
+      await a.waitForTimeout(240)
       await capture('trapdoor')
     }
-    expire()
+    if (room.phase === 'reveal') expire()
     if (i < 3) {
       await wait('draw')
       assert.equal(room.game, i)
-      if (i === 2) await capture('draw')
-      expire()
+      if (i === 2) {
+        room.end += 8000
+        await capture('draw')
+      }
+      if (room.phase === 'draw') expire()
       await wait('travel')
-      expire()
+      if (room.phase === 'travel') expire()
       await wait('ready')
-      expire()
+      if (room.phase === 'ready') expire()
       await wait('play')
       const before = room.players[0].x
       await a.keyboard.down('d')
@@ -199,7 +207,12 @@ try {
     }
     await wait(i === 4 ? 'final' : 'result')
     assert.equal(room.players[0].score, i + 1)
-    if (i < 4) expire()
+    if (i === 0) {
+      room.end += 8000
+      await a.waitForSelector('.result-banner.has-winner')
+      await capture('result')
+    }
+    if (i < 4 && room.phase === 'result') expire()
   }
   await a.waitForSelector('body.final #names span:nth-child(2)')
   const stage = await a.locator('#scene').boundingBox()
