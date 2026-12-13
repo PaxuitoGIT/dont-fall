@@ -31,7 +31,7 @@ The draft bank received a wording pass on Q002, Q050, Q096, Q103, Q119, Q139, Q1
 
 **Audience story.** As a player who fell, I want to follow a friend or throw a rubber tomato at the host's target while I wait. I return to my podium for the next question.
 
-The IDs below match the [working specification](../Requisitos.md). The last column identifies the planned verification cases.
+See [the integration record](Integration.md) for the scope of the combined checks. The IDs below match the [working specification](../Requisitos.md). The last column identifies the planned verification cases.
 
 | Requirements | Observable acceptance criteria | Tests |
 |---|---|---|
@@ -41,7 +41,7 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 | RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. The automated comparison covers all draft IDs. Missing flag files are excluded before the draw. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
 | RF-11, RF-13 | Move, jump, collide, push, dive and throw where the district allows. Spectators can change camera and time a cosmetic tomato reaction as the host crosses the target. Timing feedback stays on their screen and never changes the outcome. | I5, S5 |
 | RF-07, RF-21 | End on the fifth point. Show a 3D podium alongside the results and awards. Equal scores have equal platform heights. Rematch clears scores and statistics. | U7, S1 |
-| RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Use different original music for Mercado, Plaza, Lluvia de paquetes and overtime. Allow muted play. | S8, A2 |
+| RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Mercado, Plaza, Lluvia de paquetes and overtime have distinct cues. Barrido municipal reuses the Plaza track. Allow muted play. | S8, A2 |
 | RNF-01, RNF-02, RNF-04, RNF-06 | Join from desktop browsers. Keep rooms isolated, conceal answers until reveal and maintain consistent results online and on an offline LAN. | I1, I2, I3, I6, S1, S9 |
 | RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. At the final screen, download the anonymous JSON. Divide play time by the sum of play and question time. The export separates inactive time during play, transition time by subtraction and per-browser frame rates. | S2, S7, A1 |
 
@@ -115,7 +115,7 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 S1 and I4 use complementary checks. Run `npm run group` for direct scoring and rematch with three then four browser contexts. Recovery tests use real local sockets. Neither measures classroom network performance.
 
-**74 automated checks passed locally** (and 54 automated checks on the PR #16 candidate). [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases, including socket integration coverage for `I1`, `I4`, `I6`, `I8` and `I10`, repeated tie simulations across all three districts, portable Node 22+ LAN launcher checks and before/after TDD logs ([red](../evidence/I4-I10-red.txt), [green](../evidence/I4-I10-green.txt)). A browser exercise played all three districts, verified live host-to-guest filter modal sync, reached five points on the 3D podium and rematched with round and score counters reset using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
+**84 automated checks passed locally in the combined four-district candidate** (incorporating the PR `#14` 53-check baseline, the `#29` integration checks, and the `#15–#27` + `#30` additions). [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases, including socket integration coverage for `I1`, `I4`, `I6`, `I8` and `I10`, repeated tie simulations across all three earlier districts plus Barrido municipal departure checks, portable Node 22+ LAN launcher checks and before/after TDD logs ([red](../evidence/I4-I10-red.txt), [green](../evidence/I4-I10-green.txt)). A browser exercise played all four districts, verified live host-to-guest filter modal sync, reached five points on the 3D podium and rematched with round and score counters reset using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
 
 | Design basis | Planned verification | Examples of expected results |
 |---|---|---|
@@ -132,7 +132,7 @@ Set the presenter slider to zero to keep the music at its chosen volume througho
 
 1. Use [the local address](http://127.0.0.1:3173) on the host computer after following the [run instructions](../../README.md). For multiple laptops, connect to the same LAN service. Select **Crear sala**, share the room code and have friends select **Unirse**. Check your names on screen.
 2. When projecting, enable the screen control to hide your selection until the reveal. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
-3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
+3. Select **Empezar**. Read the Spanish prompt, click an option or press its number to submit immediately. For typed questions, enter the full answer and press Enter. The timer allows up to ten seconds.
 4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. In Barrido municipal, press Space to clear the rotating arm and stay inside the circle. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
 5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The three frame-rate entries cover Mercado, Plaza and Lluvia de paquetes respectively. A null value means no interval was measured.
 

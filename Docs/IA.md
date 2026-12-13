@@ -1,5 +1,9 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## 2026-12-13 · Integration review
+
+Binhao approved separate topic PRs and deferred the presentation. Codex coordinated and verified the branches. Gemini Neon reviewed balance, content, rendering and sweep controls, and implemented a recovery test and render-loop changes. In the sequential PR merge into `main` (`#29`, `#30`, `#15`–`#18`, `#20`–`#28`), the agent also fixed Barrido municipal fall/arm animation in [studio.js](../client/studio.js), guarded vertical velocity during jump animation, and reconciled Daniel's `#30` editorial batch with `#21`. See [integration evidence](en/Integration.md). With Node 24.11.1, formatting, 84 automated tests, build, preflight, `smoke`, `studio` and `practice` passed after the final edits. No student second reading, physical LAN or classroom FPS study is inferred.
+
 ## 2026-12-13 · S1 / I4
 
 Binhao prioritised multiplayer reliability. Codex adapted the previous group fixture for immediate answer selection and assigned four-seat recovery coverage to Gemini Neon. Browser fixtures accelerate reveals and results. All 54 local tests passed. Three and four Chrome contexts agreed on standings and rematch. Classroom validation remains open.

@@ -1,6 +1,6 @@
 # Informe de pruebas · Matriz y primeras evidencias
 
-**Estado a 13/12/2026.** El [informe de ejecución en inglés](en/Testing.md) registra 74 comprobaciones automáticas superadas (incluyendo las suites de integración sobre sockets reales `I1`, `I4`, `I6`, `I8` e `I10`, los desempates en los tres distritos del PR `#19`, la compatibilidad LAN en Node 22+ y las evidencias rojo→verde [I4-I10-red.txt](evidence/I4-I10-red.txt) / [I4-I10-green.txt](evidence/I4-I10-green.txt)), además de los recorridos de navegador (`smoke`, `studio` y `practice`). La tabla de 30 casos conserva los criterios esperados y el alcance pendiente en aula.
+**Estado a 13/12/2026.** El [informe de ejecución en inglés](en/Testing.md) registra 84 comprobaciones automáticas superadas en la integración combinada de los cuatro distritos (incluyendo las suites de integración sobre sockets reales `I1`, `I4`, `I6`, `I8` e `I10`, los desempates en los distritos del PR `#19`, Barrido municipal, la compatibilidad LAN en Node 22+ y las evidencias rojo→verde [I4-I10-red.txt](evidence/I4-I10-red.txt) / [I4-I10-green.txt](evidence/I4-I10-green.txt)), además de los recorridos de navegador (`smoke`, `studio`, `group`, `practice` y `acceptance`). La tabla de 30 casos conserva los criterios esperados y el alcance pendiente en aula.
 
 ## Modelo en V
 

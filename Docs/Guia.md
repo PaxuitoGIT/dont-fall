@@ -19,7 +19,7 @@ Para ensayar en clase elige Cultura general y Mixta o Fácil, y marca **Ensayo �
 
 ![Pregunta con cuatro participantes](evidence/four.png)
 
-Tienes **10 segundos** en todos los formatos. Si todos confirmáis antes, se revelan las respuestas al instante. Durante la pregunta verás los primeros planos de los avatares, sus nombres y sus puntos. Debajo tienes el enunciado y tus controles privados. En las preguntas de opciones, pulsa del 1 al 4 o elige con el ratón. Si ves una palabra con huecos, escribe solo las letras que faltan, de izquierda a derecha. Para anagramas escribe la palabra entera y para operaciones escribe el resultado. En las preguntas visuales fíjate en la imagen antes de elegir. Pulsa **Intro** para confirmar antes de que termine el tiempo.
+Tienes **10 segundos** en todos los formatos. Si todos confirmáis antes, se revelan las respuestas al instante. Durante la pregunta verás los primeros planos de los avatares, sus nombres y sus puntos. Debajo tienes el enunciado y tus controles privados. En las preguntas de opciones, pulsa del 1 al 4 o elige con el ratón. La selección se envía al instante. Si ves una palabra con huecos, escribe la palabra completa. Para anagramas escribe la palabra entera y para operaciones escribe el resultado. En las preguntas visuales fíjate en la imagen antes de elegir. Para las respuestas escritas, pulsa **Intro** para confirmar antes de que termine el tiempo.
 
 Cuando se cierra el reloj, todos ven lo que ha contestado cada jugador. El presentador comenta alguna respuesta con texto y sonidos electrónicos. La música cambia con cada fase. Puedes leerlo todo incluso con el audio silenciado. Si no confirmaste, aparece «Sin respuesta».
 
@@ -30,11 +30,13 @@ Si acertáis varios, la ruleta decide a qué parte de la ciudad vais. Espera la 
 | Distrito | Cómo jugar |
 |---|---|
 | Plaza Neón | Usa WASD o las flechas para llegar a una baldosa con el símbolo anunciado antes de que se hunda el resto. Prueba **Mayús** para lanzarte en plancha y **E** para empujar. |
+| Lluvia de paquetes | Evita las casillas marcadas antes de que caiga cada paquete. Usa **Mayús** para lanzarte en plancha y **E** para empujar. |
+| Barrido municipal | Mantente dentro del círculo y salta la barra con **Espacio**. Pulsa **E** para empujar. La barra se desactiva un instante al cambiar de sentido. |
 | Mercado a la fuga | Corre sobre las monedas para recogerlas. Intenta conseguir más que tus rivales antes de que termine el tiempo. Si llevas una pelota, pulsa **E** para lanzarla. |
 
 Los personajes chocan entre sí. Las acciones disponibles se explican antes de cada salida. Si caes, puedes cambiar de cámara entre los concursantes, aplaudir, abuchear y enviar una reacción de tomate. Tus acciones no alteran la competición.
 
-En Plaza Neón gana el último en pie y en Mercado a la fuga, quien reúna más monedas. Si hay empate, solo los empatados siguen en muerte súbita. En la plaza tendrás menos tiempo y en el mercado habrá una moneda de desempate. Quien consiga cinco gana el concurso. Tras la victoria veréis las estadísticas y premios de la partida. Los premios son solo para reírse y no cambian el resultado. Elegid **Revancha** para volver a jugar con los marcadores a cero.
+En Mercado a la fuga gana quien reúne más monedas. En los otros tres distritos gana el último en pie. Si hay empate, solo los empatados siguen en muerte súbita. En la plaza tendrás menos tiempo y en el mercado habrá una moneda de desempate. Hay un máximo de dos prórrogas de nueve segundos. Si continúa el empate nadie puntúa. Quien consiga cinco puntos gana el concurso. Tras la victoria veréis las estadísticas y premios de la partida. Los premios son solo para reírse y no cambian el resultado. Elegid **Revancha** para volver a jugar con los marcadores a cero.
 
 ## Si algo va mal
 

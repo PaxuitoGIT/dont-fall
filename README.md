@@ -6,13 +6,15 @@ A Spanish-language browser game show for two to four classmates. Answer privatel
 
 ![Game menu](Docs/evidence/home.png)
 
+[Combined test record](Docs/en/Integration.md) · [Classroom protocol](Docs/en/Field-check.md)
+
 ## Run locally
 
-Use Node.js 22.14 or newer. From the project root, run `npm ci`, `npm run build` and `npm start`. On Windows PowerShell, use `npm.cmd` if script execution is restricted. Open [the local game](http://127.0.0.1:3173) in a desktop browser. Run the build again after changing client code. Use Ctrl+C to stop a foreground server.
+Use Node.js 24 to match CI. From the project root, run `npm ci`, `npm run build` and `npm start`. On Windows PowerShell, use `npm.cmd` if script execution is restricted. Open [the local game](http://127.0.0.1:3173) in a desktop browser. Run the build again after changing client code. Use Ctrl+C to stop a foreground server.
 
 Choose **Crear sala**, enter a name and share the five-character code. A second window can join with **Unirse a sala**. For solo practice select **Añadir rival de práctica**. Pixel always knows the correct answer and uses simple movement rules. Avoid including practice matches in balance measurements.
 
-For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia** in the question settings. Enable the monitor icon before projecting. Choose using 1–4 and confirm with Enter. The answer order changes. For a live duel at least two people must select Canberra.
+For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia** in the question settings. Enable the monitor icon before projecting. Use 1–4 or click once to submit an option. Enter submits a typed answer. The answer order changes. For a live duel at least two people must select Canberra.
 
 The default server only accepts local connections. For a permitted classroom network, run `npm.cmd run preflight` after building, then `npm.cmd run lan`. Use the printed URL on all machines. See the [demo runbook](Docs/en/Demo-runbook.md) for adapter selection and fallback. Other participants open the host laptop's LAN address on port 3173. All browsers must reach the same server. No external API or CDN is needed after installation. Rooms are temporary and a process restart ends every match.
 
