@@ -13,7 +13,7 @@ The following sections preserve the planned contract. The first implementation c
 | Presentation | [Studio](../../client/studio.js), [sound](../../client/sound.js) | A persistent renderer draws a stage, miniature city and split portrait views. Local audio never drives the server clock. |
 | Transport | [HTTP and sockets](../../server/http.js) | Static files come from dist. A socket sends enter, input or exit and receives sanitized state snapshots or notices. The server ticks every 50 ms, skipping redundant snapshots in static phases. |
 | Domain | [Room](../../server/room.js), [arena](../../server/arena.js), [quiz](../../server/quiz.js) | Lobby, question, reveal, draw, travel, ready, play, result and final. Overtime reuses ready and play. |
-| Data | [Bank loader](../../server/bank.js), [private records](../../server/questions.json) | 300 playable drafts. Flag SVGs are packaged locally and sent inline. Pictures use pictograms. Missing-resource recovery during a round remains open. |
+| Data | [Bank loader](../../server/bank.js), [private records](../../server/questions.json) | 300 playable drafts. Flag SVGs are packaged locally and sent inline. Pictures use pictograms. The loader skips missing flag files and rejects incomplete SVG wrappers before the draw. Browser rendering failures still need a device check. |
 
 The browser clock estimates remaining time from receipt of each snapshot. Server receipt before the deadline determines validity. A clock synchronization protocol and media acknowledgements are future refinements. The moving robot is a local timing target. The server counts only rate-limited reactions. Its simulation never receives the target position or a hit result.
 
@@ -47,11 +47,11 @@ Each server event carries a room revision, round ID and phase. A client replaces
 | QUESTION | Send prompt, options and common deadline. Acknowledge one valid answer per player privately. Publish only a lock icon. | Close at ten seconds or once everyone confirms. A missing answer is a miss. |
 | REVEAL | Share the answer key, each submitted answer, the qualifiers and a short host line. Animate the trapdoors. | Zero qualifiers skip scoring. One wins the point. Two or more trigger a single draw. |
 | DRAW / TRAVEL / READY | Pick one eligible district, avoid a third consecutive repeat when possible, and send a common start time. | Allow about two seconds per phase. Reject early input. |
-| PLAY | Simulate inputs and collisions. Send snapshots. Allow spectator reactions on a separate channel. | Finish on a unique winner or after 24 seconds. Tied leaders alone enter sudden death. |
+| PLAY | Simulate inputs and collisions. Send snapshots. Allow spectator reactions on a separate channel. | Finish on a unique winner or after 24 seconds. Tied leaders alone enter sudden death. Two tied attempts end the round without a point. |
 | TIEBREAK | Reset tied players to equal starts. Use a central coin or progressively shorter tile warnings. | Repeat simultaneous finishes. Measure overtime before setting any time cap. |
 | RESULT / FINAL | Record the resolution once per round. Award at most one point. | At five, freeze play and show results. Otherwise reset avatars for the next question. Rematch keeps appearances. |
 
-If a qualifier leaves before resolution, recalculate eligible connected players. One remaining qualifier wins by default while two or more players remain in the room. No qualifiers means no point. Never reopen an already resolved round. This departure rule needs a playtest.
+An unexpected disconnect reserves the seat for 12 seconds from server detection. The first connected human hosts. The simulation continues with movement input cleared. The browser presents a private, single-use ticket on reconnect. A successful return keeps the original player ID and confirmed answers. Explicit exit or reservation expiry removes the player. If a qualifier leaves before resolution, recalculate eligible connected players. One remaining qualifier wins by default while two or more players remain in the room. No qualifiers means no point. Never reopen an already resolved round. This departure rule needs a playtest.
 
 ## Interface boundaries
 

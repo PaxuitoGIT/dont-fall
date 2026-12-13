@@ -27,7 +27,7 @@ try {
   await page.click('#enter button')
   await page.waitForSelector('canvas')
   const r = [...app.rooms.values()][0]
-  for (const name of ['Daniel', 'Marcos', 'Inés']) {
+  for (const name of ['MarcosAlonso05', 'DanielYuste333', 'WWWWWWWWWWWWWW']) {
     const c = io(origin, { forceNew: true })
     clients.push(c)
     c.emit('enter', { name, code: r.code })
@@ -50,6 +50,19 @@ try {
   assert.equal(new Set(style).size, 1)
   await page.keyboard.press(String(1 + choices.indexOf('Sídney')))
   await page.waitForTimeout(500)
+  assert.ok(
+    await page
+      .locator('.face .tag')
+      .evaluateAll(
+        (tags) =>
+          tags.length === 4 &&
+          tags.every(
+            (tag) =>
+              tag.scrollWidth <= tag.clientWidth + 1 &&
+              tag.querySelector('b').getBoundingClientRect().right <= tag.getBoundingClientRect().right,
+          ),
+      ),
+  )
   await capture('four')
   await page.keyboard.press('Enter')
   for (const c of clients)
@@ -57,6 +70,8 @@ try {
   await page.waitForSelector('body.reveal')
   await capture('four-reveal')
   assert.equal(r.players.filter((p) => p.active).length, 3)
+  await page.waitForSelector('body.draw .wheel .chosen')
+  await capture('draw')
   await page.waitForSelector('body.play')
   await click('camera')
   await page.getByText('🍅', { exact: true }).click()

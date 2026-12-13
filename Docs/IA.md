@@ -1,5 +1,9 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## Ensayo de red · 13 de diciembre de 2026
+
+Binhao pidió preparar la demo sin publicarla. Codex creó el arranque en una interfaz privada y una comprobación local de la compilación. Gemini 4 Neon redactó la guía. Codex corrigió las instrucciones para el artefacto de CI y la contingencia sin internet. Pasaron 24 pruebas con Node 24, formato, compilación, partida acelerada y la comprobación de 17 recursos con dos clientes WebSocket locales. Siguen pendientes la LAN física y la prueba entre redes.
+
 ## Registro de preproducción · 12 de diciembre de 2026
 
 | Trabajo | Herramienta y aportación observada | Revisión y límites |
@@ -14,18 +18,32 @@
 | Iteración de audio y filtros | Codex sintetizó las variantes graves [Retro](arte/audio/v0.6/robot-retro.wav) y [Locutor](arte/audio/v0.6/robot-locutor.wav), un motivo musical original y una [prueba de repetición](arte/audio/v0.6/prueba-repeticion.wav). Preparó la [distribución de preguntas](Preguntas.md). | Se comprobaron los archivos WAV, los niveles y los recuentos editoriales. Binhao eligió el locutor B como referencia. |
 | Música y banco v1.0 | Codex sintetizó una [maqueta original de 34 s](arte/audio/v1.0/gala-locutor-b.wav) con la voz B y preparó la [plantilla editorial](Banco-editorial.csv). | Se comprobaron duración, niveles y distribución de 300 fichas. Faltan la prueba de escucha repetida y la redacción y revisión de las preguntas. |
 
+## Realización · 13 de diciembre de 2026
+
+Codex dibujó tarjetas originales para los dos distritos y añadió gestos, público, señales de peligro y avisos sonoros. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada. La prueba de proyección con una ventana Chrome y tres clientes Socket.IO conservó el marcador con cuatro retratos a 1280 × 720. Los nombres muy anchos se abrevian. Faltan pruebas de legibilidad y sonido en el aula.
+
 **Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
 
 ## Público y música · 13 de diciembre de 2026
 
 Codex propuso una diana de precisión local y sintetizó tres fragmentos originales para los dos barrios y la prórroga. El servidor sigue contando solo reacciones limitadas. Los datos de puntería no salen del navegador. Se comprobaron los márgenes de amplitud del generador y las oportunidades de acertar. La escucha prolongada y la preferencia del grupo requieren personas.
 
+## Recuperación de plaza · 13 de diciembre de 2026
+
+Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.
+
 ## Cómo evaluar el desarrollo y las pruebas
+
+Para el ensayo del 13 de diciembre de 2026, Codex implementó el informe local de tiempos sin nombres ni respuestas. La prueba A1 detectó tres aciertos al esperar dos. Se corrigió el orden del recuento y una simulación con 4 segundos de pregunta y 6 de prueba produjo el 60 % esperado. Es un caso sintético. Sigue pendiente medir partidas humanas y revisar si el ritmo es divertido.
 
 1. Seleccionar una tarea de desarrollo y una de pruebas. Conservar el objetivo, el agente y entorno, las instrucciones relevantes y el cambio propuesto. Evitar secretos y datos de jugadores en las evidencias.
 2. Pedir a otro miembro del equipo que explique el cambio y lo revise. Anotar qué se aceptó, qué se corrigió y qué se descartó, junto con el motivo.
 3. Para pruebas, solicitar casos límite de sala llena, doble puntuación y empate. Comprobar que detectan un fallo conocido en un entorno de prueba antes de usar el resultado como evidencia.
 4. Asociar el cambio revisado, la ejecución de CI y la evidencia del comportamiento final. Registrar tiempo de revisión, fallos detectados y correcciones necesarias. Solo estimar ahorro si hay una comparación válida.
+
+## Preguntas · 13 de diciembre de 2026
+
+Gemini 4 Neon señaló ambigüedades en Q199, Q243 y Q286 y el rechazo de letras separadas por espacios en Q084. Codex ajustó 18 enunciados o fichas en el JSON y el CSV, conservó la regla de usar las letras exactas de los anagramas e incorporó la comparación automática de los 300 identificadores. Se comprobaron los huecos con espacios y las banderas ausentes o incompletas antes de empezar. La revisión de fuentes, la dificultad y la aprobación de cada ficha siguen en manos del equipo.
 
 ## Primera implementación · 12 de diciembre de 2026
 
@@ -41,3 +59,7 @@ Codex generó la portada a partir de la referencia aprobada. El encargo pedía c
 La [primera ejecución en GitHub Actions](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) pasó las pruebas de reglas y la compilación. Al abrir el segundo navegador en Linux, la espera de la sala superó los 13 segundos. Codex ajustó la carga gráfica de la prueba de CI y añadió una comprobación del lienzo y de las etiquetas en ambos navegadores. Véase el [informe de pruebas](en/Testing.md). Quedan por registrar las revisiones de Daniel, Binhao y Marcos y las partidas con personas.
 
 Binhao autorizó a Codex a vincular los siete commits de la primera implementación a su cuenta de GitHub. Se conservaron los archivos de cada revisión y se actualizaron las referencias en la documentación. Las ejecuciones anteriores de CI conservan sus identificadores originales.
+
+## Desempates · 13 de diciembre de 2026
+
+Codex reprodujo cuatro bloqueos con dos y cuatro plazas inactivas y propuso dos intentos sin desempate aleatorio. Gemini 4 Neon revisó el criterio de cierre y sugirió comprobar la última moneda y el relevo del anfitrión. Codex ajustó la regla, los avisos y las pruebas. Con Node 24 pasaron las 28 pruebas, formato, compilación, partida acelerada de dos navegadores y práctica a tiempo normal en Mercado. La duración y la regla quedan pendientes de valoración por el equipo.

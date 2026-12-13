@@ -1,3 +1,4 @@
+import { MatchReport } from './report.js'
 import { cycle, correct, eligible, levels, lock, publicQuestion } from './quiz.js'
 import { place, arena, simulate, leaders, action } from './arena.js'
 
@@ -20,7 +21,7 @@ export class Room {
     this.history = []
   }
   get host() {
-    return this.players.find((p) => !p.bot)?.id
+    return this.players.find((p) => !p.bot && !p.offline)?.id
   }
   add(id, name, bot = false) {
     if (this.phase !== 'lobby' || this.players.length >= 4 || !nameOf(name)) return false
@@ -44,6 +45,7 @@ export class Room {
     Object.assign(p, { score: 0, coins: 0, hits: 0, falls: 0, pushes: 0, tomatoes: 0, talk: 0 })
   }
   leave(id, now) {
+    if (this.phase !== 'final') this.metrics?.advance(this, now)
     this.players = this.players.filter((p) => p.id !== id)
     this.answers.delete(id)
     if (this.phase === 'lobby' || this.phase === 'final') return
@@ -54,6 +56,9 @@ export class Room {
     }
   }
   set(phase, now, ms = 0) {
+    if (phase === 'lobby') this.metrics = null
+    if (phase === 'question' && !this.metrics) this.metrics = new MatchReport(this, now)
+    this.metrics?.enter(this, phase, now)
     this.phase = phase
     this.start = now
     this.end = ms ? now + ms : 0
@@ -105,12 +110,12 @@ export class Room {
     this.set('question', now, 10000)
   }
   reveal(now) {
-    this.set('reveal', now, 4000)
     for (const p of this.players) {
       p.active = correct(this.q, this.answers.get(p.id))
       if (p.active) p.hits++
       else p.falls++
     }
+    this.set('reveal', now, 4000)
   }
   score(winner, now) {
     if (this.resolved === this.round) return
@@ -122,6 +127,8 @@ export class Room {
   }
   resolve(players, now) {
     if (players.length <= 1) return this.score(players[0], now)
+    // Resolve a unique winner first, even on the last allowed attempt.
+    if (this.arena.attempt >= 2) return this.score(null, now)
     arena(
       this,
       players.map((p) => p.id),
@@ -138,6 +145,7 @@ export class Room {
       return
     }
     if (this.phase === 'play') {
+      this.metrics?.advance(this, now)
       if (now >= this.end) return this.resolve(leaders(this), now)
       const result = simulate(this, dt)
       if (result) this.resolve(result, now)
@@ -240,6 +248,7 @@ export class Room {
       winner,
       winnerName: this.winnerName,
       question: phase === 'question' || show ? this.publicQ : undefined,
+      report: phase === 'final' ? this.metrics?.summary(this) : undefined,
       solution: show ? this.q.answer : undefined,
     }
   }
