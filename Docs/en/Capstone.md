@@ -64,6 +64,8 @@ A narrow filter may repeat prompts. Show the count and let the host widen it. If
 
 ## 4. Logical architecture
 
+For S5 the server places the first three-point coin centrally, varies the position of safe Plaza tiles and avoids occupied starts in the first three package warnings. Later drops may target players. Playtest whether these openings feel fair.
+
 ```mermaid
 flowchart LR
   UI[Private controls] -->|Input| Room[Room and phase clock]

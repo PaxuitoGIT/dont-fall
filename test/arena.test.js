@@ -130,3 +130,31 @@ test('S5 Mercado spawns non-grid random coins with bonus +3 coin and randomizes 
   assert.equal(target.pending, false)
   assert.ok(target.x !== origX || target.z !== origZ)
 })
+
+test('S5 opening bonuses, tile positions and drop warnings avoid fixed seat advantages', () => {
+  const r = match(0)
+  assert.equal(r.arena.coins[0].value, 3)
+  assert.equal(r.arena.coins[0].x, 0)
+  assert.equal(r.arena.coins[0].z, 0)
+  const patterns = new Set()
+  for (const value of [0, 0.4, 0.9]) {
+    r.random = () => value
+    r.game = 1
+    arena(r, [1, 2, 3])
+    const safe = r.arena.tiles.map((n) => n === r.arena.target)
+    patterns.add(safe.join())
+    assert.deepEqual(safe, [...safe].reverse())
+    for (const row of [0, 5, 10]) assert.ok(safe.slice(row, row + 5).some(Boolean))
+    r.game = 2
+    for (const ids of [
+      [1, 2],
+      [1, 2, 3],
+    ]) {
+      arena(r, ids)
+      assert.equal(r.arena.drops.length, 3)
+      for (const p of r.players.filter((p) => p.active))
+        assert.ok(!r.arena.zones.includes(Math.floor((p.z + 4.5) / 3) * 5 + Math.floor((p.x + 7.5) / 3)))
+    }
+  }
+  assert.equal(patterns.size, 3)
+})
