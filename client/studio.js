@@ -558,6 +558,38 @@ function arenaStage(parent, game) {
     coins = [],
     balls = [],
     drops = []
+  if (game === 3) {
+    const disc = (radius, y, color) =>
+      shape(fixed, new T.CylinderGeometry(radius, radius, 0.16, 64), color, 0, y, 0)
+    disc(4.09, -0.28, '!#42f4cd')
+    disc(4, -0.14, '#243565')
+    for (const radius of [1.32, 2.55, 3.85]) {
+      shape(fixed, new T.TorusGeometry(radius, 0.032, 5, 64), '!#5cecc9', 0, -0.04, 0).rotation.x =
+        Math.PI / 2
+    }
+    for (let i = 0; i < 32; i++) {
+      const angle = (i * Math.PI) / 16
+      box(
+        fixed,
+        i % 4 ? '#a1ebff' : '!#ffb222',
+        Math.cos(angle) * 3.65,
+        -0.033,
+        Math.sin(angle) * 3.65,
+        0.27,
+        0.03,
+        0.095,
+      ).rotation.y = -angle
+    }
+    disc(1.33, -0.03, '#192048')
+    const arm = group(g, 0, 0.26, 0)
+    box(arm, '#ff5426', 0, 0, 0, 7.92, 0.28, 0.32)
+    for (let i = -9; i <= 9; i++) box(arm, '!#fff6b8', i * 0.4, 0, 0, 0.14, 0.29, 0.33)
+    shape(arm, new T.CylinderGeometry(0.42, 0.52, 0.76, 12), '#fb9c22', 0, 0.12, 0)
+    ball(arm, '!#fff695', 0, 0.54, 0, 0.44, 0.28, 0.44)
+    for (const side of [-1, 1]) box(arm, '!#ff3056', side * 3.94, 0, 0, 0.17, 0.4, 0.44)
+    batch(fixed)
+    return { g, arm }
+  }
   let beaconMat = null
   box(fixed, '#131042', 0, -0.72, 0, 16, 0.21, 10)
   box(
@@ -980,7 +1012,7 @@ export function init(canvas) {
   const lobby = stage(world),
     town = group(world),
     cityRing = backdrop(town),
-    arenas = [arenaStage(town, 0), arenaStage(town, 1), arenaStage(town, 2)]
+    arenas = [arenaStage(town, 0), arenaStage(town, 1), arenaStage(town, 2), arenaStage(town, 3)]
   const people = new Map(),
     dropMap = new Map(),
     point = new T.Vector3(),
@@ -1285,7 +1317,7 @@ export function init(canvas) {
         m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
       m.body.rotation.x =
         arenaDropped > 0
-          ? arenaDropped * (s.game === 1 ? 2.4 : -1.8)
+          ? arenaDropped * (s.game === 1 || s.game === 3 ? 2.4 : -1.8)
           : p.action === 'dive' && p.cool > 0.72
             ? 1.08
             : expr === 'sad'
@@ -1335,7 +1367,7 @@ export function init(canvas) {
         if (root.parent !== world) world.add(root)
         const fallVisible =
           s.phase === 'play'
-            ? s.game === 1
+            ? s.game === 1 || s.game === 3
               ? arenaDropped < 0.85
               : arenaDropped < 0.5
             : studioDropped < 0.92
@@ -1384,7 +1416,7 @@ export function init(canvas) {
           root.position.y = -11 * ft * ft
         } else if (arenaDropped > 0) {
           root.position.y =
-            s.game === 1
+            s.game === 1 || s.game === 3
               ? -12.5 * arenaDropped * arenaDropped
               : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
         }
@@ -1414,7 +1446,10 @@ export function init(canvas) {
       if (!final && town.visible && s.arena) {
         const a = s.arena,
           d = arenas[s.game]
-        if (s.game === 1) {
+        if (s.game === 3) {
+          d.arm.position.y += ((a.turning ? -0.6 : 0.26) - d.arm.position.y) * smoothAlpha
+          d.arm.rotation.y = -(a.angle + (s.phase === 'play' ? a.speed * sinceSec : 0))
+        } else if (s.game === 1) {
           d.beaconMat.color.set(s.phase === 'play' ? tileColors[a.target] : '#ff5fdc')
           const liveClosing = a.closing - sinceSec * 1000
           d.tiles.forEach((variants, i) =>
