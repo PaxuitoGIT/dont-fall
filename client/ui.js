@@ -45,7 +45,6 @@ export const esc = (t) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 export const colors = ['#ff5266', '#469fff', '#16e19f', '#ffca21']
-import { stand } from './audience.js'
 export const games = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal']
 export const symbols = ['● Círculo', '× Cruz', '◆ Rombo']
 export const button = (act, body, cls = '', attrs = '') =>
@@ -100,12 +99,25 @@ export function canRehearse(config) {
 }
 export function lobby(s, id) {
   const host = id === s.host,
-    bot = s.players.some((p) => p.bot),
+    bots = s.players.filter((p) => p.bot).length,
     connected = s.players.filter((p) => !p.offline).length
   return `<div class="roomcode">SALA ${button('copy', s.code + copy, 'plain')}</div>
  <aside><h2>En el plató <em>${s.players.length}/4</em></h2>
  <div class="players">${s.players.map((p) => `<div>${dot(p)} ${esc(p.name)} ${p.id === id ? '<small>Tú</small>' : ''}${p.offline ? '<small class="offline">Reconectando…</small>' : ''}${p.id === s.host ? crown : ''}</div>`).join('')}
- ${host && (bot || s.players.length < 4) ? button('bot', (bot ? close : plus) + (bot ? 'Quitar a Pixel' : 'Añadir rival de práctica'), 'minor') : ''}</div>
+ ${
+   host && (bots > 0 || s.players.length < 4)
+     ? '<div class="bot-controls">' +
+       (s.players.length < 4
+         ? button(
+             'bot',
+             plus + (bots ? 'Añadir IA (' + bots + '/3)' : 'Añadir rival de práctica'),
+             'minor',
+           )
+         : '') +
+       (bots > 0 ? button('bot-remove', close + 'Quitar IA', 'minor') : '') +
+       '</div>'
+     : ''
+ }</div>
  ${button('style', shirt + 'Vestuario', 'blue')}
  ${button('filters', filter + s.config.level + ' · ' + s.config.topics.length + ' temas', 'sub')}
  <p>${s.count} preguntas ${s.count === 0 ? '· Elige algún tema' : s.count < 17 ? '· Pueden repetirse' : ''}${s.config.rehearsal ? ' · Ensayo' : ''}</p>
@@ -192,6 +204,62 @@ export function quiz(s, id) {
  }</div>
  <div class="timer" id="timer"></div></section>`
 }
+export function ghostHud(s, p) {
+  const g = p?.ghost
+  if (!g) return ''
+  const meta =
+    s.game === 0
+      ? {
+          title: 'Travesura de monedas',
+          desc: s.arena?.overtime
+            ? 'Persigue con el ratón y haz clic cerca de un rival para darle un leve empujón.'
+            : 'Persigue con el ratón y haz clic cerca de una moneda para apartarla.',
+          rule: 'Cada 4 s',
+        }
+      : s.game === 1
+        ? {
+            title: 'Empujón espectral',
+            desc: 'Persigue con el ratón y haz clic junto a un rival para darle un empujoncito suave.',
+            rule: 'Máx. 3 usos',
+          }
+        : s.game === 3
+          ? {
+              title: 'Susto en el círculo',
+              desc: 'Persigue con el ratón y haz clic junto a un rival para descolocarlo suavemente.',
+              rule: 'Máx. 3 usos',
+            }
+          : {
+              title: 'Soplo fantasmal',
+              desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
+              rule: 'Máx. 3 usos',
+            }
+  const exhausted = g.charges !== null && g.charges <= 0
+  const cooling = !exhausted && g.cool > 0
+  const pct = cooling
+    ? Math.max(0, Math.min(100, Math.round((1 - g.cool / g.maxCool) * 100)))
+    : exhausted
+      ? 0
+      : 100
+  const status = exhausted
+    ? '<span class="ghost-state empty">Sin usos en esta prueba</span>'
+    : cooling
+      ? '<span class="ghost-state wait">Recargando ' + g.cool.toFixed(1) + ' s</span>'
+      : '<span class="ghost-state ready">¡Listo! Haz clic</span>'
+  const pips =
+    g.maxCharges != null
+      ? '<div class="ghost-charges">' +
+        Array.from(
+          { length: g.maxCharges },
+          (_, i) => '<i class="' + (i < g.charges ? 'on' : 'off') + '"></i>',
+        ).join('') +
+        '<span>' +
+        g.charges +
+        '/' +
+        g.maxCharges +
+        ' usos</span></div>'
+      : '<div class="ghost-charges"><span>' + meta.rule + '</span></div>'
+  return `<div class="ghost-kicker">👻 MODO FANTASMA</div><strong>${meta.title}</strong><p>${meta.desc}</p>${pips}<div class="ghost-bar"><i style="width:${pct}%"></i></div>${status}<small>Mueve el ratón · Clic izquierdo para actuar</small>`
+}
 export function competition(s, id) {
   const survival = s.game > 0,
     a = s.arena
@@ -255,7 +323,7 @@ export function competition(s, id) {
     board +
     `<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
- <div id="audience" hidden>${stand}${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
+ <aside id="ghost-hud" hidden></aside>
  <div class="keys">${s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )
 }

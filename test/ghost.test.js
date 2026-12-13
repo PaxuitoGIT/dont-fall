@@ -1,0 +1,160 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Room } from '../server/room.js'
+import { arena } from '../server/arena.js'
+
+const sampleBank = [
+  {
+    id: 'Q001',
+    topic: 'Cultura general',
+    difficulty: 'Fácil',
+    options: ['Canberra', 'Sídney'],
+    answer: 'Canberra',
+  },
+]
+
+function setupGhostMatch(game) {
+  const r = new Room('GHOST', sampleBank, () => 0.25)
+  r.add('human', 'Marcos')
+  r.add('p1', 'Ada')
+  r.add('p2', 'Luis')
+  r.handle('human', { type: 'start' }, 0)
+  r.game = game
+  arena(r, ['p1', 'p2'])
+  r.set('play', 0, 24000)
+  return r
+}
+
+test('host can add up to 3 AI rivals to fill a 4-seat room, remove them, and enter ghost mode when failing', () => {
+  const r = new Room('BOTS4', sampleBank, () => 0.25)
+  r.add('human', 'Marcos')
+  for (let i = 0; i < 4; i++) r.handle('human', { type: 'bot' }, i * 10)
+  assert.equal(r.players.length, 4)
+  assert.equal(r.players.filter((p) => p.bot).length, 3)
+  assert.equal(new Set(r.players.map((p) => p.name)).size, 4)
+  assert.equal(new Set(r.players.map((p) => p.color)).size, 4)
+
+  r.handle('human', { type: 'bot', value: 'remove' }, 100)
+  assert.equal(r.players.length, 3)
+  r.handle('human', { type: 'bot' }, 110)
+  assert.equal(r.players.length, 4)
+
+  r.handle('human', { type: 'start' }, 200)
+  r.handle('human', { type: 'answer', value: 'Sídney', round: 1, phase: 'question' }, 500)
+  r.tick(4500, 0.05)
+  assert.equal(r.phase, 'reveal')
+  for (const t of [8500, 10500, 12500, 14500]) r.tick(t, 0.05)
+  assert.equal(r.phase, 'play')
+  const human = r.players.find((p) => p.id === 'human')
+  assert.equal(human.active, false)
+  assert.ok(human.ghost)
+  assert.equal(human.ghost.reveal, 0)
+})
+
+test('ghost follows clamped mouse target, stays hidden until acting, and active players cannot use ghost controls', () => {
+  const r = setupGhostMatch(1)
+  const ghostPlayer = r.players[0]
+  const activePlayer = r.players[1]
+
+  r.handle('human', { type: 'ghostMove', x: 50, z: -20, round: r.round, phase: 'play' }, 50)
+  assert.equal(ghostPlayer.ghost.tx, 7.13)
+  assert.equal(ghostPlayer.ghost.tz, -4.14)
+  const beforeX = ghostPlayer.ghost.x
+  r.tick(100, 0.05)
+  assert.ok(ghostPlayer.ghost.x > beforeX)
+  assert.equal(ghostPlayer.ghost.reveal, 0)
+
+  const prevCharges = activePlayer.ghost.charges
+  r.handle('p1', { type: 'ghostAct', x: 0, z: 0, round: r.round, phase: 'play' }, 120)
+  assert.equal(activePlayer.ghost.charges, prevCharges)
+  assert.equal(activePlayer.ghost.reveal, 0)
+})
+
+test('Mercado ghost nudges nearby coin on a 4-second cooldown with unlimited uses and reveals briefly', () => {
+  const r = setupGhostMatch(0)
+  const human = r.players[0]
+  const rival = r.players[1]
+  const coin = r.arena.coins[0]
+  coin.x = 1
+  coin.z = 0
+  rival.x = 0.2
+  rival.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(coin.x > 1.5)
+  assert.ok(Math.abs(coin.x) <= 6.4 && Math.abs(coin.z) <= 3.5)
+  assert.equal(human.ghost.cool, 4)
+  assert.equal(human.ghost.charges, null)
+  assert.ok(human.ghost.reveal > 0)
+  assert.equal(r.arena.ghostFx.length, 1)
+
+  const shiftedX = coin.x
+  r.handle('human', { type: 'ghostAct', x: coin.x, z: coin.z, round: r.round, phase: 'play' }, 150)
+  assert.equal(coin.x, shiftedX)
+
+  for (let i = 1; i <= 82; i++) r.tick(100 + i * 50, 0.05)
+  assert.equal(human.ghost.cool, 0)
+  assert.equal(human.ghost.reveal, 0)
+  r.handle('human', { type: 'ghostAct', x: coin.x, z: coin.z, round: r.round, phase: 'play' }, 4300)
+  assert.equal(human.ghost.cool, 4)
+  assert.ok(human.ghost.reveal > 0)
+})
+
+test('Plaza Neon ghost gives a mild push limited to 3 uses per minigame', () => {
+  const r = setupGhostMatch(1)
+  const human = r.players[0]
+  const target = r.players[1]
+  target.x = 2
+  target.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(target.vx > 4.5 && target.vx < 7)
+  assert.ok(target.shield > 0)
+  assert.equal(human.ghost.charges, 2)
+  assert.ok(human.ghost.reveal > 0)
+
+  for (const expected of [1, 0]) {
+    human.ghost.cool = 0
+    target.shield = 0
+    r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 200)
+    assert.equal(human.ghost.charges, expected)
+  }
+
+  human.ghost.cool = 0
+  human.ghost.reveal = 0
+  target.vx = 0
+  target.shield = 0
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 300)
+  assert.equal(target.vx, 0)
+  assert.equal(human.ghost.reveal, 0)
+})
+
+test('Lluvia de paquetes ghost unleashes a mild radial gust capped at 3 uses', () => {
+  const r = setupGhostMatch(2)
+  const human = r.players[0]
+  const [p1, p2] = [r.players[1], r.players[2]]
+  p1.x = 1
+  p1.z = 0
+  p2.x = -1
+  p2.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 0, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(p1.vx > 4 && p2.vx < -4)
+  assert.equal(human.ghost.charges, 2)
+  assert.ok(human.ghost.reveal > 0)
+  assert.equal(r.arena.ghostFx[0].mode, 'gust')
+})
+
+test('Barrido municipal ghost gives a mild push capped at 3 uses', () => {
+  const r = setupGhostMatch(3)
+  const human = r.players[0]
+  const target = r.players[1]
+  target.x = 2
+  target.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(target.vx > 4 && target.vx < 6.5)
+  assert.ok(target.shield > 0)
+  assert.equal(human.ghost.charges, 2)
+  assert.ok(human.ghost.reveal > 0)
+})

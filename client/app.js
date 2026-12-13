@@ -1,6 +1,5 @@
 import { wheelIndex, wheelStep } from './broadcast.js'
 import { io } from 'socket.io-client'
-import { renderAudience, shoot } from './audience.js'
 import {
   sound,
   beep,
@@ -30,6 +29,7 @@ import {
   canRehearse,
   quiz,
   competition,
+  ghostHud,
   symbols,
   games,
 } from './ui.js'
@@ -107,6 +107,9 @@ let state,
   lastTimer = '',
   lastTarget = '',
   lastReaction = '',
+  lastGhostHud = '',
+  ghostPointer = null,
+  lastGhostSend = 0,
   pendingConfig = null,
   pendingConfigUntil = 0
 const seenImpacts = new Set()
@@ -193,6 +196,9 @@ function draw(s) {
     lastTimer = ''
     lastTarget = ''
     lastReaction = ''
+    lastGhostHud = ''
+    ghostPointer = null
+    document.body.classList.remove('ghost-mode')
     modal.close()
     $('#toast').hidden = true
     choice = -1
@@ -229,7 +235,6 @@ socket.on('state', (s) => {
     )
       fallWhistle()
     if (after) {
-      if (after.tomatoes > before.tomatoes) shoot($('#audience'))
       if (after.coins - before.coins >= 3) beep(1180)
       else if (after.coins > before.coins) beep(990)
       else if (before.ball && !after.ball && after.action === 'use') beep(340)
@@ -461,16 +466,11 @@ document.addEventListener('click', async (e) => {
     case 'bot':
       send(act)
       break
+    case 'bot-remove':
+      send('bot', { value: 'remove' })
+      break
     case 'option':
       select(+el.dataset.idx)
-      break
-    case 'camera': {
-      const ids = state.players.filter((p) => p.active).map((p) => p.id)
-      watch = ids[(ids.indexOf(watch) + 1) % ids.length]
-      break
-    }
-    case 'react':
-      send('reaction', { value: el.textContent })
       break
   }
 })
@@ -510,6 +510,43 @@ window.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => {
   held.clear()
   movement()
+})
+function pickArena(clientX, clientY) {
+  if (render?.pick) return render.pick(clientX, clientY)
+  const rect = scene.getBoundingClientRect()
+  if (!rect.width || !rect.height) return null
+  const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+  const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+  return { x: (nx - 0.5) * 14.26, z: (ny - 0.5) * 8.28 }
+}
+function isGhostTurn() {
+  const self = me()
+  return !!(state?.phase === 'play' && self && !self.active && !self.bot && self.ghost && !modal.open)
+}
+window.addEventListener('pointermove', (e) => {
+  if (!state || !['ready', 'play'].includes(state.phase) || modal.open) return
+  const self = me()
+  if (!self || self.active || self.bot) return
+  const pos = pickArena(e.clientX, e.clientY)
+  if (!pos) return
+  ghostPointer = pos
+  if (state.phase !== 'play' || !self.ghost) return
+  const now = performance.now()
+  if (now - lastGhostSend >= 60) {
+    lastGhostSend = now
+    send('ghostMove', { x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) })
+  }
+})
+window.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !isGhostTurn()) return
+  if (e.target.closest('button, #tools, #ghost-hud, dialog')) return
+  const pos = pickArena(e.clientX, e.clientY) || ghostPointer
+  if (!pos) return
+  ghostPointer = pos
+  const g = me().ghost
+  const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
+  send('ghostAct', { x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) })
+  if (canAct) whoosh()
 })
 function simple(s) {
   // A DOM board also runs when a lab machine has WebGL disabled.
@@ -640,8 +677,19 @@ function frame(t) {
       targetEl.textContent = targetText
       lastTarget = targetText
     }
-    $('#audience').hidden = me()?.active || s.phase !== 'play'
-    if (!$('#audience').hidden) renderAudience($('#audience'), s.end - s.start - left, left)
+    const ghostEl = $('#ghost-hud')
+    const ghostActive = !!(s.phase === 'play' && me() && !me().active && !me().bot && me().ghost)
+    document.body.classList.toggle('ghost-mode', ghostActive)
+    if (ghostEl) {
+      ghostEl.hidden = !ghostActive
+      if (ghostActive) {
+        const nextHud = ghostHud(s, me())
+        if (nextHud !== lastGhostHud) {
+          ghostEl.innerHTML = nextHud
+          lastGhostHud = nextHud
+        }
+      }
+    }
     $('.keys').hidden = !me()?.active
     for (const p of s.players) {
       const el = document.getElementById('stat-' + p.id)
@@ -655,6 +703,7 @@ function frame(t) {
     ? render(s, t / 1000, left, watch, {
         myId: myId(),
         sinceState,
+        ghostPointer,
         hostRect: hostBox && hostBox.width > 0 && hostBox.height > 0 ? hostBox : null,
         facesRect: facesBox && facesBox.width > 0 && facesBox.height > 0 ? facesBox : null,
       })

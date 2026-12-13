@@ -1002,6 +1002,44 @@ function ceremony(world) {
   return { set, blocks, eq, beams, crown, confetti }
 }
 
+function ghostAvatar(p) {
+  const m = character(p)
+  const ghostTint = new T.Color('#aef7ff')
+  const ghostMats = []
+  m.root.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return
+    const mat = obj.material.clone()
+    mat.transparent = true
+    mat.opacity = 0.58
+    mat.depthWrite = true
+    if (mat.color) mat.color.lerp(ghostTint, 0.28)
+    if ('emissive' in mat) {
+      mat.emissive.set(palette[p.color])
+      mat.emissiveIntensity = 0.32
+    }
+    obj.material = mat
+    ghostMats.push(mat)
+  })
+  m.shade.visible = false
+  m.carried.visible = false
+  m.aimArrow.visible = false
+  m.stunStars.visible = false
+  const ringMat = new T.MeshBasicMaterial({
+    color: palette[p.color],
+    transparent: true,
+    opacity: 0.6,
+    depthWrite: false,
+  })
+  const ringGeo = new T.TorusGeometry(0.62, 0.06, 6, 22)
+  const groundRing = new T.Mesh(ringGeo, ringMat)
+  groundRing.rotation.x = Math.PI / 2
+  groundRing.position.y = 0.05
+  groundRing.userData.disposable = true
+  m.root.add(groundRing)
+  m.root.visible = false
+  return { ...m, ghostMats, ringMat, groundRing }
+}
+
 export function init(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio))
@@ -1016,13 +1054,27 @@ export function init(canvas) {
     cityRing = backdrop(town),
     arenas = [arenaStage(town, 0), arenaStage(town, 1), arenaStage(town, 2), arenaStage(town, 3)]
   const people = new Map(),
+    ghosts = new Map(),
     dropMap = new Map(),
     point = new T.Vector3(),
+    raycaster = new T.Raycaster(),
+    groundPlane = new T.Plane(new T.Vector3(0, 1, 0), 0),
+    ndc = new T.Vector2(),
+    pickHit = new T.Vector3(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
     camPos = new T.Vector3(0, 12.2, 13.8),
     camLook = new T.Vector3(0, 0.7, 0),
     targetPos = new T.Vector3(),
     targetLook = new T.Vector3()
+  const fxRingGeo = new T.TorusGeometry(0.95, 0.085, 6, 24)
+  const ghostFxPool = Array.from({ length: 6 }, () => {
+    const mat = new T.MeshBasicMaterial({ color: '#6ff7ff', transparent: true, opacity: 0.85 })
+    const mesh = new T.Mesh(fxRingGeo, mat)
+    mesh.rotation.x = Math.PI / 2
+    mesh.visible = false
+    world.add(mesh)
+    return { mesh, mat }
+  })
   let w = 0,
     h = 0,
     lastTime = 0,
@@ -1458,6 +1510,96 @@ export function init(canvas) {
       }
     }
 
+    for (const [id, g] of ghosts)
+      if (!s.players.some((q) => q.id === id && g.signature === signature(q))) {
+        g.root.removeFromParent()
+        g.root.traverse((obj) => {
+          if (obj.userData?.disposable && obj.geometry) obj.geometry.dispose()
+        })
+        for (const mat of g.ghostMats) mat.dispose()
+        g.ringMat.dispose()
+        ghosts.delete(id)
+      }
+
+    for (const [i, p] of s.players.entries()) {
+      if (p.bot) continue
+      if (!ghosts.has(p.id)) {
+        const gRig = { ...ghostAvatar(p), signature: signature(p), yaw: 0, placed: false }
+        world.add(gRig.root)
+        ghosts.set(p.id, gRig)
+      }
+      const gRig = ghosts.get(p.id)
+      const gData = p.ghost
+      const isMine = p.id === meta.myId
+      const reveal = gData?.reveal || 0
+      const showGhost =
+        !portrait &&
+        !inStudio &&
+        !final &&
+        s.phase === 'play' &&
+        !p.active &&
+        !!gData &&
+        (isMine || reveal > 0)
+      gRig.root.visible = showGhost
+      if (!showGhost) {
+        gRig.placed = false
+        continue
+      }
+      const targetX = isMine && meta.ghostPointer ? meta.ghostPointer.x : gData.x
+      const targetZ = isMine && meta.ghostPointer ? meta.ghostPointer.z : gData.z
+      let speedFrac = 0
+      if (!gRig.placed) {
+        gRig.root.position.set(gData.x, 0, gData.z)
+        gRig.placed = true
+      } else {
+        const dx = targetX - gRig.root.position.x
+        const dz = targetZ - gRig.root.position.z
+        const distToTarget = Math.hypot(dx, dz)
+        if (distToTarget > 0.03) {
+          const step = Math.min(distToTarget, (isMine ? 10.5 : 16) * dt)
+          gRig.root.position.x += (dx / distToTarget) * step
+          gRig.root.position.z += (dz / distToTarget) * step
+          const targetYaw = Math.atan2(dx, dz)
+          const diff = Math.atan2(Math.sin(targetYaw - gRig.yaw), Math.cos(targetYaw - gRig.yaw))
+          gRig.yaw += diff * clamp(1 - Math.exp(-14 * dt), 0, 1)
+          speedFrac = clamp(distToTarget / 1.4, 0, 1)
+        }
+      }
+      gRig.root.scale.setScalar(0.86)
+      gRig.body.position.y = 0.42 + Math.sin(t * 4.4 + i) * 0.14
+      gRig.body.rotation.y = gRig.yaw
+      gRig.body.rotation.x = speedFrac * 0.24
+      gRig.body.rotation.z = reveal > 0 ? Math.sin(t * 28) * 0.16 : Math.sin(t * 3 + i) * 0.05
+      gRig.legs[0].rotation.x = 0.28 + Math.sin(t * 5 + i) * 0.12
+      gRig.legs[1].rotation.x = 0.28 - Math.sin(t * 5 + i) * 0.12
+      gRig.arms.forEach((arm, j) => {
+        const sign = j ? 1 : -1
+        arm.rotation.z = sign * (reveal > 0 ? 1.85 : 0.72 + Math.sin(t * 4 + j) * 0.12)
+        arm.rotation.x = -0.35 - speedFrac * 0.35
+      })
+      applyExpression(gRig, reveal > 0 ? 'win' : 'effort', t, i, 0)
+      const ready = gData.cool <= 0 && (gData.charges === null || gData.charges > 0)
+      const alphaScale = isMine ? (reveal > 0 ? 0.85 : 0.56) : clamp(reveal / 0.35, 0, 1) * 0.78
+      for (const mat of gRig.ghostMats) mat.opacity = alphaScale
+      gRig.groundRing.visible = isMine || reveal > 0
+      gRig.ringMat.color.set(isMine ? (ready ? '#55f3ff' : '#96a0d1') : '#ffe252')
+      gRig.ringMat.opacity = isMine ? (ready ? 0.72 : 0.32) : 0.65 * alphaScale
+      const ringPulse = ready && isMine ? 1 + Math.sin(t * 6) * 0.08 : 1
+      gRig.groundRing.scale.setScalar(ringPulse)
+    }
+
+    const activeFx = !portrait && !inStudio && !final && s.phase === 'play' ? s.arena?.ghostFx || [] : []
+    ghostFxPool.forEach(({ mesh, mat }, idx) => {
+      const fx = activeFx[idx]
+      mesh.visible = !!fx
+      if (!fx) return
+      const frac = clamp(1 - (fx.ttl - sinceSec) / Math.max(0.01, fx.maxTtl || 0.65), 0, 1)
+      mesh.position.set(fx.x, 0.09, fx.z)
+      mesh.scale.setScalar(0.45 + frac * 2.15)
+      mat.color.set(fx.mode === 'coin' ? '#ffd940' : '#6cf5ff')
+      mat.opacity = (1 - frac) * 0.85
+    })
+
     if (!portrait) {
       if (!final && town.visible && s.arena) {
         const a = s.arena,
@@ -1591,6 +1733,14 @@ export function init(canvas) {
     }
 
     return labels
+  }
+  render.pick = (clientX, clientY) => {
+    const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return null
+    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
+    raycaster.setFromCamera(ndc, camera)
+    if (!raycaster.ray.intersectPlane(groundPlane, pickHit)) return null
+    return { x: clamp(pickHit.x, -7.13, 7.13), z: clamp(pickHit.z, -4.14, 4.14) }
   }
   return render
 }

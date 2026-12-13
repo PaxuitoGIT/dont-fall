@@ -86,16 +86,19 @@ try {
   await page.waitForSelector('body.draw .wheel .chosen')
   await capture('draw')
   await page.waitForSelector('body.play')
-  await click('camera')
-  await page.getByText('🍅', { exact: true }).click()
-  await page.waitForSelector('#target[data-reaction]')
-  assert.equal(r.players[0].tomatoes, 1)
-  await page.waitForFunction(() => document.querySelector('.heckle')?.textContent.includes('!'))
-  await page.waitForSelector('.stand-clock')
+  assert.equal(await page.locator('#audience').count(), 0)
+  await page.waitForSelector('#ghost-hud:not([hidden])')
+  await page.mouse.move(780, 380)
+  await page.waitForTimeout(160)
+  assert.ok(r.players[0].ghost.tx > 0.2)
+  await page.mouse.click(780, 380)
+  await page.waitForTimeout(160)
+  assert.ok(r.players[0].ghost.cool > 0)
+  assert.ok(r.players[0].ghost.reveal > 0)
   await capture('spectator')
   assert.deepEqual(errors, [])
   console.log(
-    'PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal, spectator camera and reaction',
+    'PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal and mouse-controlled ghost mode',
   )
 } finally {
   clients.forEach((c) => c.close())
