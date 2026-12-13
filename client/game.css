@@ -1567,3 +1567,103 @@ body[data-project] [data-act='project'] {
 .medals p:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
+.bot-controls {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.bot-controls button {
+  flex: 1 1 auto;
+}
+body.ghost-mode {
+  cursor: crosshair;
+}
+#ghost-hud {
+  position: fixed;
+  left: 0.9vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(13.2rem, 16.8vw);
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  padding: 0.68rem 0.78rem;
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #131b58e0, #0b0e38e8);
+  border: 2px solid #6bf4ffaa;
+  box-shadow:
+    0 0.4rem 1.2rem #04051f99,
+    0 0 1rem #3ce8ff33;
+  color: #f2f7ff;
+}
+#ghost-hud[hidden] {
+  display: none;
+}
+#ghost-hud .ghost-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #6df5ff;
+}
+#ghost-hud strong {
+  font-family: Show, sans-serif;
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+  color: #ffe764;
+}
+#ghost-hud p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.28;
+  color: #dce7ff;
+}
+#ghost-hud small {
+  font-size: 0.68rem;
+  color: #9cb3ea;
+}
+.ghost-charges {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #c8f5ff;
+}
+.ghost-charges i {
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 50%;
+  background: #4ff5ff;
+  box-shadow: 0 0 0.45rem #4ff5ff;
+}
+.ghost-charges i.off {
+  background: #30396f;
+  box-shadow: none;
+}
+.ghost-bar {
+  height: 0.44rem;
+  border-radius: 999px;
+  background: #232a63;
+  overflow: hidden;
+}
+.ghost-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #49e6ff, #ffe04f);
+  transition: width 80ms linear;
+}
+.ghost-state {
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.ghost-state.ready {
+  color: #4bf7b4;
+}
+.ghost-state.wait {
+  color: #ffd952;
+}
+.ghost-state.empty {
+  color: #ff7e98;
+}

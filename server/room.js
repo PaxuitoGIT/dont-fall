@@ -1,10 +1,11 @@
 import { MatchReport } from './report.js'
 import { cycle, correct, eligible, levels, lock, publicQuestion } from './quiz.js'
-import { place, arena, simulate, leaders, action } from './arena.js'
+import { place, arena, simulate, leaders, action, ghostTarget, ghostAction } from './arena.js'
 
 const nameOf = (value) =>
   typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ').slice(0, 14) : ''
 const phases = ['draw', 'travel', 'ready', 'play']
+const botNames = ['Pixel · IA', 'Byte · IA', 'Chip · IA']
 export class Room {
   constructor(code, bank, random = Math.random) {
     this.code = code
@@ -81,6 +82,7 @@ export class Room {
     this.players.forEach((p) => {
       place(p, p.color)
       p.active = true
+      p.ghost = null
       this.reset(p)
     })
   }
@@ -107,6 +109,7 @@ export class Room {
     for (const p of this.players) {
       place(p, p.color)
       p.active = true
+      p.ghost = null
       p.coins = 0
     }
     this.set('question', now, 10000)
@@ -155,8 +158,12 @@ export class Room {
   tick(now, dt) {
     if (this.phase === 'lobby') return simulate(this, dt)
     if (this.phase === 'question') {
+      let botIndex = 0
       for (const p of this.players)
-        if (p.bot && now - this.start > 3100) lock(this, p.id, this.q.answer, now)
+        if (p.bot) {
+          if (now - this.start > 2600 + botIndex * 450) lock(this, p.id, this.q.answer, now)
+          botIndex++
+        }
       if (now >= this.end || this.answers.size === this.players.length) this.reveal(now)
       return
     }
@@ -203,9 +210,15 @@ export class Room {
         }
       }
       if (host && m.type === 'bot') {
-        const bot = this.players.find((q) => q.bot)
-        if (bot) this.leave(bot.id, now)
-        else this.add('bot', 'Pixel · IA', true)
+        const bots = this.players.filter((q) => q.bot)
+        if (m.value === 'remove') {
+          if (bots.length) this.leave(bots.at(-1).id, now)
+        } else if (this.players.length < 4) {
+          const nextIdx = [1, 2, 3].find((i) => !this.players.some((q) => q.id === 'bot-' + i)) || 1
+          const nextName =
+            botNames.find((label) => !this.players.some((q) => q.name === label)) || 'Bot ' + nextIdx
+          this.add('bot-' + nextIdx, nextName, true)
+        }
       }
       if (
         host &&
@@ -236,6 +249,8 @@ export class Room {
       p.talk = now + 1200
       if (m.value === '🍅') p.tomatoes++
     }
+    if (m.type === 'ghostMove') ghostTarget(this, p, m.x, m.z)
+    if (m.type === 'ghostAct') ghostAction(this, p, m.x, m.z)
     if (!p.active || !['lobby', 'play'].includes(this.phase)) return
     if (m.type === 'move' && [-1, 0, 1].includes(m.x) && [-1, 0, 1].includes(m.z))
       p.input = { x: m.x, z: m.z }

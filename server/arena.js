@@ -106,6 +106,107 @@ function initPackages(a, random = Math.random) {
   a.spawnTimer = Math.round(intervalMs * 0.55)
   syncZones(a)
 }
+function makeGhost(game, p) {
+  const spec =
+    game === 0
+      ? { mode: 'coin', maxCool: 4, charges: null, maxCharges: null }
+      : game === 1
+        ? { mode: 'push', maxCool: 2.5, charges: 3, maxCharges: 3 }
+        : { mode: 'gust', maxCool: 2.8, charges: 3, maxCharges: 3 }
+  const x = p.active ? clamp(p.x || 0, 7.13) : 0
+  const z = p.active ? clamp(p.z || 0, 4.14) : 0
+  return { x, z, tx: x, tz: z, dx: 0, dz: 1, cool: 0, reveal: 0, ...spec }
+}
+export function ghostTarget(r, p, x, z) {
+  if (r.phase !== 'play' || p.active || p.bot || !p.ghost) return false
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return false
+  p.ghost.tx = clamp(x, 7.13)
+  p.ghost.tz = clamp(z, 4.14)
+  return true
+}
+export function ghostAction(r, p, x, z) {
+  const g = p.ghost
+  if (r.phase !== 'play' || p.active || p.bot || !g || !r.arena || r.arena.outcome) return false
+  if (g.cool > 0) return false
+  if (g.charges !== null && g.charges <= 0) return false
+  if (Number.isFinite(x) && Number.isFinite(z)) {
+    const nextX = clamp(x, 7.13)
+    const nextZ = clamp(z, 4.14)
+    const dx = nextX - g.x
+    const dz = nextZ - g.z
+    const d = Math.hypot(dx, dz)
+    if (d > 0.05) {
+      g.dx = dx / d
+      g.dz = dz / d
+    }
+    g.tx = g.x = nextX
+    g.tz = g.z = nextZ
+  }
+  const all = r.players.filter(live)
+  const nudge = (target, force, shieldSec = 1.3) => {
+    const d = dist(g, target)
+    const nx = d > 0.05 ? (target.x - g.x) / d : g.dx || 1
+    const nz = d > 0.05 ? (target.z - g.z) / d : g.dz || 0
+    target.vx += nx * force
+    target.vz += nz * force
+    target.shield = Math.max(target.shield || 0, shieldSec)
+  }
+  if (r.game === 0) {
+    const visibleCoins = r.arena.overtime ? [] : r.arena.coins.filter((c) => !c.delay)
+    const nearCoin = visibleCoins
+      .filter((c) => dist(g, c) < 2.6)
+      .reduce((best, c) => (!best || dist(g, c) < dist(g, best) ? c : best), null)
+    if (nearCoin) {
+      const rival = nearest(nearCoin, all)
+      let nx = g.dx || 1,
+        nz = g.dz || 0
+      if (rival && dist(rival, nearCoin) < 4.5) {
+        const d = dist(rival, nearCoin) || 1
+        nx = (nearCoin.x - rival.x) / d
+        nz = (nearCoin.z - rival.z) / d
+      } else {
+        const d = dist(g, nearCoin)
+        if (d > 0.1) {
+          nx = (nearCoin.x - g.x) / d
+          nz = (nearCoin.z - g.z) / d
+        }
+      }
+      nearCoin.x = Number(clamp(nearCoin.x + nx * 2.0, 6.4).toFixed(2))
+      nearCoin.z = Number(clamp(nearCoin.z + nz * 2.0, 3.5).toFixed(2))
+      nearCoin.born = r.arena.elapsed || 0
+      for (const target of all) {
+        if (dist(g, target) < 1.3 && target.shield <= 0) nudge(target, 3.5, 1.0)
+      }
+    } else {
+      for (const target of all) {
+        if (dist(g, target) < 2.2 && target.shield <= 0) nudge(target, 4.8, 1.1)
+      }
+    }
+  } else if (r.game === 1) {
+    const target = all
+      .filter((q) => q.shield <= 0 && dist(g, q) < 2.5)
+      .reduce((best, q) => (!best || dist(g, q) < dist(g, best) ? q : best), null)
+    if (target) nudge(target, 5.8, 1.3)
+  } else {
+    for (const target of all) {
+      if (target.shield <= 0 && dist(g, target) < 2.6) nudge(target, 5.4, 1.3)
+    }
+  }
+  g.cool = g.maxCool
+  if (g.charges !== null) g.charges--
+  g.reveal = 1.15
+  r.arena.ghostFx = r.arena.ghostFx || []
+  r.arena.ghostFx.push({
+    id: (r.arena.nextFxId = (r.arena.nextFxId || 0) + 1),
+    x: g.x,
+    z: g.z,
+    mode: g.mode,
+    ttl: 0.65,
+    maxTtl: 0.65,
+    color: p.color,
+  })
+  return true
+}
 export function arena(room, ids, overtime = false) {
   const attempt = overtime ? (room.arena?.attempt ?? 0) + 1 : 0
   const a = (room.arena = {
@@ -116,6 +217,8 @@ export function arena(room, ids, overtime = false) {
     tiles: [],
     zones: [],
     drops: [],
+    ghostFx: [],
+    nextFxId: 0,
     elapsed: 0,
     spawnTimer: 0,
     nextDropId: 1,
@@ -129,8 +232,12 @@ export function arena(room, ids, overtime = false) {
   let idx = 0
   for (const p of room.players) {
     p.active = ids.includes(p.id)
-    if (!p.active) continue
+    if (!p.active) {
+      p.ghost = p.bot ? null : makeGhost(room.game, p)
+      continue
+    }
     place(p, idx++)
+    p.ghost = p.bot ? null : makeGhost(room.game, p)
     if (!overtime) p.coins = 0
     if (ids.length === 2) p.z = 0
     if (overtime) {
@@ -284,6 +391,26 @@ export function simulate(r, dt) {
     }
   }
   if (r.phase === 'lobby') return
+  for (const p of r.players) {
+    if (p.active || p.bot || !p.ghost) continue
+    const g = p.ghost
+    g.cool = Math.max(0, g.cool - dt)
+    g.reveal = Math.max(0, g.reveal - dt)
+    const dx = g.tx - g.x,
+      dz = g.tz - g.z
+    const d = Math.hypot(dx, dz)
+    if (d > 0.04) {
+      const step = Math.min(d, 12 * dt)
+      g.dx = dx / d
+      g.dz = dz / d
+      g.x = clamp(g.x + g.dx * step, 7.13)
+      g.z = clamp(g.z + g.dz * step, 4.14)
+    }
+  }
+  if (a.ghostFx?.length) {
+    for (const fx of a.ghostFx) fx.ttl -= dt
+    a.ghostFx = a.ghostFx.filter((fx) => fx.ttl > 0)
+  }
   if (r.game === 0) {
     a.elapsed += dt
     for (const c of a.coins) {
