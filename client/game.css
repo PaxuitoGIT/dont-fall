@@ -746,10 +746,29 @@ aside p {
 .choice.selected {
   border-color: var(--yellow);
   background: #433797;
+  box-shadow: 0 0 0.85rem #ffe03445;
+  opacity: 1;
 }
-body[data-project] .choice.selected {
+.choice:disabled:not(.selected) {
+  opacity: 0.48;
+}
+body[data-project] .choice.selected,
+body[data-project] .choice:disabled {
   background: linear-gradient(#294fe5, #1a2585);
   border-color: #638fff;
+  box-shadow: none;
+  opacity: 1;
+}
+.answer-status {
+  margin: 1vh auto 0;
+  display: inline-block;
+  padding: 0.35em 1.1em;
+  border-radius: 1.1em;
+  background: #007c68;
+  border: 2px solid #76ffaf;
+  font-size: 0.92rem;
+  color: white;
+  animation: lower-third 0.22s ease-out both;
 }
 body[data-project] #typed {
   color: transparent;
@@ -845,6 +864,101 @@ body[data-project] [data-act='project'] {
   align-items: center;
   gap: 0.42rem;
   font-size: 0.84rem;
+}
+.scores > div.scored {
+  border-color: var(--yellow);
+  box-shadow: 0 0 1rem #ffca2177;
+  transform: scale(1.06);
+}
+.scores .plus {
+  background: var(--yellow);
+  color: #161046;
+  padding: 0.08rem 0.42rem;
+  border-radius: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 1000;
+}
+.result-banner {
+  position: absolute;
+  bottom: 4.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 35rem);
+  z-index: 5;
+  text-align: center;
+  display: grid;
+  gap: 0.42rem;
+  padding: 1rem 1.8rem 1.1rem;
+  border-radius: 1.4rem;
+  background: radial-gradient(ellipse at 50% 0%, #263994f4, #0a0f41fa 78%);
+  border: 3px solid var(--winner, #728afa);
+  box-shadow:
+    0 0 0 4px #0e0a4180,
+    0 1rem 3.5rem #0008,
+    0 0 1.8rem color-mix(in srgb, var(--winner, #728afa) 45%, transparent);
+  animation: lower-third 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.result-banner small {
+  color: var(--yellow);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+.result-banner h1 {
+  font-size: clamp(1.65rem, 3.2vw, 2.7rem);
+  overflow-wrap: anywhere;
+}
+.result-banner .win-reason {
+  color: #dff7ff;
+  font-size: 0.96rem;
+}
+.result-banner .next-cue {
+  color: #8eb4ff;
+  font-size: 0.76rem;
+  font-style: normal;
+}
+.pips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.18rem 0;
+}
+.pip {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  border: 2px solid #ffffff55;
+  background: #141955;
+}
+.pip.filled {
+  background: var(--winner, var(--yellow));
+  border-color: white;
+  box-shadow: 0 0 0.55rem var(--winner, var(--yellow));
+}
+.pip.fresh {
+  background: var(--yellow);
+  animation: pip-pop 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+.pips span {
+  margin-left: 0.35rem;
+  font-family: Show, sans-serif;
+  font-size: 1.15rem;
+  color: white;
+}
+.pips b {
+  color: var(--yellow);
+  margin-left: 0.25rem;
+}
+@keyframes pip-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  65% {
+    transform: scale(1.38);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .scores b,
 .scores span {
@@ -1047,34 +1161,6 @@ body[data-project] [data-act='project'] {
   background:
     radial-gradient(ellipse at 5% 50%, #ffb80035, transparent 45%),
     radial-gradient(ellipse at 95% 35%, #ff2bdf45, transparent 45%);
-}
-.final #ui:after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(ellipse 4px 8px at 30% 20%, #ffb62b 84%, transparent 100%),
-    radial-gradient(ellipse 6px 3px at 40% 50%, #ffd550 84%, transparent 100%),
-    radial-gradient(ellipse 4px 7px at 45% 90%, #ff4080 84%, transparent 100%);
-  background-size:
-    169px 237px,
-    215px 307px,
-    189px 263px;
-  animation: confetti 4s linear infinite;
-}
-@keyframes confetti {
-  to {
-    background-position:
-      0 474px,
-      0 614px,
-      0 526px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .final #ui:after {
-    animation: none;
-  }
 }
 @media (max-aspect-ratio: 5/4) {
   .menu #set {
@@ -1283,9 +1369,6 @@ body[data-project] [data-act='project'] {
   .district {
     animation: lower-third 0.28s ease-out both;
   }
-  .question .desk {
-    animation: desk-rise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
   .draw .lottery {
     animation: draw-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -1478,36 +1561,9 @@ body[data-project] [data-act='project'] {
 .medals p {
   font-size: 0.86rem;
   background: #50459960;
-  padding: 0.3rem;
+  padding: 0.34rem 0.55rem;
   border-radius: 0.5rem;
 }
-.final #ui:before,
-.final #ui:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 10% 12%, #ffb634 0 3px, transparent 4px) 0 0/79px 119px,
-    radial-gradient(ellipse at 70% 80%, #10e5c4 0 3px, transparent 4px) 0 0/145px 95px;
-}
-.final #ui:after {
-  transform: scaleX(-1);
-  filter: hue-rotate(160deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .final #ui:before,
-  .final #ui:after {
-    animation: shower 2.5s linear infinite;
-  }
-  .final #ui:after {
-    animation-duration: 3.5s;
-  }
-}
-@keyframes shower {
-  to {
-    background-position:
-      0 238px,
-      0 285px;
-  }
+.medals p:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }

@@ -74,6 +74,7 @@ export class Room {
     this.game = null
     this.winner = null
     this.winnerName = null
+    this.winReason = ''
     this.history = []
     this.answers.clear()
     this.deck = []
@@ -100,6 +101,7 @@ export class Room {
     this.answers.clear()
     this.winner = null
     this.winnerName = null
+    this.winReason = ''
     this.game = null
     this.arena = null
     for (const p of this.players) {
@@ -122,8 +124,22 @@ export class Room {
     this.resolved = this.round
     this.winner = winner?.id || null
     this.winnerName = winner?.name
+    this.winReason =
+      this.game == null
+        ? winner
+          ? 'Acierto en solitario'
+          : 'Nadie acertó la pregunta'
+        : this.game === 0
+          ? winner
+            ? this.arena?.overtime
+              ? '¡Moneda de oro en prórroga!'
+              : winner.coins + ' monedas recogidas'
+            : 'Empate tras 2 prórrogas'
+          : winner
+            ? 'Último en pie en ' + (this.game === 1 ? 'Plaza Neón' : 'Lluvia de paquetes')
+            : 'Empate tras 2 prórrogas'
     if (winner && ++winner.score === 5) this.set('final', now)
-    else this.set('result', now, 2800)
+    else this.set('result', now, 3100)
   }
   resolve(players, now) {
     if (players.length <= 1) return this.score(players[0], now)
@@ -146,7 +162,7 @@ export class Room {
     }
     if (this.phase === 'play') {
       this.metrics?.advance(this, now)
-      if (now >= this.end) return this.resolve(leaders(this), now)
+      if (now >= this.end) return this.resolve(this.arena?.outcome || leaders(this), now)
       const result = simulate(this, dt)
       if (result) this.resolve(result, now)
       return
@@ -250,6 +266,7 @@ export class Room {
       arena,
       winner,
       winnerName: this.winnerName,
+      winReason: this.winReason,
       question: phase === 'question' || show ? this.publicQ : undefined,
       report: phase === 'final' ? this.metrics?.summary(this) : undefined,
       solution: show ? this.q.answer : undefined,

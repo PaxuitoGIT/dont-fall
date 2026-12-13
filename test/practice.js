@@ -30,7 +30,6 @@ try {
   await page.waitForSelector('.choice')
   const start = Date.now()
   await page.locator('.choice').filter({ hasText: 'Canberra' }).click()
-  await page.click('#lock')
   await page.waitForSelector('body.reveal')
   console.log('Both locked, reveal at', Date.now() - start, 'ms')
   await page.waitForSelector('body.play')

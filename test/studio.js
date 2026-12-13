@@ -43,12 +43,11 @@ try {
   await page.waitForSelector('.choice')
   assert.equal(r.q.id, 'Q001')
   const choices = r.publicQ.options
-  await page.keyboard.press(String(1 + choices.indexOf('Canberra')))
+  await page.keyboard.press(String(1 + choices.indexOf('Sídney')))
   const style = await page
     .locator('.choice')
     .evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).background))
   assert.equal(new Set(style).size, 1)
-  await page.keyboard.press(String(1 + choices.indexOf('Sídney')))
   await page.waitForTimeout(500)
   assert.ok(
     await page
@@ -64,7 +63,6 @@ try {
       ),
   )
   await capture('four')
-  await page.keyboard.press('Enter')
   for (const c of clients)
     c.emit('input', { type: 'answer', value: 'Canberra', phase: 'question', round: r.round })
   await page.waitForSelector('body.reveal')

@@ -23,7 +23,10 @@ test('U4 simultaneous falls trigger a tied restart', () => {
     p.z = -3
   }
   r.arena.closing = 1
-  const tied = simulate(r, 0.03)
+  let tied = simulate(r, 0.03)
+  assert.equal(r.arena.closed, true)
+  assert.ok(r.players.slice(0, 2).every((p) => !p.active))
+  for (let i = 0; i < 30 && !tied; i++) tied = simulate(r, 0.03)
   assert.equal(tied.length, 2)
   arena(
     r,

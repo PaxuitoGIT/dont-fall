@@ -120,7 +120,59 @@ export function thud() {
   o.start(t)
   o.stop(t + 0.15)
 }
-export function sound(phase, game, overtime) {
+export function winJingle() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  ;[523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+    const o = context.createOscillator()
+    const gain = context.createGain()
+    const at = t + i * 0.085
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(freq, at)
+    gain.gain.setValueAtTime(0.18 * mix.fx, at)
+    gain.gain.exponentialRampToValueAtTime(0.001, at + (i === 3 ? 0.34 : 0.18))
+    o.connect(gain)
+    gain.connect(context.destination)
+    o.start(at)
+    o.stop(at + 0.36)
+  })
+}
+export function tieCue() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  ;[330, 261.63].forEach((freq, i) => {
+    const o = context.createOscillator()
+    const gain = context.createGain()
+    const at = t + i * 0.12
+    o.type = 'sine'
+    o.frequency.setValueAtTime(freq, at)
+    gain.gain.setValueAtTime(0.16 * mix.fx, at)
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.22)
+    o.connect(gain)
+    gain.connect(context.destination)
+    o.start(at)
+    o.stop(at + 0.24)
+  })
+}
+export function fallWhistle() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  const o = context.createOscillator()
+  const gain = context.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(620, t)
+  o.frequency.exponentialRampToValueAtTime(150, t + 0.32)
+  gain.gain.setValueAtTime(0.14 * mix.fx, t)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34)
+  o.connect(gain)
+  gain.connect(context.destination)
+  o.start(t)
+  o.stop(t + 0.35)
+}
+export function sound(phase, game, overtime, hasWinner = false) {
   voice?.pause()
   if (phase === 'lobby') {
     music('sala', true)
@@ -133,9 +185,13 @@ export function sound(phase, game, overtime) {
   else if (phase === 'travel') {
     music(null)
     whoosh()
-  } else if (phase === 'ready' || phase === 'result') {
+  } else if (phase === 'ready') {
     music(null)
     beep(680)
+  } else if (phase === 'result') {
+    music(null)
+    if (hasWinner) winJingle()
+    else tieCue()
   } else if (phase === 'play') {
     music(overtime ? 'prorroga' : ['mercado', 'neon', 'paquetes'][game] || 'mercado', true)
     beep(850)
