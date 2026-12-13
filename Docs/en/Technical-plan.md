@@ -15,7 +15,7 @@ The following sections preserve the planned contract. The first implementation c
 | Domain | [Room](../../server/room.js), [arena](../../server/arena.js), [quiz](../../server/quiz.js) | Lobby, question, reveal, draw, travel, ready, play, result and final. Overtime reuses ready and play. |
 | Data | [Bank loader](../../server/bank.js), [private records](../../server/questions.json) | 300 playable drafts. Flag SVGs are packaged locally and sent inline. Pictures use pictograms. The loader skips missing flag files and rejects incomplete SVG wrappers before the draw. Browser rendering failures still need a device check. |
 
-The browser clock estimates remaining time from receipt of each snapshot. Server receipt before the deadline determines validity. A clock synchronization protocol and media acknowledgements are future refinements. The current reaction is cosmetic. A moving target, additional awards and an independent spectator feed remain optional follow-up work.
+The browser clock estimates remaining time from receipt of each snapshot. Server receipt before the deadline determines validity. A clock synchronization protocol and media acknowledgements are future refinements. The moving robot is a local timing target. The server counts only rate-limited reactions. Its simulation never receives the target position or a hit result.
 
 ## The first milestone
 

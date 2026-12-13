@@ -77,6 +77,8 @@ try {
   await page.getByText('🍅', { exact: true }).click()
   await page.waitForSelector('#target[data-reaction]')
   assert.equal(r.players[0].tomatoes, 1)
+  await page.waitForFunction(() => document.querySelector('.heckle')?.textContent.includes('!'))
+  await page.waitForSelector('.stand-clock')
   await capture('spectator')
   assert.deepEqual(errors, [])
   console.log(

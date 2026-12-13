@@ -1,5 +1,6 @@
 import { wheelIndex } from './broadcast.js'
 import { io } from 'socket.io-client'
+import { renderAudience, shoot } from './audience.js'
 import { sound, beep, audioSettings, volume } from './sound.js'
 import {
   $,
@@ -147,7 +148,7 @@ function draw(s) {
     held.clear()
     if (s.phase === 'lobby') frames = frameCounter()
     if (s.phase === 'question') watch = null
-    sound(s.phase)
+    sound(s.phase, s.game, s.arena?.overtime)
   }
   document.body.className = s.phase
   ui.innerHTML =
@@ -158,6 +159,14 @@ function draw(s) {
 }
 socket.on('state', (s) => {
   const newHost = state && state.host !== s.host && s.host === seatId
+  const before = me()
+  const after = s.players.find((p) => p.id === before?.id)
+  if (s.phase === 'play' && state?.phase === 'play' && after) {
+    if (after.tomatoes > before.tomatoes) shoot($('#audience'))
+    if (after.coins > before.coins) beep(990)
+    else if (after.shield > before.shield) beep(100)
+    else if (after.action && after.action !== before.action) beep(after.action === 'jump' ? 540 : 220)
+  }
   state = s
   stamp = performance.now()
   joining = false
@@ -446,7 +455,8 @@ function frame(t) {
           : a.overtime
             ? '¡Moneda de oro!'
             : 'Recoge monedas'
-    $('#audience').hidden = me()?.active
+    $('#audience').hidden = me()?.active || s.phase !== 'play'
+    if (!$('#audience').hidden) renderAudience($('#audience'), s.end - s.start - left, left)
     $('.keys').hidden = !me()?.active
     for (const p of s.players) {
       const el = document.getElementById('stat-' + p.id)

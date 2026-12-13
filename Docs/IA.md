@@ -24,6 +24,10 @@ Codex dibujó tarjetas originales para los dos distritos y añadió gestos, púb
 
 **Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
 
+## Público y música · 13 de diciembre de 2026
+
+Codex propuso una diana de precisión local y sintetizó tres fragmentos originales para los dos barrios y la prórroga. El servidor sigue contando solo reacciones limitadas. Los datos de puntería no salen del navegador. Se comprobaron los márgenes de amplitud del generador y las oportunidades de acertar. La escucha prolongada y la preferencia del grupo requieren personas.
+
 ## Recuperación de plaza · 13 de diciembre de 2026
 
 Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.

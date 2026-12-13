@@ -1,7 +1,8 @@
+import { buildMusic } from './music.js'
 import { build } from 'esbuild'
 import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 await mkdir('dist', { recursive: true })
-const assets = []
+const assets = await buildMusic('dist')
 const copy = (from, to) => {
   assets.push(to)
   return copyFile(from, 'dist/' + to)

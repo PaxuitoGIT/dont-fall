@@ -45,6 +45,7 @@ export const esc = (t) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 export const colors = ['#ff5266', '#469fff', '#16e19f', '#ffca21']
+import { stand } from './audience.js'
 export const games = ['Mercado a la fuga', 'Plaza Neón']
 export const symbols = ['● Círculo', '× Cruz', '◆ Rombo']
 export const button = (act, body, cls = '', attrs = '') =>
@@ -226,7 +227,7 @@ export function competition(s, id) {
     board +
     `<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
- <div id="audience">${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
+ <div id="audience" hidden>${stand}${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
  <div class="keys">${neon ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )
 }
