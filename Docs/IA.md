@@ -8,6 +8,10 @@ Tras revisar e integrar los PRs `#2`–`#9` en `main` (añadiendo además en `#3
 
 Codex añadió un podio de tres dimensiones y separó el encuadre del panel de premios. La inspección visual de `victory.png` detectó que las etiquetas flotantes faltaban en el primer fotograma tras el salto de cámara; se corrigió actualizando `camera.matrixWorldInverse` antes de proyectar los nombres y ampliando la comprobación en `test/browser.js`. La prueba de dos a cuatro plazas comprueba la posición del campeón y la misma altura para empates. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada con dos navegadores. Se verificó la separación del panel y la visibilidad de las etiquetas a 1280 × 720 con densidad reducida. Falta valorar la proyección en clase.
 
+## 2026-12-13 · S5
+
+Binhao prioritised fair play. Codex proposed central bonus placement, variable safe positions and initial package clearance. The first random layout failed S7 with two and four idle players. Mirrored tiles restored equal starts. 54 tests and accelerated browser smoke passed. Automated geometry checks cannot establish perceived fairness.
+
 ## Ensayo de red · 13 de diciembre de 2026
 
 Binhao pidió preparar la demo sin publicarla. Codex creó el arranque en una interfaz privada y una comprobación local de la compilación. Gemini 4 Neon redactó la guía. Codex corrigió las instrucciones para el artefacto de CI y la contingencia sin internet. Pasaron 24 pruebas con Node 24, formato, compilación, partida acelerada y la comprobación de 17 recursos con dos clientes WebSocket locales. Siguen pendientes la LAN física y la prueba entre redes.
