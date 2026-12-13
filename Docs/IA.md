@@ -64,6 +64,10 @@ Codex propuso una diana de precisión local y sintetizó tres fragmentos origina
 
 Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.
 
+## 2026-12-13 · S2
+
+Binhao approved performance work. Gemini Neon identified redundant parenting and per-frame allocations. Codex selected a bounded render-loop change and added a local sampling harness. Before and after, 24 local lobby intervals gave medians of 64.2 and 64.3 ms respectively with SwiftShader requested. There was no measurable speedup in this sample. Hardware S2 remains pending.
+
 ## Cómo evaluar el desarrollo y las pruebas
 
 Para el ensayo del 13 de diciembre de 2026, Codex implementó el informe local de tiempos sin nombres ni respuestas. La prueba A1 detectó tres aciertos al esperar dos. Se corrigió el orden del recuento y una simulación con 4 segundos de pregunta y 6 de prueba produjo el 60 % esperado. Es un caso sintético. Sigue pendiente medir partidas humanas y revisar si el ritmo es divertido.
