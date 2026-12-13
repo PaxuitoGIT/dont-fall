@@ -4,6 +4,10 @@
 
 Tras revisar e integrar los PRs `#2`–`#9` en `main` (añadiendo además en `#3` la guarda de `resume`/`disconnect` cuando una sala expira y su prueba de regresión), se desarrolló el tercer distrito (**Lluvia de paquetes**) siguiendo TDD en `test/packages.test.js`, junto con la cuarta pista musical (`paquetes.wav`), tarjeta ilustrada de ruleta, respaldo 2D y mejoras 3D en plató (focos móviles, atriles individuales, arco y público animado), ciudad (puente colgante, tráfico animado, farolas) y podio (ecualizador animado, focos y aro dorado). La inspección visual de las capturas detectó que las cajas iniciales tapaban parte de la cámara y que el aro del campeón rozaba su etiqueta; se ajustaron altura de caída y separación del rótulo y se verificaron de nuevo. Con Node 24.11.1 pasaron formato, 50 pruebas, compilación, `preflight` (21 recursos), `smoke` con los tres distritos, `studio.js` y `practice`. Quedan pendientes la validación humana en aula, la revisión de las 300 preguntas y la presentación de Astra.
 
+## 2026-12-13 · A1
+
+Binhao approved measuring balance before tuning. Gemini Neon identified departure bias and suggested separate transition and overtime counters. Codex added anonymous aggregation and synthetic checks. 55 local tests and accelerated browser smoke passed. This does not establish a human 40/60 result.
+
 ## Podio · 13 de diciembre de 2026
 
 Codex añadió un podio de tres dimensiones y separó el encuadre del panel de premios. La inspección visual de `victory.png` detectó que las etiquetas flotantes faltaban en el primer fotograma tras el salto de cámara; se corrigió actualizando `camera.matrixWorldInverse` antes de proyectar los nombres y ampliando la comprobación en `test/browser.js`. La prueba de dos a cuatro plazas comprueba la posición del campeón y la misma altura para empates. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada con dos navegadores. Se verificó la separación del panel y la visibilidad de las etiquetas a 1280 × 720 con densidad reducida. Falta valorar la proyección en clase.
