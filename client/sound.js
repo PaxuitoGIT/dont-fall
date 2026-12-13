@@ -1,6 +1,14 @@
 const tracks = {}
 let current, voice
-const mix = JSON.parse(localStorage.getItem('mix') || 'null') || { music: 0.32, voice: 0.7, fx: 0.42 }
+const defaults = { music: 0.32, voice: 0.7, fx: 0.42 }
+const mix = { ...defaults }
+try {
+  const saved = JSON.parse(localStorage.getItem('mix'))
+  for (const key of Object.keys(defaults))
+    if (Number.isFinite(saved?.[key])) mix[key] = Math.max(0, Math.min(1, saved[key]))
+} catch {
+  /* Restricted storage should not prevent joining. */
+}
 const clip = (n) => (tracks[n] ??= new Audio('/' + n + '.wav'))
 let context
 export function beep(f = 550) {
@@ -22,12 +30,17 @@ export function audioSettings() {
   return mix
 }
 function refresh() {
-  if (current) current.volume = mix.music * (voice && !voice.paused ? 0.35 : 1)
+  if (current) current.volume = mix.music * (mix.voice && voice && !voice.paused ? 0.35 : 1)
   if (voice) voice.volume = mix.voice
 }
 export function volume(key, value) {
-  mix[key] = value
-  localStorage.setItem('mix', JSON.stringify(mix))
+  if (!Object.hasOwn(defaults, key) || !Number.isFinite(value)) return
+  mix[key] = Math.max(0, Math.min(1, value))
+  try {
+    localStorage.setItem('mix', JSON.stringify(mix))
+  } catch {
+    /* Keep this session audible. */
+  }
   refresh()
   if (current?.paused && mix.music) current.play().catch(() => {})
 }
@@ -41,6 +54,7 @@ function music(name, loop = false) {
   current.play().catch(() => {})
 }
 function speak(name) {
+  if (!mix.voice) return
   voice?.pause()
   voice = clip('locutor-' + name)
   voice.currentTime = 0
