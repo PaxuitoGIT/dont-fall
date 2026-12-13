@@ -7,12 +7,12 @@ import assert from 'node:assert/strict'
 
 const out = 'output/playwright/'
 await mkdir(out, { recursive: true })
-const app = createGame(bank)
+const softwareCI = process.env.CI === 'true'
+const app = createGame(bank, softwareCI ? 60000 : 12000)
 app.http.listen(0, '127.0.0.1')
 await once(app.http, 'listening')
 const origin = 'http://127.0.0.1:' + app.http.address().port
 const errors = []
-const softwareCI = process.env.CI === 'true'
 const timeout = softwareCI ? 45000 : 13000
 let browser
 try {
