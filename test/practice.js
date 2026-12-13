@@ -44,7 +44,12 @@ try {
     r.players.reduce((n, p) => n + p.score, 0),
     1,
   )
-  console.log('One point at', Date.now() - start, 'ms in', r.game === 0 ? 'Mercado' : 'Plaza')
+  console.log(
+    'One point at',
+    Date.now() - start,
+    'ms in',
+    ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal'][r.game],
+  )
   await page.waitForSelector('body.question')
   assert.deepEqual(errors, [])
   console.log('PASS · practice opponent with real phase timings and return to question')

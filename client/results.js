@@ -21,6 +21,7 @@ export function frameCounter() {
     { frames: 0, ms: 0 },
     { frames: 0, ms: 0 },
     { frames: 0, ms: 0 },
+    { frames: 0, ms: 0 },
   ]
   return {
     sample(time, game) {
