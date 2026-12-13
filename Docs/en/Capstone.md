@@ -21,6 +21,8 @@ The academic MVP targets groups of two to four, four playable districts (Mercado
 
 ## 2. Requirements specification
 
+The draft bank received a wording pass on Q002, Q050, Q096, Q103, Q119, Q139, Q146, Q153, Q156, Q221, Q256 and Q268. The U5 consistency check does not certify factual accuracy. Keep editorial status pending until a student records the source or reasoning and review.
+
 **Host story.** As a host, I want to choose the topics and difficulty and share a code so my group can enter the same contest. The host sees the eligible count, selects Start and receives a clear explanation if the room cannot begin.
 
 **Contestant story.** As a contestant, I want to lock my answer privately and see everyone's answers together at the reveal. If I qualify alongside a friend, we enter the same district and see the same winner.

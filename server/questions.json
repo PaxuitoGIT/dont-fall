@@ -20,7 +20,7 @@
     "topic": "Cultura general",
     "difficulty": "Media",
     "format": "Anagrama",
-    "prompt": "Objeto que orienta hacia el norte magnético",
+    "prompt": "Instrumento cuya aguja señala el norte magnético",
     "answer": "BRÚJULA",
     "variants": [],
     "options": [],
@@ -702,7 +702,7 @@
     "topic": "Videojuegos",
     "difficulty": "Fácil",
     "format": "Completar palabra",
-    "prompt": "Zona que muestra el escenario desde arriba",
+    "prompt": "Representación del escenario visto desde arriba",
     "answer": "MAPA",
     "variants": [],
     "options": [],
@@ -1380,7 +1380,7 @@
     "topic": "Historia",
     "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Invento de Gutenberg para imprimir libros en Europa",
+    "prompt": "Máquina de impresión con tipos móviles que perfeccionó Gutenberg en Europa",
     "answer": "IMPRENTA",
     "variants": [],
     "options": [],
@@ -1473,7 +1473,7 @@
     "topic": "Ciencia",
     "difficulty": "Media",
     "format": "Test",
-    "prompt": "¿Qué metal representa Fe?",
+    "prompt": "¿Qué metal representa el símbolo Fe?",
     "answer": "Hierro",
     "variants": [],
     "options": [
@@ -1710,7 +1710,7 @@
     "topic": "Ciencia",
     "difficulty": "Difícil",
     "format": "Verdadero o falso",
-    "prompt": "El pH de una solución ácida es inferior a 7 a 25 °C.",
+    "prompt": "A 25 °C el pH de una solución acuosa ácida es inferior a 7.",
     "answer": "Verdadero",
     "variants": [],
     "options": [
@@ -2191,7 +2191,7 @@
     "answer": "Arco",
     "variants": [],
     "options": [
-      "Púa de batería",
+      "Boquilla",
       "Martillo",
       "Arco",
       "Baqueta"
@@ -2225,7 +2225,7 @@
     "topic": "Música",
     "difficulty": "Fácil",
     "format": "Test",
-    "prompt": "¿Qué nota sigue a do en la escala de do mayor?",
+    "prompt": "¿Qué nota sigue a do al subir por la escala de do mayor?",
     "answer": "Re",
     "variants": [],
     "options": [
@@ -3148,7 +3148,7 @@
     "topic": "Tecnología",
     "difficulty": "Fácil",
     "format": "Reto visual",
-    "prompt": "Si cada bloque representa un cuarto, ¿qué carga queda?",
+    "prompt": "Cada cuadro lleno representa un cuarto de la batería. ¿Qué carga queda?",
     "answer": "75 %",
     "variants": [],
     "options": [
@@ -3157,7 +3157,7 @@
       "50 %",
       "100 %"
     ],
-    "visual": "🔋🔋🔋▫️"
+    "visual": "■■■□"
   },
   {
     "id": "Q222",
@@ -3610,7 +3610,7 @@
     "topic": "Informática y programación",
     "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Nombre que guarda un valor que puede cambiar",
+    "prompt": "Espacio con nombre que permite almacenar un valor y cambiarlo",
     "answer": "VARIABLE",
     "variants": [],
     "options": [],
@@ -3774,7 +3774,7 @@
     "topic": "Informática y programación",
     "difficulty": "Media",
     "format": "Imagen",
-    "prompt": "¿Qué lenguaje comparte nombre con este animal en inglés?",
+    "prompt": "¿Qué lenguaje comparte su nombre en inglés con un tipo de serpiente?",
     "answer": "Python",
     "variants": [],
     "options": [
