@@ -16,6 +16,10 @@
 
 **Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
 
+## Público y música · 13 de diciembre de 2026
+
+Codex propuso una diana de precisión local y sintetizó tres fragmentos originales para los dos barrios y la prórroga. El servidor sigue contando solo reacciones limitadas. Los datos de puntería no salen del navegador. Se comprobaron los márgenes de amplitud del generador y las oportunidades de acertar. La escucha prolongada y la preferencia del grupo requieren personas.
+
 ## Cómo evaluar el desarrollo y las pruebas
 
 1. Seleccionar una tarea de desarrollo y una de pruebas. Conservar el objetivo, el agente y entorno, las instrucciones relevantes y el cambio propuesto. Evitar secretos y datos de jugadores en las evidencias.

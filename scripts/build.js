@@ -1,6 +1,8 @@
+import { buildMusic } from './music.js'
 import { build } from 'esbuild'
 import { copyFile, mkdir } from 'node:fs/promises'
 await mkdir('dist', { recursive: true })
+await buildMusic('dist')
 const copy = (from, to) => copyFile(from, 'dist/' + to)
 for (const name of ['index.html', 'game.css', 'cover.png']) await copy('client/' + name, name)
 await copy('node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2', 'body.woff2')
