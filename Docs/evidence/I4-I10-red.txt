@@ -1,0 +1,314 @@
+test/lan.test.js:4
+import { isEntrypoint, selectAddress } from '../scripts/lan.js'
+         ^^^^^^^^^^^^
+SyntaxError: The requested module '../scripts/lan.js' does not provide an export named 'isEntrypoint'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:177:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:260:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:543:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:116:5)
+
+Node.js v22.11.0
+✖ test\lan.test.js (75.1614ms)
+  'test failed'
+
+✔ I4 recover a locked answer, score and seat without exposing the private ticket (265.0731ms)
+✔ I4 host departure during lobby preserves remaining clients (399.9978ms)
+✔ I4 host departure during question preserves remaining clients (499.9345ms)
+✔ I4 host departure during reveal preserves remaining clients (532.2928ms)
+✔ I4 host departure during draw preserves remaining clients (397.1415ms)
+✔ I4 host departure during travel preserves remaining clients (369.6126ms)
+✔ I4 host departure during ready preserves remaining clients (499.8736ms)
+✔ I4 host departure during play preserves remaining clients (482.617ms)
+✔ I4 host departure during result preserves remaining clients (380.788ms)
+✔ I4 host departure during final preserves remaining clients (386.0231ms)
+✖ I4 dropping below two players mid-match returns remaining player to lobby as host (369.0956ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (test/recovery.test.js:137:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual'
+  }
+
+✖ I4 qualifier exit during draw awards default point with departure reason (184.3086ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /retirad/i. Input:
+  
+  '0 monedas recogidas'
+  
+      at TestContext.<anonymous> (test/recovery.test.js:161:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0 monedas recogidas',
+    expected: /retirad/i,
+    operator: 'match'
+  }
+
+✖ I4 lobby blocks start while second player is offline and allows it after recovery (327.8029ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'question'
+  - 'lobby'
+      at TestContext.<anonymous> (test/recovery.test.js:185:12)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'question',
+    expected: 'lobby',
+    operator: 'strictEqual'
+  }
+
+✔ I4 voluntary exit has no grace period and leaves no resumable seat (102.389ms)
+✔ I4 resume emits expired cleanly when all players leave and the room is removed (424.3083ms)
+✔ U3/I2/I6 branching and privacy for 0 to 4 correct answers (6.4357ms)
+✖ U1/U7 fifth point is final and rematch resets counters and round number (1.1839ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (test/room.test.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:211:14)
+      at Test.run (node:internal/test_runner/test:934:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+      at Test.postRun (node:internal/test_runner/test:1045:19)
+      at Test.run (node:internal/test_runner/test:973:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual'
+  }
+
+✖ RF-02/RF-08 lobby refuses start until at least two players are connected (0.5384ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'question'
+  - 'lobby'
+      at TestContext.<anonymous> (test/room.test.js:51:10)
+      at Test.runInAsyncScope (node:async_hooks:211:14)
+      at Test.run (node:internal/test_runner/test:934:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+      at Test.postRun (node:internal/test_runner/test:1045:19)
+      at Test.run (node:internal/test_runner/test:973:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'question',
+    expected: 'lobby',
+    operator: 'strictEqual'
+  }
+
+✖ I4 host handover, qualifier abandonment win reason and last player returns to lobby (1.4328ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /retirad/i. Input:
+  
+  '0 monedas recogidas'
+  
+      at TestContext.<anonymous> (test/room.test.js:74:10)
+      at Test.runInAsyncScope (node:async_hooks:211:14)
+      at Test.run (node:internal/test_runner/test:934:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+      at Test.postRun (node:internal/test_runner/test:1045:19)
+      at Test.run (node:internal/test_runner/test:973:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0 monedas recogidas',
+    expected: /retirad/i,
+    operator: 'match'
+  }
+
+✔ I8/I10 only host can filter before the match (0.2324ms)
+✔ I1/I2/I3 capacity, privacy, rooms and shared draw over real sockets (329.6444ms)
+✔ I1 parallel race for fourth seat, mid-match join rejection and two-room isolation (239.3131ms)
+✔ I6 special characters, Ñ, silence and privacy across text and choice rounds (430.34ms)
+✖ I8/I10 host-only filters sync counts over sockets, block zero pools and persist across cycles and rematch (861.8147ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(
+      back.every(
+        (s) =>
+          s.round === 0 &&
+          s.count === 2 &&
+          s.config.level === 'Fácil' &&
+          s.config.topics.length === 1 &&
+          s.config.topics[0] === 'Música',
+      ),
+    )
+  
+      at TestContext.<anonymous> (test/socket.test.js:362:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '=='
+  }
+
+ℹ tests 25
+ℹ suites 0
+ℹ pass 17
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6031.0109
+
+✖ failing tests:
+
+test at test\lan.test.js:1:1
+✖ test\lan.test.js (75.1614ms)
+  'test failed'
+
+test at test\recovery.test.js:125:1
+✖ I4 dropping below two players mid-match returns remaining player to lobby as host (369.0956ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (test/recovery.test.js:137:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual'
+  }
+
+test at test\recovery.test.js:140:1
+✖ I4 qualifier exit during draw awards default point with departure reason (184.3086ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /retirad/i. Input:
+  
+  '0 monedas recogidas'
+  
+      at TestContext.<anonymous> (test/recovery.test.js:161:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0 monedas recogidas',
+    expected: /retirad/i,
+    operator: 'match'
+  }
+
+test at test\recovery.test.js:165:1
+✖ I4 lobby blocks start while second player is offline and allows it after recovery (327.8029ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'question'
+  - 'lobby'
+      at TestContext.<anonymous> (test/recovery.test.js:185:12)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'question',
+    expected: 'lobby',
+    operator: 'strictEqual'
+  }
+
+test at test\room.test.js:28:1
+✖ U1/U7 fifth point is final and rematch resets counters and round number (1.1839ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (test/room.test.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:211:14)
+      at Test.run (node:internal/test_runner/test:934:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+      at Test.postRun (node:internal/test_runner/test:1045:19)
+      at Test.run (node:internal/test_runner/test:973:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual'
+  }
+
+test at test\room.test.js:45:1
+✖ RF-02/RF-08 lobby refuses start until at least two players are connected (0.5384ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'question'
+  - 'lobby'
+      at TestContext.<anonymous> (test/room.test.js:51:10)
+      at Test.runInAsyncScope (node:async_hooks:211:14)
+      at Test.run (node:internal/test_runner/test:934:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+      at Test.postRun (node:internal/test_runner/test:1045:19)
+      at Test.run (node:internal/test_runner/test:973:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'question',
+    expected: 'lobby',
+    operator: 'strictEqual'
+  }
+
+test at test\room.test.js:56:1
+✖ I4 host handover, qualifier abandonment win reason and last player returns to lobby (1.4328ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /retirad/i. Input:
+  
+  '0 monedas recogidas'
+  
+      at TestContext.<anonymous> (test/room.test.js:74:10)
+      at Test.runInAsyncScope (node:async_hooks:211:14)
+      at Test.run (node:internal/test_runner/test:934:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:633:18)
+      at Test.postRun (node:internal/test_runner/test:1045:19)
+      at Test.run (node:internal/test_runner/test:973:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0 monedas recogidas',
+    expected: /retirad/i,
+    operator: 'match'
+  }
+
+test at test\socket.test.js:254:1
+✖ I8/I10 host-only filters sync counts over sockets, block zero pools and persist across cycles and rematch (861.8147ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(
+      back.every(
+        (s) =>
+          s.round === 0 &&
+          s.count === 2 &&
+          s.config.level === 'Fácil' &&
+          s.config.topics.length === 1 &&
+          s.config.topics[0] === 'Música',
+      ),
+    )
+  
+      at TestContext.<anonymous> (test/socket.test.js:362:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Test.run (node:internal/test_runner/test:935:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:633:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '=='
+  }
+
