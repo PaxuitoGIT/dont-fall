@@ -36,7 +36,7 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 | RF-03, RF-09, RF-12, RF-15, RF-19 | Show two to four avatar close-ups above private inputs. Close after ten seconds or when everyone locks in. Reveal names, answers, solution and robot comment together. | U2, U6, I2, I6, S3 |
 | RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
 | RF-11, RF-13 | Move, jump, collide, push, dive and throw where the district allows. Spectators can change camera and react without changing the outcome. | I5, S5 |
-| RF-07, RF-21 | End on the fifth point. Show results and light-hearted awards. Rematch clears scores and statistics. | U7, S1 |
+| RF-07, RF-21 | End on the fifth point. Show a 3D podium alongside the results and awards. Equal scores have equal platform heights. Rematch clears scores and statistics. | U7, S1 |
 | RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Allow muted play. | S8, A2 |
 | RNF-01, RNF-02, RNF-04, RNF-06 | Join from desktop browsers. Keep rooms isolated, conceal answers until reveal and maintain consistent results online and on an offline LAN. | I1, I2, I3, I6, S1, S9 |
 | RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. Measure waiting separately. | S2, S7, A1 |

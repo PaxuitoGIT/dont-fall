@@ -1,5 +1,9 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## Podio · 13 de diciembre de 2026
+
+Codex añadió un podio de tres dimensiones y separó el encuadre del panel de premios. La inspección visual de `victory.png` detectó que las etiquetas flotantes faltaban en el primer fotograma tras el salto de cámara; se corrigió actualizando `camera.matrixWorldInverse` antes de proyectar los nombres y ampliando la comprobación en `test/browser.js`. La prueba de dos a cuatro plazas comprueba la posición del campeón y la misma altura para empates. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada con dos navegadores. Se verificó la separación del panel y la visibilidad de las etiquetas a 1280 × 720 con densidad reducida. Falta valorar la proyección en clase.
+
 ## Registro de preproducción · 12 de diciembre de 2026
 
 | Trabajo | Herramienta y aportación observada | Revisión y límites |
