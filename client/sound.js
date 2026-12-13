@@ -51,7 +51,7 @@ function speak(name) {
     .then(refresh)
     .catch(() => {})
 }
-export function sound(phase) {
+export function sound(phase, game, overtime) {
   voice?.pause()
   if (phase === 'lobby') {
     music('sala', true)
@@ -65,7 +65,7 @@ export function sound(phase) {
     music(null)
     beep(680)
   } else if (phase === 'play') {
-    music('entrada', true)
+    music(overtime ? 'prorroga' : game === 1 ? 'neon' : 'mercado', true)
     beep(850)
   } else if (phase === 'final') {
     music('final')

@@ -31,15 +31,15 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 
 | Requirements | Observable acceptance criteria | Tests |
 |---|---|---|
-| RF-01, RF-04, RF-05, RF-06, RF-16 | Nobody correct means no point. A sole correct player scores directly. Multiple qualifiers enter one randomly selected district. Only tied leaders play sudden death. Exactly one winner can score. | U1, U3, U4, I3, I9, S7 |
-| RF-02, RF-08, RF-14, RF-17 | Join by code, enforce capacity, reserve colours, retain custom appearances and reset practice movement. Handle departure of a host or player. | I1, I4, I7, S6 |
-| RF-03, RF-09, RF-12, RF-15, RF-19 | Show two to four avatar close-ups above private inputs. Close after ten seconds or when everyone locks in. Reveal names, answers, solution and robot comment together. | U2, U6, I2, I6, S3 |
-| RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
-| RF-11, RF-13 | Move, jump, collide, push, dive and throw where the district allows. Spectators can change camera and react without changing the outcome. | I5, S5 |
+| RF-01, RF-04, RF-05, RF-06, RF-16 | Nobody correct means no point. A sole correct player scores directly. Multiple qualifiers enter one randomly selected district. Only tied leaders play sudden death. Only a sole winner scores. Two unresolved attempts (each up to 9 seconds after a 2.4-second countdown) end the round with no point. | U1, U3, U4, I3, I9, S7 |
+| RF-02, RF-08, RF-14, RF-17 | Join by code, enforce capacity, reserve colours, retain custom appearances and reset practice movement. Give host controls to the first connected human. Reserve an interrupted seat for 12 seconds. The match continues. Returning in the same tab restores confirmed answers and score. Explicit exit is immediate. | I1, I4, I7, S6 |
+| RF-03, RF-09, RF-12, RF-15, RF-19 | Show two to four avatar close-ups above private inputs. Close after ten seconds or when everyone locks in. Reveal names, answers, solution and robot comment together. Score labels stay visible with long aliases. The illustrated draw follows the server choice, even after skipped frames. | U2, U6, I2, I6, S3 |
+| RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. The automated comparison covers all draft IDs. Missing flag files are excluded before the draw. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
+| RF-11, RF-13 | Move, jump, collide, push, dive and throw where the district allows. Spectators can change camera and time a cosmetic tomato reaction as the host crosses the target. Timing feedback stays on their screen and never changes the outcome. | I5, S5 |
 | RF-07, RF-21 | End on the fifth point. Show a 3D podium alongside the results and awards. Equal scores have equal platform heights. Rematch clears scores and statistics. | U7, S1 |
-| RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Allow muted play. | S8, A2 |
+| RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Use different original music for Mercado, Plaza and overtime. Allow muted play. | S8, A2 |
 | RNF-01, RNF-02, RNF-04, RNF-06 | Join from desktop browsers. Keep rooms isolated, conceal answers until reveal and maintain consistent results online and on an offline LAN. | I1, I2, I3, I6, S1, S9 |
-| RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. Measure waiting separately. | S2, S7, A1 |
+| RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. At the final screen, download the anonymous JSON. Divide play time by the sum of play and question time. The export separates inactive time during play, transition time by subtraction and per-browser frame rates. | S2, S7, A1 |
 
 **Use case for the demo.** Daniel and Binhao select Canberra. Marcos selects Sydney. On reveal the robot comments, Marcos falls and the two qualifiers play. If only one contestant had answered correctly, the scoreboard would advance immediately. If none had, everyone would return for a new question.
 
@@ -85,7 +85,7 @@ The server validates the sender, phase and round. The browser renders a shared s
 
 ```mermaid
 flowchart TB
-  Git[Private GitHub repository] --> CI[Planned GitHub Actions checks]
+  Git[Private GitHub repository] --> CI[GitHub Actions checks]
   CI --> Build[Verified build]
   Build --> Cloud[One hosted Node.js process]
   Build --> LAN[One classroom laptop running Node.js]
@@ -95,9 +95,9 @@ flowchart TB
   LAN --- B[(Local JSON and in-memory rooms)]
 ```
 
-Each installation serves its own client, media and Socket.IO rooms. The private JSON file contains reviewed questions. The server stores session IDs, aliases, appearance, current filters, used question IDs, answers and match statistics in memory. Discard round answers after reveal and remove empty rooms. A restart loses active matches. A persistent database would add operational work for a demonstration with no accounts or history.
+Each installation serves its own client, media and Socket.IO rooms. The private JSON file contains draft questions. The server stores session IDs, aliases, appearance, current filters, used question IDs, answers and match statistics in memory. Discard round answers after reveal and remove empty rooms. A restart loses active matches. A persistent database would add operational work for a demonstration with no accounts or history.
 
-Render aliases and submitted answers as plain text. Limit input length and reaction frequency. Reject invalid codes, stale messages and actions from ineligible players. Keep secrets outside Git. Start with 20 state updates per second and interpolate locally. Benchmark four clients. Scaling beyond one process would require a routing and room-state strategy. Hosting and final network conditions remain open.
+Render aliases and submitted answers as plain text. Limit input length and reaction frequency. Reject invalid codes, stale messages and actions from ineligible players. Keep secrets outside Git. Start with 20 state updates per second and interpolate locally. Benchmark four clients. Scaling beyond one process would require a routing and room-state strategy. The [demo runbook](Demo-runbook.md) describes the local preflight and LAN fallback. Public hosting is disabled. Classroom network validation remains open.
 
 ## 6. Testing report
 
@@ -118,7 +118,7 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 2. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
 3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
 4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga or reach a matching symbol in Plaza Neón. Shift dives where enabled. E throws when carrying a ball.
-5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, review the awards and select **Revancha** to play again.
+5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The two frame-rate entries cover Mercado and Plaza respectively. A null value means no interval was measured.
 
 For solo practice add Pixel in the lobby. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.
 
@@ -134,4 +134,4 @@ A useful design finding was that a 5–4 game with only one correct answer each 
 
 During development Codex wrote the server rules, the browser client and automated tests. The U6 deadline test failed on a late answer. Checking the server receipt time fixed the error. The [before](../evidence/U6-red.txt) and [after](../evidence/U6-green.txt) logs show the change. Browser screenshots revealed an empty stage centre and a missing wide shot during falls. The implementation now shows a miniature city and cuts to the trapdoors. The [test report](Testing.md) describes the harness and remaining gaps.
 
-Codex used incremental implementation, 3D visual direction and scene architecture, image generation, Playwright and CI/CD guidance. The resulting evidence covers design, development and testing. Students still need to review the code, correct any misleading generated questions and record which changes they accepted. There is no measured estimate of time saved or hosted workflow run yet.
+Codex used incremental implementation, 3D visual direction and scene architecture, image generation, Playwright and CI/CD guidance. The resulting evidence covers design, development and testing. Students still need to review the code, correct any misleading generated questions and record which changes they accepted. The [baseline CI run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49031285007) passed. There is no measured estimate of time saved.

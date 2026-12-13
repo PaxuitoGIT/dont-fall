@@ -18,6 +18,12 @@ Windows, Node.js 26.2.0, npm 12.0.2 and Google Chrome 158.0.8127.109. Playwright
 
 The editor check and esbuild bundle also completed. npm audit reported zero known vulnerabilities for the installed dependency tree at the time of execution. Hosted CI and CD have no run history for this revision.
 
+## A1, S2 and U7 · 13 December 2026
+
+The optional final download contains milliseconds since the first question, active question and game time, spectator time during active play for each remaining seat, and totals by format and level. The gap between entries and answers counts unanswered prompts, including departures. Use uninterrupted sessions, keep the page visible and exclude rehearsals, bots and automated fixtures from player research. Frame rates estimate visible animation callbacks on that browser. Include hardware, resolution and browser version with each report. No files are uploaded.
+
+The first hosted run of the report PR timed out waiting for the draw. The CI-only browser fixture now holds short transitions until both pages observe them and allows 60 seconds for automated answers. It asserts the expected qualifier count on every reveal. The second hosted run reached Plaza but timed out after the movement screenshot. The CI fixture reserves 60 seconds for the scripted positions and checks that no wave has already closed before triggering elimination. Production questions keep the ten-second deadline tested separately by U6.
+
 ## V-model traceability
 
 The 23 executable checks and the 30 planned acceptance cases have different granularity. One script may cover parts of several cases. The following table records the actual scope of the evidence.
@@ -41,6 +47,10 @@ The original answer handler relied on the question phase. A message at 10.01 sec
 
 The [first hosted run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) passed the rule tests and build. The second browser exceeded the 13-second lobby timeout. The smoke harness now waits for each client's canvas and player label before continuing. On CI the two 1280 × 720 browser layouts use half-density rasterization, reduced frame scheduling and a 45-second automation timeout. Production game timers are unchanged. Use the actual presentation laptop for S2 performance measurements.
 
+## Broadcast review · 13 December 2026
+
+[Four seats](../evidence/broadcast-four.png) and [illustrated draw](../evidence/broadcast-draw.png) show the projection check on one machine. The synthetic aliases deliberately stress the layout. The scoreboard stayed inside each label and the projected backgrounds remained identical. Three Socket.IO peers supplied the other inputs.
+
 ## Visual record
 
 | Private question | Public reveal |
@@ -50,3 +60,7 @@ The [first hosted run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/4903
 | ![Audience view](../evidence/spectator.png) | ![Five points and rematch](../evidence/victory.png) |
 
 For subsequent sessions record the revision, tester, browser, device, network, player count, chosen filter, expected behavior, observed result and linked evidence. Log question and minigame seconds independently of transitions. Record waiting time per person. Compare against the proposed 40/60 split only after playing full human matches.
+
+## RF-16 · 13 December 2026 · U4, I9 and S7
+
+Four idle simulations failed before the fix. With 50 ms server ticks, both districts returned to the scoreboard by 46.8 seconds of simulated time with two and four players. The cap includes two 2.4-second countdowns and two attempts of up to nine seconds after regulation. A separate contested coin test verified that only the two leaders progressed and a final unique pickup won the fifth point. All 28 Node 24 checks passed. Chrome smoke used accelerated timing. Normal practice against Pixel in Mercado scored once after 37.173 seconds. This does not measure human play.

@@ -14,7 +14,7 @@ Choose **Crear sala**, enter a name and share the five-character code. A second 
 
 For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia** in the question settings. Enable the monitor icon before projecting. Choose using 1–4 and confirm with Enter. The answer order changes. For a live duel at least two people must select Canberra.
 
-The default server only accepts local connections. On a permitted classroom network start one server using `$env:HOST='0.0.0.0'` followed by `npm.cmd start` in a new PowerShell window. Other participants open the host laptop's LAN address on port 3173. All browsers must reach the same server. No external API or CDN is needed after installation. Rooms are temporary and a process restart ends every match.
+The default server only accepts local connections. For a permitted classroom network, run `npm.cmd run preflight` after building, then `npm.cmd run lan`. Use the printed URL on all machines. See the [demo runbook](Docs/en/Demo-runbook.md) for adapter selection and fallback. Other participants open the host laptop's LAN address on port 3173. All browsers must reach the same server. No external API or CDN is needed after installation. Rooms are temporary and a process restart ends every match.
 
 ## Verify
 
