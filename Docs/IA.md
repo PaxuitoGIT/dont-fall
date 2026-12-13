@@ -16,6 +16,10 @@
 
 **Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
 
+## Recuperación de plaza · 13 de diciembre de 2026
+
+Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.
+
 ## Cómo evaluar el desarrollo y las pruebas
 
 1. Seleccionar una tarea de desarrollo y una de pruebas. Conservar el objetivo, el agente y entorno, las instrucciones relevantes y el cambio propuesto. Evitar secretos y datos de jugadores en las evidencias.

@@ -51,7 +51,7 @@ Each server event carries a room revision, round ID and phase. A client replaces
 | TIEBREAK | Reset tied players to equal starts. Use a central coin or progressively shorter tile warnings. | Repeat simultaneous finishes. Measure overtime before setting any time cap. |
 | RESULT / FINAL | Record the resolution once per round. Award at most one point. | At five, freeze play and show results. Otherwise reset avatars for the next question. Rematch keeps appearances. |
 
-If a qualifier leaves before resolution, recalculate eligible connected players. One remaining qualifier wins by default while two or more players remain in the room. No qualifiers means no point. Never reopen an already resolved round. This departure rule needs a playtest.
+An unexpected disconnect reserves the seat for 12 seconds from server detection. The first connected human hosts. The simulation continues with movement input cleared. The browser presents a private, single-use ticket on reconnect. A successful return keeps the original player ID and confirmed answers. Explicit exit or reservation expiry removes the player. If a qualifier leaves before resolution, recalculate eligible connected players. One remaining qualifier wins by default while two or more players remain in the room. No qualifiers means no point. Never reopen an already resolved round. This departure rule needs a playtest.
 
 ## Interface boundaries
 

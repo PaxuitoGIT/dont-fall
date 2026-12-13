@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { randomInt } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 import { Server } from 'socket.io'
 import { readFile } from 'node:fs/promises'
 import { Room } from './room.js'
@@ -15,7 +15,7 @@ const mime = {
   svg: 'image/svg+xml',
 }
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-export function createGame(questions = bank) {
+export function createGame(questions = bank, graceMs = 12000) {
   const rooms = new Map()
   const http = createServer(async (req, res) => {
     const path = req.url.split('?')[0].replace(/^\//, '') || 'index.html'
@@ -40,18 +40,46 @@ export function createGame(questions = bank) {
   function broadcast(r) {
     io.to(r.code).emit('state', r.view(now()))
   }
+  // Tickets never enter Room.view. A new ticket replaces the old one after each recovery.
+  const reservations = new Map()
+  function remove(r, id) {
+    const name = r.players.find((p) => p.id === id)?.name
+    r.leave(id, now())
+    if (!r.players.some((p) => !p.bot)) rooms.delete(r.code)
+    else {
+      broadcast(r)
+      io.to(r.code).emit('notice', name + ' ha salido de la sala.')
+    }
+  }
   io.on('connection', (socket) => {
     let room,
       limit = 0,
       stamp = now()
-    function leave() {
-      if (!room) return
-      socket.leave(room.code)
-      room.leave(socket.id, now())
-      if (!room.host) rooms.delete(room.code)
-      else broadcast(room)
-      room = null
+    let id, token
+    function seat(r, playerId) {
+      room = r
+      id = playerId
+      token = randomBytes(24).toString('hex')
+      socket.join(r.code)
+      socket.emit('seat', { code: r.code, id, token })
+      broadcast(r)
     }
+    socket.on('resume', (ticket) => {
+      if (room) return
+      const pending = reservations.get(ticket?.token)
+      if (
+        !pending ||
+        pending.room.code !== ticket.code ||
+        pending.id !== ticket.id ||
+        now() >= pending.until
+      )
+        return socket.emit('expired')
+      reservations.delete(ticket.token)
+      const player = pending.room.players.find((p) => p.id === pending.id)
+      player.offline = false
+      seat(pending.room, player.id)
+      io.to(room.code).emit('notice', player.name + ' ha vuelto.')
+    })
     socket.on('enter', (payload) => {
       if (room || !payload || typeof payload !== 'object') return
       const { name, code } = payload
@@ -71,9 +99,7 @@ export function createGame(questions = bank) {
       if (r.phase !== 'lobby') return socket.emit('notice', 'La partida ya ha empezado.')
       if (!r.add(socket.id, name)) return socket.emit('notice', 'Sala llena o nombre vacío.')
       rooms.set(r.code, r)
-      room = r
-      socket.join(r.code)
-      broadcast(r)
+      seat(r, socket.id)
     })
     socket.on('input', (m) => {
       if (!room) return
@@ -82,16 +108,34 @@ export function createGame(questions = bank) {
         limit = 0
         stamp = t
       }
-      if (++limit <= 80) room.handle(socket.id, m, t)
+      if (++limit <= 80) room.handle(id, m, t)
     })
-    socket.on('exit', leave)
-    socket.on('disconnect', leave)
+    socket.on('exit', () => {
+      if (!room) return
+      socket.leave(room.code)
+      remove(room, id)
+      room = null
+    })
+    socket.on('disconnect', () => {
+      if (!room) return
+      const player = room.players.find((p) => p.id === id)
+      player.offline = true
+      player.input = {}
+      reservations.set(token, { room, id, until: now() + graceMs })
+      broadcast(room)
+      io.to(room.code).emit('notice', player.name + ' ha perdido la conexión. Reservamos su puesto.')
+    })
   })
   let previous = now()
   const timer = setInterval(() => {
     const t = now(),
       dt = Math.min(0.09, (t - previous) / 1000)
     previous = t
+    for (const [token, entry] of reservations) {
+      if (t < entry.until) continue
+      reservations.delete(token)
+      remove(entry.room, entry.id)
+    }
     for (const room of rooms.values()) {
       room.tick(t, dt)
       const stamp = [room.round, room.phase, room.answers.size, room.players.length].join('.')

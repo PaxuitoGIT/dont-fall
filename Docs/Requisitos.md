@@ -13,7 +13,7 @@ Base de revisión del [GDD](GDD.md). Los requisitos recogen la experiencia solic
 | RF-05 | Ver la prueba que ha salido. | Con varios aciertos, todos ven una ruleta con el mismo resultado. La cámara encuadra el distrito antes de permitir acciones. |
 | RF-06 | Competir en pruebas distintas. | Dos zonas admiten 2, 3 o 4 clasificados. Las instrucciones y el inicio son comunes. Los símbolos se distinguen sin depender del color. |
 | RF-07 | Pedir revancha. | Se conserva el grupo y se reinician puntos, participantes activos, respuestas y selección de preguntas. |
-| RF-08 | Saber qué pasa al perder un compañero. | Se informa de la salida y el juego sigue o vuelve a la sala según los participantes restantes. Regla pendiente de confirmar. |
+| RF-08 | Saber qué pasa al perder un compañero. | Tras perder la conexión, se reserva el puesto 12 segundos sin detener el reloj. El primer humano conectado asume el control. Salir explícitamente libera el puesto al instante. Con menos de dos jugadores al expirar la reserva durante la partida, se vuelve a la sala. |
 | RF-09 | Ver las reacciones de todos. | Con 2, 3 o 4 participantes hay un primer plano por avatar, nombre, puntos, reloj y pregunta debajo. La revelación precede a la vista de las trampillas. |
 | RF-10 | Resolver preguntas variadas. | El objetivo son 300 preguntas revisadas en castellano. Se pueden jugar test, huecos, verdadero o falso, anagramas, retos visuales, banderas, imágenes y operaciones. Un recurso ausente no penaliza al grupo. |
 | RF-11 | Interactuar físicamente. | Entre las dos pruebas hay saltos, choques, empujones, planchas y lanzamientos. Cada zona explica sus acciones y ofrece un encuadre adecuado. |

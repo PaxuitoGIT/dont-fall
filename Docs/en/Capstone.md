@@ -32,7 +32,7 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 | Requirements | Observable acceptance criteria | Tests |
 |---|---|---|
 | RF-01, RF-04, RF-05, RF-06, RF-16 | Nobody correct means no point. A sole correct player scores directly. Multiple qualifiers enter one randomly selected district. Only tied leaders play sudden death. Exactly one winner can score. | U1, U3, U4, I3, I9, S7 |
-| RF-02, RF-08, RF-14, RF-17 | Join by code, enforce capacity, reserve colours, retain custom appearances and reset practice movement. Handle departure of a host or player. | I1, I4, I7, S6 |
+| RF-02, RF-08, RF-14, RF-17 | Join by code, enforce capacity, reserve colours, retain custom appearances and reset practice movement. Give host controls to the first connected human. Reserve an interrupted seat for 12 seconds. The match continues. Returning in the same tab restores confirmed answers and score. Explicit exit is immediate. | I1, I4, I7, S6 |
 | RF-03, RF-09, RF-12, RF-15, RF-19 | Show two to four avatar close-ups above private inputs. Close after ten seconds or when everyone locks in. Reveal names, answers, solution and robot comment together. | U2, U6, I2, I6, S3 |
 | RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
 | RF-11, RF-13 | Move, jump, collide, push, dive and throw where the district allows. Spectators can change camera and react without changing the outcome. | I5, S5 |
