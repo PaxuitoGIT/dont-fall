@@ -1,5 +1,9 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## 2026-12-13 · S1 / I4
+
+Binhao prioritised multiplayer reliability. Codex adapted the previous group fixture for immediate answer selection and assigned four-seat recovery coverage to Gemini Neon. Browser fixtures accelerate reveals and results. All 54 local tests passed. Three and four Chrome contexts agreed on standings and rematch. Classroom validation remains open.
+
 ## Tercer minijuego y mejoras de escenario · 13 de diciembre de 2026
 
 Tras revisar e integrar los PRs `#2`–`#9` en `main` (añadiendo además en `#3` la guarda de `resume`/`disconnect` cuando una sala expira y su prueba de regresión), se desarrolló el tercer distrito (**Lluvia de paquetes**) siguiendo TDD en `test/packages.test.js`, junto con la cuarta pista musical (`paquetes.wav`), tarjeta ilustrada de ruleta, respaldo 2D y mejoras 3D en plató (focos móviles, atriles individuales, arco y público animado), ciudad (puente colgante, tráfico animado, farolas) y podio (ecualizador animado, focos y aro dorado). La inspección visual de las capturas detectó que las cajas iniciales tapaban parte de la cámara y que el aro del campeón rozaba su etiqueta; se ajustaron altura de caída y separación del rótulo y se verificaron de nuevo. Con Node 24.11.1 pasaron formato, 50 pruebas, compilación, `preflight` (21 recursos), `smoke` con los tres distritos, `studio.js` y `practice`. Quedan pendientes la validación humana en aula, la revisión de las 300 preguntas y la presentación de Astra.
