@@ -1273,14 +1273,26 @@ export function init(canvas) {
       if (m.stunStars.visible) m.stunStars.rotation.y = t * 7.5
       const moving = p.moving && ['lobby', 'play'].includes(s.phase) && p.active && !(p.stun > 0)
       const stride = moving ? Math.sin(t * 14) * 0.62 : 0
-      m.legs[0].rotation.x = stride
-      m.legs[1].rotation.x = -stride
+      // Visual spring only. The server owns jump height and hit detection.
+      const liveBody = !portrait && p.active && (s.phase === 'play' || s.phase === 'lobby')
+      const airborne = liveBody && p.y > 0.04
+      if (airborne) m.landing = 0
+      else if (liveBody && m.airborne) m.landing = t
+      m.airborne = airborne
+      const age = t - (m.landing ?? -1)
+      const squash =
+        liveBody && m.landing > 0 && age < 0.26 ? 0.19 * Math.sin((Math.PI * age) / 0.26) : 0
+      const sy = 1 - squash + (airborne ? Math.min(0.1, Math.abs(p.vy || 0) * 0.02) : 0)
+      m.body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
+      const tuck = airborne ? Math.min(1, p.y * 1.6) : 0
+      m.legs[0].rotation.x = stride + 0.95 * tuck
+      m.legs[1].rotation.x = -stride - 0.55 * tuck
       m.arms.forEach((arm, j) => {
         const sign = j ? 1 : -1
         arm.rotation.x = sign * stride
         arm.rotation.z =
           sign *
-          (p.action === 'use' && p.cool > 1.55
+          (p.action === 'use' && (p.cool > 1.55 || p.pushWait > 1.8)
             ? 1.4
             : dropped || s.winner === p.id || (final && rank === 0)
               ? 2.45
@@ -1314,7 +1326,7 @@ export function init(canvas) {
               ? Math.sin(t * 18 + i) * 0.06
               : 0
       if (s.winner === p.id || (final && rank === 0))
-        m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
+        m.body.position.y += Math.abs(Math.sin(t * (5.5 + i * 0.32))) * 0.28
       m.body.rotation.x =
         arenaDropped > 0
           ? arenaDropped * (s.game === 1 || s.game === 3 ? 2.4 : -1.8)

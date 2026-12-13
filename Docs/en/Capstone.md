@@ -142,6 +142,8 @@ For solo practice add Pixel in the lobby. To rehearse the pitch select the Austr
 
 ## 8. AI use and evaluation
 
+Character animation is local. The displayed landing squash lasts 260 ms and leaves authoritative positions and hit tests unchanged.
+
 Codex supported brief analysis, rule review, scheduling and documentation. Image generation provided [concept art](../arte/Guia-visual.md). Local synthesis produced [voice B](../arte/audio/v0.6/robot-locutor.wav) and an [original music demonstration](../arte/audio/v1.0/gala-locutor-b.wav). Binhao found an early voice too high and chose the lower version for further listening.
 
 A useful design finding was that a 5–4 game with only one correct answer each round can contain zero minigames. This motivated measuring participation and making difficulty selectable. The effect on real players remains unknown.
