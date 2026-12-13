@@ -20,7 +20,7 @@
     "topic": "Cultura general",
     "difficulty": "Media",
     "format": "Anagrama",
-    "prompt": "Objeto que orienta hacia el norte magnético",
+    "prompt": "Instrumento cuya aguja señala el norte magnético",
     "answer": "BRÚJULA",
     "variants": [],
     "options": [],
@@ -702,7 +702,7 @@
     "topic": "Videojuegos",
     "difficulty": "Fácil",
     "format": "Completar palabra",
-    "prompt": "Zona que muestra el escenario desde arriba",
+    "prompt": "Representación del escenario visto desde arriba",
     "answer": "MAPA",
     "variants": [],
     "options": [],
@@ -983,7 +983,9 @@
     "format": "Anagrama",
     "prompt": "Capital de Estonia",
     "answer": "TALLIN",
-    "variants": [],
+    "variants": [
+      "TALLINN"
+    ],
     "options": [],
     "visual": "I T L A N L"
   },
@@ -1378,7 +1380,7 @@
     "topic": "Historia",
     "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Invento de Gutenberg para imprimir libros en Europa",
+    "prompt": "Máquina de impresión con tipos móviles que perfeccionó Gutenberg en Europa",
     "answer": "IMPRENTA",
     "variants": [],
     "options": [],
@@ -1471,7 +1473,7 @@
     "topic": "Ciencia",
     "difficulty": "Media",
     "format": "Test",
-    "prompt": "¿Qué metal representa Fe?",
+    "prompt": "¿Qué metal representa el símbolo Fe?",
     "answer": "Hierro",
     "variants": [],
     "options": [
@@ -1519,7 +1521,7 @@
     "topic": "Ciencia",
     "difficulty": "Fácil",
     "format": "Test",
-    "prompt": "¿Qué planeta es el rojo?",
+    "prompt": "¿Qué planeta se conoce como el planeta rojo?",
     "answer": "Marte",
     "variants": [],
     "options": [
@@ -1708,7 +1710,7 @@
     "topic": "Ciencia",
     "difficulty": "Difícil",
     "format": "Verdadero o falso",
-    "prompt": "El pH de una solución ácida es inferior a 7 a 25 °C.",
+    "prompt": "A 25 °C el pH de una solución acuosa ácida es inferior a 7.",
     "answer": "Verdadero",
     "variants": [],
     "options": [
@@ -1749,7 +1751,7 @@
     "topic": "Ciencia",
     "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Proceso que permite a las plantas usar luz para producir azúcares",
+    "prompt": "Proceso vegetal que usa luz para producir azúcares",
     "answer": "FOTOSÍNTESIS",
     "variants": [],
     "options": [],
@@ -1908,7 +1910,7 @@
   {
     "id": "Q134",
     "topic": "Cine y series",
-    "difficulty": "Media",
+    "difficulty": "Fácil",
     "format": "Test",
     "prompt": "¿Qué género busca provocar miedo?",
     "answer": "Terror",
@@ -1985,7 +1987,7 @@
     "topic": "Cine y series",
     "difficulty": "Media",
     "format": "Verdadero o falso",
-    "prompt": "Una precuela puede estrenarse después de la película original.",
+    "prompt": "Una precuela cuenta hechos anteriores a la obra original aunque se estrene después.",
     "answer": "Verdadero",
     "variants": [],
     "options": [
@@ -2086,9 +2088,9 @@
   {
     "id": "Q146",
     "topic": "Cine y series",
-    "difficulty": "Fácil",
+    "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Historia de una serie dividida en episodios de un mismo ciclo",
+    "prompt": "Conjunto de episodios de un mismo ciclo en una serie",
     "answer": "TEMPORADA",
     "variants": [],
     "options": [],
@@ -2189,7 +2191,7 @@
     "answer": "Arco",
     "variants": [],
     "options": [
-      "Púa de batería",
+      "Boquilla",
       "Martillo",
       "Arco",
       "Baqueta"
@@ -2223,7 +2225,7 @@
     "topic": "Música",
     "difficulty": "Fácil",
     "format": "Test",
-    "prompt": "¿Qué nota sigue a do en la escala de do mayor?",
+    "prompt": "¿Qué nota sigue a do al subir por la escala de do mayor?",
     "answer": "Re",
     "variants": [],
     "options": [
@@ -2321,7 +2323,7 @@
   {
     "id": "Q163",
     "topic": "Música",
-    "difficulty": "Media",
+    "difficulty": "Fácil",
     "format": "Imagen",
     "prompt": "¿A qué familia pertenece este instrumento?",
     "answer": "Percusión",
@@ -2421,7 +2423,7 @@
   {
     "id": "Q170",
     "topic": "Música",
-    "difficulty": "Fácil",
+    "difficulty": "Media",
     "format": "Verdadero o falso",
     "prompt": "Una negra dura lo mismo que dos blancas.",
     "answer": "Falso",
@@ -2790,7 +2792,7 @@
   {
     "id": "Q196",
     "topic": "Deportes",
-    "difficulty": "Media",
+    "difficulty": "Difícil",
     "format": "Anagrama",
     "prompt": "Deporte que combina esgrima, natación, carrera y otras pruebas",
     "answer": "PENTATLÓN",
@@ -2833,7 +2835,7 @@
   {
     "id": "Q199",
     "topic": "Deportes",
-    "difficulty": "Difícil",
+    "difficulty": "Media",
     "format": "Imagen",
     "prompt": "¿Cuántas personas disputan un partido de dobles de este deporte?",
     "answer": "4",
@@ -3146,7 +3148,7 @@
     "topic": "Tecnología",
     "difficulty": "Fácil",
     "format": "Reto visual",
-    "prompt": "Si cada bloque representa un cuarto, ¿qué carga queda?",
+    "prompt": "Cada cuadro lleno representa un cuarto de la batería. ¿Qué carga queda?",
     "answer": "75 %",
     "variants": [],
     "options": [
@@ -3155,7 +3157,7 @@
       "50 %",
       "100 %"
     ],
-    "visual": "🔋🔋🔋▫️"
+    "visual": "■■■□"
   },
   {
     "id": "Q222",
@@ -3608,7 +3610,7 @@
     "topic": "Informática y programación",
     "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Nombre que guarda un valor que puede cambiar",
+    "prompt": "Espacio con nombre que permite almacenar un valor y cambiarlo",
     "answer": "VARIABLE",
     "variants": [],
     "options": [],
@@ -3772,7 +3774,7 @@
     "topic": "Informática y programación",
     "difficulty": "Media",
     "format": "Imagen",
-    "prompt": "¿Qué lenguaje comparte nombre con este animal en inglés?",
+    "prompt": "¿Qué lenguaje comparte su nombre en inglés con un tipo de serpiente?",
     "answer": "Python",
     "variants": [],
     "options": [

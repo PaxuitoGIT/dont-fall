@@ -32,9 +32,9 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 |---|---|---|
 | U1–U4 | One fifth point, answer normalization with Ñ, zero to four correct responses and simultaneous tile falls. | Explore consecutive tied rounds and late disconnects. |
 | U5–U9 | IDs, options, correct variants, anagrams, flags, deadline, score reset, level distribution, small pools and boundary reuse. | Expand negative fixtures and award ties. Review content in pairs. |
-| I1–I4 | Six connections, invalid code, four-seat limit, room isolation, private reveal, shared draw and transfer of host controls. | Race the last seat and repeat disconnects in every phase. |
-| I5–I7 | Audience rate limit, reaction isolation, lobby reset and colour reservation. | Replay identical input streams with spectators, review special text rendering and reconnection behavior. |
-| I8–I10 | Host-only settings, one contested coin, player and topic counts. | Repeat full filter exhaustion through the UI and overtime pickups over the network. |
+| I1–I4 | Six-to-eight connections, invalid code, parallel race for the fourth seat, mid-match join rejection, concurrent room isolation, private reveal, shared draw, host transfer across all nine phases, dropping below two players, qualifier departure default win and offline-seat start guard. | Repeat real Wi-Fi interruptions on separate laptops. |
+| I5–I7 | Audience rate limit, reaction isolation, lobby reset, colour reservation, literal special-character text/choice reveals, Ñ handling and silence. | Replay identical input streams with spectators and test real multi-device reconnections. |
+| I8–I10 | Host-only settings over real sockets, shared counts, live guest filter modal sync, zero-pool start guard, pool exhaustion without widening, rematch filter persistence and one contested coin. | Validate overtime pickups and narrow-filter pacing with human groups. |
 | S1, S3, S6 | Two-browser match, rematch, settings, shared reveal and a four-portrait projection. | Complete a match on three and four real clients. Check wardrobe persistence and long aliases. |
 | S4, S5, S7, S8 | Partial evidence from rules, movement, tile symbols, audio cues and screenshots. | Exercise missing images, each action per seat, prolonged ties and audibility. |
 | S2, S9, A1, A2 | Pending. | Measure both districts on actual hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
@@ -65,10 +65,32 @@ For subsequent sessions record the revision, tester, browser, device, network, p
 
 Four idle simulations failed before the fix. With 50 ms server ticks, both districts returned to the scoreboard by 46.8 seconds of simulated time with two and four players. The cap includes two 2.4-second countdowns and two attempts of up to nine seconds after regulation. A separate contested coin test verified that only the two leaders progressed and a final unique pickup won the fifth point. All 28 Node 24 checks passed. Chrome smoke used accelerated timing. Normal practice against Pixel in Mercado scored once after 37.173 seconds. This does not measure human play.
 
+## RF-16 · 13 December 2026 · Repeated ties across all three districts (Marcos)
+
+Following the three-district merge (`de6ab30`), deterministic server simulations (`test/overtime.test.js`) were expanded to cover Mercado a la fuga, Plaza Neón and Lluvia de paquetes with two and four players, plus a regression fix in `Room.leave()` when a spectator or tied finalist disconnects while a tie resolution animation (`arena.outcome`) is pending.
+
+| District | Scenario (2p / 4p, 50 ms server ticks) | Regulation | Overtime total (`ready` + `play`) | Total to `result` |
+|---|---|---|---|---|
+| Mercado a la fuga | Idle tie (2p and 4p) | 24.00 s | 22.80 s (4.80 s + 18.00 s) | 46.80 s |
+| Plaza Neón | Repeated simultaneous falls (2p / 4p) | 4.60 s / 8.95 s | 11.30 s (4.80 s + 6.50 s) | 15.90 s / 20.25 s |
+| Plaza Neón | Surviving tie to clock cap (2p and 4p) | 24.00 s | 22.80 s (4.80 s + 18.00 s) | 46.80 s |
+| Lluvia de paquetes | Repeated simultaneous wipeouts (2p and 4p) | 1.80 s | 7.20 s (4.80 s + 2.40 s) | 9.00 s |
+| Lluvia de paquetes | Surviving tie to clock cap (2p and 4p) | 24.00 s | 22.80 s (4.80 s + 18.00 s) | 46.80 s |
+
+Deterministic four-player tests verified that only tied finalists advance to overtime, bystanders cannot collect the tiebreak coin, difficulty tightens on each attempt (`3800 → 2900 → 2000 ms` closing time in Plaza Neón; shorter warning windows and higher level in Lluvia de paquetes), at most one point is awarded, and a spectator leaving during `arena.outcome` does not cancel overtime whereas a tied finalist leaving awards the remaining qualifier. These timings come from deterministic server simulations and accelerated local smoke runs, not human playtests on separate laptops.
+
 ## Lluvia de paquetes and stage upgrades · 13 December 2026
 
 On Windows with Node 24.11.1 after merging PRs `#2`–`#9` into `main`, `codex/packages-and-stage` passed formatting (`npm run check`), 50 automated checks (`npm test`, including [packages.test.js](../../test/packages.test.js)), `npm run build`, `npm run preflight` (21 packaged assets including `paquetes.wav` and two WebSocket clients), `npm run smoke` (exercising Mercado a la fuga, Plaza Neón, Lluvia de paquetes, 3-card draw, trapdoor reveal, 3D podium with floating nameplates, 3-district JSON report and rematch), `node test/studio.js`, and `npm run practice` (real-time Plaza point at 15.871 s). Screenshots (`lobby.png`, `market.png`, `tiles.png`, `draw.png`, `packages.png`, `victory.png`) were visually inspected at 1280 × 720. Multi-laptop classroom playtests, human question review and classroom hardware FPS remain pending.
 
-## Multi-bot practice and ghost spectator interactions · 13 December 2026 (Marcos)
+## 2026-12-13 · Baseline de6ab30
 
-On `codex/bots-and-ghosts`, the host can add up to three AI rivals (`Pixel · IA`, `Byte · IA`, `Chip · IA`) to fill a four-seat room for solo testing, and eliminated human contestants enter a mouse-controlled ghost mode during minigames (always visible on their own screen, revealed to rivals only for ~1.15 s upon clicking). District-specific abilities are server-validated: nudging a nearby coin every 4 s in Mercado a la fuga, three mild pushes in Plaza Neón, and three mild radial gusts in Lluvia de paquetes, with a left-side indicator (`#ghost-hud`). Existing audience reaction isolation (`I5`) remained intact. On Windows with Node 24.24.0, `npm run check`, 58 automated tests (`npm test`, including five new tests in [ghost.test.js](../../test/ghost.test.js)), `npm run build`, `node test/studio.js` and `npm run smoke` all passed. Human playtesting to tune the ghost nuisance strength and balance across separate laptops remains pending.
+53 Node checks passed locally with Node 24.22.3. Preflight checked 21 assets and two sockets. Accelerated smoke covered all three districts and rematch. Projection and normal practice passed. The old practice logger conflated packages with Plaza, so the specific practice district is unconfirmed. S2, S9, A1 and A2 still require field evidence.
+
+## Editorial review · Daniel's batch (`Q101–Q200`) and `Q068` · 13 December 2026 · U5, U8 and RF-10
+
+On Windows with Node.js 22.11.0 (branch `codex/daniel-editorial-review` off `00298f5`), Daniel approved the editorial audit for his 100 author records (`Q101–Q200`: wording improvements in `Q106`, `Q122`, `Q139`, `Q146`; same-topic difficulty swaps `Q134↔Q146`, `Q163↔Q170`, `Q196↔Q199` preserving the exact `150/90/60` and per-topic distribution; verifiable `source` metadata on all 100 records) plus reviewer variant `TALLINN` on `Q068`. [test/editorial.test.js](../../test/editorial.test.js) now also asserts non-empty sources for `Q101–Q200` and both `TALLIN`/`TALLINN` on `Q068`. After restoring the missing trailing newline in `server/arena.js` introduced by PR `#19`, `npm run check`, `npm test` (59/59), `npm run build` and `npm run preflight` (21 assets) passed locally. Second-reader sign-off by Marcos (`Q101–Q200`), review of Binhao's and Marcos's batches, Node 24 CI and human 10-second playtests remain pending.
+
+## Multi-bot practice and 3D ghost mode · 13 December 2026 (Marcos)
+
+Synced with `upstream/main` (`8f5f3f0`, four-district build), `codex/bots-and-ghosts` allows the host to add up to three AI rivals (`Pixel · IA`, `Byte · IA`, `Chip · IA`) to fill a four-seat room, and turns eliminated human contestants into translucent 3D versions of their own character that continuously follow the mouse cursor (visible on their own screen and revealed to rivals for ~1.15 s only when clicking). The legacy timed spectator bar (`#audience`) was removed in favor of a compact left-side indicator (`#ghost-hud`) limited strictly by cooldown and usage count across all four districts (4 s coin nudge in Mercado a la fuga; 3 mild pushes in Plaza Neón and Barrido municipal; 3 mild radial gusts in Lluvia de paquetes). Existing server reaction isolation (`I5`) remained intact. On Windows with Node 24.24.0, `npm run check`, 90 automated tests (`npm test`, including six new tests in [ghost.test.js](../../test/ghost.test.js)), `npm run build`, `node test/studio.js` (verifying mouse tracking, click action and visual capture) and `npm run smoke` (four districts and rematch) all passed. Human playtesting on separate laptops remains pending.

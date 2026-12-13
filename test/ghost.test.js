@@ -144,3 +144,17 @@ test('Lluvia de paquetes ghost unleashes a mild radial gust capped at 3 uses', (
   assert.ok(human.ghost.reveal > 0)
   assert.equal(r.arena.ghostFx[0].mode, 'gust')
 })
+
+test('Barrido municipal ghost gives a mild push capped at 3 uses', () => {
+  const r = setupGhostMatch(3)
+  const human = r.players[0]
+  const target = r.players[1]
+  target.x = 2
+  target.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(target.vx > 4 && target.vx < 6.5)
+  assert.ok(target.shield > 0)
+  assert.equal(human.ghost.charges, 2)
+  assert.ok(human.ghost.reveal > 0)
+})

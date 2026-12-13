@@ -17,6 +17,7 @@ export function place(p, index) {
     vy: 0,
     input: {},
     cool: 0,
+    pushWait: 0,
     shield: 0,
     stun: 0,
     action: '',
@@ -44,10 +45,14 @@ function randomCoinPos(a, players, random = Math.random) {
   return best
 }
 const cell = (p) => Math.floor((p.z + 4.5) / 3) * 5 + Math.floor((p.x + 7.5) / 3)
-function tiles(a) {
-  // One safe tile in each row, plus two more distributed across the board.
-  const numbers = shuffled([0, 1, 2])
-  a.tiles = grid.map((_, i) => numbers[((i % 5) + Math.floor(i / 5)) % 3])
+function tiles(a, random) {
+  // Mirror both axes so idle opponents start on equivalent tiles. Rotate each wave.
+  const numbers = shuffled([0, 1, 2], random)
+  const offset = a.wave === 0 ? Math.floor((random ?? Math.random)() * 3) : a.offset
+  a.offset = offset
+  a.tiles = grid.map(
+    (_, i) => numbers[(offset + Math.abs((i % 5) - 2) + Math.abs(Math.floor(i / 5) - 1)) % 3],
+  )
   a.target = numbers[a.wave % 3]
   a.closing = Math.max(1500, 3800 - 240 * a.wave - 900 * a.attempt)
   a.closed = false
@@ -71,7 +76,7 @@ function packageDifficulty(a) {
   const level = 1 + Math.floor(a.elapsed / 5) + (a.overtime ? 2 + a.attempt : 0)
   return { warnMs, intervalMs, maxActive, minSafe, level }
 }
-function spawnPackage(a, random = Math.random, remainingOverride = null) {
+function spawnPackage(a, random = Math.random, remainingOverride = null, protectedCells = []) {
   const { warnMs, maxActive, minSafe } = packageDifficulty(a)
   const occupied = new Set(a.drops.filter((d) => d.remaining > -300).map((d) => d.cell))
   if (occupied.size >= Math.min(maxActive, 15 - minSafe)) return false
@@ -79,7 +84,8 @@ function spawnPackage(a, random = Math.random, remainingOverride = null) {
   for (let i = 0; i < 15; i++) if (!occupied.has(i)) rowFree[Math.floor(i / 5)]++
   const candidates = []
   for (let i = 0; i < 15; i++) {
-    if (!occupied.has(i) && rowFree[Math.floor(i / 5)] >= 2) candidates.push(i)
+    if (!protectedCells.includes(i) && !occupied.has(i) && rowFree[Math.floor(i / 5)] >= 2)
+      candidates.push(i)
   }
   if (!candidates.length) return false
   const cellIndex = candidates[Math.floor(random() * candidates.length)]
@@ -94,14 +100,14 @@ function spawnPackage(a, random = Math.random, remainingOverride = null) {
 function syncZones(a) {
   a.zones = a.drops.filter((d) => d.remaining > 0).map((d) => d.cell)
 }
-function initPackages(a, random = Math.random) {
+function initPackages(a, random = Math.random, protectedCells) {
   const { warnMs, intervalMs, level } = packageDifficulty(a)
   a.drops = []
   a.elapsed = 0
   a.nextDropId = 1
   a.level = level
   for (const factor of [0.65, 0.85, 1.05]) {
-    spawnPackage(a, random, Math.round(warnMs * factor))
+    spawnPackage(a, random, Math.round(warnMs * factor), protectedCells)
   }
   a.spawnTimer = Math.round(intervalMs * 0.55)
   syncZones(a)
@@ -112,7 +118,9 @@ function makeGhost(game, p) {
       ? { mode: 'coin', maxCool: 4, charges: null, maxCharges: null }
       : game === 1
         ? { mode: 'push', maxCool: 2.5, charges: 3, maxCharges: 3 }
-        : { mode: 'gust', maxCool: 2.8, charges: 3, maxCharges: 3 }
+        : game === 3
+          ? { mode: 'push', maxCool: 2.6, charges: 3, maxCharges: 3 }
+          : { mode: 'gust', maxCool: 2.8, charges: 3, maxCharges: 3 }
   const x = p.active ? clamp(p.x || 0, 7.13) : 0
   const z = p.active ? clamp(p.z || 0, 4.14) : 0
   return { x, z, tx: x, tz: z, dx: 0, dz: 1, cool: 0, reveal: 0, ...spec }
@@ -182,11 +190,11 @@ export function ghostAction(r, p, x, z) {
         if (dist(g, target) < 2.2 && target.shield <= 0) nudge(target, 4.8, 1.1)
       }
     }
-  } else if (r.game === 1) {
+  } else if (r.game === 1 || r.game === 3) {
     const target = all
       .filter((q) => q.shield <= 0 && dist(g, q) < 2.5)
       .reduce((best, q) => (!best || dist(g, q) < dist(g, best) ? q : best), null)
-    if (target) nudge(target, 5.8, 1.3)
+    if (target) nudge(target, r.game === 3 ? 5.2 : 5.8, 1.3)
   } else {
     for (const target of all) {
       if (target.shield <= 0 && dist(g, target) < 2.6) nudge(target, 5.4, 1.3)
@@ -246,14 +254,25 @@ export function arena(room, ids, overtime = false) {
       p.z = Math.sin(angle) * 3.5
     }
   }
+  if (room.game === 3) {
+    a.angle = Math.PI / 2
+    a.speed = 0
+    let seat = 0
+    for (const p of room.players.filter(live)) {
+      const theta = Math.PI + (seat++ * 2 * Math.PI) / ids.length + (ids.length === 4 ? Math.PI / 4 : 0)
+      p.x = 2.85 * Math.cos(theta)
+      p.z = 2.85 * Math.sin(theta)
+    }
+    return
+  }
   if (room.game === 0) {
     if (overtime) a.coins = [{ x: 0, z: 0, value: 1, delay: 0, born: 0 }]
     else {
       const activePlayers = room.players.filter(live)
-      a.coins = [{ x: 0, z: 0, value: 1, delay: 0, born: 0 }]
+      a.coins = [{ x: 0, z: 0, value: 3, delay: 0, born: 0 }]
       for (let i = 1; i < 12; i++) {
         const pos = randomCoinPos(a, activePlayers, room.random)
-        a.coins.push({ ...pos, value: i === 1 ? 3 : 1, delay: 0, born: 0 })
+        a.coins.push({ ...pos, value: 1, delay: 0, born: 0 })
       }
     }
     if (!overtime)
@@ -261,8 +280,8 @@ export function arena(room, ids, overtime = false) {
         { x: 0, z: -4 },
         { x: 0, z: 4 },
       ]
-  } else if (room.game === 1) tiles(a)
-  else initPackages(a, room.random)
+  } else if (room.game === 1) tiles(a, room.random)
+  else initPackages(a, room.random, room.players.filter(live).map(cell))
 }
 export function action(r, p, type) {
   if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || (p.stun || 0) > 0) return
@@ -272,15 +291,19 @@ export function action(r, p, type) {
     p.cool = 0.5
     p.ball = false
   } else if (p.y > 0) return
-  else if (type === 'jump' && (lobby || r.game === 0)) {
+  else if (type === 'jump' && (lobby || r.game === 0 || r.game === 3)) {
     p.vy = 6
     p.cool = 0.42
   } else if (type === 'dive' && !lobby && (r.game === 1 || r.game === 2)) {
     p.vx = p.dx * 13
     p.vz = p.dz * 13
     p.cool = 1.15
-  } else if (type === 'use' && (lobby || r.game === 1 || r.game === 2)) {
-    p.cool = 2
+  } else if (type === 'use' && (lobby || r.game > 0)) {
+    if (r.game === 3) {
+      if (p.pushWait > 0) return
+      p.pushWait = 2
+      p.cool = 0.12
+    } else p.cool = 2
     for (const other of r.players)
       if (other !== p && other.active && dist(p, other) < 2.05 && other.shield <= 0) {
         const d = dist(p, other) || 1
@@ -312,6 +335,7 @@ function move(p, dt) {
   p.vy -= 15 * dt
   p.y = Math.max(0, p.y + p.vy * dt)
   if (!p.y) p.vy = 0
+  p.pushWait = Math.max(0, p.pushWait - dt)
   p.cool = Math.max(0, p.cool - dt)
   p.shield = Math.max(0, p.shield - dt)
   if (!p.cool) p.action = ''
@@ -337,7 +361,13 @@ export function simulate(r, dt) {
     if (p.bot && r.phase === 'play') {
       let goals
       if (r.game === 0) goals = a.coins.filter((c) => !c.delay)
-      else if (r.game === 1) goals = grid.filter((c, i) => a.tiles[i] === a.target)
+      else if (r.game === 3) {
+        const radius = Math.hypot(p.x, p.z) || 1
+        goals = [{ x: (2.7 * p.x) / radius, z: (2.7 * p.z) / radius }]
+        const ahead = a.angle + a.speed * 0.26
+        if (a.speed && !p.y && Math.abs(p.x * Math.sin(ahead) - p.z * Math.cos(ahead)) < 0.55)
+          action(r, p, 'jump')
+      } else if (r.game === 1) goals = grid.filter((c, i) => a.tiles[i] === a.target)
       else {
         goals = grid.filter((_, i) => !a.drops.some((d) => d.cell === i && d.remaining > -220))
         if (!goals.length) {
@@ -469,6 +499,40 @@ export function simulate(r, dt) {
       return Math.abs(s.x) < 8 && Math.abs(s.z) < 5
     })
     if (a.overtime && leaders(r).length === 1) return leaders(r)
+  } else if (r.game === 3) {
+    a.elapsed += dt
+    if (a.outcome) {
+      a.finishIn -= dt * 1000
+      if (a.finishIn <= 0) return a.outcome
+      return
+    }
+    const reverse = a.overtime ? 4.5 : 12
+    const pace = (a.overtime ? 1.65 : 1.04) + a.elapsed * 0.064
+    a.speed = a.elapsed < 0.85 ? 0 : pace * Math.max(-1, Math.min(1, (reverse - a.elapsed) / 0.8))
+    a.turning = Math.abs(reverse - a.elapsed) < 0.85
+    a.warning = reverse - a.elapsed < 2.2 && reverse > a.elapsed
+    const before = a.angle
+    a.angle += a.speed * dt
+    for (const p of all) {
+      const radius = Math.hypot(p.x, p.z)
+      if (radius < 1.45) {
+        const theta = Math.atan2(p.z, p.x)
+        p.x = 1.45 * Math.cos(theta)
+        p.z = 1.45 * Math.sin(theta)
+      }
+      const side = (angle) => p.x * Math.sin(angle) - p.z * Math.cos(angle)
+      if (
+        radius > 4 ||
+        (!a.turning && p.y < 0.5 && (Math.abs(side(a.angle)) < 0.39 || side(before) * side(a.angle) < 0))
+      )
+        p.active = false
+    }
+    const survivors = all.filter(live)
+    if (survivors.length < 2) {
+      a.outcome = survivors.length ? survivors : all
+      a.speed = 0
+      a.finishIn = 550
+    }
   } else if (r.game === 1) {
     a.closing -= dt * 1000
     if (!a.closed && a.closing <= 0) {
@@ -480,7 +544,7 @@ export function simulate(r, dt) {
     if (a.closing <= -780) {
       if (a.outcome) return a.outcome
       a.wave++
-      tiles(a)
+      tiles(a, r.random)
     }
   } else {
     if (a.outcome) {
@@ -510,12 +574,13 @@ export function simulate(r, dt) {
     }
     a.drops = a.drops.filter((d) => d.remaining >= -550)
     a.spawnTimer -= dt * 1000
+    const random = r.random || Math.random
     while (a.spawnTimer <= 0) {
-      spawnPackage(a, r.random)
-      if ((a.elapsed > 10 || a.overtime) && r.random() < 0.28) {
-        spawnPackage(a, r.random, warnMs + 160)
+      spawnPackage(a, random)
+      if ((a.elapsed > 10 || a.overtime) && random() < 0.28) {
+        spawnPackage(a, random, warnMs + 160)
       }
-      a.spawnTimer += Math.max(120, Math.round(intervalMs * (0.82 + 0.36 * r.random())))
+      a.spawnTimer += Math.max(120, Math.round(intervalMs * (0.82 + 0.36 * random())))
     }
     syncZones(a)
   }

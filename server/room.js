@@ -52,8 +52,14 @@ export class Room {
     if (this.phase === 'lobby' || this.phase === 'final') return
     if (this.players.length < 2) return this.lobby(now)
     if (phases.includes(this.phase)) {
+      if (this.arena?.outcome) {
+        this.arena.outcome = this.arena.outcome.filter((p) => p.id !== id)
+        if (this.arena.outcome.length < 2) this.score(this.arena.outcome[0], now)
+        return
+      }
       const alive = this.players.filter((p) => p.active)
-      if (alive.length < 2) this.score(alive[0], now)
+      if (alive.length < 2)
+        this.score(alive[0], now, alive[0] ? 'Rival retirado de la prueba' : 'Sin clasificados en sala')
     }
   }
   set(phase, now, ms = 0) {
@@ -70,6 +76,8 @@ export class Room {
   }
   lobby(now) {
     this.set('lobby', now)
+    this.round = 0
+    this.resolved = 0
     this.q = null
     this.arena = null
     this.game = null
@@ -122,13 +130,14 @@ export class Room {
     }
     this.set('reveal', now, 4000)
   }
-  score(winner, now) {
+  score(winner, now, reason) {
     if (this.resolved === this.round) return
     this.resolved = this.round
     this.winner = winner?.id || null
     this.winnerName = winner?.name
     this.winReason =
-      this.game == null
+      reason ||
+      (this.game == null
         ? winner
           ? 'Acierto en solitario'
           : 'Nadie acertó la pregunta'
@@ -139,8 +148,9 @@ export class Room {
               : winner.coins + ' monedas recogidas'
             : 'Empate tras 2 prórrogas'
           : winner
-            ? 'Último en pie en ' + (this.game === 1 ? 'Plaza Neón' : 'Lluvia de paquetes')
-            : 'Empate tras 2 prórrogas'
+            ? 'Último en pie en ' +
+              ['', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal'][this.game]
+            : 'Empate tras 2 prórrogas')
     if (winner && ++winner.score === 5) this.set('final', now)
     else this.set('result', now, 3100)
   }
@@ -181,8 +191,8 @@ export class Room {
       const recent = this.history.slice(-2)
       const pool =
         recent.length === 2 && recent[0] === recent[1]
-          ? [0, 1, 2].filter((g) => g !== recent[0])
-          : [0, 1, 2]
+          ? [0, 1, 2, 3].filter((g) => g !== recent[0])
+          : [0, 1, 2, 3]
       this.game = pool[Math.floor(this.random() * pool.length)]
       this.history.push(this.game)
       arena(
@@ -231,7 +241,8 @@ export class Room {
         this.config.rehearsal = m.rehearsal === true && pool.some((q) => q.id === 'Q001')
         this.count = pool.length
       }
-      if (host && m.type === 'start' && this.count && this.players.length >= 2) {
+      const connected = this.players.filter((p) => !p.offline).length
+      if (host && m.type === 'start' && this.count && connected >= 2) {
         this.lobby(now)
         this.question(now)
       }

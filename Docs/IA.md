@@ -1,16 +1,36 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## 2026-12-13 · S1 / I4
+
+Binhao prioritised multiplayer reliability. Codex adapted the previous group fixture for immediate answer selection and assigned four-seat recovery coverage to Gemini Neon. Browser fixtures accelerate reveals and results. All 54 local tests passed. Three and four Chrome contexts agreed on standings and rematch. Classroom validation remains open.
+
+## Revisión editorial del lote de Daniel (`Q101–Q200`) y sugerencia en `Q068` · 13 de diciembre de 2026
+
+En la rama `codex/daniel-editorial-review`, el agente auditó las 100 fichas asignadas a Daniel como autor (`Q101–Q200`: Ciencia, Cine y series, Música y Deportes) y las 100 asignadas como revisor de Binhao (`Q001–Q100`), comprobando exactitud factual, longitud de lectura/escritura en 10 segundos, variantes y equilibrio `150/90/60`. El agente propuso pulir enunciados (`Q106`, `Q122`, `Q139`, `Q146`), reequilibrar tres pares de dificultad dentro del mismo tema sin alterar los totales (`Q134↔Q146`, `Q163↔Q170`, `Q196↔Q199`), completar fuentes verificables en las 100 fichas de Daniel y añadir la variante `TALLINN` en `Q068` (además de advertir sobre los 14 caracteres de `Q084` para validación en ensayo con Binhao). Daniel aprobó aplicar estas mejoras y marcar `Q101–Q200` como `Revisado por Daniel · pendiente de segunda lectura (Marcos)` y `Q068` como `En revisión (Daniel) · variante propuesta · pendiente de Binhao`, dejando sin alterar el estado del resto de fichas de Binhao y Marcos. También se restauró el salto de línea final de `server/arena.js` para recuperar el verde de `npm run check` tras el PR `#19`. Con Node 22.11.0 pasaron `npm run check`, `npm test` (59/59, incluyendo las nuevas comprobaciones de `Q068` y fuentes en `test/editorial.test.js`), `npm run build` y `npm run preflight`. Quedan pendientes la segunda lectura de Marcos, la revisión de los lotes de Binhao y Marcos y las pruebas de lectura en 10 s con jugadores.
+
 ## Tercer minijuego y mejoras de escenario · 13 de diciembre de 2026
 
 Tras revisar e integrar los PRs `#2`–`#9` en `main` (añadiendo además en `#3` la guarda de `resume`/`disconnect` cuando una sala expira y su prueba de regresión), se desarrolló el tercer distrito (**Lluvia de paquetes**) siguiendo TDD en `test/packages.test.js`, junto con la cuarta pista musical (`paquetes.wav`), tarjeta ilustrada de ruleta, respaldo 2D y mejoras 3D en plató (focos móviles, atriles individuales, arco y público animado), ciudad (puente colgante, tráfico animado, farolas) y podio (ecualizador animado, focos y aro dorado). La inspección visual de las capturas detectó que las cajas iniciales tapaban parte de la cámara y que el aro del campeón rozaba su etiqueta; se ajustaron altura de caída y separación del rótulo y se verificaron de nuevo. Con Node 24.11.1 pasaron formato, 50 pruebas, compilación, `preflight` (21 recursos), `smoke` con los tres distritos, `studio.js` y `practice`. Quedan pendientes la validación humana en aula, la revisión de las 300 preguntas y la presentación de Astra.
+
+## 2026-12-13 · A1
+
+Binhao approved measuring balance before tuning. Gemini Neon identified departure bias and suggested separate transition and overtime counters. Codex added anonymous aggregation and synthetic checks. 55 local tests and accelerated browser smoke passed. This does not establish a human 40/60 result.
 
 ## Podio · 13 de diciembre de 2026
 
 Codex añadió un podio de tres dimensiones y separó el encuadre del panel de premios. La inspección visual de `victory.png` detectó que las etiquetas flotantes faltaban en el primer fotograma tras el salto de cámara; se corrigió actualizando `camera.matrixWorldInverse` antes de proyectar los nombres y ampliando la comprobación en `test/browser.js`. La prueba de dos a cuatro plazas comprueba la posición del campeón y la misma altura para empates. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada con dos navegadores. Se verificó la separación del panel y la visibilidad de las etiquetas a 1280 × 720 con densidad reducida. Falta valorar la proyección en clase.
 
+## 2026-12-13 · S5
+
+Binhao prioritised fair play. Codex proposed central bonus placement, variable safe positions and initial package clearance. The first random layout failed S7 with two and four idle players. Mirrored tiles restored equal starts. 54 tests and accelerated browser smoke passed. Automated geometry checks cannot establish perceived fairness.
+
 ## Ensayo de red · 13 de diciembre de 2026
 
 Binhao pidió preparar la demo sin publicarla. Codex creó el arranque en una interfaz privada y una comprobación local de la compilación. Gemini 4 Neon redactó la guía. Codex corrigió las instrucciones para el artefacto de CI y la contingencia sin internet. Pasaron 24 pruebas con Node 24, formato, compilación, partida acelerada y la comprobación de 17 recursos con dos clientes WebSocket locales. Siguen pendientes la LAN física y la prueba entre redes.
+
+## 2026-12-13 · Barrido municipal
+
+Binhao approved a fourth district. Codex implemented server-authoritative jumping, pushing, direction changes and simultaneous elimination. The district reuses the Neon music. Browser checks pause the opening rotation and force an exit. Physics tests cover moving arms separately. Gemini Neon identified the shared cooldown and slow reversal as risks. Codex separated the push timer, added a visible pause during reversal and tested both. 57 local tests, four-district Chrome smoke and projection passed. Human timing and fairness need review.
 
 ## Registro de preproducción · 12 de diciembre de 2026
 
@@ -32,6 +52,10 @@ Codex dibujó tarjetas originales para los dos distritos y añadió gestos, púb
 
 **Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
 
+## 2026-12-13 · Mixer
+
+Binhao prioritised sound polish. Codex found muted speech still attenuated music and added a mock-audio regression. 60 tests and accelerated Chrome smoke passed. Listening fatigue remains a human A2 task.
+
 ## Público y música · 13 de diciembre de 2026
 
 Codex propuso una diana de precisión local y sintetizó tres fragmentos originales para los dos barrios y la prórroga. El servidor sigue contando solo reacciones limitadas. Los datos de puntería no salen del navegador. Se comprobaron los márgenes de amplitud del generador y las oportunidades de acertar. La escucha prolongada y la preferencia del grupo requieren personas.
@@ -39,6 +63,10 @@ Codex propuso una diana de precisión local y sintetizó tres fragmentos origina
 ## Recuperación de plaza · 13 de diciembre de 2026
 
 Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.
+
+## 2026-12-13 · S2
+
+Binhao approved performance work. Gemini Neon identified redundant parenting and per-frame allocations. Codex selected a bounded render-loop change and added a local sampling harness. Before and after, 24 local lobby intervals gave medians of 64.2 and 64.3 ms respectively with SwiftShader requested. There was no measurable speedup in this sample. Hardware S2 remains pending.
 
 ## Cómo evaluar el desarrollo y las pruebas
 
@@ -48,6 +76,10 @@ Para el ensayo del 13 de diciembre de 2026, Codex implementó el informe local d
 2. Pedir a otro miembro del equipo que explique el cambio y lo revise. Anotar qué se aceptó, qué se corrigió y qué se descartó, junto con el motivo.
 3. Para pruebas, solicitar casos límite de sala llena, doble puntuación y empate. Comprobar que detectan un fallo conocido en un entorno de prueba antes de usar el resultado como evidencia.
 4. Asociar el cambio revisado, la ejecución de CI y la evidencia del comportamiento final. Registrar tiempo de revisión, fallos detectados y correcciones necesarias. Solo estimar ahorro si hay una comparación válida.
+
+## 2026-12-13 · Editorial pass
+
+Binhao approved a question review. Gemini Neon flagged twelve items. Codex refined wording, one distractor and a battery diagram and kept all 300 entries in draft status for student verification. U5 compares runtime and worksheet records. Formatting initially failed on a missing final newline in arena.js after #19. With the newline restored, all 59 tests and Chrome smoke passed.
 
 ## Preguntas · 13 de diciembre de 2026
 
@@ -72,6 +104,14 @@ Binhao autorizó a Codex a vincular los siete commits de la primera implementaci
 
 Codex reprodujo cuatro bloqueos con dos y cuatro plazas inactivas y propuso dos intentos sin desempate aleatorio. Gemini 4 Neon revisó el criterio de cierre y sugirió comprobar la última moneda y el relevo del anfitrión. Codex ajustó la regla, los avisos y las pruebas. Con Node 24 pasaron las 28 pruebas, formato, compilación, partida acelerada de dos navegadores y práctica a tiempo normal en Mercado. La duración y la regla quedan pendientes de valoración por el equipo.
 
+## 2026-12-13 · Baseline after #14
+
+Binhao reported continuing development with Gemini Neon. The merged changes in #11–14 cover seat identity and collisions, camera and audio timing, presenter expressions, single-click answers, falls and Mercado pickups. Codex reviewed the repository and updated district references and practice output. Binhao approved prioritising stabilisation and deferring slides. No individual review or hardware validation is implied.
+
+## Empates repetidos en los tres distritos y desconexión durante resolución · 13 de diciembre de 2026 (Marcos)
+
+Marcos pidió completar su tarea de empates repetidos y medición de prórroga sobre el último `main` compartido (`de6ab30`). Al revisar `server/room.js` y `server/arena.js`, el agente detectó un fallo en `Room.leave()`: si un espectador abandonaba la sala durante la ventana de animación tras un empate simultáneo (`arena.outcome` en Plaza Neón o Lluvia de paquetes), se cerraba la ronda sin punto en lugar de iniciar la muerte súbita. El agente propuso filtrar `arena.outcome` en `Room.leave()`, asegurar `r.random || Math.random` en `server/arena.js`, ampliar `test/overtime.test.js` con pruebas deterministas para los tres distritos (4 jugadores, solo finalistas empatados, dificultad creciente, no recogida por espectadores, y 1 solo punto o 0 tras dos prórrogas) y medir los tiempos simulados de prórroga con 2 y 4 jugadores. Marcos aprobó el plan antes de editar el código; queda pendiente su revisión del diff final, la prueba manual en navegador y la revisión de un compañero en el PR. En local pasaron `npm run check`, `npm test` (59 pruebas), `npm run build` y `npm run smoke` (navegador acelerado). Quedan pendientes las partidas con personas en portátiles separados.
+
 ## Múltiples IAs y modo fantasma tras trampilla · 13 de diciembre de 2026 (Marcos)
 
-Marcos diseñó dos mejoras: rellenar la sala de 4 plazas con hasta 3 IAs para facilitar las pruebas en solitario y convertir en fantasmas controlados con ratón a los jugadores que caen por la trampilla, visibles solo para sí mismos salvo cuando actúan con clic para fastidiar suavemente a los rivales según el distrito, junto a un indicador lateral izquierdo. Tras confirmar con Marcos el límite de 4 plazas, las habilidades por distrito (mover moneda cada 4 s en Mercado, 3 empujones suaves en Plaza Neón y 3 soplos suaves en Lluvia de paquetes) y trabajar en la rama independiente `codex/bots-and-ghosts`, el agente implementó la lógica en servidor, el avatar fantasma y raycasting 3D en `client/studio.js`, el panel `#ghost-hud` y cinco pruebas en `test/ghost.test.js` (corrigiendo en la primera ejecución la sincronización de posición del clic cuando el fantasma aún no había llegado al puntero). Con Node 24.24.0 pasaron formato, 58 pruebas, compilación, `node test/studio.js` y `npm run smoke`. Quedan pendientes la prueba manual de Marcos en navegador, el ajuste fino de balance con el equipo y la revisión del PR.
+Marcos diseñó dos mejoras: rellenar la sala de 4 plazas con hasta 3 IAs para facilitar las pruebas en solitario y convertir en fantasmas controlados con ratón a los jugadores que caen por la trampilla, usando su propio personaje 3D translúcido visible solo para sí mismos salvo cuando actúan con clic para fastidiar suavemente a los rivales según el distrito, eliminando el antiguo panel de evento de tiempo (`#audience`) y mostrando un indicador compacto a la izquierda (`#ghost-hud`). Durante la verificación en navegador y pruebas de Marcos se corrigieron la sincronización de coordenadas al hacer clic y un error de `clamp` de 2 argumentos en `client/studio.js` que devolvía `NaN` para la proyección del ratón, y tras sincronizar con `upstream/main` (`8f5f3f0`) se extendió la habilidad al cuarto distrito (`Barrido municipal`). Con Node 24.24.0 pasaron formato, 90 pruebas (6 nuevas en `test/ghost.test.js`), compilación, `node test/studio.js` y `npm run smoke` con los cuatro distritos. Quedan pendientes el ajuste fino de balance con el equipo en portátiles separados y la revisión del PR.
