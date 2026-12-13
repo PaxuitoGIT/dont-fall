@@ -383,12 +383,13 @@ export function simulate(r, dt) {
     }
     a.drops = a.drops.filter((d) => d.remaining >= -550)
     a.spawnTimer -= dt * 1000
+    const random = r.random || Math.random
     while (a.spawnTimer <= 0) {
-      spawnPackage(a, r.random)
-      if ((a.elapsed > 10 || a.overtime) && r.random() < 0.28) {
-        spawnPackage(a, r.random, warnMs + 160)
+      spawnPackage(a, random)
+      if ((a.elapsed > 10 || a.overtime) && random() < 0.28) {
+        spawnPackage(a, random, warnMs + 160)
       }
-      a.spawnTimer += Math.max(120, Math.round(intervalMs * (0.82 + 0.36 * r.random())))
+      a.spawnTimer += Math.max(120, Math.round(intervalMs * (0.82 + 0.36 * random())))
     }
     syncZones(a)
   }
