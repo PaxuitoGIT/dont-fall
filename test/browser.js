@@ -80,6 +80,18 @@ try {
   await a.check('#rehearsal')
   await a.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
   await a.getByRole('button', { name: 'Listo' }).click()
+  // This fixture advances short phases explicitly. Slow software renderers can otherwise
+  // miss a complete draw between Playwright polls or time out before the second answer.
+  if (softwareCI) {
+    const set = room.set.bind(room)
+    room.set = (phase, now, ms) => set(phase, now, phase === 'question' ? 60000 : ms)
+    const tick = room.tick.bind(room)
+    room.tick = (now, dt) => {
+      const manual = ['reveal', 'draw', 'travel', 'ready', 'result'].includes(room.phase)
+      if (manual && room.end !== 1 && now >= room.end) return
+      tick(now, dt)
+    }
+  }
   room.random = () => 0.11
   await click(a, 'start')
   const answer = async (p, yes) => {
@@ -102,6 +114,7 @@ try {
     }
     await Promise.all([answer(a, true), answer(b, i < 2)])
     await wait('reveal')
+    assert.equal(room.players.filter((p) => p.active).length, i < 2 ? 2 : 1)
     if (i === 2) {
       await capture('reveal')
       await a.waitForSelector('body.fall')

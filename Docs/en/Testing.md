@@ -22,6 +22,8 @@ The editor check and esbuild bundle also completed. npm audit reported zero know
 
 The optional final download contains milliseconds since the first question, active question and game time, spectator time during active play for each remaining seat, and totals by format and level. The gap between entries and answers counts unanswered prompts, including departures. Use uninterrupted sessions, keep the page visible and exclude rehearsals, bots and automated fixtures from player research. Frame rates estimate visible animation callbacks on that browser. Include hardware, resolution and browser version with each report. No files are uploaded.
 
+The first hosted run of the report PR timed out waiting for the draw. The CI-only browser fixture now holds short transitions until both pages observe them and allows 60 seconds for automated answers. It asserts the expected qualifier count on every reveal. Production questions keep the ten-second deadline tested separately by U6.
+
 ## V-model traceability
 
 The 23 executable checks and the 30 planned acceptance cases have different granularity. One script may cover parts of several cases. The following table records the actual scope of the evidence.
