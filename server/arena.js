@@ -27,11 +27,12 @@ function tiles(a) {
   const numbers = shuffled([0, 1, 2])
   a.tiles = grid.map((_, i) => numbers[((i % 5) + Math.floor(i / 5)) % 3])
   a.target = numbers[a.wave % 3]
-  a.closing = Math.max(1500, 3800 - 240 * a.wave - (a.overtime ? 900 : 0))
+  a.closing = Math.max(1500, 3800 - 240 * a.wave - 900 * a.attempt)
   a.closed = false
 }
 export function arena(room, ids, overtime = false) {
-  const a = (room.arena = { coins: [], balls: [], shots: [], tiles: [], wave: 0, overtime })
+  const attempt = overtime ? (room.arena?.attempt ?? 0) + 1 : 0
+  const a = (room.arena = { attempt, coins: [], balls: [], shots: [], tiles: [], wave: 0, overtime })
   let idx = 0
   for (const p of room.players) {
     p.active = ids.includes(p.id)

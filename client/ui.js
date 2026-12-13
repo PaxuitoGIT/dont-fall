@@ -222,7 +222,11 @@ export function competition(s, id) {
     return (
       board +
       '<div class="center"><h1>' +
-      (s.winnerName ? '¡Punto para ' + esc(s.winnerName) + '!' : '¡Nadie puntúa!') +
+      (s.winnerName
+        ? '¡Punto para ' + esc(s.winnerName) + '!'
+        : s.arena?.overtime
+          ? 'Empate · Ronda sin punto'
+          : '¡Nadie puntúa!') +
       '</h1><p>Volvemos al plató…</p></div>'
     )
   if (s.phase === 'draw')
@@ -234,11 +238,13 @@ export function competition(s, id) {
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
   const help = neon
     ? 'Alcanza el símbolo antes de que caiga el suelo'
-    : 'Recoge más monedas que tus rivales'
+    : a.overtime
+      ? 'Atrapa la moneda central'
+      : 'Recoge más monedas que tus rivales'
   return (
     board +
     `<div id="target"></div><div class="timer" id="timer"></div>
- ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? 'MUERTE SÚBITA' : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
+ ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience">${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
  <div class="keys">${neon ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )

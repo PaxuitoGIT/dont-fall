@@ -41,3 +41,7 @@ Codex generó la portada a partir de la referencia aprobada. El encargo pedía c
 La [primera ejecución en GitHub Actions](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) pasó las pruebas de reglas y la compilación. Al abrir el segundo navegador en Linux, la espera de la sala superó los 13 segundos. Codex ajustó la carga gráfica de la prueba de CI y añadió una comprobación del lienzo y de las etiquetas en ambos navegadores. Véase el [informe de pruebas](en/Testing.md). Quedan por registrar las revisiones de Daniel, Binhao y Marcos y las partidas con personas.
 
 Binhao autorizó a Codex a vincular los siete commits de la primera implementación a su cuenta de GitHub. Se conservaron los archivos de cada revisión y se actualizaron las referencias en la documentación. Las ejecuciones anteriores de CI conservan sus identificadores originales.
+
+## Desempates · 13 de diciembre de 2026
+
+Codex reprodujo cuatro bloqueos con dos y cuatro plazas inactivas y propuso dos intentos sin desempate aleatorio. Gemini 4 Neon revisó el criterio de cierre y sugirió comprobar la última moneda y el relevo del anfitrión. Codex ajustó la regla, los avisos y las pruebas. Con Node 24 pasaron las 28 pruebas, formato, compilación, partida acelerada de dos navegadores y práctica a tiempo normal en Mercado. La duración y la regla quedan pendientes de valoración por el equipo.
