@@ -141,21 +141,17 @@ export function wardrobe(s, id) {
   )
 }
 const robot = `<div class="robot"><span>› ‹<br>⌣</span></div>`
+import { drawCards, line } from './broadcast.js'
 export function quiz(s, id) {
   const q = s.question,
     reveal = s.phase === 'reveal',
     n = s.players.filter((p) => p.active).length
-  const comment =
-    n > 1
-      ? '¡Hay duelo! Que gire la ruleta.'
-      : n
-        ? 'Un punto sin despeinarse.'
-        : '¿Habéis estudiado juntos?'
+  const comment = line(s.round, n)
   const visual =
     q.format === 'Bandera'
       ? '<img class="flag" alt="Bandera del concurso" src="' + q.visual + '">'
       : esc(q.visual)
-  return `<section class="faces">${s.players.map((p) => `<div class="face" style="--player:${colors[p.color]}"><div class="tag">${p.id === id ? '★ ' : ''}${esc(p.name)} <b>${p.score}/5</b> <span id="lock-${p.id}">${!reveal && p.locked ? '✓' : ''}</span></div>${reveal ? '<div class="given ' + (p.active ? 'win' : 'lose') + '">' + (p.active ? '✓ ' : '✕ ') + esc(p.answer) + '</div>' : ''}</div>`).join('')}</section>
+  return `<section class="faces">${s.players.map((p) => `<div class="face" style="--player:${colors[p.color]}"><div class="tag">${p.id === id ? '★ ' : ''}<span class="alias">${esc(p.name)}</span> <b>${p.score}/5</b> <span id="lock-${p.id}">${!reveal && p.locked ? '✓' : ''}</span></div>${reveal ? '<div class="given ' + (p.active ? 'win' : 'lose') + '">' + (p.active ? '✓ ' : '✕ ') + esc(p.answer) + '</div>' : ''}</div>`).join('')}</section>
  <section class="desk"><div class="announcer">${robot}<small>RONDA ${s.round}</small></div>
  <div class="quiz"><small>${esc(q.topic)} &nbsp;·&nbsp; ${q.format}</small>
  <div class="prompt">${q.visual ? '<span class="visual">' + visual + '</span>' : ''}<h2>${esc(q.prompt)}</h2></div>
@@ -222,23 +218,24 @@ export function competition(s, id) {
     return (
       board +
       '<div class="center"><h1>' +
-      (s.winnerName ? '¡Punto para ' + esc(s.winnerName) + '!' : '¡Nadie puntúa!') +
+      (s.winnerName
+        ? '¡Punto para ' + esc(s.winnerName) + '!'
+        : s.arena?.overtime
+          ? 'Empate · Ronda sin punto'
+          : '¡Nadie puntúa!') +
       '</h1><p>Volvemos al plató…</p></div>'
     )
-  if (s.phase === 'draw')
-    return (
-      '<div class="center"><h2>La ruleta decide…</h2><div class="wheel">' +
-      games.map((g, i) => '<div id="wheel' + i + '">' + g + '</div>').join('') +
-      '</div></div>'
-    )
+  if (s.phase === 'draw') return drawCards(games)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
   const help = neon
     ? 'Alcanza el símbolo antes de que caiga el suelo'
-    : 'Recoge más monedas que tus rivales'
+    : a.overtime
+      ? 'Atrapa la moneda central'
+      : 'Recoge más monedas que tus rivales'
   return (
     board +
     `<div id="target"></div><div class="timer" id="timer"></div>
- ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? 'MUERTE SÚBITA' : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
+ ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience">${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
  <div class="keys">${neon ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )

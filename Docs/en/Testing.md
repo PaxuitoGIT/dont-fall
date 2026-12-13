@@ -41,6 +41,10 @@ The original answer handler relied on the question phase. A message at 10.01 sec
 
 The [first hosted run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) passed the rule tests and build. The second browser exceeded the 13-second lobby timeout. The smoke harness now waits for each client's canvas and player label before continuing. On CI the two 1280 × 720 browser layouts use half-density rasterization, reduced frame scheduling and a 45-second automation timeout. Production game timers are unchanged. Use the actual presentation laptop for S2 performance measurements.
 
+## Broadcast review · 13 December 2026
+
+[Four seats](../evidence/broadcast-four.png) and [illustrated draw](../evidence/broadcast-draw.png) show the projection check on one machine. The synthetic aliases deliberately stress the layout. The scoreboard stayed inside each label and the projected backgrounds remained identical. Three Socket.IO peers supplied the other inputs.
+
 ## Visual record
 
 | Private question | Public reveal |
@@ -50,3 +54,7 @@ The [first hosted run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/4903
 | ![Audience view](../evidence/spectator.png) | ![Five points and rematch](../evidence/victory.png) |
 
 For subsequent sessions record the revision, tester, browser, device, network, player count, chosen filter, expected behavior, observed result and linked evidence. Log question and minigame seconds independently of transitions. Record waiting time per person. Compare against the proposed 40/60 split only after playing full human matches.
+
+## RF-16 · 13 December 2026 · U4, I9 and S7
+
+Four idle simulations failed before the fix. With 50 ms server ticks, both districts returned to the scoreboard by 46.8 seconds of simulated time with two and four players. The cap includes two 2.4-second countdowns and two attempts of up to nine seconds after regulation. A separate contested coin test verified that only the two leaders progressed and a final unique pickup won the fifth point. All 28 Node 24 checks passed. Chrome smoke used accelerated timing. Normal practice against Pixel in Mercado scored once after 37.173 seconds. This does not measure human play.
