@@ -80,6 +80,23 @@ try {
   await a.check('#rehearsal')
   await a.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
   await a.getByRole('button', { name: 'Listo' }).click()
+  // This fixture advances short phases explicitly. Slow software renderers can otherwise
+  // miss a complete draw between Playwright polls or time out before the second answer.
+  if (softwareCI) {
+    const set = room.set.bind(room)
+    room.set = (phase, now, ms) => {
+      // The elimination is triggered below after the movement screenshot. A slow capture
+      // must not close the first wave and start sudden death before we place the players.
+      if (phase === 'play' && room.game === 1) room.arena.closing = 60000
+      set(phase, now, ['question', 'play'].includes(phase) ? 60000 : ms)
+    }
+    const tick = room.tick.bind(room)
+    room.tick = (now, dt) => {
+      const manual = ['reveal', 'draw', 'travel', 'ready', 'result'].includes(room.phase)
+      if (manual && room.end !== 1 && now >= room.end) return
+      tick(now, dt)
+    }
+  }
   room.random = () => 0.11
   await click(a, 'start')
   const answer = async (p, yes) => {
@@ -102,6 +119,7 @@ try {
     }
     await Promise.all([answer(a, true), answer(b, i < 2)])
     await wait('reveal')
+    assert.equal(room.players.filter((p) => p.active).length, i < 2 ? 2 : 1)
     if (i === 2) {
       await capture('reveal')
       await a.waitForSelector('body.fall')
@@ -129,6 +147,9 @@ try {
         expire()
       } else {
         const ar = room.arena
+        assert.equal(room.phase, 'play')
+        assert.equal(ar.closed, false)
+        assert.equal(ar.overtime, false)
         for (const [j, p] of room.players.entries()) {
           const at = ar.tiles.findIndex((x) => (x === ar.target) === (j === 0))
           p.x = (at % 5) * 3 - 6
