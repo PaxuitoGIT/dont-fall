@@ -1,16 +1,36 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## 2026-12-13 · S1 / I4
+
+Binhao prioritised multiplayer reliability. Codex adapted the previous group fixture for immediate answer selection and assigned four-seat recovery coverage to Gemini Neon. Browser fixtures accelerate reveals and results. All 54 local tests passed. Three and four Chrome contexts agreed on standings and rematch. Classroom validation remains open.
+
+## Revisión editorial del lote de Daniel (`Q101–Q200`) y sugerencia en `Q068` · 13 de diciembre de 2026
+
+En la rama `codex/daniel-editorial-review`, el agente auditó las 100 fichas asignadas a Daniel como autor (`Q101–Q200`: Ciencia, Cine y series, Música y Deportes) y las 100 asignadas como revisor de Binhao (`Q001–Q100`), comprobando exactitud factual, longitud de lectura/escritura en 10 segundos, variantes y equilibrio `150/90/60`. El agente propuso pulir enunciados (`Q106`, `Q122`, `Q139`, `Q146`), reequilibrar tres pares de dificultad dentro del mismo tema sin alterar los totales (`Q134↔Q146`, `Q163↔Q170`, `Q196↔Q199`), completar fuentes verificables en las 100 fichas de Daniel y añadir la variante `TALLINN` en `Q068` (además de advertir sobre los 14 caracteres de `Q084` para validación en ensayo con Binhao). Daniel aprobó aplicar estas mejoras y marcar `Q101–Q200` como `Revisado por Daniel · pendiente de segunda lectura (Marcos)` y `Q068` como `En revisión (Daniel) · variante propuesta · pendiente de Binhao`, dejando sin alterar el estado del resto de fichas de Binhao y Marcos. También se restauró el salto de línea final de `server/arena.js` para recuperar el verde de `npm run check` tras el PR `#19`. Con Node 22.11.0 pasaron `npm run check`, `npm test` (59/59, incluyendo las nuevas comprobaciones de `Q068` y fuentes en `test/editorial.test.js`), `npm run build` y `npm run preflight`. Quedan pendientes la segunda lectura de Marcos, la revisión de los lotes de Binhao y Marcos y las pruebas de lectura en 10 s con jugadores.
+
 ## Tercer minijuego y mejoras de escenario · 13 de diciembre de 2026
 
 Tras revisar e integrar los PRs `#2`–`#9` en `main` (añadiendo además en `#3` la guarda de `resume`/`disconnect` cuando una sala expira y su prueba de regresión), se desarrolló el tercer distrito (**Lluvia de paquetes**) siguiendo TDD en `test/packages.test.js`, junto con la cuarta pista musical (`paquetes.wav`), tarjeta ilustrada de ruleta, respaldo 2D y mejoras 3D en plató (focos móviles, atriles individuales, arco y público animado), ciudad (puente colgante, tráfico animado, farolas) y podio (ecualizador animado, focos y aro dorado). La inspección visual de las capturas detectó que las cajas iniciales tapaban parte de la cámara y que el aro del campeón rozaba su etiqueta; se ajustaron altura de caída y separación del rótulo y se verificaron de nuevo. Con Node 24.11.1 pasaron formato, 50 pruebas, compilación, `preflight` (21 recursos), `smoke` con los tres distritos, `studio.js` y `practice`. Quedan pendientes la validación humana en aula, la revisión de las 300 preguntas y la presentación de Astra.
+
+## 2026-12-13 · A1
+
+Binhao approved measuring balance before tuning. Gemini Neon identified departure bias and suggested separate transition and overtime counters. Codex added anonymous aggregation and synthetic checks. 55 local tests and accelerated browser smoke passed. This does not establish a human 40/60 result.
 
 ## Podio · 13 de diciembre de 2026
 
 Codex añadió un podio de tres dimensiones y separó el encuadre del panel de premios. La inspección visual de `victory.png` detectó que las etiquetas flotantes faltaban en el primer fotograma tras el salto de cámara; se corrigió actualizando `camera.matrixWorldInverse` antes de proyectar los nombres y ampliando la comprobación en `test/browser.js`. La prueba de dos a cuatro plazas comprueba la posición del campeón y la misma altura para empates. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada con dos navegadores. Se verificó la separación del panel y la visibilidad de las etiquetas a 1280 × 720 con densidad reducida. Falta valorar la proyección en clase.
 
+## 2026-12-13 · S5
+
+Binhao prioritised fair play. Codex proposed central bonus placement, variable safe positions and initial package clearance. The first random layout failed S7 with two and four idle players. Mirrored tiles restored equal starts. 54 tests and accelerated browser smoke passed. Automated geometry checks cannot establish perceived fairness.
+
 ## Ensayo de red · 13 de diciembre de 2026
 
 Binhao pidió preparar la demo sin publicarla. Codex creó el arranque en una interfaz privada y una comprobación local de la compilación. Gemini 4 Neon redactó la guía. Codex corrigió las instrucciones para el artefacto de CI y la contingencia sin internet. Pasaron 24 pruebas con Node 24, formato, compilación, partida acelerada y la comprobación de 17 recursos con dos clientes WebSocket locales. Siguen pendientes la LAN física y la prueba entre redes.
+
+## 2026-12-13 · Barrido municipal
+
+Binhao approved a fourth district. Codex implemented server-authoritative jumping, pushing, direction changes and simultaneous elimination. The district reuses the Neon music. Browser checks pause the opening rotation and force an exit. Physics tests cover moving arms separately. Gemini Neon identified the shared cooldown and slow reversal as risks. Codex separated the push timer, added a visible pause during reversal and tested both. 57 local tests, four-district Chrome smoke and projection passed. Human timing and fairness need review.
 
 ## Registro de preproducción · 12 de diciembre de 2026
 
@@ -75,6 +95,10 @@ Binhao autorizó a Codex a vincular los siete commits de la primera implementaci
 ## Desempates · 13 de diciembre de 2026
 
 Codex reprodujo cuatro bloqueos con dos y cuatro plazas inactivas y propuso dos intentos sin desempate aleatorio. Gemini 4 Neon revisó el criterio de cierre y sugirió comprobar la última moneda y el relevo del anfitrión. Codex ajustó la regla, los avisos y las pruebas. Con Node 24 pasaron las 28 pruebas, formato, compilación, partida acelerada de dos navegadores y práctica a tiempo normal en Mercado. La duración y la regla quedan pendientes de valoración por el equipo.
+
+## 2026-12-13 · Baseline after #14
+
+Binhao reported continuing development with Gemini Neon. The merged changes in #11–14 cover seat identity and collisions, camera and audio timing, presenter expressions, single-click answers, falls and Mercado pickups. Codex reviewed the repository and updated district references and practice output. Binhao approved prioritising stabilisation and deferring slides. No individual review or hardware validation is implied.
 
 ## Empates repetidos en los tres distritos y desconexión durante resolución · 13 de diciembre de 2026 (Marcos)
 

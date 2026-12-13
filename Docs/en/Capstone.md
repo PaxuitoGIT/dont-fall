@@ -1,9 +1,9 @@
 # Don't Fall! · Checkpoint 3
 
-**Binhao, Daniel and Marcos · 13 December 2026 · Three-district build**
+**Binhao, Daniel and Marcos · 13 December 2026 · Four-district build**
 [Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
 
-This package covers the eight areas requested for the final pitch. The integrated baseline merged all eight topic branches into `main`, and this revision adds the third playable district (**Lluvia de paquetes**) plus studio, city, district and podium stage upgrades. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
+This package covers the eight areas requested for the final pitch. The previous three-district build introduced Lluvia de paquetes. This revision adds Barrido municipal, a circular survival arena with a rotating arm. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
 
 ## 1. Business case
 
@@ -17,7 +17,7 @@ A browser room opens with a code. The screen divides into avatar close-ups. A wr
 | Skill challenges alone | Frequent action | Do inexperienced players feel competitive? |
 | Trivia and miniature districts | A shared reveal and two ways to earn points | How often does each person actually reach a district? |
 
-The academic MVP targets groups of two to four, three playable districts (Mercado a la fuga, Plaza Neón and Lluvia de paquetes) and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
+The academic MVP targets groups of two to four, four playable districts (Mercado a la fuga, Plaza Neón, Lluvia de paquetes and Barrido municipal) and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
 
 ## 2. Requirements specification
 
@@ -45,6 +45,10 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 
 **Use case for the demo.** Daniel and Binhao select Canberra. Marcos selects Sydney. On reveal the robot comments, Marcos falls and the two qualifiers play. If only one contestant had answered correctly, the scoreboard would advance immediately. If none had, everyone would return for a new question.
 
+### A1 · Measuring the 40/60 target
+
+Save one final JSON per match. Run `node scripts/balance.js match1.json match2.json` with new exports only. The tool groups by starting headcount and excludes bots, rehearsals and departures. Keep accelerated fixtures separate. It divides total play time (including overtime) by question plus play time. Other phases count toward elapsed time only. Duel counts reflect multiple hits at reveal, before possible departures. Check spectator seconds and match length separately. A measured ratio needs real matches.
+
 ## 3. Project plan
 
 The [work breakdown and acceptance checks](Technical-plan.md) start with a shared round. Then each student adds a feature, tests it and reviews a teammate's change. Assignments and available hours still need team agreement.
@@ -53,7 +57,7 @@ The [work breakdown and acceptance checks](Technical-plan.md) start with a share
 |---|---|---|
 | 12 | Agree on scope, art, sound and question filters. | Versioned design, sample audio and editorial allocation. |
 | 13–14 | All three build and understand the common client, server, quiz and Mercado a la fuga. | A recorded round with matching scores and the first automated rule test. |
-| 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. Both districts run. |
+| 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. Every available district runs. |
 | 18 | Freeze features. Test groups of two, three and four online and on LAN. | Test log, frame rate, participation and open defects. |
 | 19–20 | Fix blockers, rerun checks, finish the eight documents and slides, rehearse and record a backup. | Identified build and timed demonstration. |
 | 21–22 | Present the rehearsed revision. | Live demonstration or clearly labelled recording. |
@@ -61,6 +65,8 @@ The [work breakdown and acceptance checks](Technical-plan.md) start with a share
 A narrow filter may repeat prompts. Show the count and let the host widen it. If content review falls behind, report the actual reviewed count. If synchronization fails, postpone cosmetic additions. If classroom devices cannot communicate, use the rehearsed local fallback and disclose the environment.
 
 ## 4. Logical architecture
+
+For S5 the server places the first three-point coin centrally, varies the position of safe Plaza tiles and avoids occupied starts in the first three package warnings. Later drops may target players. Playtest whether these openings feel fair.
 
 ```mermaid
 flowchart LR
@@ -103,7 +109,9 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 ## 6. Testing report
 
-**50 automated checks passed locally.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise played all three districts, reached five points on the 3D podium and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
+S1 and I4 use complementary checks. Run `npm run group` for direct scoring and rematch with three then four browser contexts. Recovery tests use real local sockets. Neither measures classroom network performance.
+
+**74 automated checks passed locally** (and 54 automated checks on the PR #16 candidate). [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases, including socket integration coverage for `I1`, `I4`, `I6`, `I8` and `I10`, repeated tie simulations across all three districts, portable Node 22+ LAN launcher checks and before/after TDD logs ([red](../evidence/I4-I10-red.txt), [green](../evidence/I4-I10-green.txt)). A browser exercise played all three districts, verified live host-to-guest filter modal sync, reached five points on the 3D podium and rematched with round and score counters reset using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
 
 | Design basis | Planned verification | Examples of expected results |
 |---|---|---|
@@ -119,7 +127,7 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 1. Use [the local address](http://127.0.0.1:3173) on the host computer after following the [run instructions](../../README.md). For multiple laptops, connect to the same LAN service. Select **Crear sala**, share the room code and have friends select **Unirse**. Check your names on screen.
 2. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
 3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
-4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
+4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. In Barrido municipal, press Space to clear the rotating arm and stay inside the circle. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
 5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The three frame-rate entries cover Mercado, Plaza and Lluvia de paquetes respectively. A null value means no interval was measured.
 
 For solo practice add Pixel in the lobby. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.

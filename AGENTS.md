@@ -13,7 +13,7 @@ This repository is the shared starting point for Binhao, Daniel and Marcos. Work
 
 - Desktop browser, 2–4 players, 10 seconds per question. First to five wins. Zero correct gives no point, one correct scores directly, multiple correct players enter the same district. A tie only keeps tied leaders. Award at most one point per round.
 - Only the server validates membership, host actions, round IDs, deadlines, eligibility, collisions, winners and scores. Keep keys, private answers and accepted variants out of public snapshots until reveal. Spectators can change view or react without affecting play.
-- Keep the stage, split portraits, trapdoors, draw, camera travel and two districts. Mercado a la fuga uses coins. Plaza Neón uses shapes and colours. Preserve the rehearsal toggle, discreet keyboard projection, mute controls and LAN-ready local resources.
+- Keep the stage, split portraits, trapdoors, draw, camera travel and all playable districts. Mercado a la fuga uses coins. Plaza Neón uses shapes and colours. Lluvia de paquetes uses falling parcels. Preserve the rehearsal toggle, discreet keyboard projection, mute controls and LAN-ready local resources.
 - The 300 Spanish questions are drafts. Update [the runtime JSON](server/questions.json) and [the review worksheet](Docs/Banco-editorial.csv) together by ID. Preserve Q001 for rehearsal, 12 topics, eight formats, 150 easy, 90 medium and 60 hard. Keep the 5/3/2 mixed queue and filter boundaries.
 
 ## Find the right module
