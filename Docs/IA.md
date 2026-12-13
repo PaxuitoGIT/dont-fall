@@ -68,6 +68,10 @@ La [primera ejecución en GitHub Actions](https://github.com/PaxuitoGIT/dont-fal
 
 Binhao autorizó a Codex a vincular los siete commits de la primera implementación a su cuenta de GitHub. Se conservaron los archivos de cada revisión y se actualizaron las referencias en la documentación. Las ejecuciones anteriores de CI conservan sus identificadores originales.
 
+## 2026-12-13 · Acceptance rehearsal
+
+Binhao approved rehearsing the demo. Codex selected a fixed Q001 fixture and real server clocks for a four-socket timeout and rematch. It cannot establish human acceptance or network quality.
+
 ## Desempates · 13 de diciembre de 2026
 
 Codex reprodujo cuatro bloqueos con dos y cuatro plazas inactivas y propuso dos intentos sin desempate aleatorio. Gemini 4 Neon revisó el criterio de cierre y sugirió comprobar la última moneda y el relevo del anfitrión. Codex ajustó la regla, los avisos y las pruebas. Con Node 24 pasaron las 28 pruebas, formato, compilación, partida acelerada de dos navegadores y práctica a tiempo normal en Mercado. La duración y la regla quedan pendientes de valoración por el equipo.
