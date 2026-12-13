@@ -124,3 +124,18 @@ test(
     await once(d, 'expired')
   },
 )
+test(
+  'I4 resume emits expired cleanly when all players leave and the room is removed',
+  { timeout: 5000 },
+  async (t) => {
+    const { app, a, b, ticket, connect } = await game(t, 120)
+    a.close()
+    b.close()
+    await new Promise((resolve) => setTimeout(resolve, 260))
+    assert.equal(app.rooms.size, 0)
+    const c = await connect()
+    c.emit('resume', ticket)
+    await once(c, 'expired')
+    assert.equal(app.rooms.size, 0)
+  },
+)

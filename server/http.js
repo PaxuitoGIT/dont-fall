@@ -76,6 +76,7 @@ export function createGame(questions = bank, graceMs = 12000) {
         return socket.emit('expired')
       reservations.delete(ticket.token)
       const player = pending.room.players.find((p) => p.id === pending.id)
+      if (!rooms.has(pending.room.code) || !player) return socket.emit('expired')
       player.offline = false
       seat(pending.room, player.id)
       io.to(room.code).emit('notice', player.name + ' ha vuelto.')
@@ -119,6 +120,7 @@ export function createGame(questions = bank, graceMs = 12000) {
     socket.on('disconnect', () => {
       if (!room) return
       const player = room.players.find((p) => p.id === id)
+      if (!player) return
       player.offline = true
       player.input = {}
       reservations.set(token, { room, id, until: now() + graceMs })
