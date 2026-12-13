@@ -32,9 +32,9 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 |---|---|---|
 | U1–U4 | One fifth point, answer normalization with Ñ, zero to four correct responses and simultaneous tile falls. | Explore consecutive tied rounds and late disconnects. |
 | U5–U9 | IDs, options, correct variants, anagrams, flags, deadline, score reset, level distribution, small pools and boundary reuse. | Expand negative fixtures and award ties. Review content in pairs. |
-| I1–I4 | Six connections, invalid code, four-seat limit, room isolation, private reveal, shared draw and transfer of host controls. | Race the last seat and repeat disconnects in every phase. |
-| I5–I7 | Audience rate limit, reaction isolation, lobby reset and colour reservation. | Replay identical input streams with spectators, review special text rendering and reconnection behavior. |
-| I8–I10 | Host-only settings, one contested coin, player and topic counts. | Repeat full filter exhaustion through the UI and overtime pickups over the network. |
+| I1–I4 | Six-to-eight connections, invalid code, parallel race for the fourth seat, mid-match join rejection, concurrent room isolation, private reveal, shared draw, host transfer across all nine phases, dropping below two players, qualifier departure default win and offline-seat start guard. | Repeat real Wi-Fi interruptions on separate laptops. |
+| I5–I7 | Audience rate limit, reaction isolation, lobby reset, colour reservation, literal special-character text/choice reveals, Ñ handling and silence. | Replay identical input streams with spectators and test real multi-device reconnections. |
+| I8–I10 | Host-only settings over real sockets, shared counts, live guest filter modal sync, zero-pool start guard, pool exhaustion without widening, rematch filter persistence and one contested coin. | Validate overtime pickups and narrow-filter pacing with human groups. |
 | S1, S3, S6 | Two-browser match, rematch, settings, shared reveal and a four-portrait projection. | Complete a match on three and four real clients. Check wardrobe persistence and long aliases. |
 | S4, S5, S7, S8 | Partial evidence from rules, movement, tile symbols, audio cues and screenshots. | Exercise missing images, each action per seat, prolonged ties and audibility. |
 | S2, S9, A1, A2 | Pending. | Measure both districts on actual hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
@@ -86,3 +86,7 @@ On Windows with Node 24.11.1 after merging PRs `#2`–`#9` into `main`, `codex/p
 ## 2026-12-13 · Baseline de6ab30
 
 53 Node checks passed locally with Node 24.22.3. Preflight checked 21 assets and two sockets. Accelerated smoke covered all three districts and rematch. Projection and normal practice passed. The old practice logger conflated packages with Plaza, so the specific practice district is unconfirmed. S2, S9, A1 and A2 still require field evidence.
+
+## Editorial review · Daniel's batch (`Q101–Q200`) and `Q068` · 13 December 2026 · U5, U8 and RF-10
+
+On Windows with Node.js 22.11.0 (branch `codex/daniel-editorial-review` off `00298f5`), Daniel approved the editorial audit for his 100 author records (`Q101–Q200`: wording improvements in `Q106`, `Q122`, `Q139`, `Q146`; same-topic difficulty swaps `Q134↔Q146`, `Q163↔Q170`, `Q196↔Q199` preserving the exact `150/90/60` and per-topic distribution; verifiable `source` metadata on all 100 records) plus reviewer variant `TALLINN` on `Q068`. [test/editorial.test.js](../../test/editorial.test.js) now also asserts non-empty sources for `Q101–Q200` and both `TALLIN`/`TALLINN` on `Q068`. After restoring the missing trailing newline in `server/arena.js` introduced by PR `#19`, `npm run check`, `npm test` (59/59), `npm run build` and `npm run preflight` (21 assets) passed locally. Second-reader sign-off by Marcos (`Q101–Q200`), review of Binhao's and Marcos's batches, Node 24 CI and human 10-second playtests remain pending.
