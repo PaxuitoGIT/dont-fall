@@ -47,7 +47,7 @@ Each server event carries a room revision, round ID and phase. A client replaces
 | QUESTION | Send prompt, options and common deadline. Acknowledge one valid answer per player privately. Publish only a lock icon. | Close at ten seconds or once everyone confirms. A missing answer is a miss. |
 | REVEAL | Share the answer key, each submitted answer, the qualifiers and a short host line. Animate the trapdoors. | Zero qualifiers skip scoring. One wins the point. Two or more trigger a single draw. |
 | DRAW / TRAVEL / READY | Pick one eligible district, avoid a third consecutive repeat when possible, and send a common start time. | Allow about two seconds per phase. Reject early input. |
-| PLAY | Simulate inputs and collisions. Send snapshots. Allow spectator reactions on a separate channel. | Finish on a unique winner or after 24 seconds. Tied leaders alone enter sudden death. |
+| PLAY | Simulate inputs and collisions. Send snapshots. Allow spectator reactions on a separate channel. | Finish on a unique winner or after 24 seconds. Tied leaders alone enter sudden death. Two tied attempts end the round without a point. |
 | TIEBREAK | Reset tied players to equal starts. Use a central coin or progressively shorter tile warnings. | Repeat simultaneous finishes. Measure overtime before setting any time cap. |
 | RESULT / FINAL | Record the resolution once per round. Award at most one point. | At five, freeze play and show results. Otherwise reset avatars for the next question. Rematch keeps appearances. |
 
