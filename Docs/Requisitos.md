@@ -13,7 +13,7 @@ Base de revisión del [GDD](GDD.md). Los requisitos recogen la experiencia solic
 | RF-05 | Ver la prueba que ha salido. | Con varios aciertos, todos ven una ruleta con el mismo resultado. La cámara encuadra el distrito antes de permitir acciones. |
 | RF-06 | Competir en pruebas distintas. | Dos zonas admiten 2, 3 o 4 clasificados. Las instrucciones y el inicio son comunes. Los símbolos se distinguen sin depender del color. |
 | RF-07 | Pedir revancha. | Se conserva el grupo y se reinician puntos, participantes activos, respuestas y selección de preguntas. |
-| RF-08 | Saber qué pasa al perder un compañero. | Se informa de la salida y el juego sigue o vuelve a la sala según los participantes restantes. Regla pendiente de confirmar. |
+| RF-08 | Saber qué pasa al perder un compañero. | Tras perder la conexión, se reserva el puesto 12 segundos sin detener el reloj. El primer humano conectado asume el control. Salir explícitamente libera el puesto al instante. Con menos de dos jugadores al expirar la reserva durante la partida, se vuelve a la sala. |
 | RF-09 | Ver las reacciones de todos. | Con 2, 3 o 4 participantes hay un primer plano por avatar, nombre, puntos, reloj y pregunta debajo. La revelación precede a la vista de las trampillas. |
 | RF-10 | Resolver preguntas variadas. | El objetivo son 300 preguntas revisadas en castellano. Se pueden jugar test, huecos, verdadero o falso, anagramas, retos visuales, banderas, imágenes y operaciones. Un recurso ausente no penaliza al grupo. |
 | RF-11 | Interactuar físicamente. | Entre las dos pruebas hay saltos, choques, empujones, planchas y lanzamientos. Cada zona explica sus acciones y ofrece un encuadre adecuado. |
@@ -21,7 +21,7 @@ Base de revisión del [GDD](GDD.md). Los requisitos recogen la experiencia solic
 | RF-13 | Tener algo que hacer al caer. | Desde la grada se puede cambiar de cámara entre concursantes, aplaudir, abuchear y lanzar tomates a la diana. Estas acciones no alteran posiciones, obstáculos, temporizador ni puntos. |
 | RF-14 | Personalizar mi avatar. | El vestuario muestra nombre, color, peinado, expresión y accesorios con previsualización. El aspecto elegido se mantiene en sala, ronda y revancha. No cambia la física. |
 | RF-15 | Ver qué respondió cada persona. | Tras cerrar, todos ven simultáneamente las respuestas junto a sus autores, la solución y un comentario del robot. Si alguien no confirmó, figura «Sin respuesta». |
-| RF-16 | Resolver un empate jugando. | Solo compiten los empatados en muerte súbita. La dificultad aumenta dentro de la misma prueba, sin sorteo ni puntos adicionales. |
+| RF-16 | Resolver un empate jugando. | Solo compiten los empatados en muerte súbita. Se disputan como máximo dos intentos en la misma prueba. Sin ganador, se cierra la ronda sin punto. |
 | RF-17 | Jugar mientras espero. | Se puede correr, saltar y empujar en el plató. Al empezar, los avatares vuelven a los atriles sin conservar impulsos ni estadísticas de práctica. |
 | RF-18 | Elegir el nivel del concurso. | Solo el anfitrión elige la dificultad antes de empezar. Todos ven el nivel elegido y reciben preguntas compatibles durante la partida. |
 | RF-19 | Tener el mismo tiempo en las ocho modalidades. | El servidor abre un plazo de 10 s con la pregunta lista. Solo se adelanta la revelación si todos confirman antes. |
@@ -37,7 +37,7 @@ Base de revisión del [GDD](GDD.md). Los requisitos recogen la experiencia solic
 
 **CU-02 · Resolver una pregunta.** Todos reciben el mismo plazo de 10 segundos. Se cierra al confirmar todos o agotarse el tiempo. Los envíos tardíos, duplicados o de otra ronda no sustituyen una respuesta aceptada. Con cero aciertos se vuelve a preguntar. Con uno se suma un punto directo, incluso si es el quinto. No se sortea una prueba. Con varios se inicia CU-03.
 
-**CU-03 · Competir.** Tras la ruleta y la transición, el servidor habilita acciones de los clasificados. Si queda un superviviente se aplica RF-01. En empate se aplica RF-16 hasta obtener un único ganador. No hay modificadores aleatorios. Al quinto punto se muestran el podio, los premios y las estadísticas. Se puede salir o preparar la revancha.
+**CU-03 · Competir.** Tras la ruleta y la transición, el servidor habilita acciones de los clasificados. Si queda un superviviente se aplica RF-01. En empate se aplica RF-16 hasta obtener un único ganador o agotar dos intentos sin repartir el punto. No hay modificadores aleatorios. Al quinto punto se muestran el podio, los premios y las estadísticas. Se puede salir o preparar la revancha.
 
 ## Calidad y límites medibles
 

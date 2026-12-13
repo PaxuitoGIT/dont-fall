@@ -1,3 +1,4 @@
+import { wheelIndex } from './broadcast.js'
 import { io } from 'socket.io-client'
 import { sound, beep, audioSettings, volume } from './sound.js'
 import {
@@ -26,6 +27,42 @@ const socket = io(),
 import { frameCounter } from './results.js'
 let frames = frameCounter()
 const held = new Set()
+let seatId, ticket
+try {
+  ticket = JSON.parse(sessionStorage.getItem('seat'))
+} catch {
+  /* The in-memory ticket still supports short interruptions. */
+}
+function saveSeat(next) {
+  ticket = next
+  seatId = next?.id
+  try {
+    if (next)
+      sessionStorage.setItem(
+        'seat',
+        JSON.stringify({ ...next, project: !!document.body.dataset.project }),
+      )
+    else sessionStorage.removeItem('seat')
+  } catch {
+    /* Storage is optional. */
+  }
+}
+socket.on('connect', () => {
+  if (!ticket) return
+  joining = true
+  startScene()
+  socket.emit('resume', ticket)
+})
+socket.on('seat', (data) => {
+  if (ticket?.project) document.body.dataset.project = 'yes'
+  saveSeat(data)
+})
+socket.on('expired', () => {
+  saveSeat(null)
+  joining = false
+  reset()
+  notice('Tu reserva ha caducado. Vuelve a entrar cuando la sala esté libre.')
+})
 let state,
   stamp,
   view = '',
@@ -35,7 +72,7 @@ let state,
   joining = false,
   timer,
   loading
-const me = () => state?.players.find((p) => p.id === socket.id)
+const me = () => state?.players.find((p) => p.id === seatId)
 const send = (type, data = {}) =>
   socket.emit('input', { type, round: state?.round, phase: state?.phase, ...data })
 function notice(msg) {
@@ -95,6 +132,8 @@ function draw(s) {
   const key = [
     s.phase,
     s.round,
+    s.players.map((p) => p.id).join(','),
+    s.phase === 'lobby' || s.phase === 'final' ? s.host : '',
     s.phase === 'lobby' ? JSON.stringify([s.config, s.players.map((p) => [p.id, p.name, p.color])]) : '',
     s.phase === 'final' ? s.players.length : '',
   ].join('-')
@@ -112,22 +151,18 @@ function draw(s) {
   }
   document.body.className = s.phase
   ui.innerHTML =
-    s.phase === 'lobby'
-      ? lobby(s, socket.id)
-      : s.question
-        ? quiz(s, socket.id)
-        : competition(s, socket.id)
+    s.phase === 'lobby' ? lobby(s, seatId) : s.question ? quiz(s, seatId) : competition(s, seatId)
   names.replaceChildren()
   tools()
   if ($('#typed')) $('#typed').focus()
 }
 socket.on('state', (s) => {
-  const changed = state && s.players.length !== state.players.length
+  const newHost = state && state.host !== s.host && s.host === seatId
   state = s
   stamp = performance.now()
   joining = false
-  if (changed) view = ''
   draw(s)
+  if (newHost) notice('Ahora eres el anfitrión.')
   if ($('#rehearsal')) {
     const enabled =
       s.config.topics.includes('Cultura general') && ['Mixta', 'Fácil'].includes(s.config.level)
@@ -156,9 +191,11 @@ socket.on('notice', (msg) => {
   notice(msg)
 })
 socket.on('disconnect', () => {
-  joining = false
+  joining = !!ticket
+  if (ticket) ticket.project = !!document.body.dataset.project
+  held.clear()
   reset()
-  notice('Conexión perdida. Vuelve a entrar en la sala.')
+  notice(ticket ? 'Reconectando… Tu puesto se reserva 12 segundos.' : 'Conexión perdida.')
 })
 socket.on('connect_error', () => notice('No hay conexión con el servidor.'))
 function select(i) {
@@ -229,6 +266,7 @@ document.addEventListener('click', async (e) => {
         document.body.dataset.project = 'yes'
         notice('Proyección · Responde con el teclado. Tu selección quedará oculta.')
       }
+      if (ticket) saveSeat(ticket)
       break
     case 'audio':
       popup(mixer(audioSettings()))
@@ -251,10 +289,10 @@ document.addEventListener('click', async (e) => {
       popup(entry(act === 'join'))
       break
     case 'style':
-      popup(wardrobe(state, socket.id), 'style')
+      popup(wardrobe(state, seatId), 'style')
       break
     case 'filters':
-      popup(filters(state, socket.id), 'filters')
+      popup(filters(state, seatId), 'filters')
       break
     case 'all':
       document.querySelectorAll('.topics input').forEach((el) => (el.checked = true))
@@ -276,6 +314,7 @@ document.addEventListener('click', async (e) => {
       )
       break
     case 'exit':
+      saveSeat(null)
       socket.emit('exit')
       reset()
       break
@@ -373,6 +412,7 @@ function simple(s) {
       y: scene.clientHeight * (0.5 + p.z / 9),
     }))
 }
+let previousCue = ''
 function frame(t) {
   requestAnimationFrame(frame)
   const s = state
@@ -381,8 +421,19 @@ function frame(t) {
   const left = Math.max(0, s.end - s.now - t + stamp)
   document.body.classList.toggle('fall', s.phase === 'reveal' && left < 2300)
   if ($('#timer')) $('#timer').textContent = Math.ceil(left / 1000)
+  if (s.phase === 'question' || s.phase === 'ready') {
+    const second = Math.ceil(left / 1000)
+    $('#timer')?.classList.toggle('urgent', second <= 3)
+    const cue = s.phase + second
+    if (second > 0 && second <= 3 && cue !== previousCue) beep(490 + (3 - second) * 95)
+    previousCue = cue
+  }
   if (s.phase === 'draw') {
-    const idx = left < 480 ? s.game : Math.floor(left / 124) % 2
+    const idx = wheelIndex(left, s.game)
+    if (left < 480) $('#draw-title').textContent = '¡DISTRITO ELEGIDO!'
+    const cue = 'wheel' + idx
+    if (previousCue !== cue) beep(left < 480 ? 920 : 340 + idx * 120)
+    previousCue = cue
     for (const i of [0, 1]) $('#wheel' + i).classList.toggle('chosen', idx === i)
   }
   if (s.phase === 'play' || s.phase === 'ready') {
@@ -416,7 +467,7 @@ function frame(t) {
     }
     el.style.setProperty('--player', colors[p.color])
     el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)'
-    el.textContent = (p.id === socket.id ? '★ ' : '') + p.name
+    el.textContent = (p.id === seatId ? '★ ' : '') + p.name
     el.classList.toggle('watch', watch === id)
   }
   const reactions = s.players

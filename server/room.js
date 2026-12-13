@@ -21,7 +21,7 @@ export class Room {
     this.history = []
   }
   get host() {
-    return this.players.find((p) => !p.bot)?.id
+    return this.players.find((p) => !p.bot && !p.offline)?.id
   }
   add(id, name, bot = false) {
     if (this.phase !== 'lobby' || this.players.length >= 4 || !nameOf(name)) return false
@@ -127,6 +127,8 @@ export class Room {
   }
   resolve(players, now) {
     if (players.length <= 1) return this.score(players[0], now)
+    // Resolve a unique winner first, even on the last allowed attempt.
+    if (this.arena.attempt >= 2) return this.score(null, now)
     arena(
       this,
       players.map((p) => p.id),
