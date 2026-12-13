@@ -43,6 +43,10 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 
 **Use case for the demo.** Daniel and Binhao select Canberra. Marcos selects Sydney. On reveal the robot comments, Marcos falls and the two qualifiers play. If only one contestant had answered correctly, the scoreboard would advance immediately. If none had, everyone would return for a new question.
 
+### A1 · Measuring the 40/60 target
+
+Save one final JSON per match. Run `node scripts/balance.js match1.json match2.json` with new exports only. The tool groups by starting headcount and excludes bots, rehearsals and departures. Keep accelerated fixtures separate. It divides total play time (including overtime) by question plus play time. Other phases count toward elapsed time only. Duel counts reflect multiple hits at reveal, before possible departures. Check spectator seconds and match length separately. A measured ratio needs real matches.
+
 ## 3. Project plan
 
 The [work breakdown and acceptance checks](Technical-plan.md) start with a shared round. Then each student adds a feature, tests it and reviews a teammate's change. Assignments and available hours still need team agreement.
@@ -51,7 +55,7 @@ The [work breakdown and acceptance checks](Technical-plan.md) start with a share
 |---|---|---|
 | 12 | Agree on scope, art, sound and question filters. | Versioned design, sample audio and editorial allocation. |
 | 13–14 | All three build and understand the common client, server, quiz and Mercado a la fuga. | A recorded round with matching scores and the first automated rule test. |
-| 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. Both districts run. |
+| 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. Every available district runs. |
 | 18 | Freeze features. Test groups of two, three and four online and on LAN. | Test log, frame rate, participation and open defects. |
 | 19–20 | Fix blockers, rerun checks, finish the eight documents and slides, rehearse and record a backup. | Identified build and timed demonstration. |
 | 21–22 | Present the rehearsed revision. | Live demonstration or clearly labelled recording. |
@@ -103,7 +107,9 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 ## 6. Testing report
 
-**50 automated checks passed locally.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise played all three districts, reached five points on the 3D podium and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
+S1 and I4 use complementary checks. Run `npm run group` for direct scoring and rematch with three then four browser contexts. Recovery tests use real local sockets. Neither measures classroom network performance.
+
+**74 automated checks passed locally** (and 54 automated checks on the PR #16 candidate). [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases, including socket integration coverage for `I1`, `I4`, `I6`, `I8` and `I10`, repeated tie simulations across all three districts, portable Node 22+ LAN launcher checks and before/after TDD logs ([red](../evidence/I4-I10-red.txt), [green](../evidence/I4-I10-green.txt)). A browser exercise played all three districts, verified live host-to-guest filter modal sync, reached five points on the 3D podium and rematched with round and score counters reset using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
 
 | Design basis | Planned verification | Examples of expected results |
 |---|---|---|

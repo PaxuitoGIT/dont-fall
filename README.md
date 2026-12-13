@@ -22,8 +22,9 @@ The default server only accepts local connections. For a permitted classroom net
 |---|---|
 | `npm run check` | Consistent formatting across JS, HTML and CSS |
 | `npm test` | Rules, all 300 draft keys, mixed pools, deadlines and isolated Socket.IO rooms |
-| `npm run smoke` | Two isolated browser contexts, both districts, accelerated round ends, victory and rematch |
+| `npm run smoke` | Two isolated browser contexts, all playable districts, accelerated round ends, victory and rematch |
 | `node test/studio.js` | Projection and audience controls with one browser and three socket clients |
+| `npm run group` | Three then four Chrome contexts on one machine, accelerated direct scoring, standings and rematch |
 | `npm run practice` | One round against Pixel at normal speed with a fixed prompt |
 
 Build first for browser tests. Tests use installed Chrome on Windows. On Linux, run `npx playwright install --with-deps chromium` first. Screenshots appear under `output/playwright`. Test clocks and controlled positions exist only in the local test harness.

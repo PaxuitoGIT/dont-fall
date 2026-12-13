@@ -25,7 +25,7 @@ test('U3/I2/I6 branching and privacy for 0 to 4 correct answers', () => {
     assert.equal(r.players[0].score, Number(n === 1))
   }
 })
-test('U1/U7 fifth point is final and rematch resets counters', () => {
+test('U1/U7 fifth point is final and rematch resets counters and round number', () => {
   const r = room()
   const p = r.players[0]
   p.score = 4
@@ -36,12 +36,43 @@ test('U1/U7 fifth point is final and rematch resets counters', () => {
   assert.equal(r.phase, 'final')
   r.handle(p.id, { type: 'rematch' }, 3)
   assert.equal(p.score + p.hits, 0)
+  assert.equal(r.round, 0)
+  r.handle(p.id, { type: 'start' }, 4)
+  assert.equal(r.round, 1)
+  r.score(p, 5)
+  assert.equal(p.score, 1)
 })
-test('I4 host handover and last player returns to lobby', () => {
+test('RF-02/RF-08 lobby refuses start until at least two players are connected', () => {
+  const r = new Room('ABCDE', [q])
+  r.add('1', 'Ana')
+  r.add('2', 'Beto')
+  r.players[1].offline = true
+  r.handle('1', { type: 'start' }, 10)
+  assert.equal(r.phase, 'lobby')
+  r.players[1].offline = false
+  r.handle('1', { type: 'start' }, 20)
+  assert.equal(r.phase, 'question')
+})
+test('I4 host handover, qualifier abandonment win reason and last player returns to lobby', () => {
   const r = room()
-  r.leave('1', 500)
+  for (const [i, p] of r.players.entries())
+    r.handle(
+      p.id,
+      { phase: r.phase, round: r.round, type: 'answer', value: i < 2 ? 'Secreto' : 'Otro' },
+      100,
+    )
+  r.tick(120, 0.05)
+  r.random = () => 0.1
+  r.tick(4200, 0.05)
+  assert.equal(r.phase, 'draw')
+  assert.equal(r.game, 0)
+  r.leave('1', 4300)
   assert.equal(r.host, '2')
-  r.leave('2', 600)
+  assert.equal(r.phase, 'result')
+  assert.equal(r.winner, '2')
+  assert.equal(r.players[0].score, 1)
+  assert.match(r.winReason, /retirad/i)
+  r.leave('2', 4400)
   assert.equal(r.phase, 'lobby')
 })
 test('I8/I10 only host can filter before the match', () => {
