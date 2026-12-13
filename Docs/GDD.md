@@ -94,7 +94,7 @@ El chiste va sobre el concurso o la situación. Ejemplos de frases:
 | Sale el anfitrión | El servidor asigna el botón de inicio al participante conectado más antiguo. | Propuesta |
 | Se agotan las preguntas | Barajar otro ciclo dentro de los filtros y evitar repetir la última de inmediato cuando haya otra disponible. | Confirmado |
 
-**Muerte súbita.** Si los últimos caen a la vez, se recolocan únicamente los empatados en salidas equivalentes. En Plaza Neón se reduce el tiempo para llegar al símbolo y en Puerto Grúa se acelera el giro. En pruebas de puntuación, vence quien deshaga primero la igualdad. Una nueva igualdad mantiene el desempate. El desempate no concede un segundo punto ni permite que vuelva un eliminado anterior. Se debe probar cuánto dura y acordar un límite de seguridad si se atasca.
+**Muerte súbita.** Si los últimos caen a la vez, se recolocan únicamente los empatados en salidas equivalentes. En Plaza Neón se reduce el tiempo para llegar al símbolo y en Puerto Grúa se acelera el giro. En pruebas de puntuación, vence quien deshaga primero la igualdad. Hay dos intentos de hasta 9 segundos, con 2,4 segundos de preparación cada uno. Si se agotan sin ganador, se anuncia el empate y se pasa a la siguiente pregunta sin repartir el punto. El desempate no concede un segundo punto ni permite que vuelva un eliminado anterior.
 
 El servidor sortea una sola vez por ronda y todos ven el mismo resultado. Con dos pruebas, permitir una repetición y evitar tres iguales seguidas combina azar y variedad. No hay puntos por contestar antes, pérdida de puntos al caer ni eliminaciones permanentes.
 

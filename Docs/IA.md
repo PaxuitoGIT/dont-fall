@@ -1,5 +1,9 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## Ensayo de red · 13 de diciembre de 2026
+
+Binhao pidió preparar la demo sin publicarla. Codex creó el arranque en una interfaz privada y una comprobación local de la compilación. Gemini 4 Neon redactó la guía. Codex corrigió las instrucciones para el artefacto de CI y la contingencia sin internet. Pasaron 24 pruebas con Node 24, formato, compilación, partida acelerada y la comprobación de 17 recursos con dos clientes WebSocket locales. Siguen pendientes la LAN física y la prueba entre redes.
+
 ## Registro de preproducción · 12 de diciembre de 2026
 
 | Trabajo | Herramienta y aportación observada | Revisión y límites |
@@ -19,6 +23,10 @@
 Codex dibujó tarjetas originales para los dos distritos y añadió gestos, público, señales de peligro y avisos sonoros. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada. La prueba de proyección con una ventana Chrome y tres clientes Socket.IO conservó el marcador con cuatro retratos a 1280 × 720. Los nombres muy anchos se abrevian. Faltan pruebas de legibilidad y sonido en el aula.
 
 **Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
+
+## Recuperación de plaza · 13 de diciembre de 2026
+
+Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.
 
 ## Cómo evaluar el desarrollo y las pruebas
 
@@ -41,3 +49,7 @@ Codex generó la portada a partir de la referencia aprobada. El encargo pedía c
 La [primera ejecución en GitHub Actions](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) pasó las pruebas de reglas y la compilación. Al abrir el segundo navegador en Linux, la espera de la sala superó los 13 segundos. Codex ajustó la carga gráfica de la prueba de CI y añadió una comprobación del lienzo y de las etiquetas en ambos navegadores. Véase el [informe de pruebas](en/Testing.md). Quedan por registrar las revisiones de Daniel, Binhao y Marcos y las partidas con personas.
 
 Binhao autorizó a Codex a vincular los siete commits de la primera implementación a su cuenta de GitHub. Se conservaron los archivos de cada revisión y se actualizaron las referencias en la documentación. Las ejecuciones anteriores de CI conservan sus identificadores originales.
+
+## Desempates · 13 de diciembre de 2026
+
+Codex reprodujo cuatro bloqueos con dos y cuatro plazas inactivas y propuso dos intentos sin desempate aleatorio. Gemini 4 Neon revisó el criterio de cierre y sugirió comprobar la última moneda y el relevo del anfitrión. Codex ajustó la regla, los avisos y las pruebas. Con Node 24 pasaron las 28 pruebas, formato, compilación, partida acelerada de dos navegadores y práctica a tiempo normal en Mercado. La duración y la regla quedan pendientes de valoración por el equipo.
