@@ -1,0 +1,34 @@
+✔ S9 bind just one private IPv4 interface and require a choice on multi-homed laptops (3.3355ms)
+✔ S9 entrypoint check works across Node 22+ without import.meta.main (0.5191ms)
+✔ I4 recover a locked answer, score and seat without exposing the private ticket (283.7685ms)
+✔ I4 host departure during lobby preserves remaining clients (497.9223ms)
+✔ I4 host departure during question preserves remaining clients (364.7826ms)
+✔ I4 host departure during reveal preserves remaining clients (464.3209ms)
+✔ I4 host departure during draw preserves remaining clients (386.2597ms)
+✔ I4 host departure during travel preserves remaining clients (397.7986ms)
+✔ I4 host departure during ready preserves remaining clients (499.8646ms)
+✔ I4 host departure during play preserves remaining clients (400.9992ms)
+✔ I4 host departure during result preserves remaining clients (481.8477ms)
+✔ I4 host departure during final preserves remaining clients (502.382ms)
+✔ I4 dropping below two players mid-match returns remaining player to lobby as host (349.9726ms)
+✔ I4 qualifier exit during draw awards default point with departure reason (158.2815ms)
+✔ I4 lobby blocks start while second player is offline and allows it after recovery (324.3441ms)
+✔ I4 voluntary exit has no grace period and leaves no resumable seat (98.6114ms)
+✔ I4 resume emits expired cleanly when all players leave and the room is removed (439.3765ms)
+✔ U3/I2/I6 branching and privacy for 0 to 4 correct answers (6.4601ms)
+✔ U1/U7 fifth point is final and rematch resets counters and round number (0.9751ms)
+✔ RF-02/RF-08 lobby refuses start until at least two players are connected (0.2471ms)
+✔ I4 host handover, qualifier abandonment win reason and last player returns to lobby (1.8399ms)
+✔ I8/I10 only host can filter before the match (0.2788ms)
+✔ I1/I2/I3 capacity, privacy, rooms and shared draw over real sockets (361.7588ms)
+✔ I1 parallel race for fourth seat, mid-match join rejection and two-room isolation (242.7718ms)
+✔ I6 special characters, Ñ, silence and privacy across text and choice rounds (430.1592ms)
+✔ I8/I10 host-only filters sync counts over sockets, block zero pools and persist across cycles and rematch (814.296ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6081.6375

@@ -983,7 +983,9 @@
     "format": "Anagrama",
     "prompt": "Capital de Estonia",
     "answer": "TALLIN",
-    "variants": [],
+    "variants": [
+      "TALLINN"
+    ],
     "options": [],
     "visual": "I T L A N L"
   },
@@ -1519,7 +1521,7 @@
     "topic": "Ciencia",
     "difficulty": "Fácil",
     "format": "Test",
-    "prompt": "¿Qué planeta es el rojo?",
+    "prompt": "¿Qué planeta se conoce como el planeta rojo?",
     "answer": "Marte",
     "variants": [],
     "options": [
@@ -1749,7 +1751,7 @@
     "topic": "Ciencia",
     "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Proceso que permite a las plantas usar luz para producir azúcares",
+    "prompt": "Proceso vegetal que usa luz para producir azúcares",
     "answer": "FOTOSÍNTESIS",
     "variants": [],
     "options": [],
@@ -1908,7 +1910,7 @@
   {
     "id": "Q134",
     "topic": "Cine y series",
-    "difficulty": "Media",
+    "difficulty": "Fácil",
     "format": "Test",
     "prompt": "¿Qué género busca provocar miedo?",
     "answer": "Terror",
@@ -1985,7 +1987,7 @@
     "topic": "Cine y series",
     "difficulty": "Media",
     "format": "Verdadero o falso",
-    "prompt": "Una precuela puede estrenarse después de la película original.",
+    "prompt": "Una precuela cuenta hechos anteriores a la obra original aunque se estrene después.",
     "answer": "Verdadero",
     "variants": [],
     "options": [
@@ -2086,9 +2088,9 @@
   {
     "id": "Q146",
     "topic": "Cine y series",
-    "difficulty": "Fácil",
+    "difficulty": "Media",
     "format": "Completar palabra",
-    "prompt": "Historia de una serie dividida en episodios de un mismo ciclo",
+    "prompt": "Conjunto de episodios de un mismo ciclo en una serie",
     "answer": "TEMPORADA",
     "variants": [],
     "options": [],
@@ -2321,7 +2323,7 @@
   {
     "id": "Q163",
     "topic": "Música",
-    "difficulty": "Media",
+    "difficulty": "Fácil",
     "format": "Imagen",
     "prompt": "¿A qué familia pertenece este instrumento?",
     "answer": "Percusión",
@@ -2421,7 +2423,7 @@
   {
     "id": "Q170",
     "topic": "Música",
-    "difficulty": "Fácil",
+    "difficulty": "Media",
     "format": "Verdadero o falso",
     "prompt": "Una negra dura lo mismo que dos blancas.",
     "answer": "Falso",
@@ -2790,7 +2792,7 @@
   {
     "id": "Q196",
     "topic": "Deportes",
-    "difficulty": "Media",
+    "difficulty": "Difícil",
     "format": "Anagrama",
     "prompt": "Deporte que combina esgrima, natación, carrera y otras pruebas",
     "answer": "PENTATLÓN",
@@ -2833,7 +2835,7 @@
   {
     "id": "Q199",
     "topic": "Deportes",
-    "difficulty": "Difícil",
+    "difficulty": "Media",
     "format": "Imagen",
     "prompt": "¿Cuántas personas disputan un partido de dobles de este deporte?",
     "answer": "4",
