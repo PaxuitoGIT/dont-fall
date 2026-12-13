@@ -1,6 +1,6 @@
 # Informe de pruebas · Matriz y primeras evidencias
 
-**Estado a 13/12/2026.** El [informe de ejecución en inglés](en/Testing.md) registra 74 comprobaciones automáticas superadas (incluyendo las suites de integración sobre sockets reales `I1`, `I4`, `I6`, `I8` e `I10`, los desempates en los tres distritos del PR `#19`, la compatibilidad LAN en Node 22+ y las evidencias rojo→verde [I4-I10-red.txt](evidence/I4-I10-red.txt) / [I4-I10-green.txt](evidence/I4-I10-green.txt)), además de los recorridos de navegador (`smoke`, `studio` y `practice`). La tabla de 30 casos conserva los criterios esperados y el alcance pendiente en aula.
+**Estado a 13/12/2026.** El [informe de ejecución en inglés](en/Testing.md) registra 84 comprobaciones automáticas superadas en la integración combinada de los cuatro distritos (incluyendo las suites de integración sobre sockets reales `I1`, `I4`, `I6`, `I8` e `I10`, los desempates en los distritos del PR `#19`, Barrido municipal, la compatibilidad LAN en Node 22+ y las evidencias rojo→verde [I4-I10-red.txt](evidence/I4-I10-red.txt) / [I4-I10-green.txt](evidence/I4-I10-green.txt)), además de los recorridos de navegador (`smoke`, `studio`, `group`, `practice` y `acceptance`). La tabla de 30 casos conserva los criterios esperados y el alcance pendiente en aula.
 
 ## Modelo en V
 
@@ -18,7 +18,7 @@ El objetivo de negocio se valida con jugadores. Los requisitos del concurso se c
 | I3 | Integración · RF-05, RNF-02 | Forzar cada resultado del sorteo en pruebas y observar cuatro clientes. | Un mismo distrito e instante de inicio por ronda. No se puede mover antes de la señal. |
 | I4 | Integración · RF-08 | Salir como jugador y como anfitrión en sala y durante la prueba. | Se informa de la salida y se aplica la regla acordada incluso si queda una sola persona. |
 | S1 | Sistema · RF-01, RF-06, RF-07, RNF-01, RNF-02 | Jugar con 2, 3 y 4 clientes, probar todos los distritos y pedir revancha. | Mismo resultado en todos, vuelta al plató, victoria a cinco y reinicio sin datos arrastrados. |
-| S2 | Sistema · RNF-03 | Registrar imágenes por segundo en ambos distritos y legibilidad de los símbolos. | Media de 30 o más a 1280 × 720 y baldosas distinguibles sin color. |
+| S2 | Sistema · RNF-03 | Registrar imágenes por segundo en cada distrito y legibilidad de los símbolos. | Media de 30 o más a 1280 × 720 y baldosas distinguibles sin color. |
 | A1 | Aceptación · RNF-05 | Observar grupos de amigos. Preguntar qué les frustró y si jugarían de nuevo. | Evaluar duración, participación, tiempo de espera y ganas de repetir. Informar desviaciones. |
 | S3 | Sistema · RF-03, RF-09, RF-12 | Revisar la composición con 2, 3 y 4 participantes, incluidos los últimos segundos y la vista de demo. | Todos los rostros, nombres, puntos y enunciado son legibles a 1280 × 720. Ni gestos ni resaltados en proyección revelan las elecciones antes del cierre. Se ve el robot y después el plano de caída. |
 | S4 | Sistema · RF-10 | Resolver una pregunta de cada formato y simular una imagen que no carga en un equipo. | Cada formato admite su entrada y valida la solución. Si falta un recurso, todos reciben otra pregunta sin penalización. |

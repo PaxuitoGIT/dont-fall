@@ -846,17 +846,19 @@ function stage(parent) {
   soft(g, '#39215a', 0, 0.84, 0, 5.75, 0.12, 3.21)
 
   const crowd = group(parent)
+  const sections = Array.from({ length: 6 }, () => group(crowd))
   for (let row = 0; row < 3; row++) {
     for (let i = 0; i < 24; i++) {
       const x = (i - 11.5) * 0.64 + (row % 2) * 0.24
       const y = 1.87 + row * 0.43
       const z = -5.4 - row * 0.56
-      soft(crowd, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
-      ball(crowd, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
-      ball(crowd, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
+      const section = sections[Math.floor(i / 4)]
+      soft(section, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
+      ball(section, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
+      ball(section, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
     }
   }
-  batch(crowd)
+  sections.forEach((section) => batch(section))
   for (const sign of [-1, 1]) {
     for (let i = 0; i < 7; i++)
       box(g, '!#67faff', sign * (1.9 + i * 0.73), 3.49, -7.12, 0.52, 0.085, 0.12)
@@ -923,7 +925,7 @@ function stage(parent) {
   resultSpot.visible = false
   const tv = buildHost(parent, 0, 1.35, -3.95)
   tv.tv.rotation.x = -0.35
-  return { g, hatches, tv, crowd, beams, diorama: tableCity(g), resultSpot, resultRingMat }
+  return { g, hatches, tv, crowd, sections, beams, diorama: tableCity(g), resultSpot, resultRingMat }
 }
 
 function ceremony(world) {
@@ -1148,10 +1150,12 @@ export function init(canvas) {
     }
 
     if (lobby.g.visible) {
-      lobby.crowd.position.y =
-        s.phase === 'lobby' || s.phase === 'reveal' || s.phase === 'draw' || s.phase === 'result'
-          ? Math.abs(Math.sin(t * 4.5)) * 0.09
-          : 0
+      lobby.sections.forEach((section, i) => {
+        const cheering = s.phase === 'reveal' || s.phase === 'draw' || s.phase === 'result'
+        section.position.y = cheering
+          ? 0.22 * Math.max(0, Math.sin(t * 6 - i * 0.85))
+          : 0.028 * Math.sin(t * 2 + i)
+      })
       lobby.beams.forEach((b, i) => {
         b.rotation.z = Math.sin(t * 1.15 + i * 1.4) * 0.28
         b.rotation.x = Math.cos(t * 0.9 + i) * 0.12
@@ -1325,14 +1329,26 @@ export function init(canvas) {
       if (m.stunStars.visible) m.stunStars.rotation.y = t * 7.5
       const moving = p.moving && ['lobby', 'play'].includes(s.phase) && p.active && !(p.stun > 0)
       const stride = moving ? Math.sin(t * 14) * 0.62 : 0
-      m.legs[0].rotation.x = stride
-      m.legs[1].rotation.x = -stride
+      // Visual spring only. The server owns jump height and hit detection.
+      const liveBody = !portrait && p.active && (s.phase === 'play' || s.phase === 'lobby')
+      const airborne = liveBody && p.y > 0.04
+      if (airborne) m.landing = 0
+      else if (liveBody && m.airborne) m.landing = t
+      m.airborne = airborne
+      const age = t - (m.landing ?? -1)
+      const squash =
+        liveBody && m.landing > 0 && age < 0.26 ? 0.19 * Math.sin((Math.PI * age) / 0.26) : 0
+      const sy = 1 - squash + (airborne ? Math.min(0.1, Math.abs(p.vy || 0) * 0.02) : 0)
+      m.body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
+      const tuck = airborne ? Math.min(1, p.y * 1.6) : 0
+      m.legs[0].rotation.x = stride + 0.95 * tuck
+      m.legs[1].rotation.x = -stride - 0.55 * tuck
       m.arms.forEach((arm, j) => {
         const sign = j ? 1 : -1
         arm.rotation.x = sign * stride
         arm.rotation.z =
           sign *
-          (p.action === 'use' && p.cool > 1.55
+          (p.action === 'use' && (p.cool > 1.55 || p.pushWait > 1.8)
             ? 1.4
             : dropped || s.winner === p.id || (final && rank === 0)
               ? 2.45
@@ -1366,7 +1382,7 @@ export function init(canvas) {
               ? Math.sin(t * 18 + i) * 0.06
               : 0
       if (s.winner === p.id || (final && rank === 0))
-        m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
+        m.body.position.y += Math.abs(Math.sin(t * (5.5 + i * 0.32))) * 0.28
       m.body.rotation.x =
         arenaDropped > 0
           ? arenaDropped * (s.game === 1 || s.game === 3 ? 2.4 : -1.8)

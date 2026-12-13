@@ -1,5 +1,9 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## 2026-12-13 · Integration review
+
+Binhao approved separate topic PRs and deferred the presentation. Codex coordinated and verified the branches. Gemini Neon reviewed balance, content, rendering and sweep controls, and implemented a recovery test and render-loop changes. In the sequential PR merge into `main` (`#29`, `#30`, `#15`–`#18`, `#20`–`#28`), the agent also fixed Barrido municipal fall/arm animation in [studio.js](../client/studio.js), guarded vertical velocity during jump animation, and reconciled Daniel's `#30` editorial batch with `#21`. See [integration evidence](en/Integration.md). With Node 24.11.1, formatting, 84 automated tests, build, preflight, `smoke`, `studio` and `practice` passed after the final edits. No student second reading, physical LAN or classroom FPS study is inferred.
+
 ## 2026-12-13 · S1 / I4
 
 Binhao prioritised multiplayer reliability. Codex adapted the previous group fixture for immediate answer selection and assigned four-seat recovery coverage to Gemini Neon. Browser fixtures accelerate reveals and results. All 54 local tests passed. Three and four Chrome contexts agreed on standings and rematch. Classroom validation remains open.
@@ -46,6 +50,10 @@ Binhao approved a fourth district. Codex implemented server-authoritative jumpin
 | Iteración de audio y filtros | Codex sintetizó las variantes graves [Retro](arte/audio/v0.6/robot-retro.wav) y [Locutor](arte/audio/v0.6/robot-locutor.wav), un motivo musical original y una [prueba de repetición](arte/audio/v0.6/prueba-repeticion.wav). Preparó la [distribución de preguntas](Preguntas.md). | Se comprobaron los archivos WAV, los niveles y los recuentos editoriales. Binhao eligió el locutor B como referencia. |
 | Música y banco v1.0 | Codex sintetizó una [maqueta original de 34 s](arte/audio/v1.0/gala-locutor-b.wav) con la voz B y preparó la [plantilla editorial](Banco-editorial.csv). | Se comprobaron duración, niveles y distribución de 300 fichas. Faltan la prueba de escucha repetida y la redacción y revisión de las preguntas. |
 
+## 2026-12-13 · Studio
+
+Binhao prioritised atmosphere. Codex split the audience into six batched sections with a timed wave during reveals, draws and results. Individual spectators have no physics.
+
 ## Realización · 13 de diciembre de 2026
 
 Codex dibujó tarjetas originales para los dos distritos y añadió gestos, público, señales de peligro y avisos sonoros. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada. La prueba de proyección con una ventana Chrome y tres clientes Socket.IO conservó el marcador con cuatro retratos a 1280 × 720. Los nombres muy anchos se abrevian. Faltan pruebas de legibilidad y sonido en el aula.
@@ -59,6 +67,10 @@ Binhao prioritised sound polish. Codex found muted speech still attenuated music
 ## Público y música · 13 de diciembre de 2026
 
 Codex propuso una diana de precisión local y sintetizó tres fragmentos originales para los dos barrios y la prórroga. El servidor sigue contando solo reacciones limitadas. Los datos de puntería no salen del navegador. Se comprobaron los márgenes de amplitud del generador y las oportunidades de acertar. La escucha prolongada y la preferencia del grupo requieren personas.
+
+## 2026-12-13 · Character motion
+
+Binhao approved comic movement. Codex added a server-height driven leg tuck and short landing squash. Collision bounds and jump timing remain unchanged.
 
 ## Recuperación de plaza · 13 de diciembre de 2026
 
@@ -85,6 +97,10 @@ Binhao approved a question review. Gemini Neon flagged twelve items. Codex refin
 
 Gemini 4 Neon señaló ambigüedades en Q199, Q243 y Q286 y el rechazo de letras separadas por espacios en Q084. Codex ajustó 18 enunciados o fichas en el JSON y el CSV, conservó la regla de usar las letras exactas de los anagramas e incorporó la comparación automática de los 300 identificadores. Se comprobaron los huecos con espacios y las banderas ausentes o incompletas antes de empezar. La revisión de fuentes, la dificultad y la aprobación de cada ficha siguen en manos del equipo.
 
+## 2026-12-13 · Broadcast
+
+Codex noticed a reveal capture during the transparent animation frame. The projection check now waits for four readable badges and verifies the 3/1 split and text bounds. Binhao requested polish. Projector readability requires hardware review.
+
 ## Primera implementación · 12 de diciembre de 2026
 
 Codex generó la portada a partir de la referencia aprobada. El encargo pedía conservar al concursante y al presentador a la derecha y dejar espacio para los controles. El plató jugable utiliza geometría de Three.js. La guía de desarrollo incremental sirvió para separar reglas, simulación, transporte y navegador. Las habilidades de arquitectura y dirección visual 3D guiaron el uso de una escena persistente, retratos y materiales reutilizables.
@@ -99,6 +115,10 @@ Codex generó la portada a partir de la referencia aprobada. El encargo pedía c
 La [primera ejecución en GitHub Actions](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) pasó las pruebas de reglas y la compilación. Al abrir el segundo navegador en Linux, la espera de la sala superó los 13 segundos. Codex ajustó la carga gráfica de la prueba de CI y añadió una comprobación del lienzo y de las etiquetas en ambos navegadores. Véase el [informe de pruebas](en/Testing.md). Quedan por registrar las revisiones de Daniel, Binhao y Marcos y las partidas con personas.
 
 Binhao autorizó a Codex a vincular los siete commits de la primera implementación a su cuenta de GitHub. Se conservaron los archivos de cada revisión y se actualizaron las referencias en la documentación. Las ejecuciones anteriores de CI conservan sus identificadores originales.
+
+## 2026-12-13 · Acceptance rehearsal
+
+Binhao approved rehearsing the demo. Codex selected a fixed Q001 fixture and real server clocks for a four-socket timeout and rematch. It cannot establish human acceptance or network quality.
 
 ## Desempates · 13 de diciembre de 2026
 

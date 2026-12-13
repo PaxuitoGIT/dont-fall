@@ -748,6 +748,9 @@ aside p {
   gap: 1.25vh 0.8rem;
 }
 .choice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
   background: linear-gradient(#294fe5, #1a2585);
   border: 2px solid #638fff;
   border-radius: 0.72rem;
@@ -1312,6 +1315,10 @@ body[data-project] [data-act='project'] {
   text-overflow: ellipsis;
 }
 .face .given {
+  width: max-content;
+  max-width: 94%;
+  font-size: clamp(0.85rem, 1.42vw, 1.1rem);
+  padding: 0.25em 0.6em;
   overflow-wrap: anywhere;
   max-height: 58%;
   line-height: 1.16;
