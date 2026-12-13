@@ -22,6 +22,7 @@ export function place(p, index) {
     ball: false,
   })
 }
+const cell = (p) => Math.floor((p.z + 4.5) / 3) * 5 + Math.floor((p.x + 7.5) / 3)
 function tiles(a) {
   // One safe tile in each row, plus two more distributed across the board.
   const numbers = shuffled([0, 1, 2])
@@ -30,9 +31,34 @@ function tiles(a) {
   a.closing = Math.max(1500, 3800 - 240 * a.wave - 900 * a.attempt)
   a.closed = false
 }
+function packages(a, random = Math.random) {
+  // Keep at least one safe cell per row so every wave has an escape lane.
+  const safe = new Set()
+  for (let row = 0; row < 3; row++) safe.add(row * 5 + Math.floor(random() * 5))
+  const keep = Math.max(a.overtime ? 3 : 4, (a.overtime ? 6 : 9) - a.wave)
+  const rest = shuffled(
+    Array.from({ length: 15 }, (_, i) => i).filter((i) => !safe.has(i)),
+    random,
+  )
+  while (safe.size < keep && rest.length) safe.add(rest.pop())
+  a.zones = Array.from({ length: 15 }, (_, i) => i).filter((i) => !safe.has(i))
+  a.warnMs = Math.max(1150, 2600 - 160 * a.wave - 550 * a.attempt)
+  a.closing = a.warnMs
+  a.closed = false
+}
 export function arena(room, ids, overtime = false) {
   const attempt = overtime ? (room.arena?.attempt ?? 0) + 1 : 0
-  const a = (room.arena = { attempt, coins: [], balls: [], shots: [], tiles: [], wave: 0, overtime })
+  const a = (room.arena = {
+    attempt,
+    coins: [],
+    balls: [],
+    shots: [],
+    tiles: [],
+    zones: [],
+    warnMs: 0,
+    wave: 0,
+    overtime,
+  })
   let idx = 0
   for (const p of room.players) {
     p.active = ids.includes(p.id)
@@ -53,7 +79,8 @@ export function arena(room, ids, overtime = false) {
         { x: 0, z: -4 },
         { x: 0, z: 4 },
       ]
-  } else tiles(a)
+  } else if (room.game === 1) tiles(a)
+  else packages(a, room.random)
 }
 export function action(r, p, type) {
   if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || p.y > 0) return
@@ -61,7 +88,7 @@ export function action(r, p, type) {
   if (type === 'jump' && (lobby || r.game === 0)) {
     p.vy = 6
     p.cool = 0.42
-  } else if (type === 'dive' && !lobby && r.game === 1) {
+  } else if (type === 'dive' && !lobby && (r.game === 1 || r.game === 2)) {
     p.vx = p.dx * 13
     p.vz = p.dz * 13
     p.cool = 1.15
@@ -69,7 +96,7 @@ export function action(r, p, type) {
     r.arena.shots.push({ x: p.x, z: p.z, vx: p.dx * 12, vz: p.dz * 12, owner: p.id })
     p.cool = 0.5
     p.ball = false
-  } else if (type === 'use' && (lobby || r.game === 1)) {
+  } else if (type === 'use' && (lobby || r.game === 1 || r.game === 2)) {
     p.cool = 2
     for (const other of r.players)
       if (other !== p && other.active && dist(p, other) < 2.05 && other.shield <= 0) {
@@ -121,7 +148,11 @@ export function simulate(r, dt) {
   for (const p of all) {
     if (p.bot && r.phase === 'play') {
       const goals =
-        r.game === 0 ? a.coins.filter((c) => !c.delay) : grid.filter((c, i) => a.tiles[i] === a.target)
+        r.game === 0
+          ? a.coins.filter((c) => !c.delay)
+          : r.game === 1
+            ? grid.filter((c, i) => a.tiles[i] === a.target)
+            : grid.filter((_, i) => !a.zones.includes(i))
       const goal = nearest(p, goals)
       p.input =
         goal && dist(p, goal) > 0.32 ? { x: (goal.x - p.x) * 0.42, z: (goal.z - p.z) * 0.42 } : {}
@@ -176,14 +207,11 @@ export function simulate(r, dt) {
       return Math.abs(s.x) < 8 && Math.abs(s.z) < 5
     })
     if (a.overtime && leaders(r).length === 1) return leaders(r)
-  } else {
+  } else if (r.game === 1) {
     a.closing -= dt * 1000
     if (!a.closed && a.closing <= 0) {
       a.closed = true
-      for (const p of all) {
-        const index = Math.floor((p.z + 4.5) / 3) * 5 + Math.floor((p.x + 7.5) / 3)
-        p.active = a.tiles[index] === a.target
-      }
+      for (const p of all) p.active = a.tiles[cell(p)] === a.target
       const remaining = all.filter(live)
       if (remaining.length < 2) return remaining.length ? remaining : all
     }
@@ -191,9 +219,21 @@ export function simulate(r, dt) {
       a.wave++
       tiles(a)
     }
+  } else {
+    a.closing -= dt * 1000
+    if (!a.closed && a.closing <= 0) {
+      a.closed = true
+      for (const p of all) p.active = !a.zones.includes(cell(p))
+      const remaining = all.filter(live)
+      if (remaining.length < 2) return remaining.length ? remaining : all
+    }
+    if (a.closing < -750) {
+      a.wave++
+      packages(a, r.random)
+    }
   }
 }
 export function leaders(r) {
   const all = r.players.filter(live)
-  return r.game === 1 ? all : all.filter((p) => p.coins === Math.max(...all.map((q) => q.coins)))
+  return r.game === 0 ? all.filter((p) => p.coins === Math.max(...all.map((q) => q.coins))) : all
 }

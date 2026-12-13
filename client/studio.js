@@ -136,10 +136,11 @@ function batch(g) {
     g.add(mesh)
   }
 }
+const districtX = [-17.5, 0, 17.5]
 function city(parent) {
   const g = group(parent)
-  box(g, '#273159', 0, -1.05, 0, 54, 0.36, 30)
-  for (let i = -25; i <= 25; i++) {
+  box(g, '#273159', 0, -1.05, 0, 56, 0.36, 30)
+  for (let i = -26; i <= 26; i++) {
     for (const z of [-6.6, 6.6]) box(g, '!#fff0bf', i, -0.855, z, 0.55, 0.03, 0.084)
     if (Math.abs(i) % 3 !== 1) continue
     for (const sign of [-1, 1]) {
@@ -156,22 +157,54 @@ function city(parent) {
         2,
       )
       box(g, '#adbff9', i, h - 0.84, z, 1.95, 0.18, 2.1)
+      if (sign < 0 && h > 4.2) {
+        box(g, '#cad8ff', i, h - 0.25, z, 0.1, 1.05, 0.1)
+        ball(g, '!#ff6ad5', i, h + 0.3, z, 0.22, 0.22, 0.22)
+      } else if (sign < 0 && Math.abs(i) % 2 === 1) {
+        box(g, '!#59f1ff', i, h - 0.68, z + 1.04, 1.35, 0.12, 0.06)
+      }
       for (let j = 0; j < h - 0.4; j += 0.63)
         for (const x of [-0.47, 0, 0.47])
           box(g, j > 2 ? '!#ffe997' : '!#a9eeff', i + x, j - 0.48, z + 1.01, 0.26, 0.27, 0.035)
     }
   }
-  for (const x of [-20, -2, 2, 20])
+  // Red suspension bridge along the north skyline.
+  box(g, '#394678', 0, 0.15, -12.3, 36, 0.36, 1.55)
+  for (const side of [-1, 1]) {
+    box(g, '#e23d4f', side * 7.8, 2.35, -12.3, 0.62, 4.9, 0.95)
+    box(g, '#e23d4f', side * 7.8, 3.9, -12.3, 1.25, 0.35, 1.1)
+    box(g, '!#ffd66b', side * 7.8, 4.92, -12.3, 0.24, 0.24, 0.24)
+  }
+  for (let i = -14; i <= 14; i += 2) {
+    const arch = 1.65 + 2.2 * Math.abs(Math.sin((i / 15.6) * Math.PI))
+    box(g, '!#ffe89e', i, arch, -11.7, 0.08, arch * 1.4, 0.08)
+  }
+  for (const x of [-26, -8.75, 8.75, 26])
     for (let z = -5; z <= 5; z += 2) {
       box(g, '#a9543b', x, -0.3, z, 0.21, 1, 0.22)
       shape(g, gem, '#18c697', x, 0.26, z, 1.12, 1.34, 1.12)
+      if (Math.abs(z) === 1) {
+        box(g, '#202652', x + 0.45, 0.1, z, 0.1, 1.6, 0.1)
+        ball(g, '!#fff1a8', x + 0.45, 0.92, z, 0.24, 0.24, 0.24)
+      }
     }
-  for (const x of [-16, -7, 7, 16]) {
-    box(g, '#ffb900', x, -0.54, -6.2, 1.74, 0.44, 0.73)
-    box(g, '#52b3ed', x, -0.24, -6.2, 0.92, 0.35, 0.63)
-    for (const side of [-1, 1]) ball(g, dark, x + side * 0.54, -0.65, -5.85, 0.44, 0.44, 0.14)
-  }
   batch(g)
+  const vehicles = [
+    [-18, -6.2, 2.5, '#ffb900'],
+    [-6, -6.2, 2.5, '#ffb900'],
+    [6, -6.2, 2.5, '#ffb900'],
+    [18, -6.2, 2.5, '#ffb900'],
+    [-12, 6.2, -2.1, '#4cd3ff'],
+    [12, 6.2, -2.1, '#ff7551'],
+  ].map(([x, z, speed, color]) => {
+    const car = group(parent, x, -0.54, z)
+    box(car, color, 0, 0, 0, 1.74, 0.44, 0.73)
+    box(car, '#52b3ed', 0, 0.3, 0, 0.92, 0.35, 0.63)
+    for (const side of [-1, 1]) ball(car, dark, side * 0.54, -0.11, 0.35, 0.44, 0.44, 0.14)
+    car.userData = { base: x, speed }
+    return car
+  })
+  return { vehicles }
 }
 const tileColors = ['#fc4567', '#148cff', '#ffbd27']
 function tileIcon(g, t) {
@@ -185,15 +218,26 @@ function tileIcon(g, t) {
   if (t === 2) box(g, w, 0, 0.075, 0, 0.63, 0.05, 0.63).rotation.y = Math.PI / 4
 }
 function district(parent, game) {
-  const g = group(parent, game ? 10 : -10),
+  const g = group(parent, districtX[game]),
     fixed = group(g),
     tiles = [],
     coins = [],
-    balls = []
+    balls = [],
+    drops = []
+  let beaconMat = null
   box(fixed, '#131042', 0, -0.72, 0, 16, 0.21, 10)
-  box(fixed, game ? '!#ff5fdc' : '!#50fffc', 0, -0.54, 0, 15.78, 0.13, 9.78)
+  box(
+    fixed,
+    game === 1 ? '!#ff5fdc' : game === 2 ? '!#ffca21' : '!#50fffc',
+    0,
+    -0.54,
+    0,
+    15.78,
+    0.13,
+    9.78,
+  )
   box(fixed, '#131042', 0, -0.41, 0, 15.64, 0.15, 9.62)
-  if (!game) {
+  if (game === 0) {
     for (let x = -7; x <= 7; x++)
       for (let z = -4; z <= 4; z++)
         box(fixed, (x + z) % 2 ? '#f4af72' : '#ffd083', x, -0.16, z, 0.99, 0.32, 0.99)
@@ -203,7 +247,10 @@ function district(parent, game) {
         box(fixed, i % 2 ? white : '#fe334b', x + i * 0.443, 1.31, -5.23, 0.448, 0.24, 1.52).rotation.x =
           0.19
       box(fixed, '#da5544', x, 0.066, -5.21, 3.04, 0.68, 1.01)
+      box(fixed, '#b56e3b', x + 1.9, 0.18, -4.95, 0.56, 0.44, 0.56)
     }
+    for (let i = -6; i <= 6; i++)
+      ball(fixed, i % 2 ? '!#fff09b' : '!#ff6bc9', i * 1.05, 1.65, -4.2, 0.18, 0.18, 0.18)
     for (let i = 0; i < 15; i++) {
       const c = group(g)
       shape(c, coin, '#ffab00', 0, 0, 0).rotation.x = Math.PI / 2
@@ -212,7 +259,16 @@ function district(parent, game) {
       coins.push(c)
     }
     for (let i = 0; i < 6; i++) balls.push(ball(g, '#ff2255', 0, 0, 0, 0.54, 0.54, 0.54))
-  } else {
+  } else if (game === 1) {
+    beaconMat = new T.MeshBasicMaterial({ color: tileColors[0] })
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) {
+        box(fixed, '#18144a', sx * 7.8, 0.5, sz * 4.8, 0.56, 1.35, 0.56)
+        const cap = new T.Mesh(round, beaconMat)
+        cap.position.set(sx * 7.8, 1.32, sz * 4.8)
+        cap.scale.set(0.68, 0.34, 0.68)
+        g.add(cap)
+      }
     for (let i = 0; i < 15; i++) {
       const tile = group(g, (i % 5) * 3 - 6, 0, Math.floor(i / 5) * 3 - 3)
       tiles.push(
@@ -224,9 +280,38 @@ function district(parent, game) {
         }),
       )
     }
+  } else {
+    for (let x = -7; x <= 7; x++)
+      for (let z = -4; z <= 4; z++)
+        box(fixed, (x + z) % 2 ? '#343e6d' : '#404c84', x, -0.16, z, 0.99, 0.32, 0.99)
+    for (let i = -7; i <= 7; i++) {
+      for (const z of [-4.68, 4.68]) box(fixed, i % 2 ? '#ffca21' : dark, i, 0.01, z, 0.92, 0.14, 0.24)
+    }
+    for (const x of [-4.4, 0, 4.4]) {
+      box(fixed, '#29325e', x, 0.85, -5.28, 3.6, 2.1, 1.1)
+      box(fixed, '#ff9d2e', x, 1.95, -5.28, 3.74, 0.24, 1.2)
+      box(fixed, '#191d46', x, 0.55, -4.71, 2.1, 1.32, 0.08)
+      box(fixed, '!#ffe346', x, 1.48, -4.7, 1.6, 0.22, 0.06)
+    }
+    const ringGeo = new T.TorusGeometry(1.12, 0.08, 6, 20)
+    const shockGeo = new T.TorusGeometry(1.18, 0.1, 6, 20)
+    for (let i = 0; i < 15; i++) {
+      const cellGroup = group(g, (i % 5) * 3 - 6, 0, Math.floor(i / 5) * 3 - 3)
+      const shadow = ball(cellGroup, '!#ff3b5c', 0, 0.03, 0, 2.1, 0.04, 2.1)
+      const ring = shape(cellGroup, ringGeo, '!#ffca21', 0, 0.05, 0)
+      ring.rotation.x = Math.PI / 2
+      const shock = shape(cellGroup, shockGeo, '!#ffe57f', 0, 0.08, 0)
+      shock.rotation.x = Math.PI / 2
+      const crate = group(cellGroup)
+      soft(crate, '#e29b4d', 0, 0, 0, 1.28, 1.18, 1.28)
+      box(crate, '#ff3556', 0, 0, 0, 0.26, 1.22, 1.32)
+      box(crate, '#ff3556', 0, 0, 0, 1.32, 0.26, 1.22)
+      box(crate, '!#fff8e6', 0.28, 0.16, 0.65, 0.36, 0.24, 0.03)
+      drops.push({ shadow, ring, crate, shock })
+    }
   }
   batch(fixed)
-  return { g, tiles, coins, balls }
+  return { g, tiles, coins, balls, drops, beaconMat }
 }
 function host(g) {
   const tv = group(g, 0, 1.35, -3.95)
@@ -266,20 +351,27 @@ function stage(parent) {
     for (const x of [2.4, 3.8, 5.25])
       for (const z of [-4.6, 4.5]) box(g, '!#3cafff', x * side, 0.02, z, 1.12, 0.022, 0.066)
   }
+  // Overhead glowing studio header arch behind the host.
+  for (const side of [-1, 1]) box(g, '#151952', side * 8.1, 2.3, -6.9, 0.55, 4.4, 0.55)
+  box(g, '#151952', 0, 4.45, -6.9, 16.8, 0.45, 0.6)
+  box(g, '!#5ce9ff', 0, 4.22, -6.62, 15.6, 0.12, 0.1)
+  box(g, '!#ff5db9', 0, 4.66, -6.62, 14.4, 0.1, 0.1)
   soft(g, '#111548', 0, 0.35, 0, 6, 0.83, 3.5)
   soft(g, '!#5ce9ff', 0, 0.72, 0, 5.87, 0.18, 3.37)
   soft(g, '#39215a', 0, 0.84, 0, 5.75, 0.12, 3.21)
-  // Three tiers of spectators and a lit rail behind the host. Batch the static geometry.
+  // Three tiers of spectators in a dedicated batched group so they can bounce gently.
+  const crowd = group(parent)
   for (let row = 0; row < 3; row++) {
     for (let i = 0; i < 24; i++) {
       const x = (i - 11.5) * 0.64 + (row % 2) * 0.24
       const y = 1.87 + row * 0.43
       const z = -5.4 - row * 0.56
-      soft(g, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
-      ball(g, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
-      ball(g, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
+      soft(crowd, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
+      ball(crowd, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
+      ball(crowd, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
     }
   }
+  batch(crowd)
   for (const sign of [-1, 1]) {
     for (let i = 0; i < 7; i++)
       box(g, '!#67faff', sign * (1.9 + i * 0.73), 3.49, -7.12, 0.52, 0.085, 0.12)
@@ -291,13 +383,37 @@ function stage(parent) {
     box(g, '!' + palette[i], x, 0.018, z, 2.23, 0.04, 1.8)
     box(g, '!#fa1746', x, 0.04, z, 2.09, 0.04, 1.66)
     box(g, '#230624', x, 0.07, z, 1.92, 0.025, 1.5)
+    // Individual contestant lectern beside each trapdoor bay.
+    const lx = i % 2 ? 6.48 : -6.48
+    soft(g, '#141955', lx, 0.46, z, 0.66, 0.92, 0.94)
+    box(g, '!' + palette[i], lx, 0.94, z, 0.52, 0.08, 0.78)
     const hatch = group(parent, x, 0.09, z)
     hatches.push(hatch)
     box(hatch, '#141339', 0, 0, 0, 2.08, 0.04, 1.64)
     box(hatch, '!' + palette[i], 0, 0.04, 0.68, 1.44, 0.012, 0.08)
   }
   batch(g)
-  return { g, hatches, tv: host(parent) }
+  const beamGeo = new T.ConeGeometry(1.45, 8.2, 14, 1, true)
+  const beamMat = new T.MeshBasicMaterial({
+    color: '#8be9ff',
+    transparent: true,
+    opacity: 0.085,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const beams = [
+    [-5.1, -3.5],
+    [5.1, -3.5],
+    [-4.4, 2.6],
+    [4.4, 2.6],
+  ].map(([bx, bz]) => {
+    const pivot = group(g, bx, 7.6, bz)
+    const cone = new T.Mesh(beamGeo, beamMat)
+    cone.position.y = -4.1
+    pivot.add(cone)
+    return pivot
+  })
+  return { g, hatches, tv: host(parent), crowd, beams }
 }
 function ceremony(world) {
   const set = group(world)
@@ -312,11 +428,30 @@ function ceremony(world) {
         side * -0.22
     }
   }
-  for (let i = -9; i <= 9; i++) {
-    ball(fixed, '!#fff59b', i * 0.43, 0.08, -1.7, 0.16, 0.16, 0.16)
-    box(fixed, '!#9f68ff', i * 0.43, 0.93, -3, 0.18, 1.25 + 0.5 * Math.cos(i), 0.18)
-  }
+  for (let i = -9; i <= 9; i++) ball(fixed, '!#fff59b', i * 0.43, 0.08, -1.7, 0.16, 0.16, 0.16)
   batch(fixed)
+  const eq = []
+  for (let i = -9; i <= 9; i++)
+    eq.push(box(set, '!#9f68ff', i * 0.43, 0.93, -3, 0.18, 1.25 + 0.5 * Math.cos(i), 0.18))
+  const galaBeamGeo = new T.ConeGeometry(1.5, 7.4, 14, 1, true)
+  const beams = ['#ffe36b', '#ff6bd6'].map((c, idx) => {
+    const pivot = group(set, idx ? 3.8 : -3.8, 6.2, -1.6)
+    const cone = new T.Mesh(
+      galaBeamGeo,
+      new T.MeshBasicMaterial({
+        color: c,
+        transparent: true,
+        opacity: 0.1,
+        depthWrite: false,
+        side: T.DoubleSide,
+      }),
+    )
+    cone.position.y = -3.7
+    pivot.add(cone)
+    return pivot
+  })
+  const halo = shape(set, new T.TorusGeometry(0.68, 0.075, 8, 24), '!#ffe751', 0, 4.3, 0)
+  halo.rotation.x = Math.PI / 2
   const blocks = Array.from({ length: 4 }, (_, i) => {
     const stand = group(set)
     soft(stand, '#292297', 0, 0.49, 0, 2, 0.98, 1.92)
@@ -327,7 +462,7 @@ function ceremony(world) {
         box(stand, '!#ffe751', x, 0.4, 0.97, 0.18, 0.18, 0.04).rotation.z = Math.PI / 4
     return stand
   })
-  return { set, blocks }
+  return { set, blocks, eq, beams, halo }
 }
 
 export function init(canvas) {
@@ -338,8 +473,8 @@ export function init(canvas) {
   const gala = ceremony(world)
   const lobby = stage(world),
     town = group(world)
-  city(town)
-  const districts = [district(town, 0), district(town, 1)]
+  const metro = city(town)
+  const districts = [district(town, 0), district(town, 1), district(town, 2)]
   const people = new Map(),
     point = new T.Vector3(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20)
@@ -359,7 +494,7 @@ export function init(canvas) {
     const final = s.phase === 'final'
     const layout = final ? podiumLayout(s.players) : []
     gala.set.visible = final
-    if (final)
+    if (final) {
       gala.blocks.forEach((b, index) => {
         const seat = layout[index]
         b.visible = !!seat
@@ -367,11 +502,30 @@ export function init(canvas) {
         b.position.x = seat.x
         b.scale.y = seat.height
       })
+      gala.eq.forEach((bar, i) => (bar.scale.y = 0.8 + 0.42 * Math.sin(t * 5 + i * 0.55)))
+      gala.beams.forEach((b, i) => (b.rotation.z = Math.sin(t * 1.3 + i * 1.9) * 0.34))
+      if (layout[0]) {
+        gala.halo.visible = true
+        gala.halo.position.set(layout[0].x, layout[0].height + 2.22 + Math.sin(t * 3) * 0.06, 0)
+        gala.halo.rotation.z = t * 1.6
+      } else gala.halo.visible = false
+    }
     town.visible = !final
-    lobby.g.visible = lobby.tv.visible = home && !final
+    lobby.g.visible = lobby.tv.visible = lobby.crowd.visible = home && !final
+    if (home && !final) {
+      lobby.crowd.position.y =
+        s.phase === 'lobby' || s.phase === 'reveal' ? Math.abs(Math.sin(t * 4.5)) * 0.09 : 0
+      lobby.beams.forEach((b, i) => {
+        b.rotation.z = Math.sin(t * 1.15 + i * 1.4) * 0.28
+        b.rotation.x = Math.cos(t * 0.9 + i) * 0.12
+      })
+    }
+    metro.vehicles.forEach((car) => {
+      car.position.x = ((((car.userData.base + car.userData.speed * t + 26) % 52) + 52) % 52) - 26
+    })
     lobby.tv.rotation.y = Math.sin(t * 2) * 0.17
     lobby.tv.position.y = 1.48 + Math.sin(t * 3) * 0.07
-    town.scale.setScalar(home ? 0.103 : 1)
+    town.scale.setScalar(home ? 0.098 : 1)
     town.position.y = home ? 1.01 : 0
     lobby.hatches.forEach((h, i) => {
       h.visible = home && !final
@@ -380,7 +534,7 @@ export function init(canvas) {
           ? Math.max(0.001, 1 - (2300 - left) / 290)
           : 1
     })
-    const dest = s.game === 1 ? 10 : -10
+    const dest = districtX[s.game] ?? 0
     const u =
       s.phase === 'draw' ? 0 : s.phase === 'travel' ? Math.max(0, Math.min(1, 1 - left / 2000)) : 1
     const ease = u * u * (3 - 2 * u)
@@ -493,13 +647,16 @@ export function init(canvas) {
         m.shade.visible = p.y < 0.14
         if (root.visible && dropped < 0.3) {
           point.copy(root.position)
-          point.y += final ? 2.6 : home ? 2.94 : 2.16
+          point.y += final ? 2.74 : home ? 2.94 : 2.16
           point.project(camera)
           labels.push({ id: p.id, x: ((point.x + 1) * w) / 2, y: ((1 - point.y) * h) / 2 })
         }
       }
     }
     if (!portrait) {
+      districts[1].beaconMat.color.set(
+        !home && s.phase === 'play' && s.game === 1 && s.arena ? tileColors[s.arena.target] : '#ff5fdc',
+      )
       if (home) {
         for (const variants of districts[1].tiles)
           for (const v of variants) {
@@ -513,9 +670,20 @@ export function init(canvas) {
             v.visible = n === i % 3
           }),
         )
+        districts[2].drops.forEach((dr, i) => {
+          dr.shadow.visible = dr.ring.visible = dr.shock.visible = false
+          dr.crate.visible = i === 2 || i === 6 || i === 12
+          dr.crate.position.y = 0.68
+          dr.crate.rotation.y = i * 0.6
+          dr.crate.scale.set(1, 1, 1)
+        })
       } else if (s.arena) {
         const a = s.arena,
           d = districts[s.game]
+        if (s.game !== 2)
+          districts[2].drops.forEach((dr) => {
+            dr.shadow.visible = dr.ring.visible = dr.shock.visible = dr.crate.visible = false
+          })
         if (s.game === 0) {
           d.coins.forEach((c, i) => {
             const item = a.coins[i]
@@ -532,7 +700,7 @@ export function init(canvas) {
             c.visible = !!b && !(b.delay > 0)
             if (b) c.position.set(b.x, 0.4, b.z)
           })
-        } else
+        } else if (s.game === 1)
           d.tiles.forEach((variants, i) =>
             variants.forEach((v, n) => {
               const danger = n !== a.target && s.phase === 'play'
@@ -541,6 +709,30 @@ export function init(canvas) {
               v.rotation.z = danger && !a.closed && a.closing < 680 ? Math.sin(38 * t + i) * 0.046 : 0
             }),
           )
+        else {
+          const active = s.phase === 'play'
+          const frac = Math.max(0, a.closing / Math.max(1, a.warnMs))
+          const impact = a.closed ? Math.max(0, Math.min(1, -a.closing / 750)) : 0
+          d.drops.forEach((dr, i) => {
+            const hit = active && a.zones.includes(i)
+            dr.shadow.visible = dr.ring.visible = hit && !a.closed
+            dr.crate.visible = hit && (!a.closed || impact < 0.75)
+            dr.shock.visible = hit && a.closed && impact < 0.8
+            if (!hit) return
+            if (!a.closed) {
+              dr.shadow.scale.setScalar(0.65 + 0.45 * (1 - frac))
+              dr.ring.scale.setScalar(0.84 + 0.16 * Math.sin(t * 16 + i))
+              dr.crate.position.y = 0.62 + 6.4 * frac ** 1.55
+              dr.crate.rotation.y = frac * 1.1 + i * 0.4
+              dr.crate.scale.set(1, 1, 1)
+            } else {
+              const bounce = Math.max(0, 1 - impact * 3)
+              dr.crate.position.y = 0.62 - 0.12 * bounce
+              dr.crate.scale.set(1 + 0.25 * bounce, 1 - 0.28 * bounce, 1 + 0.25 * bounce)
+              dr.shock.scale.setScalar(0.75 + impact * 1.6)
+            }
+          })
+        }
       }
       renderer.setViewport(0, 0, w, h)
       renderer.render(world, camera)

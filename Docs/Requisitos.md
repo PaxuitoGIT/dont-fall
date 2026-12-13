@@ -11,12 +11,12 @@ Base de revisión del [GDD](GDD.md). Los requisitos recogen la experiencia solic
 | RF-03 | Contestar en privado desde mi atril. | Todos ven la misma pregunta. Se puede seleccionar o escribir. Hasta la revelación, los demás solo ven el estado de confirmación. |
 | RF-04 | Entender por qué caigo y volver a jugar. | Fallar o agotar el tiempo abre la trampilla. Se puede observar sin controlar la prueba y se recupera el puesto para la siguiente pregunta. |
 | RF-05 | Ver la prueba que ha salido. | Con varios aciertos, todos ven una ruleta con el mismo resultado. La cámara encuadra el distrito antes de permitir acciones. |
-| RF-06 | Competir en pruebas distintas. | Dos zonas admiten 2, 3 o 4 clasificados. Las instrucciones y el inicio son comunes. Los símbolos se distinguen sin depender del color. |
+| RF-06 | Competir en pruebas distintas. | Tres zonas (Mercado a la fuga, Plaza Neón y Lluvia de paquetes) admiten 2, 3 o 4 clasificados. Las instrucciones y el inicio son comunes. Los símbolos y avisos se distinguen sin depender solo del color. |
 | RF-07 | Pedir revancha. | Se conserva el grupo y se reinician puntos, participantes activos, respuestas y selección de preguntas. |
 | RF-08 | Saber qué pasa al perder un compañero. | Tras perder la conexión, se reserva el puesto 12 segundos sin detener el reloj. El primer humano conectado asume el control. Salir explícitamente libera el puesto al instante. Con menos de dos jugadores al expirar la reserva durante la partida, se vuelve a la sala. |
 | RF-09 | Ver las reacciones de todos. | Con 2, 3 o 4 participantes hay un primer plano por avatar, nombre, puntos, reloj y pregunta debajo. La revelación precede a la vista de las trampillas. |
 | RF-10 | Resolver preguntas variadas. | El objetivo son 300 preguntas revisadas en castellano. Se pueden jugar test, huecos, verdadero o falso, anagramas, retos visuales, banderas, imágenes y operaciones. Un recurso ausente no penaliza al grupo. |
-| RF-11 | Interactuar físicamente. | Entre las dos pruebas hay saltos, choques, empujones, planchas y lanzamientos. Cada zona explica sus acciones y ofrece un encuadre adecuado. |
+| RF-11 | Interactuar físicamente. | Entre las tres pruebas hay saltos, choques, empujones, planchas y lanzamientos. Cada zona explica sus acciones y ofrece un encuadre adecuado. |
 | RF-12 | Reconocer al presentador. | El robot con cabeza de televisor y traje de gala presenta la pregunta y reacciona al resultado sin dar pistas. |
 | RF-13 | Tener algo que hacer al caer. | Desde la grada se puede cambiar de cámara entre concursantes, aplaudir, abuchear y lanzar tomates a la diana. Estas acciones no alteran posiciones, obstáculos, temporizador ni puntos. |
 | RF-14 | Personalizar mi avatar. | El vestuario muestra nombre, color, peinado, expresión y accesorios con previsualización. El aspecto elegido se mantiene en sala, ronda y revancha. No cambia la física. |

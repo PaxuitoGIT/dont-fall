@@ -1,7 +1,7 @@
 // The server chooses the district. The local wheel is only a broadcast effect.
-export function wheelIndex(remaining, winner) {
+export function wheelIndex(remaining, winner, count = 3) {
   const offset = Math.max(0, Math.min(1, (remaining - 460) / 1540))
-  return (winner + Math.floor(12 * offset ** 1.65)) % 2
+  return (winner + Math.floor(12 * offset ** 1.65)) % count
 }
 
 function preview(index) {
@@ -12,8 +12,21 @@ function preview(index) {
        ${Array.from({ length: 7 }, (_, i) => `<path transform="translate(${12 + i * 28} 0)" fill="${i % 2 ? '#fff5cd' : '#ff384d'}" d="M0 26L4 7H26L28 26V32A14 12 0 0 1 0 32Z"/>`).join('')}
        <rect x="17" y="88" width="186" height="19" rx="5" fill="#ff7461"/>
        ${[62, 110, 158].map((x, i) => `<g transform="translate(${x} ${i === 1 ? 53 : 71})"><circle r="19" fill="#ffac0d" stroke="#fff488" stroke-width="4"/><path fill="#fff9bd" d="M0-12L8 0L0 12L-8 0Z"/></g>`).join('')}`
-      : `<path d="M0 87L45 35L90 87L135 35L180 87L220 35" fill="none" stroke="#7328b2" stroke-width="4"/>
+      : index === 1
+        ? `<path d="M0 87L45 35L90 87L135 35L180 87L220 35" fill="none" stroke="#7328b2" stroke-width="4"/>
        ${['#ff3862', '#24a9ff', '#ffc31e'].map((color, i) => `<g transform="translate(${45 + 65 * i} ${i === 1 ? 40 : 71}) rotate(${(i - 1) * 10})"><rect x="-29" y="-19" width="58" height="53" rx="10" fill="#180c57"/><rect x="-29" y="-26" width="58" height="50" rx="10" fill="${color}" stroke="#ffefff" stroke-width="2"/><path stroke="white" fill="none" stroke-width="6" d="${['M-12 0a12 12 0 1 1 24 0a12 12 0 1 1 -24 0', 'M-12-12L12 12M-12 12L12-12', 'M0-15L15 0L0 15L-15 0Z'][i]}"/></g>`).join('')}`
+        : `<rect x="14" y="84" width="192" height="22" rx="6" fill="#2c355f" stroke="#ffc31e" stroke-width="3"/>
+       ${[55, 110, 165].map((x) => `<ellipse cx="${x}" cy="95" rx="20" ry="7" fill="#ff3b5c" opacity="0.85"/>`).join('')}
+       ${[
+         [55, 42, -8],
+         [110, 26, 4],
+         [165, 52, 7],
+       ]
+         .map(
+           ([x, y, rot]) =>
+             `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-18" y="-18" width="36" height="36" rx="5" fill="#e59a4c" stroke="#ffe1a8" stroke-width="2"/><path fill="#ff3b5c" d="M-4-18H4V18H-4Z M-18-4H18V4H-18Z"/><rect x="5" y="-13" width="9" height="7" rx="1" fill="#fff7df"/></g>`,
+         )
+         .join('')}`
   return '<svg aria-hidden="true" viewBox="0 0 220 122">' + art + '</svg>'
 }
 

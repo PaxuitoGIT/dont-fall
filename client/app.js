@@ -404,15 +404,23 @@ function simple(s) {
   const a = s.arena
   scene.innerHTML = s.question
     ? ''
-    : (a?.tiles || [])
-        .map(
-          (n, i) => '<div style="background:' + colors[[0, 1, 3][n]] + '">' + symbols[n][0] + '</div>',
-        )
-        .join('') +
-      (a?.coins || [])
-        .filter((c) => !c.delay)
-        .map((c) => '<b style="left:' + (50 + c.x * 6.66) + '%;top:' + (50 + c.z * 11.11) + '%">🪙</b>')
-        .join('')
+    : s.game === 2
+      ? Array.from({ length: 15 }, (_, i) =>
+          a?.zones?.includes(i)
+            ? '<div style="background:#ff4a5d">📦</div>'
+            : '<div style="background:#26305f">·</div>',
+        ).join('')
+      : (a?.tiles || [])
+          .map(
+            (n, i) => '<div style="background:' + colors[[0, 1, 3][n]] + '">' + symbols[n][0] + '</div>',
+          )
+          .join('') +
+        (a?.coins || [])
+          .filter((c) => !c.delay)
+          .map(
+            (c) => '<b style="left:' + (50 + c.x * 6.66) + '%;top:' + (50 + c.z * 11.11) + '%">🪙</b>',
+          )
+          .join('')
   return s.players
     .filter((p) => p.active || s.question)
     .map((p) => ({
@@ -438,23 +446,27 @@ function frame(t) {
     previousCue = cue
   }
   if (s.phase === 'draw') {
-    const idx = wheelIndex(left, s.game)
+    const idx = wheelIndex(left, s.game, 3)
     if (left < 480) $('#draw-title').textContent = '¡DISTRITO ELEGIDO!'
     const cue = 'wheel' + idx
     if (previousCue !== cue) beep(left < 480 ? 920 : 340 + idx * 120)
     previousCue = cue
-    for (const i of [0, 1]) $('#wheel' + i).classList.toggle('chosen', idx === i)
+    for (const i of [0, 1, 2]) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
   }
   if (s.phase === 'play' || s.phase === 'ready') {
     const a = s.arena
     $('#target').textContent =
       s.game === 1
         ? symbols[a.target] + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
-        : me()?.ball
-          ? '¡E para lanzar!'
-          : a.overtime
-            ? '¡Moneda de oro!'
-            : 'Recoge monedas'
+        : s.game === 2
+          ? a.closed
+            ? '¡IMPACTO!'
+            : '📦 Oleada ' + (a.wave + 1) + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
+          : me()?.ball
+            ? '¡E para lanzar!'
+            : a.overtime
+              ? '¡Moneda de oro!'
+              : 'Recoge monedas'
     $('#audience').hidden = me()?.active || s.phase !== 'play'
     if (!$('#audience').hidden) renderAudience($('#audience'), s.end - s.start - left, left)
     $('.keys').hidden = !me()?.active

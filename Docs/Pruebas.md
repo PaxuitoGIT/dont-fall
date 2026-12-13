@@ -1,6 +1,6 @@
 # Informe de pruebas · Matriz y primeras evidencias
 
-**Estado a 12/12/2026.** El [informe de ejecución en inglés](en/Testing.md) registra 23 comprobaciones automáticas superadas y tres recorridos de navegador. La tabla de 30 casos conserva los criterios esperados. El informe indica qué partes se han comprobado.
+**Estado a 13/12/2026.** El [informe de ejecución en inglés](en/Testing.md) registra 50 comprobaciones automáticas superadas en la rama del tercer minijuego, además de los recorridos de navegador (`smoke`, `studio` y `practice`). La tabla de 30 casos conserva los criterios esperados y el alcance pendiente en aula.
 
 ## Modelo en V
 

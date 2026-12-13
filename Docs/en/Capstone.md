@@ -1,9 +1,9 @@
 # Don't Fall! · Checkpoint 3
 
-**Binhao, Daniel and Marcos · 12 December 2026 · First playable build**  
+**Binhao, Daniel and Marcos · 13 December 2026 · Three-district build**
 [Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
 
-This package covers the eight areas requested for the final pitch. Revision `31904fa` runs locally. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
+This package covers the eight areas requested for the final pitch. The integrated baseline merged all eight topic branches into `main`, and this revision adds the third playable district (**Lluvia de paquetes**) plus studio, city, district and podium stage upgrades. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
 
 ## 1. Business case
 
@@ -17,7 +17,7 @@ A browser room opens with a code. The screen divides into avatar close-ups. A wr
 | Skill challenges alone | Frequent action | Do inexperienced players feel competitive? |
 | Trivia and miniature districts | A shared reveal and two ways to earn points | How often does each person actually reach a district? |
 
-The academic MVP targets groups of two to four, two playable districts and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
+The academic MVP targets groups of two to four, three playable districts (Mercado a la fuga, Plaza Neón and Lluvia de paquetes) and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
 
 ## 2. Requirements specification
 
@@ -37,7 +37,7 @@ The IDs below match the [working specification](../Requisitos.md). The last colu
 | RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. The automated comparison covers all draft IDs. Missing flag files are excluded before the draw. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
 | RF-11, RF-13 | Move, jump, collide, push, dive and throw where the district allows. Spectators can change camera and time a cosmetic tomato reaction as the host crosses the target. Timing feedback stays on their screen and never changes the outcome. | I5, S5 |
 | RF-07, RF-21 | End on the fifth point. Show a 3D podium alongside the results and awards. Equal scores have equal platform heights. Rematch clears scores and statistics. | U7, S1 |
-| RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Use different original music for Mercado, Plaza and overtime. Allow muted play. | S8, A2 |
+| RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. Use different original music for Mercado, Plaza, Lluvia de paquetes and overtime. Allow muted play. | S8, A2 |
 | RNF-01, RNF-02, RNF-04, RNF-06 | Join from desktop browsers. Keep rooms isolated, conceal answers until reveal and maintain consistent results online and on an offline LAN. | I1, I2, I3, I6, S1, S9 |
 | RNF-03, RNF-05 | Target a mean of 30 fps at 1280 × 720, a 5–15 minute match and roughly 40% question time to 60% minigame time. At the final screen, download the anonymous JSON. Divide play time by the sum of play and question time. The export separates inactive time during play, transition time by subtraction and per-browser frame rates. | S2, S7, A1 |
 
@@ -101,7 +101,7 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 ## 6. Testing report
 
-**23 automated checks passed locally.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise reached five points and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
+**50 automated checks passed locally.** [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases. A browser exercise played all three districts, reached five points on the 3D podium and rematched using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
 
 | Design basis | Planned verification | Examples of expected results |
 |---|---|---|
@@ -117,8 +117,8 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 1. Use [the local address](http://127.0.0.1:3173) on the host computer after following the [run instructions](../../README.md). For multiple laptops, connect to the same LAN service. Select **Crear sala**, share the room code and have friends select **Unirse**. Check your names on screen.
 2. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
 3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
-4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga or reach a matching symbol in Plaza Neón. Shift dives where enabled. E throws when carrying a ball.
-5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The two frame-rate entries cover Mercado and Plaza respectively. A null value means no interval was measured.
+4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
+5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The three frame-rate entries cover Mercado, Plaza and Lluvia de paquetes respectively. A null value means no interval was measured.
 
 For solo practice add Pixel in the lobby. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.
 

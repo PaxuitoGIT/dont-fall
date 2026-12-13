@@ -46,7 +46,7 @@ export const esc = (t) =>
     .replaceAll('"', '&quot;')
 export const colors = ['#ff5266', '#469fff', '#16e19f', '#ffca21']
 import { stand } from './audience.js'
-export const games = ['Mercado a la fuga', 'Plaza Neón']
+export const games = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes']
 export const symbols = ['● Círculo', '× Cruz', '◆ Rombo']
 export const button = (act, body, cls = '', attrs = '') =>
   '<button type="button" class="' + cls + '" data-act="' + act + '" ' + attrs + '>' + body + '</button>'
@@ -72,7 +72,7 @@ export function entry(join) {
 export const instructions = `<h2>Cómo jugar</h2>
  <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar a solas añade a Pixel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
- <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta elige un minijuego. Muévete con WASD o las flechas. En Mercado recoge monedas. En Plaza quédate sobre el símbolo indicado.</p>
+ <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta elige un minijuego. Muévete con WASD o las flechas. En Mercado recoge monedas, en Plaza quédate sobre el símbolo indicado y en Lluvia de paquetes esquiva las zonas marcadas.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
 export function mixer(mix) {
   return (
@@ -180,9 +180,7 @@ export function quiz(s, id) {
  <div class="timer" id="timer"></div></section>`
 }
 export function competition(s, id) {
-  const p = s.players.find((p) => p.id === id),
-    winner = s.players.find((p) => p.id === s.winner)
-  const neon = s.game === 1,
+  const survival = s.game === 1 || s.game === 2,
     a = s.arena
   const board =
     '<div class="scores">' +
@@ -218,16 +216,19 @@ export function competition(s, id) {
     )
   if (s.phase === 'draw') return drawCards(games)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
-  const help = neon
-    ? 'Alcanza el símbolo antes de que caiga el suelo'
-    : a.overtime
-      ? 'Atrapa la moneda central'
-      : 'Recoge más monedas que tus rivales'
+  const help =
+    s.game === 1
+      ? 'Alcanza el símbolo antes de que caiga el suelo'
+      : s.game === 2
+        ? 'Esquiva los paquetes antes del impacto'
+        : a.overtime
+          ? 'Atrapa la moneda central'
+          : 'Recoge más monedas que tus rivales'
   return (
     board +
     `<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience" hidden>${stand}${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
- <div class="keys">${neon ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
+ <div class="keys">${survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )
 }

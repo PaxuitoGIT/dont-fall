@@ -156,8 +156,11 @@ export class Room {
       const active = this.players.filter((p) => p.active)
       if (active.length < 2) return this.score(active[0], now)
       const recent = this.history.slice(-2)
-      this.game =
-        recent.length === 2 && recent[0] === recent[1] ? 1 - recent[0] : Math.floor(this.random() * 2)
+      const pool =
+        recent.length === 2 && recent[0] === recent[1]
+          ? [0, 1, 2].filter((g) => g !== recent[0])
+          : [0, 1, 2]
+      this.game = pool[Math.floor(this.random() * pool.length)]
       this.history.push(this.game)
       arena(
         this,

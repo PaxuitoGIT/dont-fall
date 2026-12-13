@@ -54,5 +54,28 @@ test('S2 exclude idle time and show null when no frame interval was collected', 
   f.sample(30, null)
   f.sample(1000, 0)
   f.sample(1020, 0)
-  assert.deepEqual(f.averages(), [50, null])
+  assert.deepEqual(f.averages(), [50, null, null])
+})
+test('U7 survival award tracks both Plaza Neon and Lluvia de paquetes', () => {
+  const r = new Room('ABCDE', [
+    { id: 'p', topic: 't', format: 'Test', answer: 'SECRET', difficulty: 'Media', options: [] },
+  ])
+  for (const name of ['One', 'Two']) r.add(name, name)
+  r.handle('One', { type: 'start' }, 0)
+  for (const p of r.players)
+    r.handle(p.id, { type: 'answer', phase: 'question', round: r.round, value: 'SECRET' }, 1000)
+  r.tick(1000, 0.05)
+  r.game = 2
+  r.arena = { overtime: false }
+  r.set('play', 5000, 24000)
+  r.players[0].score = 4
+  r.score(r.players[0], 9000)
+  const out = r.view(9000).report
+  assert.deepEqual(
+    out.players.map((p) => [p.plazas, p.survived]),
+    [
+      [1, 1],
+      [1, 0],
+    ],
+  )
 })
