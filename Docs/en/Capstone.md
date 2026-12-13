@@ -7,6 +7,8 @@ This package covers the eight areas requested for the final pitch. The integrate
 
 ## 1. Business case
 
+The audience reacts in six sections to emphasise reveals, draws and results. This is a local presentation cue with no scoring effect.
+
 A group of classmates has a short break, a laptop each and different levels of trivia knowledge and gaming experience. Can they get into the same game quickly and still enjoy the round when they get an answer wrong?
 
 A browser room opens with a code. The screen divides into avatar close-ups. A wrong answer drops the contestant through a trapdoor for one round. Correct answers can send friends into a miniature city where movement and timing decide who earns the point. The audience can heckle the host without interfering with play.

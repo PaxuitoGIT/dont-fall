@@ -814,17 +814,19 @@ function stage(parent) {
   soft(g, '#39215a', 0, 0.84, 0, 5.75, 0.12, 3.21)
 
   const crowd = group(parent)
+  const sections = Array.from({ length: 6 }, () => group(crowd))
   for (let row = 0; row < 3; row++) {
     for (let i = 0; i < 24; i++) {
       const x = (i - 11.5) * 0.64 + (row % 2) * 0.24
       const y = 1.87 + row * 0.43
       const z = -5.4 - row * 0.56
-      soft(crowd, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
-      ball(crowd, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
-      ball(crowd, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
+      const section = sections[Math.floor(i / 4)]
+      soft(section, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
+      ball(section, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
+      ball(section, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
     }
   }
-  batch(crowd)
+  sections.forEach((section) => batch(section))
   for (const sign of [-1, 1]) {
     for (let i = 0; i < 7; i++)
       box(g, '!#67faff', sign * (1.9 + i * 0.73), 3.49, -7.12, 0.52, 0.085, 0.12)
@@ -891,7 +893,7 @@ function stage(parent) {
   resultSpot.visible = false
   const tv = buildHost(parent, 0, 1.35, -3.95)
   tv.tv.rotation.x = -0.35
-  return { g, hatches, tv, crowd, beams, diorama: tableCity(g), resultSpot, resultRingMat }
+  return { g, hatches, tv, crowd, sections, beams, diorama: tableCity(g), resultSpot, resultRingMat }
 }
 
 function ceremony(world) {
@@ -1063,10 +1065,12 @@ export function init(canvas) {
     }
 
     if (lobby.g.visible) {
-      lobby.crowd.position.y =
-        s.phase === 'lobby' || s.phase === 'reveal' || s.phase === 'draw' || s.phase === 'result'
-          ? Math.abs(Math.sin(t * 4.5)) * 0.09
-          : 0
+      lobby.sections.forEach((section, i) => {
+        const cheering = s.phase === 'reveal' || s.phase === 'draw' || s.phase === 'result'
+        section.position.y = cheering
+          ? 0.22 * Math.max(0, Math.sin(t * 6 - i * 0.85))
+          : 0.028 * Math.sin(t * 2 + i)
+      })
       lobby.beams.forEach((b, i) => {
         b.rotation.z = Math.sin(t * 1.15 + i * 1.4) * 0.28
         b.rotation.x = Math.cos(t * 0.9 + i) * 0.12
