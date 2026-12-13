@@ -76,14 +76,15 @@ function character(p) {
   if (p.hair === 1 || p.hair === 2) {
     soft(head, hair, -0.075, 0.52, 0.345, 1.15, 0.36, 0.41).rotation.z = 0.22
   }
+  const eyes = group(head)
   for (const side of [-1, 1]) {
     soft(head, hair, 0.535 * side, 0.25, 0.095, 0.2, 0.4, 0.65)
     if (p.hair === 3)
       for (let i = 0; i < 3; i++)
         shape(head, gem, hair, 0.55 * side, 0.1 - i * 0.25, -0.2, 0.39, 0.45, 0.6)
-    ball(head, white, side * 0.206, 0.015, 0.48, 0.288, 0.308, 0.112)
-    ball(head, dark, side * 0.195, 0.008, 0.535, 0.129, 0.19, 0.056)
-    ball(head, '!#ffffff', side * 0.195 + 0.024, 0.049, 0.563, 0.043, 0.048, 0.016)
+    ball(eyes, white, side * 0.206, 0.015, 0.48, 0.288, 0.308, 0.112)
+    ball(eyes, dark, side * 0.195, 0.008, 0.535, 0.129, 0.19, 0.056)
+    ball(eyes, '!#ffffff', side * 0.195 + 0.024, 0.049, 0.563, 0.043, 0.048, 0.016)
     soft(head, hair, side * 0.22, 0.224, 0.505, 0.29, 0.072, 0.076).rotation.z =
       side * [0.14, -0.27, 0.38, -0.1][p.face]
     ball(head, '#ff836e', side * 0.39, -0.138, 0.466, 0.135, 0.066, 0.049)
@@ -104,7 +105,8 @@ function character(p) {
   if (p.face !== 1 && p.face !== 2) soft(head, white, 0, -0.223, 0.516, 0.328, 0.074, 0.022)
   if (p.face === 3) ball(head, '#fd5262', 0, -0.302, 0.516, 0.21, 0.056, 0.031)
   const shade = ball(root, '#171749', 0, 0.012, 0, 1.09, 0.025, 0.81)
-  return { root, body, head, legs, arms, shade }
+  const carried = ball(body, '#ff1757', 0.56, 1.3, 0.33, 0.57, 0.57, 0.57)
+  return { root, body, head, legs, arms, shade, eyes, carried }
 }
 function scene() {
   const s = new T.Scene()
@@ -266,6 +268,21 @@ function stage(parent) {
   soft(g, '#111548', 0, 0.35, 0, 6, 0.83, 3.5)
   soft(g, '!#5ce9ff', 0, 0.72, 0, 5.87, 0.18, 3.37)
   soft(g, '#39215a', 0, 0.84, 0, 5.75, 0.12, 3.21)
+  // Three tiers of spectators and a lit rail behind the host. Batch the static geometry.
+  for (let row = 0; row < 3; row++) {
+    for (let i = 0; i < 24; i++) {
+      const x = (i - 11.5) * 0.64 + (row % 2) * 0.24
+      const y = 1.87 + row * 0.43
+      const z = -5.4 - row * 0.56
+      soft(g, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
+      ball(g, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
+      ball(g, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
+    }
+  }
+  for (const sign of [-1, 1]) {
+    for (let i = 0; i < 7; i++)
+      box(g, '!#67faff', sign * (1.9 + i * 0.73), 3.49, -7.12, 0.52, 0.085, 0.12)
+  }
   const hatches = []
   for (let i = 0; i < 4; i++) {
     const x = i % 2 ? 5 : -5,
@@ -352,6 +369,9 @@ export function init(canvas) {
         people.set(p.id, { ...character(p), portrait: scene(), signature: signature(p) })
       const m = people.get(p.id),
         root = m.root
+      const blink = (t + i * 0.69) % (3.15 + i * 0.23)
+      m.eyes.scale.y = blink < 0.16 ? 0.08 + (0.92 * Math.abs(blink - 0.08)) / 0.08 : 1
+      m.carried.visible = !!(p.ball && s.game === 0 && s.phase === 'play')
       const moving = p.moving && ['lobby', 'play'].includes(s.phase)
       const stride = moving ? Math.sin(t * 14) * 0.62 : 0
       const dropped = s.phase === 'reveal' && !p.active ? Math.max(0, 2.3 - left / 1000) : 0
@@ -370,9 +390,17 @@ export function init(canvas) {
                   ? 2.45 + Math.sin(10 * t) * 0.15
                   : 1.04
                 : 0.2)
-        if (portrait && s.phase === 'question' && p.locked) arm.rotation.x = -1.24
+        if (portrait && s.phase === 'question')
+          arm.rotation.x = p.locked ? -1.24 : -0.42 + Math.sin(7 * t + i + j) * 0.11
+        if (m.carried.visible && j === 1) arm.rotation.x = -2.3
       })
       m.body.position.y = 0.025 * Math.sin(t * 3 + i) + Math.abs(stride) * 0.115
+      m.body.rotation.z = dropped
+        ? Math.sin(dropped * 8) * 0.55
+        : p.shield > 0.65
+          ? Math.sin(t * 26) * 0.22
+          : 0
+      if (s.winner === p.id) m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
       m.body.rotation.x = p.action === 'dive' && p.cool > 0.72 ? 1.08 : 0
       m.head.rotation.z =
         Math.sin(t * 2 + i) * 0.047 + (portrait && s.phase === 'reveal' && !p.active ? 0.24 : 0)
@@ -422,6 +450,11 @@ export function init(canvas) {
     }
     if (!portrait) {
       if (home) {
+        for (const variants of districts[1].tiles)
+          for (const v of variants) {
+            v.position.y = 0
+            v.rotation.z = 0
+          }
         districts[0].coins.forEach((c) => (c.visible = false))
         districts[0].balls.forEach((c) => (c.visible = false))
         districts[1].tiles.forEach((vs, i) =>
@@ -439,6 +472,7 @@ export function init(canvas) {
             if (c.visible) {
               c.position.set(item.x, 0.44 + Math.sin(4 * t + i) * 0.08, item.z)
               c.rotation.y = t * 3 + i * 0.4
+              c.scale.setScalar(a.overtime ? 1.55 + Math.sin(t * 6) * 0.15 : 1)
             }
           })
           const balls = [...a.balls, ...a.shots]
@@ -450,7 +484,10 @@ export function init(canvas) {
         } else
           d.tiles.forEach((variants, i) =>
             variants.forEach((v, n) => {
-              v.visible = n === a.tiles[i] && (!a.closed || a.target === n)
+              const danger = n !== a.target && s.phase === 'play'
+              v.visible = n === a.tiles[i] && (!danger || !a.closed || a.closing > -460)
+              v.position.y = danger && a.closed ? -0.000035 * a.closing * a.closing : 0
+              v.rotation.z = danger && !a.closed && a.closing < 680 ? Math.sin(38 * t + i) * 0.046 : 0
             }),
           )
       }

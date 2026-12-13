@@ -41,6 +41,10 @@ The original answer handler relied on the question phase. A message at 10.01 sec
 
 The [first hosted run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49030085969) passed the rule tests and build. The second browser exceeded the 13-second lobby timeout. The smoke harness now waits for each client's canvas and player label before continuing. On CI the two 1280 × 720 browser layouts use half-density rasterization, reduced frame scheduling and a 45-second automation timeout. Production game timers are unchanged. Use the actual presentation laptop for S2 performance measurements.
 
+## Broadcast review · 13 December 2026
+
+[Four seats](../evidence/broadcast-four.png) and [illustrated draw](../evidence/broadcast-draw.png) show the projection check on one machine. The synthetic aliases deliberately stress the layout. The scoreboard stayed inside each label and the projected backgrounds remained identical. Three Socket.IO peers supplied the other inputs.
+
 ## Visual record
 
 | Private question | Public reveal |

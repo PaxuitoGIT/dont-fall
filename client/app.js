@@ -1,3 +1,4 @@
+import { wheelIndex } from './broadcast.js'
 import { io } from 'socket.io-client'
 import { sound, beep, audioSettings, volume } from './sound.js'
 import {
@@ -391,6 +392,7 @@ function simple(s) {
       y: scene.clientHeight * (0.5 + p.z / 9),
     }))
 }
+let previousCue = ''
 function frame(t) {
   requestAnimationFrame(frame)
   const s = state
@@ -398,8 +400,19 @@ function frame(t) {
   const left = Math.max(0, s.end - s.now - t + stamp)
   document.body.classList.toggle('fall', s.phase === 'reveal' && left < 2300)
   if ($('#timer')) $('#timer').textContent = Math.ceil(left / 1000)
+  if (s.phase === 'question' || s.phase === 'ready') {
+    const second = Math.ceil(left / 1000)
+    $('#timer')?.classList.toggle('urgent', second <= 3)
+    const cue = s.phase + second
+    if (second > 0 && second <= 3 && cue !== previousCue) beep(490 + (3 - second) * 95)
+    previousCue = cue
+  }
   if (s.phase === 'draw') {
-    const idx = left < 480 ? s.game : Math.floor(left / 124) % 2
+    const idx = wheelIndex(left, s.game)
+    if (left < 480) $('#draw-title').textContent = '¡DISTRITO ELEGIDO!'
+    const cue = 'wheel' + idx
+    if (previousCue !== cue) beep(left < 480 ? 920 : 340 + idx * 120)
+    previousCue = cue
     for (const i of [0, 1]) $('#wheel' + i).classList.toggle('chosen', idx === i)
   }
   if (s.phase === 'play' || s.phase === 'ready') {
