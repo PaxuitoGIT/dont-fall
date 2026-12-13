@@ -66,6 +66,21 @@ try {
   for (const c of clients)
     c.emit('input', { type: 'answer', value: 'Canberra', phase: 'question', round: r.round })
   await page.waitForSelector('body.reveal')
+  await page.waitForFunction(() => {
+    const badges = [...document.querySelectorAll('.face .given')]
+    return badges.length === 4 && badges.every((el) => Number(getComputedStyle(el).opacity) > 0.98)
+  })
+  assert.equal(await page.locator('.face .given.win').count(), 3)
+  assert.equal(await page.locator('.face .given.lose').count(), 1)
+  assert.ok(
+    await page
+      .locator('.face .given')
+      .evaluateAll((nodes) =>
+        nodes.every(
+          (el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1,
+        ),
+      ),
+  )
   await capture('four-reveal')
   assert.equal(r.players.filter((p) => p.active).length, 3)
   await page.waitForSelector('body.draw .wheel .chosen')

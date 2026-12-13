@@ -53,6 +53,10 @@ Para el ensayo del 13 de diciembre de 2026, Codex implementó el informe local d
 
 Gemini 4 Neon señaló ambigüedades en Q199, Q243 y Q286 y el rechazo de letras separadas por espacios en Q084. Codex ajustó 18 enunciados o fichas en el JSON y el CSV, conservó la regla de usar las letras exactas de los anagramas e incorporó la comparación automática de los 300 identificadores. Se comprobaron los huecos con espacios y las banderas ausentes o incompletas antes de empezar. La revisión de fuentes, la dificultad y la aprobación de cada ficha siguen en manos del equipo.
 
+## 2026-12-13 · Broadcast
+
+Codex noticed a reveal capture during the transparent animation frame. The projection check now waits for four readable badges and verifies the 3/1 split and text bounds. Binhao requested polish. Projector readability requires hardware review.
+
 ## Primera implementación · 12 de diciembre de 2026
 
 Codex generó la portada a partir de la referencia aprobada. El encargo pedía conservar al concursante y al presentador a la derecha y dejar espacio para los controles. El plató jugable utiliza geometría de Three.js. La guía de desarrollo incremental sirvió para separar reglas, simulación, transporte y navegador. Las habilidades de arquitectura y dirección visual 3D guiaron el uso de una escena persistente, retratos y materiales reutilizables.
