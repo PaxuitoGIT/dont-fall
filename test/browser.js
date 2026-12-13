@@ -151,7 +151,7 @@ try {
       room.end += 8000
       await capture('reveal')
       await a.waitForSelector('body.fall')
-      await a.waitForTimeout(240)
+      await a.waitForTimeout(180)
       await capture('trapdoor')
     }
     if (room.phase === 'reveal') expire()

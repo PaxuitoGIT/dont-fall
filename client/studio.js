@@ -162,6 +162,19 @@ function character(p) {
   sweat.rotation.z = -0.25
   sweat.visible = false
 
+  const stunStars = group(head, 0, 0.86, 0)
+  for (let sIdx = 0; sIdx < 3; sIdx++) {
+    const a = (sIdx * Math.PI * 2) / 3
+    shape(stunStars, gem, '!#ffe44d', Math.cos(a) * 0.58, 0, Math.sin(a) * 0.58, 0.22, 0.22, 0.22)
+  }
+  stunStars.visible = false
+
+  const aimArrow = group(root, 0, 0.06, 0.92)
+  box(aimArrow, '!#ff4264', -0.13, 0, 0, 0.09, 0.04, 0.36).rotation.y = 0.52
+  box(aimArrow, '!#ff4264', 0.13, 0, 0, 0.09, 0.04, 0.36).rotation.y = -0.52
+  box(aimArrow, '!#ffe34a', 0, 0.01, -0.22, 0.1, 0.04, 0.36)
+  aimArrow.visible = false
+
   const shade = ball(root, '#171749', 0, 0.012, 0, 1.09, 0.025, 0.81)
   const carried = ball(body, '#ff1757', 0.56, 1.3, 0.33, 0.57, 0.57, 0.57)
   return {
@@ -179,6 +192,8 @@ function character(p) {
     blush,
     mouths: { base: mouthBase, smile: mouthSmile, open: mouthOpen, tense: mouthTense, sad: mouthSad },
     sweat,
+    stunStars,
+    aimArrow,
     carried,
   }
 }
@@ -193,7 +208,7 @@ function expressionFor(p, s, left, rank) {
   if (s.phase === 'result') return s.winner === p.id ? 'win' : 'sad'
   if (s.phase === 'final') return rank === 0 ? 'win' : 'sad'
   if (s.phase === 'play') {
-    if (p.shield > 0.35) return 'stun'
+    if ((p.stun || 0) > 0 || (s.game !== 0 && p.shield > 0.35)) return 'stun'
     if (p.moving || p.action === 'dive' || p.action === 'use') return 'effort'
   }
   return 'idle'
@@ -570,12 +585,19 @@ function arenaStage(parent, game) {
     }
     for (let i = -6; i <= 6; i++)
       ball(fixed, i % 2 ? '!#fff09b' : '!#ff6bc9', i * 1.05, 1.65, -4.2, 0.18, 0.18, 0.18)
+    for (const bz of [-4, 4]) {
+      ball(fixed, '#18144a', 0, 0.02, bz, 1.08, 0.04, 1.08)
+      ball(fixed, '!#ff3a66', 0, 0.04, bz, 0.72, 0.03, 0.72)
+    }
+    const coinRingGeo = new T.TorusGeometry(0.42, 0.045, 6, 18)
     for (let i = 0; i < 15; i++) {
       const c = group(g)
       shape(c, coin, '#ffab00', 0, 0, 0).rotation.x = Math.PI / 2
       for (const dir of [-1, 1])
         box(c, '!#fff37c', 0, 0, dir * 0.074, 0.242, 0.24, 0.045).rotation.z = Math.PI / 4
-      coins.push(c)
+      const starRing = shape(c, coinRingGeo, '!#fff8c7', 0, 0, 0)
+      starRing.visible = false
+      coins.push({ group: c, starRing })
     }
     for (let i = 0; i < 6; i++) balls.push(ball(g, '#ff2255', 0, 0, 0, 0.54, 0.54, 0.54))
   } else if (game === 1) {
@@ -1212,7 +1234,10 @@ export function init(canvas) {
       applyExpression(m, expr, t, i, dropped)
 
       m.carried.visible = !!(p.ball && s.game === 0 && s.phase === 'play' && p.active)
-      const moving = p.moving && ['lobby', 'play'].includes(s.phase) && p.active
+      m.aimArrow.visible = m.carried.visible
+      m.stunStars.visible = (p.stun || 0) > 0 && s.phase === 'play' && !portrait
+      if (m.stunStars.visible) m.stunStars.rotation.y = t * 7.5
+      const moving = p.moving && ['lobby', 'play'].includes(s.phase) && p.active && !(p.stun > 0)
       const stride = moving ? Math.sin(t * 14) * 0.62 : 0
       m.legs[0].rotation.x = stride
       m.legs[1].rotation.x = -stride
@@ -1247,11 +1272,13 @@ export function init(canvas) {
         (expr === 'panic' ? Math.abs(Math.sin(t * 12 + i)) * 0.045 : 0)
       m.body.rotation.z = dropped
         ? Math.sin(dropped * 11) * 0.45
-        : p.shield > 0.65
-          ? Math.sin(t * 26) * 0.22
-          : expr === 'panic'
-            ? Math.sin(t * 18 + i) * 0.06
-            : 0
+        : (p.stun || 0) > 0
+          ? Math.sin(t * 14) * 0.16
+          : p.shield > 0.65 && s.game !== 0
+            ? Math.sin(t * 26) * 0.22
+            : expr === 'panic'
+              ? Math.sin(t * 18 + i) * 0.06
+              : 0
       if (s.winner === p.id || (final && rank === 0))
         m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
       m.body.rotation.x =
@@ -1264,7 +1291,13 @@ export function init(canvas) {
               : 0
       m.head.rotation.z =
         Math.sin(t * 2 + i) * 0.047 +
-        (expr === 'shock' && portrait ? 0.24 : expr === 'think' ? Math.sin(t * 1.5 + i) * 0.09 : 0)
+        ((p.stun || 0) > 0 && !portrait
+          ? Math.sin(t * 10) * 0.22
+          : expr === 'shock' && portrait
+            ? 0.24
+            : expr === 'think'
+              ? Math.sin(t * 1.5 + i) * 0.09
+              : 0)
       m.head.rotation.x =
         expr === 'shock' && portrait
           ? 0.17
@@ -1277,7 +1310,7 @@ export function init(canvas) {
 
       if (portrait) {
         m.portrait.add(root)
-        m.last = s.phase
+        m.last = 'portrait'
         root.visible = true
         root.position.set(0, -studioDropped * studioDropped * 3, 0)
         root.rotation.y = 0
@@ -1402,23 +1435,40 @@ export function init(canvas) {
             }),
           )
         } else if (s.game === 0) {
-          d.coins.forEach((c, i) => {
+          d.coins.forEach(({ group: c, starRing }, i) => {
             const item = a.coins[i]
             c.visible = !!item && !item.delay
             if (c.visible) {
+              const age = Math.max(0, (a.elapsed || 0) - (item.born || 0) + sinceSec)
+              const pop = age < 0.26 ? 1 - Math.pow(1 - age / 0.26, 3) : 1
+              const bonus = item.value === 3 || a.overtime
+              starRing.visible = bonus
               c.position.set(item.x, 0.44 + Math.sin(4 * t + i) * 0.08, item.z)
-              c.rotation.y = t * 3 + i * 0.4
-              c.scale.setScalar(a.overtime ? 1.55 + Math.sin(t * 6) * 0.15 : 1)
+              c.rotation.y = t * (item.value === 3 ? 4.2 : 3) + i * 0.4
+              const mult = a.overtime
+                ? 1.55 + Math.sin(t * 6) * 0.15
+                : item.value === 3
+                  ? 1.38 + Math.sin(t * 7) * 0.1
+                  : 1
+              c.scale.setScalar(pop * mult)
             }
           })
           const balls = [
-            ...a.balls,
-            ...a.shots.map((sh) => ({ ...sh, x: sh.x + sh.vx * sinceSec, z: sh.z + sh.vz * sinceSec })),
+            ...a.balls.map((b) => ({ ...b, idle: true })),
+            ...a.shots.map((sh) => ({
+              ...sh,
+              x: sh.x + sh.vx * sinceSec,
+              z: sh.z + sh.vz * sinceSec,
+              shot: true,
+            })),
           ]
           d.balls.forEach((c, i) => {
             const b = balls[i]
             c.visible = !!b && !(b.delay > 0)
-            if (b) c.position.set(b.x, 0.4, b.z)
+            if (b) {
+              c.position.set(b.x, b.idle ? 0.42 + Math.sin(t * 5 + i) * 0.06 : 0.44, b.z)
+              c.scale.setScalar(b.shot ? 1.18 : 1)
+            }
           })
         } else {
           const dropMap = new Map((a.drops || []).map((drop) => [drop.cell, drop]))

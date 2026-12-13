@@ -18,9 +18,30 @@ export function place(p, index) {
     input: {},
     cool: 0,
     shield: 0,
+    stun: 0,
     action: '',
     ball: false,
   })
+}
+function randomCoinPos(a, players, random = Math.random) {
+  let best = { x: 0, z: 0 }
+  let bestClear = -1
+  for (let tries = 0; tries < 24; tries++) {
+    const x = Number(((random() * 2 - 1) * 6.4).toFixed(2))
+    const z = Number(((random() * 2 - 1) * 3.5).toFixed(2))
+    let clear = Infinity
+    for (const c of a.coins) {
+      if (!c.pending) clear = Math.min(clear, dist({ x, z }, c) / 1.35)
+    }
+    for (const bz of [-4, 4]) clear = Math.min(clear, dist({ x, z }, { x: 0, z: bz }) / 1.25)
+    for (const p of players) clear = Math.min(clear, dist({ x, z }, p) / 1.6)
+    if (clear >= 1) return { x, z }
+    if (clear > bestClear) {
+      bestClear = clear
+      best = { x, z }
+    }
+  }
+  return best
 }
 const cell = (p) => Math.floor((p.z + 4.5) / 3) * 5 + Math.floor((p.x + 7.5) / 3)
 function tiles(a) {
@@ -119,7 +140,15 @@ export function arena(room, ids, overtime = false) {
     }
   }
   if (room.game === 0) {
-    a.coins = overtime ? [{ x: 0, z: 0 }] : grid.map((c) => ({ ...c }))
+    if (overtime) a.coins = [{ x: 0, z: 0, value: 1, delay: 0, born: 0 }]
+    else {
+      const activePlayers = room.players.filter(live)
+      a.coins = [{ x: 0, z: 0, value: 1, delay: 0, born: 0 }]
+      for (let i = 1; i < 12; i++) {
+        const pos = randomCoinPos(a, activePlayers, room.random)
+        a.coins.push({ ...pos, value: i === 1 ? 3 : 1, delay: 0, born: 0 })
+      }
+    }
     if (!overtime)
       a.balls = [
         { x: 0, z: -4 },
@@ -129,19 +158,20 @@ export function arena(room, ids, overtime = false) {
   else initPackages(a, room.random)
 }
 export function action(r, p, type) {
-  if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || p.y > 0) return
+  if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || (p.stun || 0) > 0) return
   const lobby = r.phase === 'lobby'
-  if (type === 'jump' && (lobby || r.game === 0)) {
+  if (type === 'use' && p.ball && !lobby) {
+    r.arena.shots.push({ x: p.x, z: p.z, vx: p.dx * 14.5, vz: p.dz * 14.5, owner: p.id })
+    p.cool = 0.5
+    p.ball = false
+  } else if (p.y > 0) return
+  else if (type === 'jump' && (lobby || r.game === 0)) {
     p.vy = 6
     p.cool = 0.42
   } else if (type === 'dive' && !lobby && (r.game === 1 || r.game === 2)) {
     p.vx = p.dx * 13
     p.vz = p.dz * 13
     p.cool = 1.15
-  } else if (type === 'use' && p.ball && !lobby) {
-    r.arena.shots.push({ x: p.x, z: p.z, vx: p.dx * 12, vz: p.dz * 12, owner: p.id })
-    p.cool = 0.5
-    p.ball = false
   } else if (type === 'use' && (lobby || r.game === 1 || r.game === 2)) {
     p.cool = 2
     for (const other of r.players)
@@ -156,7 +186,12 @@ export function action(r, p, type) {
   p.action = type
 }
 function move(p, dt) {
+  p.stun = Math.max(0, (p.stun || 0) - dt)
   let { x = 0, z = 0 } = p.input
+  if (p.stun > 0) {
+    x = 0
+    z = 0
+  }
   const len = Math.hypot(x, z)
   if (len > 0) {
     p.dx = x / len
@@ -215,6 +250,14 @@ export function simulate(r, dt) {
       const goal = nearest(p, goals)
       p.input =
         goal && dist(p, goal) > 0.32 ? { x: (goal.x - p.x) * 0.42, z: (goal.z - p.z) * 0.42 } : {}
+      if (r.game === 0 && p.ball && (p.stun || 0) <= 0 && p.cool <= 0) {
+        const target = all.find((q) => {
+          if (q === p || q.shield > 0 || (q.stun || 0) > 0) return false
+          const d = dist(p, q)
+          return d > 0.5 && d < 6.5 && ((q.x - p.x) * p.dx + (q.z - p.z) * p.dz) / d > 0.85
+        })
+        if (target) action(r, p, 'use')
+      }
     }
     move(p, dt)
   }
@@ -242,25 +285,39 @@ export function simulate(r, dt) {
   }
   if (r.phase === 'lobby') return
   if (r.game === 0) {
+    a.elapsed += dt
     for (const c of a.coins) {
       if (c.delay > 0) {
         c.delay = Math.max(0, c.delay - dt)
+        if (!c.delay && c.pending) {
+          const pos = randomCoinPos(a, all, r.random)
+          c.x = pos.x
+          c.z = pos.z
+          c.pending = false
+          c.born = a.elapsed
+          const hasGold = a.coins.some((o) => o !== c && !o.delay && o.value === 3)
+          c.value = !hasGold && (r.random || Math.random)() < 0.22 ? 3 : 1
+        }
         continue
       }
-      const touching = all.filter((p) => dist(p, c) < 0.72 && p.y < 0.85)
+      const touching = all.filter((p) => (p.stun || 0) <= 0 && dist(p, c) < 0.72 && p.y < 0.85)
       if (!touching.length) continue
       if (touching.length === 1) {
-        touching[0].coins++
-        c.delay = 3
+        touching[0].coins += c.value || 1
+        c.delay = 2.4
+        c.pending = true
       } else if (a.overtime) return all
-      else c.delay = 1
+      else {
+        c.delay = 1
+        c.pending = true
+      }
     }
     for (const ball of a.balls) {
       if (ball.delay > 0) {
-        ball.delay -= dt
+        ball.delay = Math.max(0, ball.delay - dt)
         continue
       }
-      const p = all.find((p) => !p.ball && dist(p, ball) < 0.8)
+      const p = all.find((p) => !p.ball && (p.stun || 0) <= 0 && dist(p, ball) < 0.8)
       if (p) {
         p.ball = true
         ball.delay = 6
@@ -269,11 +326,17 @@ export function simulate(r, dt) {
     a.shots = a.shots.filter((s) => {
       s.x += s.vx * dt
       s.z += s.vz * dt
-      const p = all.find((p) => p.id !== s.owner && p.shield <= 0 && dist(p, s) < 0.72 && p.y < 0.65)
+      const p = all.find(
+        (p) =>
+          p.id !== s.owner && p.shield <= 0 && (p.stun || 0) <= 0 && dist(p, s) < 0.84 && p.y < 0.78,
+      )
       if (p) {
-        p.vx = s.vx
-        p.vz = s.vz
-        p.shield = 1
+        p.vx = s.vx * 0.85
+        p.vz = s.vz * 0.85
+        p.vy = 2.6
+        p.stun = 2.2
+        p.shield = 3
+        p.ball = false
         return false
       }
       return Math.abs(s.x) < 8 && Math.abs(s.z) < 5
