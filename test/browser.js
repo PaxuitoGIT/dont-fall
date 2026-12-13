@@ -84,7 +84,12 @@ try {
   // miss a complete draw between Playwright polls or time out before the second answer.
   if (softwareCI) {
     const set = room.set.bind(room)
-    room.set = (phase, now, ms) => set(phase, now, phase === 'question' ? 60000 : ms)
+    room.set = (phase, now, ms) => {
+      // The elimination is triggered below after the movement screenshot. A slow capture
+      // must not close the first wave and start sudden death before we place the players.
+      if (phase === 'play' && room.game === 1) room.arena.closing = 60000
+      set(phase, now, ['question', 'play'].includes(phase) ? 60000 : ms)
+    }
     const tick = room.tick.bind(room)
     room.tick = (now, dt) => {
       const manual = ['reveal', 'draw', 'travel', 'ready', 'result'].includes(room.phase)
@@ -142,6 +147,9 @@ try {
         expire()
       } else {
         const ar = room.arena
+        assert.equal(room.phase, 'play')
+        assert.equal(ar.closed, false)
+        assert.equal(ar.overtime, false)
         for (const [j, p] of room.players.entries()) {
           const at = ar.tiles.findIndex((x) => (x === ar.target) === (j === 0))
           p.x = (at % 5) * 3 - 6
