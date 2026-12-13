@@ -558,6 +558,38 @@ function arenaStage(parent, game) {
     coins = [],
     balls = [],
     drops = []
+  if (game === 3) {
+    const disc = (radius, y, color) =>
+      shape(fixed, new T.CylinderGeometry(radius, radius, 0.16, 64), color, 0, y, 0)
+    disc(4.09, -0.28, '!#42f4cd')
+    disc(4, -0.14, '#243565')
+    for (const radius of [1.32, 2.55, 3.85]) {
+      shape(fixed, new T.TorusGeometry(radius, 0.032, 5, 64), '!#5cecc9', 0, -0.04, 0).rotation.x =
+        Math.PI / 2
+    }
+    for (let i = 0; i < 32; i++) {
+      const angle = (i * Math.PI) / 16
+      box(
+        fixed,
+        i % 4 ? '#a1ebff' : '!#ffb222',
+        Math.cos(angle) * 3.65,
+        -0.033,
+        Math.sin(angle) * 3.65,
+        0.27,
+        0.03,
+        0.095,
+      ).rotation.y = -angle
+    }
+    disc(1.33, -0.03, '#192048')
+    const arm = group(g, 0, 0.26, 0)
+    box(arm, '#ff5426', 0, 0, 0, 7.92, 0.28, 0.32)
+    for (let i = -9; i <= 9; i++) box(arm, '!#fff6b8', i * 0.4, 0, 0, 0.14, 0.29, 0.33)
+    shape(arm, new T.CylinderGeometry(0.42, 0.52, 0.76, 12), '#fb9c22', 0, 0.12, 0)
+    ball(arm, '!#fff695', 0, 0.54, 0, 0.44, 0.28, 0.44)
+    for (const side of [-1, 1]) box(arm, '!#ff3056', side * 3.94, 0, 0, 0.17, 0.4, 0.44)
+    batch(fixed)
+    return { g, arm }
+  }
   let beaconMat = null
   box(fixed, '#131042', 0, -0.72, 0, 16, 0.21, 10)
   box(
@@ -980,8 +1012,9 @@ export function init(canvas) {
   const lobby = stage(world),
     town = group(world),
     cityRing = backdrop(town),
-    arenas = [arenaStage(town, 0), arenaStage(town, 1), arenaStage(town, 2)]
+    arenas = [arenaStage(town, 0), arenaStage(town, 1), arenaStage(town, 2), arenaStage(town, 3)]
   const people = new Map(),
+    dropMap = new Map(),
     point = new T.Vector3(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
     camPos = new T.Vector3(0, 12.2, 13.8),
@@ -1201,6 +1234,7 @@ export function init(canvas) {
     const facesH = meta.facesRect
       ? Math.round((meta.facesRect.height / (canvas.clientHeight || h)) * h)
       : Math.round(h * 0.52)
+    const losers = s.phase === 'result' && s.winner ? s.players.filter((q) => q.id !== s.winner) : null
 
     for (const [i, p] of s.players.entries()) {
       if (!people.has(p.id))
@@ -1295,7 +1329,7 @@ export function init(canvas) {
         m.body.position.y += Math.abs(Math.sin(t * (5.5 + i * 0.32))) * 0.28
       m.body.rotation.x =
         arenaDropped > 0
-          ? arenaDropped * (s.game === 1 ? 2.4 : -1.8)
+          ? arenaDropped * (s.game === 1 || s.game === 3 ? 2.4 : -1.8)
           : p.action === 'dive' && p.cool > 0.72
             ? 1.08
             : expr === 'sad'
@@ -1321,7 +1355,7 @@ export function init(canvas) {
       m.head.rotation.y = portrait ? Math.sin(t * (expr === 'panic' ? 6 : 1.8) + i) * 0.135 : 0
 
       if (portrait) {
-        m.portrait.add(root)
+        if (root.parent !== m.portrait) m.portrait.add(root)
         m.last = 'portrait'
         root.visible = true
         root.position.set(0, -studioDropped * studioDropped * 3, 0)
@@ -1342,10 +1376,10 @@ export function init(canvas) {
         renderer.setViewport(i * width, sy, width, facesH)
         renderer.render(m.portrait, cam)
       } else {
-        world.add(root)
+        if (root.parent !== world) world.add(root)
         const fallVisible =
           s.phase === 'play'
-            ? s.game === 1
+            ? s.game === 1 || s.game === 3
               ? arenaDropped < 0.85
               : arenaDropped < 0.5
             : studioDropped < 0.92
@@ -1364,10 +1398,9 @@ export function init(canvas) {
           (s.phase === 'play' && p.active) || s.phase === 'lobby'
             ? clamp(p.z + ((p.moving ? p.dz * 5 : 0) + (p.vz || 0)) * sinceSec * 0.45, -4.14, 4.14)
             : p.z
-        const losers = s.players.filter((q) => q.id !== s.winner)
-        const loserIdx = losers.findIndex((q) => q.id === p.id)
         const isResultWinner = s.phase === 'result' && s.winner === p.id
         const resultOther = s.phase === 'result' && !!s.winner && !isResultWinner
+        const loserIdx = resultOther ? losers.findIndex((q) => q.id === p.id) : -1
         const x = seat
           ? seat.x
           : isResultWinner
@@ -1395,7 +1428,7 @@ export function init(canvas) {
           root.position.y = -11 * ft * ft
         } else if (arenaDropped > 0) {
           root.position.y =
-            s.game === 1
+            s.game === 1 || s.game === 3
               ? -12.5 * arenaDropped * arenaDropped
               : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
         }
@@ -1425,7 +1458,10 @@ export function init(canvas) {
       if (!final && town.visible && s.arena) {
         const a = s.arena,
           d = arenas[s.game]
-        if (s.game === 1) {
+        if (s.game === 3) {
+          d.arm.position.y += ((a.turning ? -0.6 : 0.26) - d.arm.position.y) * smoothAlpha
+          d.arm.rotation.y = -(a.angle + (s.phase === 'play' ? a.speed * sinceSec : 0))
+        } else if (s.game === 1) {
           d.beaconMat.color.set(s.phase === 'play' ? tileColors[a.target] : '#ff5fdc')
           const liveClosing = a.closing - sinceSec * 1000
           d.tiles.forEach((variants, i) =>
@@ -1465,26 +1501,26 @@ export function init(canvas) {
               c.scale.setScalar(pop * mult)
             }
           })
-          const balls = [
-            ...a.balls.map((b) => ({ ...b, idle: true })),
-            ...a.shots.map((sh) => ({
-              ...sh,
-              x: sh.x + sh.vx * sinceSec,
-              z: sh.z + sh.vz * sinceSec,
-              shot: true,
-            })),
-          ]
+          const idleCount = a.balls.length
           d.balls.forEach((c, i) => {
-            const b = balls[i]
+            const shot = i >= idleCount
+            const b = shot ? a.shots[i - idleCount] : a.balls[i]
             c.visible = !!b && !(b.delay > 0)
             if (b) {
-              c.position.set(b.x, b.idle ? 0.42 + Math.sin(t * 5 + i) * 0.06 : 0.44, b.z)
-              c.scale.setScalar(b.shot ? 1.18 : 1)
+              c.position.set(
+                shot ? b.x + b.vx * sinceSec : b.x,
+                shot ? 0.44 : 0.42 + Math.sin(t * 5 + i) * 0.06,
+                shot ? b.z + b.vz * sinceSec : b.z,
+              )
+              c.scale.setScalar(shot ? 1.18 : 1)
             }
           })
         } else {
-          const dropMap = new Map((a.drops || []).map((drop) => [drop.cell, drop]))
           const active = s.phase === 'play'
+          dropMap.clear()
+          if (active && a.drops) {
+            for (const drop of a.drops) dropMap.set(drop.cell, drop)
+          }
           d.drops.forEach((dr, i) => {
             const drop = active ? dropMap.get(i) : null
             if (!drop) {

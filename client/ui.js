@@ -46,7 +46,7 @@ export const esc = (t) =>
     .replaceAll('"', '&quot;')
 export const colors = ['#ff5266', '#469fff', '#16e19f', '#ffca21']
 import { stand } from './audience.js'
-export const games = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes']
+export const games = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal']
 export const symbols = ['● Círculo', '× Cruz', '◆ Rombo']
 export const button = (act, body, cls = '', attrs = '') =>
   '<button type="button" class="' + cls + '" data-act="' + act + '" ' + attrs + '>' + body + '</button>'
@@ -72,7 +72,7 @@ export function entry(join) {
 export const instructions = `<h2>Cómo jugar</h2>
  <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar a solas añade a Pixel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
- <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta elige un minijuego. Muévete con WASD o las flechas. En Mercado recoge monedas, en Plaza quédate sobre el símbolo indicado y en Lluvia de paquetes esquiva las zonas marcadas.</p>
+ <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta elige un minijuego. Muévete con WASD o las flechas. En Mercado recoge monedas, en Plaza quédate sobre el símbolo indicado y en Lluvia de paquetes esquiva las zonas marcadas. En Barrido municipal salta la barra con Espacio y empuja con E.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
 export function mixer(mix) {
   return (
@@ -88,26 +88,38 @@ export function mixer(mix) {
   )
 }
 const dot = (p) => '<i class="dot" style="background:' + colors[p.color] + '"></i>'
+export function poolText(count) {
+  return (
+    count +
+    ' preguntas' +
+    (count < 17 ? ' · ' + (count ? 'Pueden repetirse' : 'Selecciona un tema') : '')
+  )
+}
+export function canRehearse(config) {
+  return config.topics.includes('Cultura general') && ['Mixta', 'Fácil'].includes(config.level)
+}
 export function lobby(s, id) {
   const host = id === s.host,
-    bot = s.players.some((p) => p.bot)
+    bot = s.players.some((p) => p.bot),
+    connected = s.players.filter((p) => !p.offline).length
   return `<div class="roomcode">SALA ${button('copy', s.code + copy, 'plain')}</div>
  <aside><h2>En el plató <em>${s.players.length}/4</em></h2>
- <div class="players">${s.players.map((p) => `<div>${dot(p)} ${esc(p.name)} ${p.id === id ? '<small>Tú</small>' : ''}${p.id === s.host ? crown : ''}</div>`).join('')}
+ <div class="players">${s.players.map((p) => `<div>${dot(p)} ${esc(p.name)} ${p.id === id ? '<small>Tú</small>' : ''}${p.offline ? '<small class="offline">Reconectando…</small>' : ''}${p.id === s.host ? crown : ''}</div>`).join('')}
  ${host && (bot || s.players.length < 4) ? button('bot', (bot ? close : plus) + (bot ? 'Quitar a Pixel' : 'Añadir rival de práctica'), 'minor') : ''}</div>
  ${button('style', shirt + 'Vestuario', 'blue')}
  ${button('filters', filter + s.config.level + ' · ' + s.config.topics.length + ' temas', 'sub')}
  <p>${s.count} preguntas ${s.count === 0 ? '· Elige algún tema' : s.count < 17 ? '· Pueden repetirse' : ''}${s.config.rehearsal ? ' · Ensayo' : ''}</p>
- ${host ? button('start', 'Empezar ' + arrow, 'primary', s.count && s.players.length >= 2 ? '' : 'disabled') : '<p>Esperando al anfitrión…</p>'}
+ ${host ? button('start', 'Empezar ' + arrow, 'primary', s.count && connected >= 2 ? '' : 'disabled') : '<p>Esperando al anfitrión…</p>'}
  </aside><div class="keys">WASD · Mover &nbsp; Espacio · Saltar &nbsp; E · Empujar</div>`
 }
 export function filters(s, id) {
   const host = s.host === id
+  const rehearsalOk = canRehearse(s.config)
   return `<h2>Preguntas</h2><fieldset ${host ? '' : 'disabled'}><label>Dificultad<select id="level">${['Mixta', 'Fácil', 'Media', 'Difícil'].map((l) => '<option ' + (l === s.config.level ? 'selected' : '') + '>' + l + '</option>').join('')}</select></label>
- <h3>Temas ${button('all', 'Marcar todos', 'plain')}</h3>
+ <div class="topic-head"><h3>Temas</h3><div>${button('all', 'Marcar todos', 'plain')}${button('none', 'Desmarcar todos', 'plain')}</div></div>
  <div class="topics">${s.topics.map((v, i) => `<label><input type="checkbox" value="${i}" ${s.config.topics.includes(v) ? 'checked' : ''}>${esc(v)}</label>`).join('')}</div>
- <label style="display:flex"><input type="checkbox" id="rehearsal" ${s.config.rehearsal ? 'checked' : ''}>Ensayo · Empezar con Australia</label>
- <p id="pool"></p></fieldset>${button('close', 'Listo', 'primary')}`
+ <label style="display:flex"><input type="checkbox" id="rehearsal" ${s.config.rehearsal ? 'checked' : ''} ${rehearsalOk ? '' : 'disabled'}>Ensayo · Empezar con Australia</label>
+ <p id="pool">${poolText(s.count)}</p></fieldset>${button('close', 'Listo', 'primary')}`
 }
 export function wardrobe(s, id) {
   const p = s.players.find((p) => p.id === id)
@@ -181,7 +193,7 @@ export function quiz(s, id) {
  <div class="timer" id="timer"></div></section>`
 }
 export function competition(s, id) {
-  const survival = s.game === 1 || s.game === 2,
+  const survival = s.game > 0,
     a = s.arena
   const board =
     '<div class="scores">' +
@@ -230,18 +242,20 @@ export function competition(s, id) {
   if (s.phase === 'draw') return drawCards(games)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
   const help =
-    s.game === 1
-      ? 'Alcanza el símbolo antes de que caiga el suelo'
-      : s.game === 2
-        ? 'Esquiva los paquetes antes del impacto'
-        : a.overtime
-          ? 'Atrapa la moneda central'
-          : 'Recoge más monedas que tus rivales'
+    s.game === 3
+      ? 'Salta la barra y evita que te empujen fuera del círculo'
+      : s.game === 1
+        ? 'Alcanza el símbolo antes de que caiga el suelo'
+        : s.game === 2
+          ? 'Esquiva los paquetes antes del impacto'
+          : a.overtime
+            ? 'Atrapa la moneda central'
+            : 'Recoge más monedas que tus rivales'
   return (
     board +
     `<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience" hidden>${stand}${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
- <div class="keys">${survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
+ <div class="keys">${s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )
 }
