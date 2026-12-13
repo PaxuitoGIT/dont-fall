@@ -51,6 +51,11 @@ export class Room {
     if (this.phase === 'lobby' || this.phase === 'final') return
     if (this.players.length < 2) return this.lobby(now)
     if (phases.includes(this.phase)) {
+      if (this.arena?.outcome) {
+        this.arena.outcome = this.arena.outcome.filter((p) => p.id !== id)
+        if (this.arena.outcome.length < 2) this.score(this.arena.outcome[0], now)
+        return
+      }
       const alive = this.players.filter((p) => p.active)
       if (alive.length < 2)
         this.score(alive[0], now, alive[0] ? 'Rival retirado de la prueba' : 'Sin clasificados en sala')
