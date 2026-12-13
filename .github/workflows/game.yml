@@ -21,6 +21,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
+      - run: npm run preflight
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
       - uses: actions/upload-artifact@v4
@@ -35,6 +36,8 @@ jobs:
           path: |
             dist/
             server/
+            scripts/
+            Docs/en/Demo-runbook.md
             package.json
             package-lock.json
   deploy:

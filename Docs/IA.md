@@ -1,5 +1,9 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## Ensayo de red · 13 de diciembre de 2026
+
+Binhao pidió preparar la demo sin publicarla. Codex creó el arranque en una interfaz privada y una comprobación local de la compilación. Gemini 4 Neon redactó la guía. Codex corrigió las instrucciones para el artefacto de CI y la contingencia sin internet. Pasaron 24 pruebas con Node 24, formato, compilación, partida acelerada y la comprobación de 17 recursos con dos clientes WebSocket locales. Siguen pendientes la LAN física y la prueba entre redes.
+
 ## Registro de preproducción · 12 de diciembre de 2026
 
 | Trabajo | Herramienta y aportación observada | Revisión y límites |

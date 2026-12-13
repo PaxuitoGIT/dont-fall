@@ -85,7 +85,7 @@ The server validates the sender, phase and round. The browser renders a shared s
 
 ```mermaid
 flowchart TB
-  Git[Private GitHub repository] --> CI[Planned GitHub Actions checks]
+  Git[Private GitHub repository] --> CI[GitHub Actions checks]
   CI --> Build[Verified build]
   Build --> Cloud[One hosted Node.js process]
   Build --> LAN[One classroom laptop running Node.js]
@@ -95,9 +95,9 @@ flowchart TB
   LAN --- B[(Local JSON and in-memory rooms)]
 ```
 
-Each installation serves its own client, media and Socket.IO rooms. The private JSON file contains reviewed questions. The server stores session IDs, aliases, appearance, current filters, used question IDs, answers and match statistics in memory. Discard round answers after reveal and remove empty rooms. A restart loses active matches. A persistent database would add operational work for a demonstration with no accounts or history.
+Each installation serves its own client, media and Socket.IO rooms. The private JSON file contains draft questions. The server stores session IDs, aliases, appearance, current filters, used question IDs, answers and match statistics in memory. Discard round answers after reveal and remove empty rooms. A restart loses active matches. A persistent database would add operational work for a demonstration with no accounts or history.
 
-Render aliases and submitted answers as plain text. Limit input length and reaction frequency. Reject invalid codes, stale messages and actions from ineligible players. Keep secrets outside Git. Start with 20 state updates per second and interpolate locally. Benchmark four clients. Scaling beyond one process would require a routing and room-state strategy. Hosting and final network conditions remain open.
+Render aliases and submitted answers as plain text. Limit input length and reaction frequency. Reject invalid codes, stale messages and actions from ineligible players. Keep secrets outside Git. Start with 20 state updates per second and interpolate locally. Benchmark four clients. Scaling beyond one process would require a routing and room-state strategy. The [demo runbook](Demo-runbook.md) describes the local preflight and LAN fallback. Public hosting is disabled. Classroom network validation remains open.
 
 ## 6. Testing report
 
@@ -134,4 +134,4 @@ A useful design finding was that a 5–4 game with only one correct answer each 
 
 During development Codex wrote the server rules, the browser client and automated tests. The U6 deadline test failed on a late answer. Checking the server receipt time fixed the error. The [before](../evidence/U6-red.txt) and [after](../evidence/U6-green.txt) logs show the change. Browser screenshots revealed an empty stage centre and a missing wide shot during falls. The implementation now shows a miniature city and cuts to the trapdoors. The [test report](Testing.md) describes the harness and remaining gaps.
 
-Codex used incremental implementation, 3D visual direction and scene architecture, image generation, Playwright and CI/CD guidance. The resulting evidence covers design, development and testing. Students still need to review the code, correct any misleading generated questions and record which changes they accepted. There is no measured estimate of time saved or hosted workflow run yet.
+Codex used incremental implementation, 3D visual direction and scene architecture, image generation, Playwright and CI/CD guidance. The resulting evidence covers design, development and testing. Students still need to review the code, correct any misleading generated questions and record which changes they accepted. The [baseline CI run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49031285007) passed. There is no measured estimate of time saved.
