@@ -2,7 +2,7 @@
 
 ## 2026-12-13 · Integration review
 
-Binhao approved separate topic PRs and deferred the presentation. Codex coordinated and verified the branches. Gemini Neon reviewed balance, content, rendering and sweep controls, and implemented a recovery test and render-loop changes. See [integration evidence](en/Integration.md). No student review, physical LAN or listening study is inferred.
+Binhao approved separate topic PRs and deferred the presentation. Codex coordinated and verified the branches. Gemini Neon reviewed balance, content, rendering and sweep controls, and implemented a recovery test and render-loop changes. In the sequential PR merge into `main` (`#29`, `#30`, `#15`–`#18`, `#20`–`#28`), the agent also fixed Barrido municipal fall/arm animation in [studio.js](../client/studio.js), guarded vertical velocity during jump animation, and reconciled Daniel's `#30` editorial batch with `#21`. See [integration evidence](en/Integration.md). With Node 24.11.1, formatting, 84 automated tests, build, preflight, `smoke`, `studio` and `practice` passed after the final edits. No student second reading, physical LAN or classroom FPS study is inferred.
 
 ## 2026-12-13 · S1 / I4
 
