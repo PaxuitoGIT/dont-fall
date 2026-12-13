@@ -1318,7 +1318,7 @@ body[data-project] [data-act='project'] {
   gap: 1.25rem;
 }
 .lottery .wheel div {
-  width: min(25vw, 13.5rem);
+  width: min(20vw, 13.5rem);
   padding: 0.45rem 0.45rem 0.95rem;
   opacity: 0.72;
   background: linear-gradient(150deg, #2c55bb, #151664);
@@ -1331,6 +1331,9 @@ body[data-project] [data-act='project'] {
 }
 .lottery .wheel div:nth-child(3) {
   background: linear-gradient(145deg, #c95f18, #3d1d63);
+}
+.lottery .wheel div:nth-child(4) {
+  background: linear-gradient(145deg, #168278, #121846);
 }
 .lottery .wheel div.chosen {
   color: white;

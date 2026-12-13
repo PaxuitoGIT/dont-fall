@@ -1,9 +1,9 @@
 # Don't Fall! · Checkpoint 3
 
-**Binhao, Daniel and Marcos · 13 December 2026 · Three-district build**
+**Binhao, Daniel and Marcos · 13 December 2026 · Four-district build**
 [Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
 
-This package covers the eight areas requested for the final pitch. The integrated baseline merged all eight topic branches into `main`, and this revision adds the third playable district (**Lluvia de paquetes**) plus studio, city, district and podium stage upgrades. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
+This package covers the eight areas requested for the final pitch. The previous three-district build introduced Lluvia de paquetes. This revision adds Barrido municipal, a circular survival arena with a rotating arm. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
 
 ## 1. Business case
 
@@ -17,7 +17,7 @@ A browser room opens with a code. The screen divides into avatar close-ups. A wr
 | Skill challenges alone | Frequent action | Do inexperienced players feel competitive? |
 | Trivia and miniature districts | A shared reveal and two ways to earn points | How often does each person actually reach a district? |
 
-The academic MVP targets groups of two to four, three playable districts (Mercado a la fuga, Plaza Neón and Lluvia de paquetes) and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
+The academic MVP targets groups of two to four, four playable districts (Mercado a la fuga, Plaza Neón, Lluvia de paquetes and Barrido municipal) and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
 
 ## 2. Requirements specification
 
@@ -125,7 +125,7 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 1. Use [the local address](http://127.0.0.1:3173) on the host computer after following the [run instructions](../../README.md). For multiple laptops, connect to the same LAN service. Select **Crear sala**, share the room code and have friends select **Unirse**. Check your names on screen.
 2. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
 3. Select **Empezar**. Read the Spanish prompt, choose with the mouse or number keys, or type the answer. Press Enter to lock in. The timer allows up to ten seconds.
-4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
+4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. In Barrido municipal, press Space to clear the rotating arm and stay inside the circle. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
 5. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The three frame-rate entries cover Mercado, Plaza and Lluvia de paquetes respectively. A null value means no interval was measured.
 
 For solo practice add Pixel in the lobby. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.
