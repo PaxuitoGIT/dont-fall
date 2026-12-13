@@ -1315,7 +1315,7 @@ export function init(canvas) {
         m.body.position.y += Math.abs(Math.sin(t * 6)) * 0.22
       m.body.rotation.x =
         arenaDropped > 0
-          ? arenaDropped * (s.game === 1 ? 2.4 : -1.8)
+          ? arenaDropped * (s.game === 1 || s.game === 3 ? 2.4 : -1.8)
           : p.action === 'dive' && p.cool > 0.72
             ? 1.08
             : expr === 'sad'
@@ -1365,7 +1365,7 @@ export function init(canvas) {
         world.add(root)
         const fallVisible =
           s.phase === 'play'
-            ? s.game === 1
+            ? s.game === 1 || s.game === 3
               ? arenaDropped < 0.85
               : arenaDropped < 0.5
             : studioDropped < 0.92
@@ -1415,7 +1415,7 @@ export function init(canvas) {
           root.position.y = -11 * ft * ft
         } else if (arenaDropped > 0) {
           root.position.y =
-            s.game === 1
+            s.game === 1 || s.game === 3
               ? -12.5 * arenaDropped * arenaDropped
               : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
         }
@@ -1446,7 +1446,7 @@ export function init(canvas) {
         const a = s.arena,
           d = arenas[s.game]
         if (s.game === 3) {
-          d.arm.position.y = a.turning ? -0.6 : 0.26
+          d.arm.position.y += ((a.turning ? -0.6 : 0.26) - d.arm.position.y) * smoothAlpha
           d.arm.rotation.y = -(a.angle + (s.phase === 'play' ? a.speed * sinceSec : 0))
         } else if (s.game === 1) {
           d.beaconMat.color.set(s.phase === 'play' ? tileColors[a.target] : '#ff5fdc')

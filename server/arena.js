@@ -45,10 +45,14 @@ function randomCoinPos(a, players, random = Math.random) {
   return best
 }
 const cell = (p) => Math.floor((p.z + 4.5) / 3) * 5 + Math.floor((p.x + 7.5) / 3)
-function tiles(a) {
-  // One safe tile in each row, plus two more distributed across the board.
-  const numbers = shuffled([0, 1, 2])
-  a.tiles = grid.map((_, i) => numbers[((i % 5) + Math.floor(i / 5)) % 3])
+function tiles(a, random) {
+  // Mirror both axes so idle opponents start on equivalent tiles. Rotate each wave.
+  const numbers = shuffled([0, 1, 2], random)
+  const offset = a.wave === 0 ? Math.floor((random ?? Math.random)() * 3) : a.offset
+  a.offset = offset
+  a.tiles = grid.map(
+    (_, i) => numbers[(offset + Math.abs((i % 5) - 2) + Math.abs(Math.floor(i / 5) - 1)) % 3],
+  )
   a.target = numbers[a.wave % 3]
   a.closing = Math.max(1500, 3800 - 240 * a.wave - 900 * a.attempt)
   a.closed = false
@@ -72,7 +76,7 @@ function packageDifficulty(a) {
   const level = 1 + Math.floor(a.elapsed / 5) + (a.overtime ? 2 + a.attempt : 0)
   return { warnMs, intervalMs, maxActive, minSafe, level }
 }
-function spawnPackage(a, random = Math.random, remainingOverride = null) {
+function spawnPackage(a, random = Math.random, remainingOverride = null, protectedCells = []) {
   const { warnMs, maxActive, minSafe } = packageDifficulty(a)
   const occupied = new Set(a.drops.filter((d) => d.remaining > -300).map((d) => d.cell))
   if (occupied.size >= Math.min(maxActive, 15 - minSafe)) return false
@@ -80,7 +84,8 @@ function spawnPackage(a, random = Math.random, remainingOverride = null) {
   for (let i = 0; i < 15; i++) if (!occupied.has(i)) rowFree[Math.floor(i / 5)]++
   const candidates = []
   for (let i = 0; i < 15; i++) {
-    if (!occupied.has(i) && rowFree[Math.floor(i / 5)] >= 2) candidates.push(i)
+    if (!protectedCells.includes(i) && !occupied.has(i) && rowFree[Math.floor(i / 5)] >= 2)
+      candidates.push(i)
   }
   if (!candidates.length) return false
   const cellIndex = candidates[Math.floor(random() * candidates.length)]
@@ -95,14 +100,14 @@ function spawnPackage(a, random = Math.random, remainingOverride = null) {
 function syncZones(a) {
   a.zones = a.drops.filter((d) => d.remaining > 0).map((d) => d.cell)
 }
-function initPackages(a, random = Math.random) {
+function initPackages(a, random = Math.random, protectedCells) {
   const { warnMs, intervalMs, level } = packageDifficulty(a)
   a.drops = []
   a.elapsed = 0
   a.nextDropId = 1
   a.level = level
   for (const factor of [0.65, 0.85, 1.05]) {
-    spawnPackage(a, random, Math.round(warnMs * factor))
+    spawnPackage(a, random, Math.round(warnMs * factor), protectedCells)
   }
   a.spawnTimer = Math.round(intervalMs * 0.55)
   syncZones(a)
@@ -155,10 +160,10 @@ export function arena(room, ids, overtime = false) {
     if (overtime) a.coins = [{ x: 0, z: 0, value: 1, delay: 0, born: 0 }]
     else {
       const activePlayers = room.players.filter(live)
-      a.coins = [{ x: 0, z: 0, value: 1, delay: 0, born: 0 }]
+      a.coins = [{ x: 0, z: 0, value: 3, delay: 0, born: 0 }]
       for (let i = 1; i < 12; i++) {
         const pos = randomCoinPos(a, activePlayers, room.random)
-        a.coins.push({ ...pos, value: i === 1 ? 3 : 1, delay: 0, born: 0 })
+        a.coins.push({ ...pos, value: 1, delay: 0, born: 0 })
       }
     }
     if (!overtime)
@@ -166,8 +171,8 @@ export function arena(room, ids, overtime = false) {
         { x: 0, z: -4 },
         { x: 0, z: 4 },
       ]
-  } else if (room.game === 1) tiles(a)
-  else initPackages(a, room.random)
+  } else if (room.game === 1) tiles(a, room.random)
+  else initPackages(a, room.random, room.players.filter(live).map(cell))
 }
 export function action(r, p, type) {
   if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || (p.stun || 0) > 0) return
@@ -410,7 +415,7 @@ export function simulate(r, dt) {
     if (a.closing <= -780) {
       if (a.outcome) return a.outcome
       a.wave++
-      tiles(a)
+      tiles(a, r.random)
     }
   } else {
     if (a.outcome) {

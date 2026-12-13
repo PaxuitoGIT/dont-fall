@@ -43,12 +43,13 @@ export function createGame(questions = bank, graceMs = 12000) {
   // Tickets never enter Room.view. A new ticket replaces the old one after each recovery.
   const reservations = new Map()
   function remove(r, id) {
-    const name = r.players.find((p) => p.id === id)?.name
+    const player = r.players.find((p) => p.id === id)
+    if (!player) return
     r.leave(id, now())
     if (!r.players.some((p) => !p.bot)) rooms.delete(r.code)
     else {
       broadcast(r)
-      io.to(r.code).emit('notice', name + ' ha salido de la sala.')
+      io.to(r.code).emit('notice', player.name + ' ha salido de la sala.')
     }
   }
   io.on('connection', (socket) => {
@@ -118,7 +119,7 @@ export function createGame(questions = bank, graceMs = 12000) {
       room = null
     })
     socket.on('disconnect', () => {
-      if (!room) return
+      if (!room || !rooms.has(room.code)) return
       const player = room.players.find((p) => p.id === id)
       if (!player) return
       player.offline = true

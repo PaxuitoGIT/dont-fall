@@ -93,10 +93,25 @@ try {
   await click(a, 'project')
   console.log('Recovered seat, projection and host after browser reload')
   await click(a, 'filters')
+  await click(b, 'filters')
+  assert.equal(await b.locator('#level').isDisabled(), true)
+  assert.equal(await b.locator('[data-act="none"]').isDisabled(), true)
+  await click(a, 'none')
+  await b.waitForFunction(() => document.querySelector('#pool')?.innerText.startsWith('0 preguntas'))
+  assert.equal(await b.locator('.topics input:checked').count(), 0)
+  await click(a, 'all')
   await a.selectOption('#level', 'Fácil')
-  await a.waitForFunction(() => document.querySelector('#pool')?.innerText.includes('150'))
+  await a.waitForFunction(() => document.querySelector('#pool')?.innerText.startsWith('150 preguntas'))
+  await b.waitForFunction(
+    () =>
+      document.querySelector('#pool')?.innerText.startsWith('150 preguntas') &&
+      document.querySelector('#level')?.value === 'Fácil' &&
+      document.querySelectorAll('.topics input:checked').length === 12,
+  )
   await a.check('#rehearsal')
   await a.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
+  await b.waitForFunction(() => document.querySelector('#rehearsal')?.checked === true)
+  await b.getByRole('button', { name: 'Listo' }).click()
   await a.getByRole('button', { name: 'Listo' }).click()
   // This fixture advances short phases explicitly. Slow software renderers can otherwise
   // miss a complete draw between Playwright polls or time out before the second answer.
@@ -244,6 +259,7 @@ try {
   await click(a, 'rematch')
   await wait('lobby')
   assert.ok(room.players.every((p) => p.score === 0))
+  assert.equal(room.round, 0)
   assert.deepEqual(errors, [])
   console.log(
     'PASS · two browsers, filter, four districts, movement, 5 points, rematch (accelerated server fixture)',
