@@ -66,7 +66,7 @@ Q064,Geografía,Difícil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revis
 Q065,Geografía,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,Brasil pertenece a Europa.,Verdadero | Falso,Falso,,,
 Q066,Geografía,Media,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Camboya | Tailandia | Corea del Sur | Nepal,Corea del Sur,,flag/kr,flag-icons 7.8.0 (MIT)
 Q067,Geografía,Difícil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Malasia | Bután | Nepal | Sri Lanka,Nepal,,flag/np,flag-icons 7.8.0 (MIT)
-Q068,Geografía,Difícil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Capital de Estonia,,TALLIN,,I T L A N L,
+Q068,Geografía,Difícil,Anagrama,Binhao,Daniel,En revisión (Daniel) · variante propuesta · pendiente de Binhao,Capital de Estonia,,TALLIN,TALLINN,I T L A N L,RAE / DPD (exónimo Tallin) · variante internacional Tallinn
 Q069,Geografía,Media,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Cordillera entre Francia y España,,PIRINEOS,,P _ R I _ E O _,
 Q070,Geografía,Difícil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Bolivia | Paraguay | Uruguay | Chile,Uruguay,,flag/uy,flag-icons 7.8.0 (MIT)
 Q071,Geografía,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Capital de Italia,,ROMA,,R _ M A,
@@ -99,106 +99,106 @@ Q097,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿
 Q098,Historia,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Navegantes nórdicos medievales,,VIKINGOS,,O N G I V S I K,
 Q099,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La Primera Guerra Mundial comenzó en 1940.,Verdadero | Falso,Falso,,,
 Q100,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La escritura ya existía en el antiguo Egipto.,Verdadero | Falso,Verdadero,,,
-Q101,Ciencia,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Fuerza que nos atrae hacia la Tierra,,GRAVEDAD,,R A G D D V A E,
-Q102,Ciencia,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué partícula tiene carga negativa?,Protón | Electrón | Neutrón | Fotón,Electrón,,,
-Q103,Ciencia,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué metal representa Fe?,Plata | Flúor | Cobre | Hierro,Hierro,,,
-Q104,Ciencia,Media,Reto visual,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos átomos de hidrógeno hay en estas dos moléculas?,3 | 2 | 4 | 6,4,,H H O · H H O,
-Q105,Ciencia,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuál es la unidad del SI para la fuerza?,Newton | Vatio | Pascal | Julio,Newton,,,
-Q106,Ciencia,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué planeta es el rojo?,Venus | Mercurio | Saturno | Marte,Marte,,,
-Q107,Ciencia,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué instrumento ves?,Telescopio | Termómetro | Balanza | Microscopio,Microscopio,,🔬,
-Q108,Ciencia,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué representa esta doble hélice?,ADN | Hierro | Agua | Sal,ADN,,🧬,
-Q109,Ciencia,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Ciencia que estudia la vida,,BIOLOGÍA,,A I O G L O B Í,
-Q110,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Estrella de nuestro sistema planetario,,SOL,,S _ L,
-Q111,Ciencia,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué órgano bombea la sangre?,Hígado | Corazón | Riñón | Pulmón,Corazón,,,
-Q112,Ciencia,Fácil,Reto visual,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué aparece al seguir calentando el agua hasta hervir?,Vapor | Granizo | Nieve | Hielo,Vapor,,🧊 → 💧 → ?,
-Q113,Ciencia,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos cromosomas tiene una célula somática humana típica?,23 | 46 | 44 | 48,46,,,
-Q114,Ciencia,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué planeta destaca por sus anillos?,Marte | Mercurio | Venus | Saturno,Saturno,,🪐,
-Q115,Ciencia,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Los delfines son mamíferos.,Verdadero | Falso,Verdadero,,,
-Q116,Ciencia,Fácil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Animal que produce miel,,ABEJA,,B J A A E,
-Q117,Ciencia,Fácil,Reto visual,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué fase principal viene después de la luna llena?,Luna llena | Cuarto creciente | Luna nueva | Cuarto menguante,Cuarto menguante,,🌑 🌓 🌕 ?,
-Q118,Ciencia,Media,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,El sonido se propaga por el vacío.,Verdadero | Falso,Falso,,,
-Q119,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,El pH de una solución ácida es inferior a 7 a 25 °C.,Verdadero | Falso,Verdadero,,,
-Q120,Ciencia,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué gas necesitamos para respirar?,Neón | Helio | Argón | Oxígeno,Oxígeno,,,
-Q121,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Parte de la planta que suele absorber agua del suelo,,RAÍZ,,R _ Í Z,
-Q122,Ciencia,Media,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Proceso que permite a las plantas usar luz para producir azúcares,,FOTOSÍNTESIS,,F _ T O _ Í N _ E S _ S,
-Q123,Ciencia,Difícil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Orgánulo celular que contiene las crestas internas,,MITOCONDRIA,,M _ T O _ O N _ R I _,
-Q124,Ciencia,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué nombre recibe el agua en estado sólido?,Niebla | Hielo | Vapor | Rocío,Hielo,,,
-Q125,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Un átomo neutro tiene más protones que electrones.,Verdadero | Falso,Falso,,,
-Q126,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Texto escrito que guía un rodaje,,GUION,,G _ I O _,
-Q127,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Una película muda puede tener música.,Verdadero | Falso,Verdadero,,,
-Q128,Cine y series,Fácil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Intérprete masculino en pantalla,,ACTOR,,R T A O C,
-Q129,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Los subtítulos solo pueden estar en inglés.,Verdadero | Falso,Falso,,,
-Q130,Cine y series,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué festival concede la Palma de Oro?,San Sebastián | Berlín | Venecia | Cannes,Cannes,,,
-Q131,Cine y series,Media,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué película de Spielberg sugieren estos símbolos?,Vértigo | Gladiator | Tiburón | Rocky,Tiburón,,🦈 🌊,
-Q132,Cine y series,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cómo se llama el grupo que aparece de fondo en un rodaje?,Producción | Dirección | Montaje | Figuración,Figuración,,,
-Q133,Cine y series,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Conjunto de actores de una película,,REPARTO,,E P T R O A R,
-Q134,Cine y series,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué género busca provocar miedo?,Comedia | Musical | Romance | Terror,Terror,,,
-Q135,Cine y series,Fácil,Reto visual,Daniel,Marcos,Borrador IA · pendiente de revisión,Completa el patrón de la sala.,📺 | 🍿 | 🎞️ | 🎥,🍿,,🎥 🎥 🍿 🎥 🎥 ?,
-Q136,Cine y series,Media,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Técnica que reemplaza las voces originales por otras,,DOBLAJE,,D _ B L _ J E,
-Q137,Cine y series,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué término describe una toma continua y larga sin cortes?,Fundido | Contraplano | Montaje paralelo | Plano secuencia,Plano secuencia,,,
-Q138,Cine y series,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué thriller de 1991 evocan estos dibujos?,Seven | El silencio de los corderos | La ventana indiscreta | Psicosis,El silencio de los corderos,,🐑 🤫,
-Q139,Cine y series,Media,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Una precuela puede estrenarse después de la película original.,Verdadero | Falso,Verdadero,,,
-Q140,Cine y series,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,"¿Quién dirigió Titanic, estrenada en 1997?",George Lucas | Peter Jackson | James Cameron | Ridley Scott,James Cameron,,,
-Q141,Cine y series,Fácil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Lugar donde se filma una escena en estudio,,PLATÓ,,L T A P Ó,
-Q142,Cine y series,Difícil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,El travelling exige mantener la cámara fija en el mismo sitio.,Verdadero | Falso,Falso,,,
-Q143,Cine y series,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué premio entrega la Academia de Hollywood?,Óscar | Pulitzer | Balón de Oro | Grammy,Óscar,,,
-Q144,Cine y series,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué texto traduce los diálogos en pantalla?,Créditos | Subtítulos | Guion | Sinopsis,Subtítulos,,,
-Q145,Cine y series,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué objeto se usa para marcar una toma?,Claqueta | Foco | Micrófono | Guion,Claqueta,,🎬,
-Q146,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Historia de una serie dividida en episodios de un mismo ciclo,,TEMPORADA,,T _ M P _ R A _ A,
-Q147,Cine y series,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Quién dirigió la película de estas pistas?,Steven Spielberg | Alfonso Cuarón | Tim Burton | Christopher Nolan,Steven Spielberg,,🚲 🌕 👽,
-Q148,Cine y series,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cómo se llama cada entrega de una serie?,Episodio | Viñeta | Párrafo | Verso,Episodio,,,
-Q149,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Avance promocional de una película,,TRÁILER,,T _ Á I _ E R,
-Q150,Cine y series,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿En qué ciudad transcurre principalmente Friends?,Chicago | Nueva York | Boston | Seattle,Nueva York,,,
-Q151,Música,Difícil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Sucesión de acordes que cierra una frase musical,,CADENCIA,,N A D C I A C E,
-Q152,Música,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántas cuerdas tiene una guitarra clásica estándar?,8 | 5 | 4 | 6,6,,,
-Q153,Música,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Con qué se suele tocar un violín además de los dedos?,Púa de batería | Martillo | Arco | Baqueta,Arco,,,
-Q154,Música,Difícil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Signo que eleva un semitono la nota natural,,SOSTENIDO,,S _ S T _ N I _ O,
-Q155,Música,Fácil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Conjunto de personas que cantan juntas,,CORO,,R O C O,
-Q156,Música,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué nota sigue a do en la escala de do mayor?,La | Sol | Si | Re,Re,,,
-Q157,Música,Fácil,Reto visual,Daniel,Marcos,Borrador IA · pendiente de revisión,Completa la serie musical.,♩ | ♪ | ♭ | ♫,♫,,♪ ♫ ♪ ♫ ♪ ?,
-Q158,Música,Media,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Cinco líneas donde se escriben notas,,PENTAGRAMA,,P _ N T _ G R _ M A,
-Q159,Música,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cómo se llama un grupo de tres intérpretes?,Dúo | Cuarteto | Trío | Quinteto,Trío,,,
-Q160,Música,Media,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Aumento gradual del volumen en música,,CRESCENDO,,C _ E S _ E N _ O,
-Q161,Música,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Una orquesta puede incluir instrumentos de cuerda.,Verdadero | Falso,Verdadero,,,
-Q162,Música,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos semitonos hay en una octava cromática occidental?,8 | 10 | 12 | 7,12,,,
-Q163,Música,Media,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿A qué familia pertenece este instrumento?,Viento madera | Cuerda | Percusión | Viento metal,Percusión,,🥁,
-Q164,Música,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué mide el tempo?,Color | Altura tonal | Volumen | Velocidad,Velocidad,,,
-Q165,Música,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Instrumento con teclas blancas y negras y martillos,,PIANO,,P _ A N _,
-Q166,Música,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué instrumento se toca soplando?,Flauta | Viola | Timbal | Piano,Flauta,,,
-Q167,Música,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué banda británica grabó Abbey Road?,Oasis | Blur | Queen | The Beatles,The Beatles,,,
-Q168,Música,Fácil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Instrumento grande de cuerdas y marco triangular,,ARPA,,R A A P,
-Q169,Música,Difícil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,En un compás de 3/4 caben cuatro negras sin modificar su duración.,Verdadero | Falso,Falso,,,
-Q170,Música,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Una negra dura lo mismo que dos blancas.,Verdadero | Falso,Falso,,,
-Q171,Música,Media,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Un metrónomo marca el pulso.,Verdadero | Falso,Verdadero,,,
-Q172,Música,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Quién compuso Las cuatro estaciones para violín?,Chopin | Vivaldi | Bach | Mozart,Vivaldi,,,
-Q173,Música,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué instrumento aparece aquí?,Tuba | Saxofón | Fagot | Oboe,Saxofón,,🎷,
-Q174,Música,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Persona que interpreta canciones con su voz,,CANTANTE,,C _ N T _ N T _,
-Q175,Música,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos pistones suele tener la trompeta moderna estándar?,6 | 4 | 2 | 3,3,,🎺,
-Q176,Deportes,Media,Reto visual,Daniel,Marcos,Borrador IA · pendiente de revisión,"Si cada balón vale un gol, ¿cuántos goles ves?",3 | 2 | 6 | 4,4,,⚽ ⚽ 🥅 ⚽ ⚽ 🥅,
-Q177,Deportes,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,"En fútbol de campo, ¿cuántos titulares suma un equipo con el portero?",9 | 11 | 12 | 7,11,,,
-Q178,Deportes,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿En qué deporte se desliza esta piedra?,Patinaje | Hockey | Biatlón | Curling,Curling,,🥌,
-Q179,Deportes,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos puntos vale un tiro libre en baloncesto?,4 | 3 | 1 | 2,1,,,
-Q180,Deportes,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Objeto que se golpea con la raqueta de tenis,,PELOTA,,P _ L O _ A,
-Q181,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,El balonmano se juega con las manos.,Verdadero | Falso,Verdadero,,,
-Q182,Deportes,Difícil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Prueba de atletismo que combina diez disciplinas,,DECATLÓN,,D _ C A _ L Ó _,
-Q183,Deportes,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos aros tiene el símbolo olímpico?,7 | 4 | 5 | 6,5,,,
-Q184,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Un partido de tenis siempre termina empatado.,Verdadero | Falso,Falso,,,
-Q185,Deportes,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos jugadores por equipo hay en pista en voleibol de sala?,6 | 7 | 4 | 5,6,,,
-Q186,Deportes,Fácil,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Premio metálico que cuelga del cuello,,MEDALLA,,A A E M D L L,
-Q187,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,La natación puede disputarse por relevos.,Verdadero | Falso,Verdadero,,,
-Q188,Deportes,Fácil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué deporte representa el volante?,Pádel | Tenis | Bádminton | Squash,Bádminton,,🏸,
-Q189,Deportes,Media,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Especialista en proteger la portería,,PORTERO,,P _ R T _ R O,
-Q190,Deportes,Media,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿En qué deporte se disputa el Tour de Francia?,Natación | Esquí | Ciclismo | Automovilismo,Ciclismo,,,
-Q191,Deportes,Media,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,Un triple de baloncesto vale tres puntos.,Verdadero | Falso,Verdadero,,,
-Q192,Deportes,Fácil,Completar palabra,Daniel,Marcos,Borrador IA · pendiente de revisión,Persona que aplica las reglas de un partido,,ÁRBITRO,,Á _ B I _ R O,
-Q193,Deportes,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Qué deporte se juega en Wimbledon?,Béisbol | Rugby | Tenis | Golf,Tenis,,,
-Q194,Deportes,Fácil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Dónde se practica normalmente el surf?,Pista cubierta | Pista de hielo | Tatami | Mar,Mar,,,
-Q195,Deportes,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,Modalidad de natación que comparte nombre con un insecto,,MARIPOSA,,A A I R P M S O,
-Q196,Deportes,Media,Anagrama,Daniel,Marcos,Borrador IA · pendiente de revisión,"Deporte que combina esgrima, natación, carrera y otras pruebas",,PENTATLÓN,,P T A T N N E Ó L,
-Q197,Deportes,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos kilómetros mide un maratón oficial?,"40 | 45 | 41,5 | 42,195","42,195",,,
-Q198,Deportes,Difícil,Test,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántos puntos vale un ensayo en rugby union?,7 | 3 | 6 | 5,5,,,
-Q199,Deportes,Difícil,Imagen,Daniel,Marcos,Borrador IA · pendiente de revisión,¿Cuántas personas disputan un partido de dobles de este deporte?,2 | 4 | 6 | 8,4,,🎾,
-Q200,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Borrador IA · pendiente de revisión,El tenis de mesa se juega con un balón de fútbol.,Verdadero | Falso,Falso,,,
+Q101,Ciencia,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Fuerza que nos atrae hacia la Tierra,,GRAVEDAD,,R A G D D V A E,Física clásica · Ley de gravitación universal (Newton)
+Q102,Ciencia,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué partícula tiene carga negativa?,Protón | Electrón | Neutrón | Fotón,Electrón,,,IUPAC Gold Book · Partículas subatómicas
+Q103,Ciencia,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué metal representa Fe?,Plata | Flúor | Cobre | Hierro,Hierro,,,IUPAC · Tabla periódica de los elementos
+Q104,Ciencia,Media,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos átomos de hidrógeno hay en estas dos moléculas?,3 | 2 | 4 | 6,4,,H H O · H H O,IUPAC · Fórmula molecular del agua (H2O)
+Q105,Ciencia,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuál es la unidad del SI para la fuerza?,Newton | Vatio | Pascal | Julio,Newton,,,BIPM · Sistema Internacional de Unidades (SI)
+Q106,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué planeta se conoce como el planeta rojo?,Venus | Mercurio | Saturno | Marte,Marte,,,NASA · Solar System Exploration (Mars)
+Q107,Ciencia,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué instrumento ves?,Telescopio | Termómetro | Balanza | Microscopio,Microscopio,,🔬,RAE / DLE · Instrumentación óptica
+Q108,Ciencia,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué representa esta doble hélice?,ADN | Hierro | Agua | Sal,ADN,,🧬,NHGRI · Estructura de doble hélice del ADN
+Q109,Ciencia,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Ciencia que estudia la vida,,BIOLOGÍA,,A I O G L O B Í,RAE / DLE · Biología
+Q110,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Estrella de nuestro sistema planetario,,SOL,,S _ L,IAU / NASA · Sistema solar
+Q111,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué órgano bombea la sangre?,Hígado | Corazón | Riñón | Pulmón,Corazón,,,OMS / Anatomía humana · Sistema circulatorio
+Q112,Ciencia,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué aparece al seguir calentando el agua hasta hervir?,Vapor | Granizo | Nieve | Hielo,Vapor,,🧊 → 💧 → ?,Física · Cambios de estado del agua
+Q113,Ciencia,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos cromosomas tiene una célula somática humana típica?,23 | 46 | 44 | 48,46,,,NHGRI · Genoma humano (célula somática diploide)
+Q114,Ciencia,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué planeta destaca por sus anillos?,Marte | Mercurio | Venus | Saturno,Saturno,,🪐,NASA · Solar System Exploration (Saturn)
+Q115,Ciencia,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Los delfines son mamíferos.,Verdadero | Falso,Verdadero,,,Encyclopaedia Britannica · Cetacea (mamíferos marinos)
+Q116,Ciencia,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Animal que produce miel,,ABEJA,,B J A A E,RAE / DLE · Biología (Apis mellifera)
+Q117,Ciencia,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué fase principal viene después de la luna llena?,Luna llena | Cuarto creciente | Luna nueva | Cuarto menguante,Cuarto menguante,,🌑 🌓 🌕 ?,NASA · Fases lunares
+Q118,Ciencia,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El sonido se propaga por el vacío.,Verdadero | Falso,Falso,,,Física acústica · Ondas mecánicas
+Q119,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El pH de una solución ácida es inferior a 7 a 25 °C.,Verdadero | Falso,Verdadero,,,IUPAC Gold Book · Escala de pH a 25 °C
+Q120,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué gas necesitamos para respirar?,Neón | Helio | Argón | Oxígeno,Oxígeno,,,Fisiología respiratoria · Intercambio gaseoso (O2)
+Q121,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Parte de la planta que suele absorber agua del suelo,,RAÍZ,,R _ Í Z,Botánica · Anatomía vegetal
+Q122,Ciencia,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Proceso vegetal que usa luz para producir azúcares,,FOTOSÍNTESIS,,F _ T O _ Í N _ E S _ S,Biología vegetal · Fotosíntesis
+Q123,Ciencia,Difícil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Orgánulo celular que contiene las crestas internas,,MITOCONDRIA,,M _ T O _ O N _ R I _,Biología celular · Ultraestructura mitocondrial
+Q124,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué nombre recibe el agua en estado sólido?,Niebla | Hielo | Vapor | Rocío,Hielo,,,RAE / DLE · Estados de agregación del agua
+Q125,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un átomo neutro tiene más protones que electrones.,Verdadero | Falso,Falso,,,IUPAC Gold Book · Neutralidad eléctrica atómica
+Q126,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Texto escrito que guía un rodaje,,GUION,,G _ I O _,RAE / DLE · Lenguaje cinematográfico
+Q127,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una película muda puede tener música.,Verdadero | Falso,Verdadero,,,Historia del cine · Acompañamiento musical en cine mudo
+Q128,Cine y series,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Intérprete masculino en pantalla,,ACTOR,,R T A O C,RAE / DLE · Artes escénicas y cine
+Q129,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Los subtítulos solo pueden estar en inglés.,Verdadero | Falso,Falso,,,Norma UNE / Traducción audiovisual
+Q130,Cine y series,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué festival concede la Palma de Oro?,San Sebastián | Berlín | Venecia | Cannes,Cannes,,,Festival de Cannes · Reglamento oficial (Palme d'Or)
+Q131,Cine y series,Media,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué película de Spielberg sugieren estos símbolos?,Vértigo | Gladiator | Tiburón | Rocky,Tiburón,,🦈 🌊,IMDb / AFI · Jaws (1975)
+Q132,Cine y series,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cómo se llama el grupo que aparece de fondo en un rodaje?,Producción | Dirección | Montaje | Figuración,Figuración,,,RAE / DLE · Terminología audiovisual
+Q133,Cine y series,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Conjunto de actores de una película,,REPARTO,,E P T R O A R,RAE / DLE · Terminología audiovisual
+Q134,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué género busca provocar miedo?,Comedia | Musical | Romance | Terror,Terror,,,Teoría cinematográfica · Géneros de cine
+Q135,Cine y series,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Completa el patrón de la sala.,📺 | 🍿 | 🎞️ | 🎥,🍿,,🎥 🎥 🍿 🎥 🎥 ?,Razonamiento visual · Patrón de serie
+Q136,Cine y series,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Técnica que reemplaza las voces originales por otras,,DOBLAJE,,D _ B L _ J E,RAE / DLE · Traducción audiovisual
+Q137,Cine y series,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué término describe una toma continua y larga sin cortes?,Fundido | Contraplano | Montaje paralelo | Plano secuencia,Plano secuencia,,,Lenguaje cinematográfico · Plano secuencia
+Q138,Cine y series,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué thriller de 1991 evocan estos dibujos?,Seven | El silencio de los corderos | La ventana indiscreta | Psicosis,El silencio de los corderos,,🐑 🤫,IMDb / AFI · The Silence of the Lambs (1991)
+Q139,Cine y series,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una precuela cuenta hechos anteriores a la obra original aunque se estrene después.,Verdadero | Falso,Verdadero,,,RAE / DLE · Narrativa audiovisual (precuela)
+Q140,Cine y series,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"¿Quién dirigió Titanic, estrenada en 1997?",George Lucas | Peter Jackson | James Cameron | Ridley Scott,James Cameron,,,IMDb / AMPAS · Titanic (1997)
+Q141,Cine y series,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Lugar donde se filma una escena en estudio,,PLATÓ,,L T A P Ó,RAE / DLE · Producción audiovisual
+Q142,Cine y series,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El travelling exige mantener la cámara fija en el mismo sitio.,Verdadero | Falso,Falso,,,Lenguaje cinematográfico · Movimientos de cámara
+Q143,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué premio entrega la Academia de Hollywood?,Óscar | Pulitzer | Balón de Oro | Grammy,Óscar,,,Academy of Motion Picture Arts and Sciences (AMPAS)
+Q144,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué texto traduce los diálogos en pantalla?,Créditos | Subtítulos | Guion | Sinopsis,Subtítulos,,,RAE / DLE · Traducción audiovisual
+Q145,Cine y series,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué objeto se usa para marcar una toma?,Claqueta | Foco | Micrófono | Guion,Claqueta,,🎬,RAE / DLE · Producción audiovisual
+Q146,Cine y series,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Conjunto de episodios de un mismo ciclo en una serie,,TEMPORADA,,T _ M P _ R A _ A,RAE / DLE · Narrativa televisiva
+Q147,Cine y series,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Quién dirigió la película de estas pistas?,Steven Spielberg | Alfonso Cuarón | Tim Burton | Christopher Nolan,Steven Spielberg,,🚲 🌕 👽,IMDb / AFI · E.T. the Extra-Terrestrial (1982)
+Q148,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cómo se llama cada entrega de una serie?,Episodio | Viñeta | Párrafo | Verso,Episodio,,,RAE / DLE · Narrativa televisiva
+Q149,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Avance promocional de una película,,TRÁILER,,T _ Á I _ E R,RAE / DLE · Promoción cinematográfica
+Q150,Cine y series,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿En qué ciudad transcurre principalmente Friends?,Chicago | Nueva York | Boston | Seattle,Nueva York,,,IMDb / Warner Bros. · Friends (1994–2004)
+Q151,Música,Difícil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Sucesión de acordes que cierra una frase musical,,CADENCIA,,N A D C I A C E,Grove Music Online · Teoría de la armonía
+Q152,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántas cuerdas tiene una guitarra clásica estándar?,8 | 5 | 4 | 6,6,,,Organología · Guitarra clásica española
+Q153,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Con qué se suele tocar un violín además de los dedos?,Púa de batería | Martillo | Arco | Baqueta,Arco,,,Organología · Familia de cuerda frotada
+Q154,Música,Difícil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Signo que eleva un semitono la nota natural,,SOSTENIDO,,S _ S T _ N I _ O,Teoría musical · Alteraciones (sostenido)
+Q155,Música,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Conjunto de personas que cantan juntas,,CORO,,R O C O,RAE / DLE · Agrupaciones vocales
+Q156,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué nota sigue a do en la escala de do mayor?,La | Sol | Si | Re,Re,,,Teoría musical · Escala diatónica mayor
+Q157,Música,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Completa la serie musical.,♩ | ♪ | ♭ | ♫,♫,,♪ ♫ ♪ ♫ ♪ ?,Razonamiento visual · Patrón de serie
+Q158,Música,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Cinco líneas donde se escriben notas,,PENTAGRAMA,,P _ N T _ G R _ M A,RAE / DLE · Notación musical occidental
+Q159,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cómo se llama un grupo de tres intérpretes?,Dúo | Cuarteto | Trío | Quinteto,Trío,,,RAE / DLE · Música de cámara
+Q160,Música,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Aumento gradual del volumen en música,,CRESCENDO,,C _ E S _ E N _ O,Teoría musical · Matices dinámicos
+Q161,Música,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una orquesta puede incluir instrumentos de cuerda.,Verdadero | Falso,Verdadero,,,Organología · Orquesta sinfónica
+Q162,Música,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos semitonos hay en una octava cromática occidental?,8 | 10 | 12 | 7,12,,,Teoría musical · Escala cromática temperada
+Q163,Música,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿A qué familia pertenece este instrumento?,Viento madera | Cuerda | Percusión | Viento metal,Percusión,,🥁,Clasificación Hornbostel-Sachs · Percusión
+Q164,Música,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué mide el tempo?,Color | Altura tonal | Volumen | Velocidad,Velocidad,,,Grove Music Online · Tempo musical
+Q165,Música,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Instrumento con teclas blancas y negras y martillos,,PIANO,,P _ A N _,Organología · Piano (cuerda percutida)
+Q166,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué instrumento se toca soplando?,Flauta | Viola | Timbal | Piano,Flauta,,,Organología · Instrumentos de viento
+Q167,Música,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué banda británica grabó Abbey Road?,Oasis | Blur | Queen | The Beatles,The Beatles,,,Discografía oficial · Abbey Road (1969)
+Q168,Música,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Instrumento grande de cuerdas y marco triangular,,ARPA,,R A A P,Organología · Instrumentos de cuerda pulsada
+Q169,Música,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),En un compás de 3/4 caben cuatro negras sin modificar su duración.,Verdadero | Falso,Falso,,,Teoría musical · Compases simples (3/4)
+Q170,Música,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una negra dura lo mismo que dos blancas.,Verdadero | Falso,Falso,,,Teoría musical · Figuras rítmicas (1 blanca = 2 negras)
+Q171,Música,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un metrónomo marca el pulso.,Verdadero | Falso,Verdadero,,,RAE / DLE · Metrónomo
+Q172,Música,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Quién compuso Las cuatro estaciones para violín?,Chopin | Vivaldi | Bach | Mozart,Vivaldi,,,Grove Music Online · Antonio Vivaldi (Op. 8)
+Q173,Música,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué instrumento aparece aquí?,Tuba | Saxofón | Fagot | Oboe,Saxofón,,🎷,Organología · Saxofón (viento madera)
+Q174,Música,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Persona que interpreta canciones con su voz,,CANTANTE,,C _ N T _ N T _,RAE / DLE · Música vocal
+Q175,Música,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos pistones suele tener la trompeta moderna estándar?,6 | 4 | 2 | 3,3,,🎺,Organología · Trompeta moderna de pistones
+Q176,Deportes,Media,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"Si cada balón vale un gol, ¿cuántos goles ves?",3 | 2 | 6 | 4,4,,⚽ ⚽ 🥅 ⚽ ⚽ 🥅,Razonamiento visual · Conteo de iconos
+Q177,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"En fútbol de campo, ¿cuántos titulares suma un equipo con el portero?",9 | 11 | 12 | 7,11,,,IFAB · Reglas de Juego del Fútbol (Regla 3)
+Q178,Deportes,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿En qué deporte se desliza esta piedra?,Patinaje | Hockey | Biatlón | Curling,Curling,,🥌,World Curling Federation · Reglamento de curling
+Q179,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos puntos vale un tiro libre en baloncesto?,4 | 3 | 1 | 2,1,,,FIBA · Reglas Oficiales de Baloncesto (Art. 16)
+Q180,Deportes,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Objeto que se golpea con la raqueta de tenis,,PELOTA,,P _ L O _ A,ITF · Reglas del Tenis
+Q181,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El balonmano se juega con las manos.,Verdadero | Falso,Verdadero,,,IHF · Reglas de Juego de Balonmano
+Q182,Deportes,Difícil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Prueba de atletismo que combina diez disciplinas,,DECATLÓN,,D _ C A _ L Ó _,World Athletics · Pruebas combinadas (decatlón)
+Q183,Deportes,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos aros tiene el símbolo olímpico?,7 | 4 | 5 | 6,5,,,COI · Carta Olímpica (Regla 8)
+Q184,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un partido de tenis siempre termina empatado.,Verdadero | Falso,Falso,,,ITF · Reglas del Tenis (sets y juegos)
+Q185,Deportes,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos jugadores por equipo hay en pista en voleibol de sala?,6 | 7 | 4 | 5,6,,,FIVB · Reglas Oficiales de Voleibol
+Q186,Deportes,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Premio metálico que cuelga del cuello,,MEDALLA,,A A E M D L L,RAE / DLE · Distinciones deportivas
+Q187,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),La natación puede disputarse por relevos.,Verdadero | Falso,Verdadero,,,World Aquatics · Reglamento de natación
+Q188,Deportes,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué deporte representa el volante?,Pádel | Tenis | Bádminton | Squash,Bádminton,,🏸,BWF · Reglas del Bádminton
+Q189,Deportes,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Especialista en proteger la portería,,PORTERO,,P _ R T _ R O,RAE / DLE · Terminología deportiva
+Q190,Deportes,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿En qué deporte se disputa el Tour de Francia?,Natación | Esquí | Ciclismo | Automovilismo,Ciclismo,,,UCI / ASO · Tour de Francia
+Q191,Deportes,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un triple de baloncesto vale tres puntos.,Verdadero | Falso,Verdadero,,,FIBA · Reglas Oficiales de Baloncesto (Art. 16)
+Q192,Deportes,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Persona que aplica las reglas de un partido,,ÁRBITRO,,Á _ B I _ R O,RAE / DLE · Reglamento deportivo
+Q193,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué deporte se juega en Wimbledon?,Béisbol | Rugby | Tenis | Golf,Tenis,,,All England Lawn Tennis Club / ITF · Wimbledon
+Q194,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Dónde se practica normalmente el surf?,Pista cubierta | Pista de hielo | Tatami | Mar,Mar,,,ISA · International Surfing Association
+Q195,Deportes,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Modalidad de natación que comparte nombre con un insecto,,MARIPOSA,,A A I R P M S O,World Aquatics · Estilos de natación
+Q196,Deportes,Difícil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"Deporte que combina esgrima, natación, carrera y otras pruebas",,PENTATLÓN,,P T A T N N E Ó L,UIPM / COI · Pentatlón moderno
+Q197,Deportes,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos kilómetros mide un maratón oficial?,"40 | 45 | 41,5 | 42,195","42,195",,,World Athletics · Distancia oficial de maratón
+Q198,Deportes,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos puntos vale un ensayo en rugby union?,7 | 3 | 6 | 5,5,,,World Rugby · Leyes del Juego (Ley 8)
+Q199,Deportes,Media,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántas personas disputan un partido de dobles de este deporte?,2 | 4 | 6 | 8,4,,🎾,ITF · Reglas del Tenis (modalidad dobles)
+Q200,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El tenis de mesa se juega con un balón de fútbol.,Verdadero | Falso,Falso,,,ITTF · Reglas del Tenis de Mesa
 Q201,Tecnología,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Dispositivo de mano para mover el puntero,,RATÓN,,Ó T R A N,
 Q202,Tecnología,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué periférico permite escribir en un ordenador?,Pantalla | Cámara | Altavoz | Teclado,Teclado,,,
 Q203,Tecnología,Media,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuál es la siguiente barra?,▃ | ▁ | ▄ | ▂,▃,,▁ ▂ ▃ ▄ ▁ ▂ ?,
