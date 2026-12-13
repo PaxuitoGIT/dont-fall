@@ -23,6 +23,8 @@ const socket = io(),
   modal = $('#modal'),
   scene = $('#scene'),
   names = $('#names')
+import { frameCounter } from './results.js'
+let frames = frameCounter()
 const held = new Set()
 let state,
   stamp,
@@ -104,6 +106,7 @@ function draw(s) {
     $('#toast').hidden = true
     choice = -1
     held.clear()
+    if (s.phase === 'lobby') frames = frameCounter()
     if (s.phase === 'question') watch = null
     sound(s.phase)
   }
@@ -276,6 +279,23 @@ document.addEventListener('click', async (e) => {
       socket.emit('exit')
       reset()
       break
+    case 'report': {
+      if (!state?.report) break
+      const summary = {
+        ...state.report,
+        fpsByDistrict: frames.averages(),
+        viewport: [innerWidth, innerHeight],
+        graphics: render ? 'WebGL' : 'DOM',
+      }
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' }),
+      )
+      link.download = 'dont-fall-' + Date.now() + '.json'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      break
+    }
     case 'rematch':
     case 'start':
     case 'bot':
@@ -357,6 +377,7 @@ function frame(t) {
   requestAnimationFrame(frame)
   const s = state
   if (!s) return
+  frames.sample(t, s.phase === 'play' && !document.hidden ? s.game : null)
   const left = Math.max(0, s.end - s.now - t + stamp)
   document.body.classList.toggle('fall', s.phase === 'reveal' && left < 2300)
   if ($('#timer')) $('#timer').textContent = Math.ceil(left / 1000)

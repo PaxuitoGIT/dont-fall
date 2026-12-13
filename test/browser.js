@@ -142,6 +142,15 @@ try {
     if (i < 4) expire()
   }
   await capture('victory')
+  const download = a.waitForEvent('download')
+  await click(a, 'report')
+  const file = await download
+  const report = JSON.parse(await (await import('node:fs/promises')).readFile(await file.path(), 'utf8'))
+  assert.equal(report.rounds, 5)
+  assert.equal(report.rehearsal, true)
+  assert.equal(report.players[0].score, 5)
+  assert.ok(report.fpsByDistrict.every((n) => n === null || n > 0))
+  assert.doesNotMatch(JSON.stringify(report), /Binhao|Canberra|Daniel/)
   await click(a, 'rematch')
   await wait('lobby')
   assert.ok(room.players.every((p) => p.score === 0))

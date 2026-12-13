@@ -54,6 +54,7 @@ export function lock(room, id, value, now) {
   if (typeof value !== 'string' || !value.trim() || value.length > 60) return false
   if (room.q.options.length && !room.q.options.includes(value)) return false
   room.answers.set(id, value.trim())
+  room.metrics?.recordAnswer(room, id, now)
   return true
 }
 export function correct(q, value) {
