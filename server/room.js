@@ -1,6 +1,7 @@
 import { MatchReport } from './report.js'
 import { cycle, correct, eligible, levels, lock, publicQuestion } from './quiz.js'
 import { place, arena, simulate, leaders, action, ghostTarget, ghostAction } from './arena.js'
+import { BOT_DIFFICULTIES, DEFAULT_BOT_DIFFICULTY, clearBotState, tickBotAnswers } from './bot.js'
 
 const nameOf = (value) =>
   typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ').slice(0, 14) : ''
@@ -17,7 +18,7 @@ export class Room {
     this.phase = 'lobby'
     this.end = 0
     this.topics = [...new Set(bank.map((q) => q.topic))]
-    this.config = { topics: this.topics, level: 'Mixta' }
+    this.config = { topics: this.topics, level: 'Mixta', botDifficulty: DEFAULT_BOT_DIFFICULTY }
     this.count = bank.length
     this.answers = new Map()
     this.history = []
@@ -95,6 +96,7 @@ export class Room {
       place(p, p.color)
       p.active = true
       p.ghost = null
+      clearBotState(p)
       this.reset(p)
     })
   }
@@ -122,6 +124,7 @@ export class Room {
       place(p, p.color)
       p.active = true
       p.ghost = null
+      clearBotState(p)
       p.coins = 0
     }
     this.set('question', now, 10000)
@@ -238,12 +241,7 @@ export class Room {
   tick(now, dt) {
     if (this.phase === 'lobby') return simulate(this, dt)
     if (this.phase === 'question') {
-      let botIndex = 0
-      for (const p of this.players)
-        if (p.bot) {
-          if (now - this.start > 2600 + botIndex * 450) lock(this, p.id, this.q.answer, now)
-          botIndex++
-        }
+      tickBotAnswers(this, now)
       if (now >= this.end || this.answers.size === this.players.length) this.reveal(now)
       return
     }
@@ -307,13 +305,23 @@ export class Room {
           this.add('bot-' + nextIdx, nextName, true)
         }
       }
+      if (host && m.type === 'botDifficulty' && BOT_DIFFICULTIES.includes(m.value)) {
+        this.config = { ...this.config, botDifficulty: m.value }
+      }
       if (
         host &&
         m.type === 'config' &&
         Array.isArray(m.topics) &&
         [...levels, 'Mixta'].includes(m.level)
       ) {
-        this.config = { level: m.level, topics: this.topics.filter((t) => m.topics.includes(t)) }
+        const botDifficulty = BOT_DIFFICULTIES.includes(m.botDifficulty)
+          ? m.botDifficulty
+          : this.config.botDifficulty
+        this.config = {
+          level: m.level,
+          topics: this.topics.filter((t) => m.topics.includes(t)),
+          botDifficulty,
+        }
         const pool = eligible(this.bank, this.config)
         this.config.rehearsal = m.rehearsal === true && pool.some((q) => q.id === 'Q001')
         this.count = pool.length

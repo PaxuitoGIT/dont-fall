@@ -48,6 +48,24 @@ export const esc = (t) =>
 export const colors = ['#ff5266', '#469fff', '#16e19f', '#ffca21']
 export const games = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal']
 export const symbols = ['● Círculo', '× Cruz', '◆ Rombo']
+export const botLevels = [
+  { id: 'easy', label: 'Fácil', hint: 'Acierta pocas y comete fallos en pruebas', color: '#2fe5a1' },
+  { id: 'normal', label: 'Normal', hint: 'Rival equilibrado en preguntas y pruebas', color: '#5deeff' },
+  { id: 'hard', label: 'Difícil', hint: 'Responde rápido y juega con precisión', color: '#ffbe34' },
+  {
+    id: 'very-hard',
+    label: 'Muy difícil',
+    hint: 'Casi infalible en preguntas y pruebas',
+    color: '#ff5266',
+  },
+]
+export function botLevelInfo(id) {
+  const index = Math.max(
+    0,
+    botLevels.findIndex((item) => item.id === (id || 'normal')),
+  )
+  return { index, ...botLevels[index] }
+}
 export const button = (act, body, cls = '', attrs = '') =>
   '<button type="button" class="' + cls + '" data-act="' + act + '" ' + attrs + '>' + body + '</button>'
 export const tool = (act, icon, label) =>
@@ -70,7 +88,7 @@ export function entry(join) {
  <button class="primary">${join ? 'Unirme' : 'Crear sala'}${arrow}</button></form>`
 }
 export const instructions = `<h2>Cómo jugar</h2>
- <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA.</p>
+ <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA y ajusta su nivel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
  <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta elige un minijuego. Muévete con WASD o las flechas. En Mercado recoge monedas, en Plaza quédate sobre el símbolo indicado y en Lluvia de paquetes esquiva las zonas marcadas. En Barrido municipal salta la barra con Espacio y empuja con E.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
@@ -101,7 +119,9 @@ export function canRehearse(config) {
 export function lobby(s, id) {
   const host = id === s.host,
     bots = s.players.filter((p) => p.bot).length,
-    connected = s.players.filter((p) => !p.offline).length
+    connected = s.players.filter((p) => !p.offline).length,
+    ai = botLevelInfo(s.config.botDifficulty),
+    aiPct = Math.round((ai.index / (botLevels.length - 1)) * 100)
   return `<div class="roomcode">SALA ${button('copy', s.code + copy, 'plain')}</div>
  <aside><h2>En el plató <em>${s.players.length}/4</em></h2>
  <div class="players">${s.players.map((p) => `<div data-seat>${dot(p)} ${esc(p.name)} ${p.id === id ? '<small>Tú</small>' : ''}${p.offline ? '<small class="offline">Reconectando…</small>' : ''}${p.id === s.host ? crown : ''}</div>`).join('')}
@@ -119,6 +139,16 @@ export function lobby(s, id) {
        '</div>'
      : ''
  }</div>
+ ${
+   bots > 0
+     ? `<div class="bot-difficulty" style="--ai-color:${ai.color};--ai-pct:${aiPct}%">
+  <div class="bot-diff-head"><label for="bot-difficulty">Nivel de la IA</label><strong id="bot-diff-badge">${ai.label}</strong></div>
+  <input type="range" id="bot-difficulty" min="0" max="3" step="1" value="${ai.index}" aria-label="Nivel de la IA" aria-valuetext="${ai.label}" ${host ? '' : 'disabled'}>
+  <div class="bot-diff-stops">${botLevels.map((lv, idx) => `<button type="button" data-act="bot-level" data-level="${lv.id}" class="${idx === ai.index ? 'active' : ''}" ${host ? '' : 'disabled'}>${lv.label}</button>`).join('')}</div>
+  <small id="bot-diff-hint">${ai.hint}</small>
+ </div>`
+     : ''
+ }
  ${button('style', shirt + 'Vestuario', 'blue')}
  ${button('filters', filter + s.config.level + ' · ' + s.config.topics.length + ' temas', 'sub')}
  ${host ? button('sandbox', game + 'Probar minijuegos', 'sub') : ''}

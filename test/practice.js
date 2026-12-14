@@ -26,6 +26,20 @@ try {
   await page.click('#enter button')
   await page.click('[data-act=bot]')
   await page.waitForSelector('canvas')
+  await page.waitForSelector('#bot-difficulty')
+  assert.equal(await page.locator('#bot-diff-badge').textContent(), 'Normal')
+  await page.locator('[data-act="bot-level"][data-level="easy"]').click()
+  await page.waitForFunction(() => document.querySelector('#bot-diff-badge')?.textContent === 'Fácil')
+  await page.locator('#bot-difficulty').fill('3')
+  await page.waitForFunction(
+    () => document.querySelector('#bot-diff-badge')?.textContent === 'Muy difícil',
+  )
+  await page.locator('[data-act="bot-level"][data-level="normal"]').click()
+  await page.waitForFunction(() => document.querySelector('#bot-diff-badge')?.textContent === 'Normal')
+  const room = [...app.rooms.values()][0]
+  assert.equal(room.config.botDifficulty, 'normal')
+  let seed = 17
+  room.botRandom = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   await page.click('[data-act=start]')
   await page.waitForSelector('.choice')
   const start = Date.now()
