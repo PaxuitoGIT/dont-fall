@@ -1,3 +1,4 @@
+import { renderAudience, shoot } from './audience.js'
 import { wheelIndex, wheelStep } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
@@ -235,6 +236,7 @@ socket.on('state', (s) => {
     )
       fallWhistle()
     if (after) {
+      if (after.tomatoes > before.tomatoes) shoot($('#audience'))
       if (after.coins - before.coins >= 3) beep(1180)
       else if (after.coins > before.coins) beep(990)
       else if (before.ball && !after.ball && after.action === 'use') beep(340)
@@ -444,6 +446,14 @@ document.addEventListener('click', async (e) => {
       socket.emit('exit')
       reset()
       break
+    case 'camera': {
+      const ids = state.players.filter((p) => p.active).map((p) => p.id)
+      watch = ids[ids.indexOf(watch) + 1] ?? null
+      break
+    }
+    case 'react':
+      send('reaction', { value: el.textContent })
+      break
     case 'report': {
       if (!state?.report) break
       const summary = {
@@ -525,6 +535,7 @@ function isGhostTurn() {
 }
 window.addEventListener('pointermove', (e) => {
   if (!state || !['ready', 'play'].includes(state.phase) || modal.open) return
+  if (e.target.closest?.('#audience,button,#tools')) return
   const self = me()
   if (!self || self.active || self.bot) return
   const pos = pickArena(e.clientX, e.clientY)
@@ -539,7 +550,7 @@ window.addEventListener('pointermove', (e) => {
 })
 window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !isGhostTurn()) return
-  if (e.target.closest('button, #tools, #ghost-hud, dialog')) return
+  if (e.target.closest('button, #tools, #ghost-hud, #audience, dialog')) return
   const pos = pickArena(e.clientX, e.clientY) || ghostPointer
   if (!pos) return
   ghostPointer = pos
@@ -676,6 +687,11 @@ function frame(t) {
     if (targetEl && targetText !== lastTarget) {
       targetEl.textContent = targetText
       lastTarget = targetText
+    }
+    const audience = $('#audience')
+    if (audience) {
+      audience.hidden = !me() || me().active || s.phase !== 'play'
+      if (!audience.hidden) renderAudience(audience, s.end - s.start - left, left)
     }
     const ghostEl = $('#ghost-hud')
     const ghostActive = !!(s.phase === 'play' && me() && !me().active && !me().bot && me().ghost)

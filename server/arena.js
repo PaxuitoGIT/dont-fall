@@ -137,69 +137,17 @@ export function ghostAction(r, p, x, z) {
   if (r.phase !== 'play' || p.active || p.bot || !g || !r.arena || r.arena.outcome) return false
   if (g.cool > 0) return false
   if (g.charges !== null && g.charges <= 0) return false
-  if (Number.isFinite(x) && Number.isFinite(z)) {
-    const nextX = clamp(x, 7.13)
-    const nextZ = clamp(z, 4.14)
-    const dx = nextX - g.x
-    const dz = nextZ - g.z
-    const d = Math.hypot(dx, dz)
-    if (d > 0.05) {
-      g.dx = dx / d
-      g.dz = dz / d
-    }
-    g.tx = g.x = nextX
-    g.tz = g.z = nextZ
+  // RF-13: spectator actions may only update the ghost and its visual effects.
+  if (!ghostTarget(r, p, x, z)) return false
+  const dx = g.tx - g.x,
+    dz = g.tz - g.z
+  const d = Math.hypot(dx, dz)
+  if (d > 0.05) {
+    g.dx = dx / d
+    g.dz = dz / d
   }
-  const all = r.players.filter(live)
-  const nudge = (target, force, shieldSec = 1.3) => {
-    const d = dist(g, target)
-    const nx = d > 0.05 ? (target.x - g.x) / d : g.dx || 1
-    const nz = d > 0.05 ? (target.z - g.z) / d : g.dz || 0
-    target.vx += nx * force
-    target.vz += nz * force
-    target.shield = Math.max(target.shield || 0, shieldSec)
-  }
-  if (r.game === 0) {
-    const visibleCoins = r.arena.overtime ? [] : r.arena.coins.filter((c) => !c.delay)
-    const nearCoin = visibleCoins
-      .filter((c) => dist(g, c) < 2.6)
-      .reduce((best, c) => (!best || dist(g, c) < dist(g, best) ? c : best), null)
-    if (nearCoin) {
-      const rival = nearest(nearCoin, all)
-      let nx = g.dx || 1,
-        nz = g.dz || 0
-      if (rival && dist(rival, nearCoin) < 4.5) {
-        const d = dist(rival, nearCoin) || 1
-        nx = (nearCoin.x - rival.x) / d
-        nz = (nearCoin.z - rival.z) / d
-      } else {
-        const d = dist(g, nearCoin)
-        if (d > 0.1) {
-          nx = (nearCoin.x - g.x) / d
-          nz = (nearCoin.z - g.z) / d
-        }
-      }
-      nearCoin.x = Number(clamp(nearCoin.x + nx * 2.0, 6.4).toFixed(2))
-      nearCoin.z = Number(clamp(nearCoin.z + nz * 2.0, 3.5).toFixed(2))
-      nearCoin.born = r.arena.elapsed || 0
-      for (const target of all) {
-        if (dist(g, target) < 1.3 && target.shield <= 0) nudge(target, 3.5, 1.0)
-      }
-    } else {
-      for (const target of all) {
-        if (dist(g, target) < 2.2 && target.shield <= 0) nudge(target, 4.8, 1.1)
-      }
-    }
-  } else if (r.game === 1 || r.game === 3) {
-    const target = all
-      .filter((q) => q.shield <= 0 && dist(g, q) < 2.5)
-      .reduce((best, q) => (!best || dist(g, q) < dist(g, best) ? q : best), null)
-    if (target) nudge(target, r.game === 3 ? 5.2 : 5.8, 1.3)
-  } else {
-    for (const target of all) {
-      if (target.shield <= 0 && dist(g, target) < 2.6) nudge(target, 5.4, 1.3)
-    }
-  }
+  g.x = g.tx
+  g.z = g.tz
   g.cool = g.maxCool
   if (g.charges !== null) g.charges--
   g.reveal = 1.15
