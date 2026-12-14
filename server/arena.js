@@ -450,6 +450,7 @@ export function simulate(r, dt) {
       a.finishIn = 550
     }
   } else if (r.game === 1) {
+    if (!a.outcome) a.elapsed += dt
     a.closing -= dt * 1000
     if (!a.closed && a.closing <= 0) {
       a.closed = true
