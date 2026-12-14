@@ -6,6 +6,12 @@ Status on 13 December 2026 — awaiting student observations. Use one copy per s
 
 Record the build SHA, player count, laptop models, browser versions, resolution and network type. Ask permission before recording feedback and use anonymous seat numbers. Run npm run build and npm run preflight on the host. For offline LAN, disconnect the router's internet uplink while keeping local Wi-Fi available. Use npm run lan and join the displayed address on a second laptop. Keep internet deployment disabled until authorised.
 
+## Repeatable S2 run
+
+Build with Node 24, then run `npm run fps -- --headed` on each demonstration computer with Chrome visible and the power mode recorded. Keep the window in the foreground. The fixture selects Q001, fills the other three seats with bots and draws each district once. Clocks, physics, spawns and winners run normally. The controlled seat submits the answer and stands still. Rerun if WebGL is unavailable or the tab loses visibility. Do not mix these sessions into A1.
+
+Each JSON line reports a district, the number of animation intervals, their total time in milliseconds, mean FPS and the 95th percentile of interval duration. A slow interval means a visible hitch may have occurred. Compare each unrounded mean to 30. A result below target is recorded as `atLeast30: false` and does not stop the next district. Check the renderer before interpreting results. Use `npm run fps -- --software` only for a separate software baseline.
+
 ## What to check
 
 | Case | Exercise | Evidence to record |

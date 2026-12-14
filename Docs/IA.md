@@ -76,6 +76,10 @@ Binhao approved comic movement. Codex added a server-height driven leg tuck and 
 
 Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.
 
+## 2026-12-14 · District performance
+
+Binhao asked to continue work on the latest build. Codex used the new three-bot lobby to extend S2 coverage beyond the previous short lobby sample. A fixed prompt and district sequence make the route repeatable. Player physics, timings and winners remain live. Automated observations do not count as student validation.
+
 ## 2026-12-13 · S2
 
 Binhao approved performance work. Gemini Neon identified redundant parenting and per-frame allocations. Codex selected a bounded render-loop change and added a local sampling harness. Before and after, 24 local lobby intervals gave medians of 64.2 and 64.3 ms respectively with SwiftShader requested. There was no measurable speedup in this sample. Hardware S2 remains pending.
