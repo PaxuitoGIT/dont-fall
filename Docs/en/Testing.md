@@ -22,6 +22,19 @@ The editor check and esbuild bundle also completed. npm audit reported zero know
 
 Run `node test/acceptance.js` after building. Four local sockets let Q001 expire unanswered, then submit five single-winner rounds. The test checks the ten-second deadline, score agreement and clean rematch. On 13 December 2026 the local run completed in 49.938 seconds with Node 24.22.3. Use [the field protocol](Field-check.md) for S2, S9, A1 and A2.
 
+## S2 · Four-character district sample · 14 December 2026
+
+On 7f18329 with the new sampler, Node 24.22.3 passed formatting, 90 tests and build. A single headless Chrome run of `npm run fps` at 1280 × 720 reported WebGL2 on an RTX 5070 via D3D11. The controlled seat answered Q001 and stood still alongside three moving bots. Only the district sequence was fixed after question selection.
+
+| District | Active intervals | Active seconds | Mean FPS | 95th percentile interval |
+| --- | ---: | ---: | ---: | ---: |
+| Mercado a la fuga | 3679 | 25.584 | 143.80 | 7 ms |
+| Plaza Neón | 6051 | 42.022 | 144.00 | 7 ms |
+| Lluvia de paquetes | 6060 | 42.084 | 144.00 | 7 ms |
+| Barrido municipal | 6059 | 42.077 | 144.00 | 7 ms |
+
+All four exceeded 30 animation callbacks per second here. Visible classroom performance remains unverified. The earlier software lobby sample used a different renderer and workload, so it cannot establish a speedup. The three survival rounds reached approximately 42 active seconds each, including overtime. Check spectator waiting in normal human matches independently.
+
 ## A1, S2 and U7 · 13 December 2026
 
 The optional final download contains milliseconds since the first question, active question and game time, spectator time during active play for each remaining seat, and totals by format and level. The gap between entries and answers counts unanswered prompts, including departures. Use uninterrupted sessions, keep the page visible and exclude rehearsals, bots and automated fixtures from player research. Frame rates estimate visible animation callbacks on that browser. Include hardware, resolution and browser version with each report. No files are uploaded.
@@ -41,7 +54,7 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 | I8–I10 | Host-only settings over real sockets, shared counts, live guest filter modal sync, zero-pool start guard, pool exhaustion without widening, rematch filter persistence and one contested coin. | Validate overtime pickups and narrow-filter pacing with human groups. |
 | S1, S3, S6 | Two-browser match, rematch, settings, shared reveal and a four-portrait projection. | Complete a match on three and four real clients. Check wardrobe persistence and long aliases. |
 | S4, S5, S7, S8 | Partial evidence from rules, movement, tile symbols, audio cues and screenshots. | Exercise missing images, each action per seat, prolonged ties and audibility. |
-| S2, S9, A1, A2 | Pending. | Measure both districts on actual hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
+| S2, S9, A1, A2 | Pending. | Measure all four districts on classroom hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
 
 ## Defect trace · U6
 
@@ -116,3 +129,9 @@ Local Node 24.22.3 verification passed formatting, 93 tests, build, accelerated 
 ## Multi-bot practice and 3D ghost mode · 13 December 2026 (Marcos)
 
 Synced with `upstream/main` (`d9689dd`, after PRs `#24`–`#28`), `codex/bots-and-ghosts` allows the host to add up to three AI rivals (`Pixel · IA`, `Byte · IA`, `Chip · IA`) to fill a four-seat room, and turns eliminated human contestants into translucent 3D versions of their own character that continuously follow the mouse cursor (visible on their own screen and revealed to rivals for ~1.15 s only when clicking). The legacy timed spectator bar (`#audience`) was removed in favor of a compact left-side indicator (`#ghost-hud`) limited strictly by cooldown and usage count across all four districts (4 s coin nudge in Mercado a la fuga; 3 mild pushes in Plaza Neón and Barrido municipal; 3 mild radial gusts in Lluvia de paquetes). Existing server reaction isolation (`I5`) remained intact. On Windows with Node 24.24.0, `npm run check`, 90 automated tests (`npm test`, including six new tests in [ghost.test.js](../../test/ghost.test.js)), `npm run build`, `node test/studio.js` (verifying mouse tracking, click action and visual capture) and `npm run smoke` (four districts and rematch) all passed. Human playtesting on separate laptops remains pending.
+
+## RF-13 / I5 · 14 December 2026
+
+On the #31 baseline, four paired simulations detected changes to coins or live players after a ghost click. A malformed click also spent a charge. Spectator effects now stay visual. The paired checks cover all four districts in regulation and overtime. An early Chrome launch exited and the first group run timed out because the host counted the bot controls as a fourth seat. Explicit seat markers fixed the group check. A screenshot caught a reaction label wrapping vertically. The projection test now checks the label width, follow camera, ghost and tomato together.
+
+Node 24.22.3 passed formatting, 95 tests, build, 21-asset preflight, accelerated four-district smoke, three- and four-browser scoring and rematch, and the projection check. Normal practice awarded one point at 21.637 s in Plaza Neón. Four timed local sockets completed the fixed-question rehearsal in 50.101 s. These results exclude physical LAN and human testing.

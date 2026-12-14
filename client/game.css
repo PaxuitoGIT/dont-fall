@@ -1005,6 +1005,7 @@ body[data-project] [data-act='project'] {
   content: attr(data-reaction);
   position: absolute;
   left: 105%;
+  width: max-content;
   max-width: min(23vw, 17rem);
   padding: 0.2rem 0.55rem;
   border-radius: 1rem;

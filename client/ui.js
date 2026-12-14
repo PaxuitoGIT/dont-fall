@@ -1,3 +1,4 @@
+import { stand } from './audience.js'
 import { awards } from './results.js'
 import plus from 'lucide-static/icons/plus.svg'
 import users from 'lucide-static/icons/users.svg'
@@ -69,7 +70,7 @@ export function entry(join) {
  <button class="primary">${join ? 'Unirme' : 'Crear sala'}${arrow}</button></form>`
 }
 export const instructions = `<h2>Cómo jugar</h2>
- <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar a solas añade a Pixel.</p>
+ <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
  <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta elige un minijuego. Muévete con WASD o las flechas. En Mercado recoge monedas, en Plaza quédate sobre el símbolo indicado y en Lluvia de paquetes esquiva las zonas marcadas. En Barrido municipal salta la barra con Espacio y empuja con E.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
@@ -103,7 +104,7 @@ export function lobby(s, id) {
     connected = s.players.filter((p) => !p.offline).length
   return `<div class="roomcode">SALA ${button('copy', s.code + copy, 'plain')}</div>
  <aside><h2>En el plató <em>${s.players.length}/4</em></h2>
- <div class="players">${s.players.map((p) => `<div>${dot(p)} ${esc(p.name)} ${p.id === id ? '<small>Tú</small>' : ''}${p.offline ? '<small class="offline">Reconectando…</small>' : ''}${p.id === s.host ? crown : ''}</div>`).join('')}
+ <div class="players">${s.players.map((p) => `<div data-seat>${dot(p)} ${esc(p.name)} ${p.id === id ? '<small>Tú</small>' : ''}${p.offline ? '<small class="offline">Reconectando…</small>' : ''}${p.id === s.host ? crown : ''}</div>`).join('')}
  ${
    host && (bots > 0 || s.players.length < 4)
      ? '<div class="bot-controls">' +
@@ -207,32 +208,11 @@ export function quiz(s, id) {
 export function ghostHud(s, p) {
   const g = p?.ghost
   if (!g) return ''
-  const meta =
-    s.game === 0
-      ? {
-          title: 'Travesura de monedas',
-          desc: s.arena?.overtime
-            ? 'Persigue con el ratón y haz clic cerca de un rival para darle un leve empujón.'
-            : 'Persigue con el ratón y haz clic cerca de una moneda para apartarla.',
-          rule: 'Cada 4 s',
-        }
-      : s.game === 1
-        ? {
-            title: 'Empujón espectral',
-            desc: 'Persigue con el ratón y haz clic junto a un rival para darle un empujoncito suave.',
-            rule: 'Máx. 3 usos',
-          }
-        : s.game === 3
-          ? {
-              title: 'Susto en el círculo',
-              desc: 'Persigue con el ratón y haz clic junto a un rival para descolocarlo suavemente.',
-              rule: 'Máx. 3 usos',
-            }
-          : {
-              title: 'Soplo fantasmal',
-              desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
-              rule: 'Máx. 3 usos',
-            }
+  const meta = {
+    title: ['Destello dorado', 'Pulso de neón', 'Ráfaga espectral', 'Eco circular'][s.game],
+    desc: 'Haz clic para aparecer un instante. Tu destello no altera la partida.',
+    rule: 'Cada 4 s',
+  }
   const exhausted = g.charges !== null && g.charges <= 0
   const cooling = !exhausted && g.cool > 0
   const pct = cooling
@@ -323,6 +303,7 @@ export function competition(s, id) {
     board +
     `<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
+ <div id="audience" hidden>${stand}${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
  <aside id="ghost-hud" hidden></aside>
  <div class="keys">${s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )

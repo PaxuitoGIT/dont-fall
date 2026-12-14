@@ -15,6 +15,7 @@
   "test": "node --test --test-timeout=15000 test/*.test.js",
   "check": "prettier --check client server/*.js scripts test",
   "group": "node test/group.js",
+  "fps": "node test/district-fps.js",
   "practice": "node test/practice.js",
   "build": "node scripts/build.js",
   "smoke": "node test/browser.js"

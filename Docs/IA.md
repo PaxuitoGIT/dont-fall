@@ -80,6 +80,10 @@ Binhao approved comic movement. Codex added a server-height driven leg tuck and 
 
 Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controles. Codex propuso una reserva de 12 segundos con credencial privada renovable y continuidad del reloj. La prueba inicial de recuperación agotó su tiempo sin recibir la reserva. Con Node 24 pasaron formato, 27 pruebas, compilación, partida acelerada con recarga en Chrome y proyección con tres clientes simulados. Falta valorar el plazo con personas y una pérdida real de wifi.
 
+## 2026-12-14 · District performance
+
+Binhao asked to continue work on the latest build. Codex used the new three-bot lobby to extend S2 coverage beyond the previous short lobby sample. A fixed prompt and district sequence make the route repeatable. Player physics, timings and winners remain live. Automated observations do not count as student validation.
+
 ## 2026-12-13 · S2
 
 Binhao approved performance work. Gemini Neon identified redundant parenting and per-frame allocations. Codex selected a bounded render-loop change and added a local sampling harness. Before and after, 24 local lobby intervals gave medians of 64.2 and 64.3 ms respectively with SwiftShader requested. There was no measurable speedup in this sample. Hardware S2 remains pending.
@@ -139,3 +143,7 @@ Marcos pidió completar su tarea de empates repetidos y medición de prórroga s
 ## Múltiples IAs y modo fantasma tras trampilla · 13 de diciembre de 2026 (Marcos)
 
 Marcos diseñó dos mejoras: rellenar la sala de 4 plazas con hasta 3 IAs para facilitar las pruebas en solitario y convertir en fantasmas controlados con ratón a los jugadores que caen por la trampilla, usando su propio personaje 3D translúcido visible solo para sí mismos salvo cuando actúan con clic para fastidiar suavemente a los rivales según el distrito, eliminando el antiguo panel de evento de tiempo (`#audience`) y mostrando un indicador compacto a la izquierda (`#ghost-hud`). Durante la verificación en navegador y pruebas de Marcos se corrigieron la sincronización de coordenadas al hacer clic y un error de `clamp` de 2 argumentos en `client/studio.js` que devolvía `NaN` para la proyección del ratón, y tras sincronizar con `upstream/main` (`8f5f3f0`) se extendió la habilidad al cuarto distrito (`Barrido municipal`). Con Node 24.24.0 pasaron formato, 90 pruebas (6 nuevas en `test/ghost.test.js`), compilación, `node test/studio.js` y `npm run smoke` con los cuatro distritos. Quedan pendientes el ajuste fino de balance con el equipo en portátiles separados y la revisión del PR.
+
+## 2026-12-14 · Spectator fairness after #31
+
+Binhao asked to continue from the latest shared build. Codex found that a spectator click could change a competitive result, contrary to RF-13. Gemini Neon independently identified the issue and recommended paired simulations including overtime. Codex retained Marcos's mouse-controlled ghost, reveal and cooldowns, replaced competitive effects with a visual pulse and restored camera and reactions. The first paired checks failed in every district. The new checks compare the board, active players, scores, winner and phase deadline. Human feedback on the spectator experience is pending.
