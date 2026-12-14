@@ -33,7 +33,7 @@ try {
     c.emit('enter', { name, code: r.code })
     await once(c, 'state')
   }
-  await page.waitForSelector('.players div:nth-of-type(4)')
+  await page.locator('.players > [data-seat]').nth(3).waitFor()
   await click('filters')
   await page.check('#rehearsal')
   await page.waitForFunction(() => document.querySelector('aside p')?.textContent.includes('Ensayo'))
@@ -42,6 +42,12 @@ try {
   await click('start')
   await page.waitForSelector('.choice')
   assert.equal(r.q.id, 'Q001')
+  // Keep the three idle finalists on screen while the spectator tries both controls.
+  const originalRandom = r.random
+  r.random = () => {
+    r.random = originalRandom
+    return 0.1
+  }
   const choices = r.publicQ.options
   await page.keyboard.press(String(1 + choices.indexOf('Sídney')))
   const style = await page
@@ -86,7 +92,8 @@ try {
   await page.waitForSelector('body.draw .wheel .chosen')
   await capture('draw')
   await page.waitForSelector('body.play')
-  assert.equal(await page.locator('#audience').count(), 0)
+  assert.equal(r.game, 0)
+  await page.waitForSelector('#audience:not([hidden])')
   await page.waitForSelector('#ghost-hud:not([hidden])')
   await page.mouse.move(780, 380)
   await page.waitForTimeout(160)
@@ -95,10 +102,22 @@ try {
   await page.waitForTimeout(160)
   assert.ok(r.players[0].ghost.cool > 0)
   assert.ok(r.players[0].ghost.reveal > 0)
+  await click('camera')
+  await page.waitForSelector('#names .watch')
+  await page.getByText('🍅', { exact: true }).click()
+  await page.waitForSelector('#target[data-reaction]')
+  assert.ok(
+    await page
+      .locator('#target')
+      .evaluate((el) => parseFloat(getComputedStyle(el, '::after').width) > 65),
+  )
+  assert.equal(r.players[0].tomatoes, 1)
+  await page.waitForFunction(() => document.querySelector('.heckle')?.textContent.includes('!'))
+  await page.waitForSelector('.stand-clock')
   await capture('spectator')
   assert.deepEqual(errors, [])
   console.log(
-    'PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal and mouse-controlled ghost mode',
+    'PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal, ghost, spectator camera and tomato',
   )
 } finally {
   clients.forEach((c) => c.close())

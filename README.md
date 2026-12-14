@@ -12,7 +12,7 @@ A Spanish-language browser game show for two to four classmates. Answer privatel
 
 Use Node.js 24 to match CI. From the project root, run `npm ci`, `npm run build` and `npm start`. On Windows PowerShell, use `npm.cmd` if script execution is restricted. Open [the local game](http://127.0.0.1:3173) in a desktop browser. Run the build again after changing client code. Use Ctrl+C to stop a foreground server.
 
-Choose **Crear sala**, enter a name and share the five-character code. A second window can join with **Unirse a sala**. For solo practice select **Añadir rival de práctica**. Pixel always knows the correct answer and uses simple movement rules. Avoid including practice matches in balance measurements.
+Choose **Crear sala**, enter a name and share the five-character code. A second window can join with **Unirse a sala**. For solo practice select **Añadir rival de práctica**. Add up to three practice opponents (Pixel, Byte and Chip). They know the answer, so two bots guarantee a duel even when every human misses. Avoid including practice matches in balance measurements.
 
 For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia** in the question settings. Enable the monitor icon before projecting. Use 1–4 or click once to submit an option. Enter submits a typed answer. The answer order changes. For a live duel at least two people must select Canberra.
 
