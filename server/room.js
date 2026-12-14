@@ -7,10 +7,11 @@ const nameOf = (value) =>
 const phases = ['draw', 'travel', 'ready', 'play']
 const botNames = ['Pixel · IA', 'Byte · IA', 'Chip · IA']
 export class Room {
-  constructor(code, bank, random = Math.random) {
+  constructor(code, bank, random = Math.random, botRandom = Math.random) {
     this.code = code
     this.bank = bank
     this.random = random
+    this.botRandom = botRandom
     this.players = []
     this.round = 0
     this.phase = 'lobby'

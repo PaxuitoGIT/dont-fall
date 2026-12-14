@@ -68,6 +68,10 @@ Binhao prioritised sound polish. Codex found muted speech still attenuated music
 
 Codex propuso una diana de precisión local y sintetizó tres fragmentos originales para los dos barrios y la prórroga. El servidor sigue contando solo reacciones limitadas. Los datos de puntería no salen del navegador. Se comprobaron los márgenes de amplitud del generador y las oportunidades de acertar. La escucha prolongada y la preferencia del grupo requieren personas.
 
+## 2026-12-14 · S5 / S7
+
+Binhao asked to continue MVP validation and defer the pitch. Gemini Neon reviewed synchronised survival decisions and suggested separate random inputs and private timers. Codex implemented district-specific delays and ran seeded comparisons. A single short delay was insufficient for Plaza. Multi-bot rounds without a point fell from 164 to 11 out of 180 in the idle-player fixture. Student review and human difficulty testing remain open.
+
 ## 2026-12-13 · Character motion
 
 Binhao approved comic movement. Codex added a server-height driven leg tuck and short landing squash. Collision bounds and jump timing remain unchanged.

@@ -112,6 +112,20 @@ On Windows with Node.js 22.11.0 (branch `codex/daniel-editorial-review` off `002
 
 On Windows with Node 24.11.1 after sequentially integrating PRs `#29`, `#30`, `#15`–`#18` and `#20`–`#27` (plus [studio.js](../../client/studio.js) fall/arm fixes for Barrido municipal and [questions.json](../../server/questions.json)/[Banco-editorial.csv](../Banco-editorial.csv) editorial reconciliation) into `codex/validation-round`, `npm run check`, `npm test` (84/84), `npm run build`, `npm run preflight` (21 assets), `npm run smoke` (four districts, live filter sync, 5 points and rematch), `node test/studio.js` and `npm run practice` (real-time Plaza Neón point at 17.702 s) passed. Earlier branch runs in the ladder also passed `node test/group.js` (3 and 4 Chrome contexts) and `node test/acceptance.js` (4 timed sockets in 49.941 s). Classroom hardware FPS, physical LAN multi-laptop tests and human editorial review of the remaining batches remain pending.
 
+## S5 / S7 · Survival practice · 14 December 2026
+
+Run `node --test test/bot-reactions.test.js` on Node 24. One idle human enters play with one, two or three bots. Each combination uses 30 room seeds (1–30), the full bank and 33 ms simulation steps. The new decision clock uses seed × 7919 separately. Counts below are rounds **without a point** out of 30, including any tiebreaks.
+
+| District | Two bots, 7f18329 → revised | Three bots, 7f18329 → revised |
+| --- | --- | --- |
+| Plaza Neón | 30 → 3 | 30 → 6 |
+| Lluvia de paquetes | 17 → 1 | 27 → 1 |
+| Barrido municipal | 30 → 0 | 30 → 0 |
+
+Across the 180 multi-bot trials, unresolved rounds fell from 164 to 11. The idle player never won. A single bot still won all 90 control rounds. The regression guard requires at least 20 decisive results and two distinct winners per multi-bot sample, at most two tiebreaks and at most one point. This threshold catches repeated stalls in these fixtures. It does not measure fairness or enjoyment for people. Check the wait after elimination with classmates, especially in Plaza.
+
+Local Node 24.22.3 verification passed formatting, 93 tests, build, accelerated two-browser smoke across four districts and normal-time practice (Plaza point at 17.675 s, next question reached).
+
 ## Multi-bot practice and 3D ghost mode · 13 December 2026 (Marcos)
 
 Synced with `upstream/main` (`d9689dd`, after PRs `#24`–`#28`), `codex/bots-and-ghosts` allows the host to add up to three AI rivals (`Pixel · IA`, `Byte · IA`, `Chip · IA`) to fill a four-seat room, and turns eliminated human contestants into translucent 3D versions of their own character that continuously follow the mouse cursor (visible on their own screen and revealed to rivals for ~1.15 s only when clicking). The legacy timed spectator bar (`#audience`) was removed in favor of a compact left-side indicator (`#ghost-hud`) limited strictly by cooldown and usage count across all four districts (4 s coin nudge in Mercado a la fuga; 3 mild pushes in Plaza Neón and Barrido municipal; 3 mild radial gusts in Lluvia de paquetes). Existing server reaction isolation (`I5`) remained intact. On Windows with Node 24.24.0, `npm run check`, 90 automated tests (`npm test`, including six new tests in [ghost.test.js](../../test/ghost.test.js)), `npm run build`, `node test/studio.js` (verifying mouse tracking, click action and visual capture) and `npm run smoke` (four districts and rematch) all passed. Human playtesting on separate laptops remains pending.
