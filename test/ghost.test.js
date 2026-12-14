@@ -26,7 +26,12 @@ function setupGhostMatch(game) {
 }
 
 test('host can add up to 3 AI rivals to fill a 4-seat room, remove them, and enter ghost mode when failing', () => {
-  const r = new Room('BOTS4', sampleBank, () => 0.25)
+  const r = new Room(
+    'BOTS4',
+    sampleBank,
+    () => 0.25,
+    () => 0.25,
+  )
   r.add('human', 'Marcos')
   for (let i = 0; i < 4; i++) r.handle('human', { type: 'bot' }, i * 10)
   assert.equal(r.players.length, 4)

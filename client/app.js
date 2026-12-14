@@ -33,6 +33,8 @@ import {
   ghostHud,
   symbols,
   games,
+  botLevels,
+  botLevelInfo,
 } from './ui.js'
 
 const socket = io(),
@@ -112,7 +114,9 @@ let state,
   ghostPointer = null,
   lastGhostSend = 0,
   pendingConfig = null,
-  pendingConfigUntil = 0
+  pendingConfigUntil = 0,
+  pendingBotDifficulty = null,
+  pendingBotDifficultyUntil = 0
 const seenImpacts = new Set()
 const myId = () => seatId || socket.id
 const me = () => state?.players.find((p) => p.id === myId())
@@ -180,7 +184,12 @@ function draw(s) {
     s.players.map((p) => p.id).join(','),
     s.phase === 'lobby' || s.phase === 'final' ? s.host : '',
     s.phase === 'lobby'
-      ? JSON.stringify([s.config, s.players.map((p) => [p.id, p.name, p.color, !!p.offline])])
+      ? JSON.stringify([
+          s.config.level,
+          s.config.topics,
+          !!s.config.rehearsal,
+          s.players.map((p) => [p.id, p.name, p.color, !!p.offline]),
+        ])
       : '',
     s.phase === 'final' ? s.players.length : '',
   ].join('-')
@@ -249,6 +258,7 @@ socket.on('state', (s) => {
   joining = false
   draw(s)
   if (newHost) notice('Ahora eres el anfitrión.')
+  syncLobby(s)
   syncModal(s)
   if (s.phase === 'question') {
     for (const p of s.players) {
@@ -308,6 +318,45 @@ document.addEventListener('submit', (e) => {
   }
   if (e.target.id === 'answer') confirmAnswer()
 })
+function applyBotDifficultyUi(difficulty, isHost) {
+  const box = $('.bot-difficulty')
+  const slider = $('#bot-difficulty')
+  if (!box || !slider) return
+  const ai = botLevelInfo(difficulty)
+  const pct = Math.round((ai.index / (botLevels.length - 1)) * 100)
+  box.style.setProperty('--ai-color', ai.color)
+  box.style.setProperty('--ai-pct', pct + '%')
+  slider.value = String(ai.index)
+  slider.disabled = !isHost
+  slider.setAttribute('aria-valuetext', ai.label)
+  if ($('#bot-diff-badge')) $('#bot-diff-badge').textContent = ai.label
+  if ($('#bot-diff-hint')) $('#bot-diff-hint').textContent = ai.hint
+  box.querySelectorAll('[data-act="bot-level"]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.level === ai.id)
+    btn.disabled = !isHost
+  })
+}
+function syncLobby(s) {
+  if (s.phase !== 'lobby') {
+    pendingBotDifficulty = null
+    return
+  }
+  const serverLevel = s.config.botDifficulty || 'normal'
+  if (
+    pendingBotDifficulty &&
+    (serverLevel === pendingBotDifficulty || performance.now() >= pendingBotDifficultyUntil)
+  )
+    pendingBotDifficulty = null
+  if (!pendingBotDifficulty) applyBotDifficultyUi(serverLevel, s.host === myId())
+}
+function setBotDifficulty(levelId) {
+  if (!state || state.phase !== 'lobby' || state.host !== myId()) return
+  const ai = botLevelInfo(levelId)
+  pendingBotDifficulty = ai.id
+  pendingBotDifficultyUntil = performance.now() + 450
+  applyBotDifficultyUi(ai.id, true)
+  send('botDifficulty', { value: ai.id })
+}
 function syncModal(s) {
   if (!modal.open) return
   if (modal.dataset.kind === 'filters') {
@@ -359,6 +408,10 @@ document.addEventListener('input', (e) => {
   if (el.dataset.mix) {
     volume(el.dataset.mix, +el.value)
     tools()
+  }
+  if (el.id === 'bot-difficulty') {
+    const picked = botLevels[+el.value]
+    if (picked) setBotDifficulty(picked.id)
   }
   if (el.id === 'alias' && el.value.trim()) {
     localStorage.setItem('alias', el.value.trim())
@@ -478,6 +531,9 @@ document.addEventListener('click', async (e) => {
       break
     case 'bot-remove':
       send('bot', { value: 'remove' })
+      break
+    case 'bot-level':
+      setBotDifficulty(el.dataset.level)
       break
     case 'option':
       select(+el.dataset.idx)

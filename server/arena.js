@@ -1,4 +1,5 @@
 import { shuffled } from './quiz.js'
+import { resetBotPlay, stepBotPlay } from './bot.js'
 
 const clamp = (v, b) => Math.max(-b, Math.min(v, b))
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
@@ -195,10 +196,7 @@ export function arena(room, ids, overtime = false) {
       continue
     }
     place(p, idx++)
-    if (p.bot) {
-      if (multipleBots) reactions.set(p, { wait: 0 })
-      else reactions.delete(p)
-    }
+    if (p.bot) resetBotPlay(p, multipleBots)
     p.ghost = p.bot ? null : makeGhost(room.game, p)
     if (!overtime) p.coins = 0
     if (ids.length === 2) p.z = 0
@@ -305,78 +303,11 @@ function collision(p, q) {
   q.x -= dx * amt
   q.z -= dz * amt
 }
-function nearest(p, items) {
-  return items.reduce((best, c) => (!best || dist(p, c) < dist(p, best) ? c : best), null)
-}
-// Private per-attempt decision timers. Keep steering toward the last observed target
-// between decisions. A single practice bot retains its original immediate response.
-const reactions = new WeakMap()
-function readyToDecide(r, p, dt) {
-  const state = reactions.get(p)
-  if (!state) return true
-  const botRandom = r.botRandom || Math.random
-  if (r.game === 1 && state.wave !== r.arena.wave) {
-    state.wave = r.arena.wave
-    // Plaza bots read each new tile pattern once. Parcels and the arm need repeated checks.
-    state.wait = 0.4 + botRandom() * 2.5
-    state.goal = null
-    p.input = {}
-  }
-  state.wait -= dt
-  if (state.wait > 0) {
-    if (state.goal) steer(p, state.goal)
-    return false
-  }
-  if (r.game === 3) state.wait = 0.09 + botRandom() * 0.32
-  else if (r.game === 2) state.wait = 0.25 + botRandom() * 0.82
-  return true
-}
-function steer(p, goal) {
-  p.input = goal && dist(p, goal) > 0.32 ? { x: (goal.x - p.x) * 0.42, z: (goal.z - p.z) * 0.42 } : {}
-}
 export function simulate(r, dt) {
   const all = r.players.filter(live),
     a = r.arena
   for (const p of all) {
-    if (p.bot && r.phase === 'play' && readyToDecide(r, p, dt)) {
-      let goals
-      if (r.game === 0) goals = a.coins.filter((c) => !c.delay)
-      else if (r.game === 3) {
-        const radius = Math.hypot(p.x, p.z) || 1
-        goals = [{ x: (2.7 * p.x) / radius, z: (2.7 * p.z) / radius }]
-        const ahead = a.angle + a.speed * 0.26
-        if (a.speed && !p.y && Math.abs(p.x * Math.sin(ahead) - p.z * Math.cos(ahead)) < 0.55)
-          action(r, p, 'jump')
-      } else if (r.game === 1) goals = grid.filter((c, i) => a.tiles[i] === a.target)
-      else {
-        goals = grid.filter((_, i) => !a.drops.some((d) => d.cell === i && d.remaining > -220))
-        if (!goals.length) {
-          let bestIdx = 0
-          let bestRem = -Infinity
-          for (let i = 0; i < 15; i++) {
-            const drop = a.drops.find((d) => d.cell === i && d.remaining > 0)
-            const rem = drop ? drop.remaining : Infinity
-            if (rem > bestRem) {
-              bestRem = rem
-              bestIdx = i
-            }
-          }
-          goals = [grid[bestIdx]]
-        }
-      }
-      const goal = nearest(p, goals)
-      const memory = reactions.get(p)
-      if (memory) memory.goal = goal
-      steer(p, goal)
-      if (r.game === 0 && p.ball && (p.stun || 0) <= 0 && p.cool <= 0) {
-        const target = all.find((q) => {
-          if (q === p || q.shield > 0 || (q.stun || 0) > 0) return false
-          const d = dist(p, q)
-          return d > 0.5 && d < 6.5 && ((q.x - p.x) * p.dx + (q.z - p.z) * p.dz) / d > 0.85
-        })
-        if (target) action(r, p, 'use')
-      }
-    }
+    if (p.bot && r.phase === 'play') stepBotPlay(r, p, all, grid, dt, action)
     move(p, dt)
   }
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) collision(all[i], all[j])
