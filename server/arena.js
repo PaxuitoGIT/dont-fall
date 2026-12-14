@@ -237,6 +237,8 @@ export function arena(room, ids, overtime = false) {
     outcome: null,
     finishIn: 0,
   })
+  const multipleBots =
+    room.game > 0 && room.players.filter((p) => p.bot && ids.includes(p.id)).length > 1
   let idx = 0
   for (const p of room.players) {
     p.active = ids.includes(p.id)
@@ -245,6 +247,10 @@ export function arena(room, ids, overtime = false) {
       continue
     }
     place(p, idx++)
+    if (p.bot) {
+      if (multipleBots) reactions.set(p, { wait: 0 })
+      else reactions.delete(p)
+    }
     p.ghost = p.bot ? null : makeGhost(room.game, p)
     if (!overtime) p.coins = 0
     if (ids.length === 2) p.z = 0
@@ -354,11 +360,36 @@ function collision(p, q) {
 function nearest(p, items) {
   return items.reduce((best, c) => (!best || dist(p, c) < dist(p, best) ? c : best), null)
 }
+// Private per-attempt decision timers. Keep steering toward the last observed target
+// between decisions. A single practice bot retains its original immediate response.
+const reactions = new WeakMap()
+function readyToDecide(r, p, dt) {
+  const state = reactions.get(p)
+  if (!state) return true
+  if (r.game === 1 && state.wave !== r.arena.wave) {
+    state.wave = r.arena.wave
+    // Plaza bots read each new tile pattern once. Parcels and the arm need repeated checks.
+    state.wait = 0.4 + r.botRandom() * 2.5
+    state.goal = null
+    p.input = {}
+  }
+  state.wait -= dt
+  if (state.wait > 0) {
+    if (state.goal) steer(p, state.goal)
+    return false
+  }
+  if (r.game === 3) state.wait = 0.09 + r.botRandom() * 0.32
+  else if (r.game === 2) state.wait = 0.25 + r.botRandom() * 0.82
+  return true
+}
+function steer(p, goal) {
+  p.input = goal && dist(p, goal) > 0.32 ? { x: (goal.x - p.x) * 0.42, z: (goal.z - p.z) * 0.42 } : {}
+}
 export function simulate(r, dt) {
   const all = r.players.filter(live),
     a = r.arena
   for (const p of all) {
-    if (p.bot && r.phase === 'play') {
+    if (p.bot && r.phase === 'play' && readyToDecide(r, p, dt)) {
       let goals
       if (r.game === 0) goals = a.coins.filter((c) => !c.delay)
       else if (r.game === 3) {
@@ -385,8 +416,9 @@ export function simulate(r, dt) {
         }
       }
       const goal = nearest(p, goals)
-      p.input =
-        goal && dist(p, goal) > 0.32 ? { x: (goal.x - p.x) * 0.42, z: (goal.z - p.z) * 0.42 } : {}
+      const memory = reactions.get(p)
+      if (memory) memory.goal = goal
+      steer(p, goal)
       if (r.game === 0 && p.ball && (p.stun || 0) <= 0 && p.cool <= 0) {
         const target = all.find((q) => {
           if (q === p || q.shield > 0 || (q.stun || 0) > 0) return false
