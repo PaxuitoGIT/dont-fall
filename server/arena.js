@@ -314,10 +314,11 @@ const reactions = new WeakMap()
 function readyToDecide(r, p, dt) {
   const state = reactions.get(p)
   if (!state) return true
+  const botRandom = r.botRandom || Math.random
   if (r.game === 1 && state.wave !== r.arena.wave) {
     state.wave = r.arena.wave
     // Plaza bots read each new tile pattern once. Parcels and the arm need repeated checks.
-    state.wait = 0.4 + r.botRandom() * 2.5
+    state.wait = 0.4 + botRandom() * 2.5
     state.goal = null
     p.input = {}
   }
@@ -326,8 +327,8 @@ function readyToDecide(r, p, dt) {
     if (state.goal) steer(p, state.goal)
     return false
   }
-  if (r.game === 3) state.wait = 0.09 + r.botRandom() * 0.32
-  else if (r.game === 2) state.wait = 0.25 + r.botRandom() * 0.82
+  if (r.game === 3) state.wait = 0.09 + botRandom() * 0.32
+  else if (r.game === 2) state.wait = 0.25 + botRandom() * 0.82
   return true
 }
 function steer(p, goal) {
