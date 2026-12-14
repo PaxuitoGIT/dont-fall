@@ -17,7 +17,7 @@ const timeout = softwareCI ? 45000 : 13000
 let browser
 try {
   browser = await chromium.launch({
-    channel: process.platform === 'win32' ? 'chrome' : undefined,
+    channel: process.env.PW_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined),
     args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
   })
   const pages = await Promise.all(

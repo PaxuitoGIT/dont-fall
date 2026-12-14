@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -22,8 +25,18 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run preflight
-      - run: npx playwright install --with-deps chromium
+      - name: Ensure browser is available
+        id: browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "channel=chrome" >> "$GITHUB_OUTPUT"
+          else
+            npx playwright install --with-deps chromium
+            echo "channel=" >> "$GITHUB_OUTPUT"
+          fi
       - run: npm run smoke
+        env:
+          PW_CHANNEL: ${{ steps.browser.outputs.channel }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
