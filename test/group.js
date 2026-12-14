@@ -38,7 +38,10 @@ try {
   for (const size of [3, 4]) {
     if (size === 4) await enter('Dani')
     await all((p) =>
-      p.waitForFunction((count) => document.querySelectorAll('.players>div').length === count, size),
+      p.waitForFunction(
+        (count) => document.querySelectorAll('.players > [data-seat]').length === count,
+        size,
+      ),
     )
     await host.click('[data-act=start]')
     for (let point = 1; point <= 5; point++) {
