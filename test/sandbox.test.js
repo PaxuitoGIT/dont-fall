@@ -51,6 +51,7 @@ test('solo sandbox launches all four districts directly without scoring or insta
       assert.equal(r.phase, 'result')
       assert.equal(r.winner, null)
       assert.match(r.winReason, /Eliminado en Plaza Neón/)
+      assert.doesNotMatch(r.winReason, /\(0\.0 s\)/)
     } else if (game === 2) {
       const drop = r.arena.drops[0]
       r.players[0].x = (drop.cell % 5) * 3 - 6
@@ -112,16 +113,23 @@ test('sandbox enforces host authorization, ignores invalid games, blocks competi
   assert.equal(r.phase, 'ready')
   assert.equal(r.sandbox.solo, false)
   assert.equal(r.arena.overtime, true)
+  assert.equal(r.arena.attempt, 1)
 
   r.handle('host', { type: 'sandboxRestart' }, 40)
   assert.equal(r.phase, 'ready')
   assert.equal(r.round, 2)
   assert.equal(r.game, 1)
+  assert.equal(r.arena.attempt, 1)
+
+  r.handle('host', { type: 'sandboxStart', game: 2, overtime: true }, 45)
+  assert.equal(r.game, 2)
+  assert.equal(r.arena.overtime, true)
+  assert.equal(r.arena.attempt, 1)
 
   r.handle('host', { type: 'sandboxStart', game: 3, overtime: false }, 50)
   assert.equal(r.game, 3)
   assert.equal(r.arena.overtime, false)
-  assert.equal(r.round, 3)
+  assert.equal(r.round, 4)
 
   r.handle('host', { type: 'sandboxExit' }, 60)
   assert.equal(r.phase, 'lobby')

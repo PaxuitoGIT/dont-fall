@@ -137,6 +137,7 @@ export class Room {
     this.metrics = null
     this.q = null
     this.publicQ = null
+    this.arena = null
     this.answers.clear()
     this.round++
     this.resolved = 0
@@ -148,6 +149,7 @@ export class Room {
       p.score = 0
       p.coins = 0
       p.ghost = null
+      clearBotState(p)
       p.active = activeIds.includes(p.id)
     })
     arena(this, activeIds, !!overtime)
