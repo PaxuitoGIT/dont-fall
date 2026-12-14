@@ -93,6 +93,8 @@ The server validates the sender, phase and round. The browser renders a shared s
 
 ## 5. Physical architecture
 
+For S2, use `npm run fps -- --headed` and follow the [field checklist](Field-check.md). It measures animation intervals during active play and excludes the draw, travel, countdown and overtime breaks. The reported rate is a browser callback estimate.
+
 For a repeatable local comparison, run `node test/frame-sample.js` after building. One Chrome viewport and three socket clients occupy the lobby. The 24 frame intervals exclude warm-up. Software rendering and the short sample cannot certify classroom performance.
 
 ```mermaid

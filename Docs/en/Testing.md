@@ -22,6 +22,19 @@ The editor check and esbuild bundle also completed. npm audit reported zero know
 
 Run `node test/acceptance.js` after building. Four local sockets let Q001 expire unanswered, then submit five single-winner rounds. The test checks the ten-second deadline, score agreement and clean rematch. On 13 December 2026 the local run completed in 49.938 seconds with Node 24.22.3. Use [the field protocol](Field-check.md) for S2, S9, A1 and A2.
 
+## S2 · Four-character district sample · 14 December 2026
+
+On 7f18329 with the new sampler, Node 24.22.3 passed formatting, 90 tests and build. A single headless Chrome run of `npm run fps` at 1280 × 720 reported WebGL2 on an RTX 5070 via D3D11. The controlled seat answered Q001 and stood still alongside three moving bots. Only the district sequence was fixed after question selection.
+
+| District | Active intervals | Active seconds | Mean FPS | 95th percentile interval |
+| --- | ---: | ---: | ---: | ---: |
+| Mercado a la fuga | 3679 | 25.584 | 143.80 | 7 ms |
+| Plaza Neón | 6051 | 42.022 | 144.00 | 7 ms |
+| Lluvia de paquetes | 6060 | 42.084 | 144.00 | 7 ms |
+| Barrido municipal | 6059 | 42.077 | 144.00 | 7 ms |
+
+All four exceeded 30 animation callbacks per second here. Visible classroom performance remains unverified. The earlier software lobby sample used a different renderer and workload, so it cannot establish a speedup. The three survival rounds reached approximately 42 active seconds each, including overtime. Check spectator waiting in normal human matches independently.
+
 ## A1, S2 and U7 · 13 December 2026
 
 The optional final download contains milliseconds since the first question, active question and game time, spectator time during active play for each remaining seat, and totals by format and level. The gap between entries and answers counts unanswered prompts, including departures. Use uninterrupted sessions, keep the page visible and exclude rehearsals, bots and automated fixtures from player research. Frame rates estimate visible animation callbacks on that browser. Include hardware, resolution and browser version with each report. No files are uploaded.
@@ -41,7 +54,7 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 | I8–I10 | Host-only settings over real sockets, shared counts, live guest filter modal sync, zero-pool start guard, pool exhaustion without widening, rematch filter persistence and one contested coin. | Validate overtime pickups and narrow-filter pacing with human groups. |
 | S1, S3, S6 | Two-browser match, rematch, settings, shared reveal and a four-portrait projection. | Complete a match on three and four real clients. Check wardrobe persistence and long aliases. |
 | S4, S5, S7, S8 | Partial evidence from rules, movement, tile symbols, audio cues and screenshots. | Exercise missing images, each action per seat, prolonged ties and audibility. |
-| S2, S9, A1, A2 | Pending. | Measure both districts on actual hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
+| S2, S9, A1, A2 | Pending. | Measure all four districts on classroom hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
 
 ## Defect trace · U6
 
