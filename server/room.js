@@ -22,6 +22,7 @@ export class Room {
     this.count = bank.length
     this.answers = new Map()
     this.history = []
+    this.sandbox = null
   }
   get host() {
     return this.players.find((p) => !p.bot && !p.offline)?.id
@@ -52,8 +53,9 @@ export class Room {
     this.players = this.players.filter((p) => p.id !== id)
     this.answers.delete(id)
     if (this.phase === 'lobby' || this.phase === 'final') return
-    if (this.players.length < 2) return this.lobby(now)
+    if (this.players.length < (this.sandbox?.solo ? 1 : 2)) return this.lobby(now)
     if (phases.includes(this.phase)) {
+      if (this.sandbox?.solo) return
       if (this.arena?.outcome) {
         this.arena.outcome = this.arena.outcome.filter((p) => p.id !== id)
         if (this.arena.outcome.length < 2) this.score(this.arena.outcome[0], now)
@@ -83,6 +85,7 @@ export class Room {
     this.q = null
     this.arena = null
     this.game = null
+    this.sandbox = null
     this.winner = null
     this.winnerName = null
     this.winReason = ''
@@ -126,6 +129,31 @@ export class Room {
     }
     this.set('question', now, 10000)
   }
+  startSandbox(game, overtime, now) {
+    if (![0, 1, 2, 3].includes(game)) return false
+    const activeIds = this.players.filter((p) => !p.offline).map((p) => p.id)
+    if (!activeIds.length) return false
+    this.sandbox = { game, overtime: !!overtime, solo: activeIds.length === 1 }
+    this.metrics = null
+    this.q = null
+    this.publicQ = null
+    this.answers.clear()
+    this.round++
+    this.resolved = 0
+    this.winner = null
+    this.winnerName = null
+    this.winReason = ''
+    this.game = game
+    this.players.forEach((p) => {
+      p.score = 0
+      p.coins = 0
+      p.ghost = null
+      p.active = activeIds.includes(p.id)
+    })
+    arena(this, activeIds, !!overtime)
+    this.set('ready', now, 1200)
+    return true
+  }
   reveal(now) {
     for (const p of this.players) {
       p.active = correct(this.q, this.answers.get(p.id))
@@ -137,6 +165,44 @@ export class Room {
   score(winner, now, reason) {
     if (this.resolved === this.round) return
     this.resolved = this.round
+    const districtName = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal'][
+      this.game
+    ]
+    if (this.sandbox) {
+      if (this.sandbox.solo) {
+        const soloPlayer = winner || this.players.find((p) => !p.offline)
+        const survived = this.game === 0 || !!winner?.active
+        this.winner = survived ? soloPlayer?.id || null : null
+        this.winnerName = survived ? soloPlayer?.name : null
+        this.winReason =
+          reason ||
+          (this.game === 0
+            ? this.arena?.overtime
+              ? soloPlayer?.coins > 0
+                ? '¡Moneda de oro recogida!'
+                : 'Tiempo agotado sin moneda'
+              : (soloPlayer?.coins ?? 0) + ' monedas recogidas'
+            : survived
+              ? 'Supervivencia completada en ' + districtName
+              : 'Eliminado en ' + districtName + ' (' + (this.arena?.elapsed || 0).toFixed(1) + ' s)')
+      } else {
+        this.winner = winner?.id || null
+        this.winnerName = winner?.name
+        this.winReason =
+          reason ||
+          (this.game === 0
+            ? winner
+              ? this.arena?.overtime
+                ? '¡Moneda de oro en prórroga!'
+                : winner.coins + ' monedas recogidas'
+              : 'Empate tras 2 prórrogas'
+            : winner
+              ? 'Último en pie en ' + districtName
+              : 'Empate tras 2 prórrogas')
+      }
+      this.set('result', now, 0)
+      return
+    }
     this.winner = winner?.id || null
     this.winnerName = winner?.name
     this.winReason =
@@ -152,13 +218,16 @@ export class Room {
               : winner.coins + ' monedas recogidas'
             : 'Empate tras 2 prórrogas'
           : winner
-            ? 'Último en pie en ' +
-              ['', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal'][this.game]
+            ? 'Último en pie en ' + districtName
             : 'Empate tras 2 prórrogas')
     if (winner && ++winner.score === 5) this.set('final', now)
     else this.set('result', now, 3100)
   }
   resolve(players, now) {
+    if (this.sandbox?.solo) {
+      const solo = players[0]
+      return this.score(this.game === 0 || solo?.active ? solo : null, now)
+    }
     if (players.length <= 1) return this.score(players[0], now)
     // Resolve a unique winner first, even on the last allowed attempt.
     if (this.arena.attempt >= 2) return this.score(null, now)
@@ -209,6 +278,13 @@ export class Room {
     if (!p || !m || typeof m !== 'object') return
     const host = id === this.host
     if (m.type === 'rematch' && host && this.phase === 'final') return this.lobby(now)
+    if (host && (this.phase === 'lobby' || this.sandbox)) {
+      if (m.type === 'sandboxStart' && [0, 1, 2, 3].includes(m.game))
+        return this.startSandbox(m.game, Boolean(m.overtime), now)
+      if (m.type === 'sandboxRestart' && this.sandbox)
+        return this.startSandbox(this.sandbox.game, this.sandbox.overtime, now)
+      if (m.type === 'sandboxExit' && this.sandbox) return this.lobby(now)
+    }
     if (this.phase === 'lobby') {
       if (m.type === 'style') {
         if (nameOf(m.name)) p.name = nameOf(m.name)
@@ -277,7 +353,8 @@ export class Room {
     if (m.type === 'action') action(this, p, m.value)
   }
   view(now) {
-    const { code, config, topics, count, phase, round, start, end, game, arena, winner, host } = this
+    const { code, config, topics, count, phase, round, start, end, game, arena, winner, host, sandbox } =
+      this
     const show = phase === 'reveal'
     const players = this.players.map(({ input, talk, reaction, ...p }) => ({
       ...p,
@@ -299,6 +376,7 @@ export class Room {
       now,
       game,
       arena,
+      sandbox,
       winner,
       winnerName: this.winnerName,
       winReason: this.winReason,

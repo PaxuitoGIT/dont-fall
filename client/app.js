@@ -26,6 +26,7 @@ import {
   lobby,
   filters,
   wardrobe,
+  sandboxModal,
   poolText,
   canRehearse,
   quiz,
@@ -183,6 +184,7 @@ function draw(s) {
     id,
     s.players.map((p) => p.id).join(','),
     s.phase === 'lobby' || s.phase === 'final' ? s.host : '',
+    s.sandbox ? [s.host, s.game, !!s.arena?.overtime].join(':') : '',
     s.phase === 'lobby'
       ? JSON.stringify([
           s.config.level,
@@ -196,8 +198,9 @@ function draw(s) {
   if (key === view) return
   const fromPhase = previousPhase
   const changed = view.split('-')[0] !== s.phase
+  const roundChanged = view.split('-')[1] !== String(s.round)
   view = key
-  if (changed) {
+  if (changed || (s.sandbox && roundChanged)) {
     previousPhase = s.phase
     previousCue = ''
     travelWarped = false
@@ -226,7 +229,7 @@ function draw(s) {
     if (s.phase === 'draw' && fromPhase === 'reveal') triggerCurtain('curtain-draw')
     sound(s.phase, s.game, s.arena?.overtime, !!s.winner)
   }
-  document.body.className = s.phase
+  document.body.className = s.phase + (s.sandbox ? ' sandbox' : '')
   ui.innerHTML = s.phase === 'lobby' ? lobby(s, id) : s.question ? quiz(s, id) : competition(s, id)
   names.replaceChildren()
   tools()
@@ -471,6 +474,28 @@ document.addEventListener('click', async (e) => {
     case 'filters':
       popup(filters(state, myId()), 'filters')
       break
+    case 'sandbox':
+      popup(sandboxModal(state), 'sandbox')
+      break
+    case 'sandbox-go': {
+      const game = +el.dataset.game
+      const overtime = !!$('#sandbox-overtime')?.checked
+      modal.close()
+      send('sandboxStart', { game, overtime })
+      break
+    }
+    case 'sandbox-switch':
+      send('sandboxStart', { game: +el.dataset.game, overtime: !!state?.arena?.overtime })
+      break
+    case 'sandbox-overtime':
+      send('sandboxStart', { game: state?.game ?? 0, overtime: !state?.arena?.overtime })
+      break
+    case 'sandbox-restart':
+      send('sandboxRestart')
+      break
+    case 'sandbox-exit':
+      send('sandboxExit')
+      break
     case 'all':
       document.querySelectorAll('.topics input').forEach((el) => (el.checked = true))
       updateFilters()
@@ -606,7 +631,7 @@ window.addEventListener('pointermove', (e) => {
 })
 window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !isGhostTurn()) return
-  if (e.target.closest('button, #tools, #ghost-hud, #audience, dialog')) return
+  if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
   const pos = pickArena(e.clientX, e.clientY) || ghostPointer
   if (!pos) return
   ghostPointer = pos

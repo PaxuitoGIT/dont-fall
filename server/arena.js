@@ -199,7 +199,10 @@ export function arena(room, ids, overtime = false) {
     if (p.bot) resetBotPlay(p, multipleBots)
     p.ghost = p.bot ? null : makeGhost(room.game, p)
     if (!overtime) p.coins = 0
-    if (ids.length === 2) p.z = 0
+    if (ids.length === 1) {
+      p.x = room.game === 0 ? -3.5 : 0
+      p.z = 0
+    } else if (ids.length === 2) p.z = 0
     if (overtime) {
       const angle = (Math.PI * 2 * (idx - 1)) / ids.length
       p.x = Math.cos(angle) * 3.5
@@ -410,7 +413,7 @@ export function simulate(r, dt) {
       }
       return Math.abs(s.x) < 8 && Math.abs(s.z) < 5
     })
-    if (a.overtime && leaders(r).length === 1) return leaders(r)
+    if (a.overtime && (r.sandbox?.solo ? all[0]?.coins > 0 : leaders(r).length === 1)) return leaders(r)
   } else if (r.game === 3) {
     a.elapsed += dt
     if (a.outcome) {
@@ -439,8 +442,9 @@ export function simulate(r, dt) {
       )
         p.active = false
     }
+    const minAlive = r.sandbox?.solo ? 1 : 2
     const survivors = all.filter(live)
-    if (survivors.length < 2) {
+    if (survivors.length < minAlive) {
       a.outcome = survivors.length ? survivors : all
       a.speed = 0
       a.finishIn = 550
@@ -450,8 +454,9 @@ export function simulate(r, dt) {
     if (!a.closed && a.closing <= 0) {
       a.closed = true
       for (const p of all) p.active = a.tiles[cell(p)] === a.target
+      const minAlive = r.sandbox?.solo ? 1 : 2
       const remaining = all.filter(live)
-      if (remaining.length < 2) a.outcome = remaining.length ? remaining : all
+      if (remaining.length < minAlive) a.outcome = remaining.length ? remaining : all
     }
     if (a.closing <= -780) {
       if (a.outcome) return a.outcome
@@ -477,8 +482,9 @@ export function simulate(r, dt) {
         }
       }
     }
+    const minAlive = r.sandbox?.solo ? 1 : 2
     const remaining = all.filter(live)
-    if (remaining.length < 2) {
+    if (remaining.length < minAlive) {
       a.outcome = remaining.length ? remaining : all
       a.finishIn = 460
       syncZones(a)

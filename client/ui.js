@@ -151,9 +151,43 @@ export function lobby(s, id) {
  }
  ${button('style', shirt + 'Vestuario', 'blue')}
  ${button('filters', filter + s.config.level + ' · ' + s.config.topics.length + ' temas', 'sub')}
+ ${host ? button('sandbox', game + 'Probar minijuegos', 'sub') : ''}
  <p>${s.count} preguntas ${s.count === 0 ? '· Elige algún tema' : s.count < 17 ? '· Pueden repetirse' : ''}${s.config.rehearsal ? ' · Ensayo' : ''}</p>
  ${host ? button('start', 'Empezar ' + arrow, 'primary', s.count && connected >= 2 ? '' : 'disabled') : '<p>Esperando al anfitrión…</p>'}
  </aside><div class="keys">WASD · Mover &nbsp; Espacio · Saltar &nbsp; E · Empujar</div>`
+}
+export function sandboxModal(s) {
+  const activeCount = s.players.filter((p) => !p.offline).length
+  const cards = [
+    ['Mercado a la fuga', 'Recoge monedas y lanza pelotas'],
+    ['Plaza Neón', 'Alcanza la baldosa con el símbolo'],
+    ['Lluvia de paquetes', 'Esquiva las zonas de impacto'],
+    ['Barrido municipal', 'Salta la barra giratoria y empuja'],
+  ]
+  return `<h2>Entorno de pruebas</h2>
+ <p>Lanza cualquier minijuego directamente sin preguntas ni puntuación (${activeCount === 1 ? 'en solitario' : activeCount + ' participantes en sala'}).</p>
+ <label class="sandbox-toggle"><input type="checkbox" id="sandbox-overtime" ${s.sandbox?.overtime ? 'checked' : ''}>Empezar en prórroga (muerte súbita)</label>
+ <div class="sandbox-grid">${cards
+   .map(
+     ([title, desc], i) =>
+       `<button type="button" class="sandbox-card" data-act="sandbox-go" data-game="${i}"><strong>${title}</strong><small>${desc}</small></button>`,
+   )
+   .join('')}</div>
+ ${button('close', 'Cerrar', 'primary')}`
+}
+export function sandboxBar(s, id) {
+  const host = id === s.host
+  const short = ['Mercado', 'Plaza', 'Paquetes', 'Barrido']
+  if (!host)
+    return '<div id="sandbox-bar" class="guest"><span>PRUEBAS</span><small>Modo pruebas · Controla el anfitrión</small></div>'
+  return `<div id="sandbox-bar"><span>PRUEBAS</span>${short
+    .map(
+      (label, i) =>
+        `<button type="button" data-act="sandbox-switch" data-game="${i}" class="${s.game === i ? 'active' : ''}">${label}</button>`,
+    )
+    .join(
+      '',
+    )}<button type="button" data-act="sandbox-overtime" class="${s.arena?.overtime ? 'active' : ''}">Prórroga</button><button type="button" data-act="sandbox-restart">Reiniciar</button><button type="button" data-act="sandbox-exit" class="exit">Plató</button></div>`
 }
 export function filters(s, id) {
   const host = s.host === id
@@ -277,8 +311,8 @@ export function competition(s, id) {
     '<div class="scores">' +
     s.players
       .map((x) => {
-        const scored = s.phase === 'result' && s.winner === x.id
-        return `<div class="${scored ? 'scored' : ''}">${dot(x)}${esc(x.name)} <b>${x.score}/5</b>${scored ? '<em class="plus">+1</em>' : ''}<span id="stat-${x.id}"></span></div>`
+        const scored = !s.sandbox && s.phase === 'result' && s.winner === x.id
+        return `<div class="${scored ? 'scored' : ''}">${dot(x)}${esc(x.name)}${s.sandbox ? '' : ` <b>${x.score}/5</b>`}${scored ? '<em class="plus">+1</em>' : ''}<span id="stat-${x.id}"></span></div>`
       })
       .join('') +
     '</div>'
@@ -296,6 +330,26 @@ export function competition(s, id) {
      ${button('report', 'Descargar estadísticas', 'minor')}${s.host === id ? button('rematch', 'Revancha', 'primary') : 'Esperando al anfitrión…'}${button('exit', 'Salir', 'plain')}</div>`
   }
   if (s.phase === 'result') {
+    if (s.sandbox) {
+      const winPlayer = s.players.find((p) => p.id === s.winner)
+      const kicker = 'MODO PRUEBAS · ' + games[s.game].toUpperCase()
+      const title = s.sandbox.solo
+        ? winPlayer
+          ? '¡Prueba superada!'
+          : 'Fin de la prueba'
+        : winPlayer
+          ? 'Ganador: ' + esc(winPlayer.name)
+          : 'Fin de la prueba'
+      return (
+        board +
+        sandboxBar(s, id) +
+        `<div class="result-banner ${winPlayer ? 'has-winner' : 'no-winner'}" style="--winner:${winPlayer ? colors[winPlayer.color] : '#728afa'}"><small>${kicker}</small><h1>${title}</h1>${s.winReason ? '<p class="win-reason">' + esc(s.winReason) + '</p>' : ''}${
+          s.host === id
+            ? `<div class="sandbox-actions">${button('sandbox-restart', 'Repetir', 'primary')}${button('sandbox', 'Otro minijuego', 'sub')}${button('sandbox-exit', 'Volver al plató', 'blue')}</div>`
+            : '<em class="next-cue">Esperando al anfitrión…</em>'
+        }</div>`
+      )
+    }
     const winPlayer = s.players.find((p) => p.id === s.winner)
     const kicker = s.game != null ? '🏆 GANADOR DE ' + games[s.game].toUpperCase() : 'RONDA ' + s.round
     const title = s.winnerName
@@ -331,7 +385,7 @@ export function competition(s, id) {
             : 'Recoge más monedas que tus rivales'
   return (
     board +
-    `<div id="target"></div><div class="timer" id="timer"></div>
+    `${s.sandbox ? sandboxBar(s, id) : ''}<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience" hidden>${stand}${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
  <aside id="ghost-hud" hidden></aside>
