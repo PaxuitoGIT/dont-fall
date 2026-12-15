@@ -125,21 +125,20 @@ test('Hora punta awards victory to farthest player on timeout and triggers overt
   const r = new Room('CRSY1', sampleBank, () => 0.25)
   r.add('a', 'Ana')
   r.add('b', 'Beto')
-  r.handle('a', { type: 'start' }, 0)
-  for (const p of r.players) r.answers.set(p.id, 'Canberra')
-  r.reveal(0)
-  r.game = 4
-  r.phase = 'play'
-  arena(r, ['a', 'b'])
-  r.end = 24000
+  r.handle('a', { type: 'sandboxStart', game: 4, overtime: false }, 100)
+  assert.equal(r.phase, 'ready')
+  r.tick(r.end, 0.05)
+  assert.equal(r.phase, 'play')
+  assert.equal(r.end - r.start, 20000, 'Hora punta regulation duration should be 20 seconds')
 
+  r.sandbox = null
   r.players[0].progress = 14
   r.players[1].progress = 9
   assert.deepEqual(
     leaders(r).map((p) => p.id),
     ['a'],
   )
-  r.tick(24000, 0.05)
+  r.tick(r.end, 0.05)
   assert.equal(r.phase, 'result')
   assert.equal(r.winner, 'a')
   assert.equal(r.players[0].score, 1)
@@ -155,10 +154,10 @@ test('Hora punta awards victory to farthest player on timeout and triggers overt
   rTie.game = 4
   rTie.phase = 'play'
   arena(rTie, ['a', 'b'])
-  rTie.end = 24000
+  rTie.end = 20000
   rTie.players[0].progress = 10
   rTie.players[1].progress = 10
-  rTie.tick(24000, 0.05)
+  rTie.tick(20000, 0.05)
   assert.equal(rTie.phase, 'ready')
   assert.equal(rTie.arena.overtime, true)
 })

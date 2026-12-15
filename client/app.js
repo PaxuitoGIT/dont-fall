@@ -2,6 +2,7 @@ import { wheelIndex, wheelStep } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
   sound,
+  musicRate,
   beep,
   wheelTick,
   wheelLock,
@@ -796,6 +797,13 @@ function frame(t) {
   if (s.phase === 'travel' && !travelWarped && left <= 1040) {
     travelWarped = true
     triggerCurtain('curtain-warp')
+  }
+  if (s.phase === 'play' && s.game === 4) {
+    const totalMs = s.arena?.overtime ? 9000 : 20000
+    const progress = Math.max(0, Math.min(1, 1 - left / totalMs))
+    musicRate(1 + progress * 0.08 + progress * progress * 0.42)
+  } else {
+    musicRate(1)
   }
   if (s.phase === 'play' || s.phase === 'ready') {
     const a = s.arena

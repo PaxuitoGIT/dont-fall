@@ -318,7 +318,8 @@ export class Room {
       this.set('draw', now, 2000)
     } else if (this.phase === 'draw') this.set('travel', now, 2000)
     else if (this.phase === 'travel') this.set('ready', now, 2000)
-    else if (this.phase === 'ready') this.set('play', now, this.arena.overtime ? 9000 : 24000)
+    else if (this.phase === 'ready')
+      this.set('play', now, this.arena.overtime ? 9000 : this.game === 4 ? 20000 : 24000)
     else if (this.phase === 'result') this.question(now)
   }
   handle(id, m, now) {
