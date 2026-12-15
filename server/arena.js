@@ -267,6 +267,11 @@ export function action(r, p, type) {
         other.shield = 1
         if (!lobby) p.pushes++
       }
+    if (lobby && r.lobbyHost && dist(p, { x: 0, z: -3.95 }) < 2.65 && r.lobbyHost.pushed <= 0) {
+      r.lobbyHost.pushed = 1.6
+      r.lobbyHost.pushCount++
+      r.lobbyHost.dance = 0
+    }
   } else return
   p.action = type
 }
@@ -335,7 +340,21 @@ export function simulate(r, dt) {
       }
     }
   }
-  if (r.phase === 'lobby') return
+  if (r.phase === 'lobby') {
+    const h = r.lobbyHost
+    if (h) {
+      h.pushed = Math.max(0, h.pushed - dt)
+      h.dance = Math.max(0, h.dance - dt)
+      if (h.pushed <= 0 && h.dance <= 0) {
+        h.danceCool = Math.max(0, (h.danceCool ?? 6) - dt)
+        if (h.danceCool <= 0) {
+          h.danceCool = 4
+          if ((r.random || Math.random)() < 0.24) h.dance = 3.2
+        }
+      }
+    }
+    return
+  }
   for (const p of r.players) {
     if (p.active || p.bot || !p.ghost) continue
     const g = p.ghost

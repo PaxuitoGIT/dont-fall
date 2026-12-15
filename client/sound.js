@@ -213,6 +213,28 @@ export function bonk() {
   w.start(t + 0.08)
   w.stop(t + 0.27)
 }
+export function robotSad() {
+  if (!mix.fx) return
+  context ??= new AudioContext()
+  const t = context.currentTime
+  ;[
+    [410, 250, 0, 0.2],
+    [275, 145, 0.17, 0.3],
+  ].forEach(([from, to, offset, dur]) => {
+    const o = context.createOscillator()
+    const gain = context.createGain()
+    const at = t + offset
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(from, at)
+    o.frequency.exponentialRampToValueAtTime(to, at + dur)
+    gain.gain.setValueAtTime(0.18 * mix.fx, at)
+    gain.gain.exponentialRampToValueAtTime(0.001, at + dur + 0.03)
+    o.connect(gain)
+    gain.connect(context.destination)
+    o.start(at)
+    o.stop(at + dur + 0.04)
+  })
+}
 export function sound(phase, game, overtime, hasWinner = false) {
   voice?.pause()
   if (phase === 'lobby') {

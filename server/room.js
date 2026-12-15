@@ -23,6 +23,7 @@ export class Room {
     this.answers = new Map()
     this.history = []
     this.sandbox = null
+    this.lobbyHost = { pushed: 0, pushCount: 0, dance: 0, danceCool: 6 }
   }
   get host() {
     return this.players.find((p) => !p.bot && !p.offline)?.id
@@ -92,6 +93,7 @@ export class Room {
     this.history = []
     this.answers.clear()
     this.deck = []
+    this.lobbyHost = { pushed: 0, pushCount: 0, dance: 0, danceCool: 6 }
     this.players.forEach((p) => {
       place(p, p.color)
       p.active = true
@@ -378,6 +380,7 @@ export class Room {
       now,
       game,
       arena,
+      lobbyHost: phase === 'lobby' ? this.lobbyHost : undefined,
       sandbox,
       winner,
       winnerName: this.winnerName,

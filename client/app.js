@@ -10,6 +10,7 @@ import {
   thud,
   fallWhistle,
   bonk,
+  robotSad,
   audioSettings,
   volume,
 } from './sound.js'
@@ -239,6 +240,12 @@ socket.on('state', (s) => {
   const newHost = state && state.host !== s.host && s.host === myId()
   const before = me()
   const after = s.players.find((p) => p.id === before?.id)
+  if (
+    s.phase === 'lobby' &&
+    state?.phase === 'lobby' &&
+    (s.lobbyHost?.pushCount || 0) > (state.lobbyHost?.pushCount || 0)
+  )
+    robotSad()
   if (s.phase === 'play' && state?.phase === 'play') {
     if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
       bonk()
