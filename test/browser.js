@@ -278,7 +278,7 @@ try {
   await a.waitForTimeout(220)
   assert.ok(room.players[0].progress >= 1)
   await capture('crossy')
-  await click(a, 'sandbox-exit')
+  await a.locator('#sandbox-bar [data-act="sandbox-exit"]').click()
   await wait('lobby')
   assert.deepEqual(errors, [])
   console.log(
