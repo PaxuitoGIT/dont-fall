@@ -471,7 +471,8 @@ function tableCity(parent) {
 
 // Surrounding city skyline & moving boulevards framing whichever minigame arena is active at (0, 0, 0).
 function backdrop(parent) {
-  const g = group(parent)
+  const wrap = group(parent)
+  const g = group(wrap)
   box(g, '#252f59', 0, -1.06, 0, 44, 0.36, 30)
   for (let i = -20; i <= 20; i++) {
     for (const z of [-6.8, 6.8]) box(g, '!#fff0bf', i * 1.05, -0.86, z, 0.55, 0.03, 0.084)
@@ -529,14 +530,14 @@ function backdrop(parent) {
     [2, 6.3, -2.1, '#ff7551'],
     [14, 6.3, -2.1, '#1ce6a0'],
   ].map(([x, z, speed, color]) => {
-    const car = group(parent, x, -0.54, z)
+    const car = group(wrap, x, -0.54, z)
     box(car, color, 0, 0, 0, 1.74, 0.44, 0.73)
     box(car, '#52b3ed', 0, 0.3, 0, 0.92, 0.35, 0.63)
     for (const side of [-1, 1]) ball(car, dark, side * 0.54, -0.11, 0.35, 0.44, 0.44, 0.14)
     car.userData = { base: x, speed }
     return car
   })
-  return { vehicles }
+  return { g: wrap, vehicles }
 }
 
 const tileColors = ['#fc4567', '#148cff', '#ffbd27']
@@ -551,7 +552,120 @@ function tileIcon(g, t) {
   if (t === 2) box(g, w, 0, 0.075, 0, 0.63, 0.05, 0.63).rotation.y = Math.PI / 4
 }
 
+function buildCrossyVehicle(parent, kind, colorHex) {
+  const v = group(parent)
+  if (kind === 'car') {
+    soft(v, colorHex, 0, 0.38, 0, 1.85, 0.52, 1.12)
+    soft(v, '#7de8ff', -0.08, 0.74, 0, 0.98, 0.38, 0.96)
+    box(v, colorHex, -0.08, 0.94, 0, 0.86, 0.08, 0.92)
+    for (const sz of [-0.34, 0.34]) {
+      box(v, '!#fff38a', 0.93, 0.42, sz, 0.08, 0.18, 0.22)
+      box(v, '!#ff3656', -0.93, 0.42, sz, 0.08, 0.16, 0.22)
+    }
+    for (const sx of [-0.52, 0.52])
+      for (const sz of [-0.54, 0.54]) ball(v, dark, sx, 0.22, sz, 0.42, 0.42, 0.18)
+  } else if (kind === 'van') {
+    soft(v, colorHex, 0, 0.56, 0, 2.48, 0.86, 1.2)
+    box(v, '#7de8ff', 0.72, 0.7, 0, 0.68, 0.42, 1.06)
+    box(v, white, -0.28, 0.62, 0, 1.45, 0.16, 1.24)
+    for (const sz of [-0.38, 0.38]) {
+      box(v, '!#fff38a', 1.25, 0.44, sz, 0.08, 0.18, 0.22)
+      box(v, '!#ff3656', -1.25, 0.44, sz, 0.08, 0.18, 0.22)
+    }
+    for (const sx of [-0.74, 0.74])
+      for (const sz of [-0.58, 0.58]) ball(v, dark, sx, 0.24, sz, 0.46, 0.46, 0.2)
+  } else {
+    soft(v, '#e8f0ff', -0.52, 0.76, 0, 2.15, 1.12, 1.26)
+    box(v, colorHex, -0.52, 0.76, 0, 1.95, 0.28, 1.3)
+    soft(v, colorHex, 1.02, 0.58, 0, 0.96, 0.86, 1.18)
+    box(v, '#7de8ff', 1.24, 0.72, 0, 0.42, 0.38, 1.06)
+    for (const sz of [-0.38, 0.38]) {
+      box(v, '!#fff38a', 1.52, 0.44, sz, 0.08, 0.18, 0.22)
+      box(v, '!#ff3656', -1.61, 0.44, sz, 0.08, 0.2, 0.22)
+    }
+    for (const sx of [-1.18, -0.25, 0.98])
+      for (const sz of [-0.6, 0.6]) ball(v, dark, sx, 0.25, sz, 0.48, 0.48, 0.2)
+  }
+  v.visible = false
+  return v
+}
+
+function buildCrossyCrane(parent) {
+  const c = group(parent)
+  soft(c, '#ffb91e', 0, -0.08, 0, 1, 0.26, 1.48)
+  box(c, dark, 0, 0.02, 0.72, 1.02, 0.12, 0.1)
+  box(c, dark, 0, 0.02, -0.72, 1.02, 0.12, 0.1)
+  for (const sx of [-0.42, 0.42]) {
+    for (const sz of [-0.58, 0.58]) {
+      box(c, '#dce8ff', sx, 1.45, sz, 0.035, 2.9, 0.035)
+    }
+  }
+  box(c, '#ff9914', 0, 2.92, 0, 0.94, 0.22, 1.32)
+  box(c, dark, 0, 3.16, 0, 0.12, 0.6, 0.12)
+  c.visible = false
+  return c
+}
+
+function buildCrossyStage(parent) {
+  const g = group(parent)
+  const crossyLanes = []
+  const vehicleColors = ['#ff4769', '#2b9aff', '#ffbe24', '#17df9b']
+  for (let s = 0; s < 24; s++) {
+    const slot = group(g)
+    // Safe sidewalk lane.
+    const safe = group(slot)
+    box(safe, '#b9c9ea', 0, -0.18, 0, 22, 0.36, 1.98)
+    box(safe, '#7e93c4', 0, -0.02, 0.95, 22, 0.1, 0.1)
+    box(safe, '#7e93c4', 0, -0.02, -0.95, 22, 0.1, 0.1)
+    for (const side of [-1, 1]) {
+      box(safe, '#9a523b', side * 9.8, 0.25, 0, 0.24, 0.7, 0.24)
+      shape(safe, gem, '#1cd09b', side * 9.8, 0.95, 0, 0.9, 1.1, 0.9)
+    }
+    const finish = group(safe)
+    for (let x = -8; x <= 8; x++) box(finish, x % 2 ? white : dark, x, 0.02, 0, 1, 0.04, 1.5)
+    finish.visible = false
+
+    // Road lane + 3 vehicle pools (car/van/truck x 4 colors reused by swapping visibility).
+    const road = group(slot)
+    box(road, '#232a47', 0, -0.19, 0, 24, 0.34, 1.98)
+    for (let x = -10; x <= 10; x += 2.5) box(road, '!#ffe885', x, -0.01, 0, 1.15, 0.03, 0.1)
+    const vehicles = Array.from({ length: 3 }, () => {
+      const holder = group(road)
+      const variants = {
+        car: vehicleColors.map((col) => buildCrossyVehicle(holder, 'car', col)),
+        van: vehicleColors.map((col) => buildCrossyVehicle(holder, 'van', col)),
+        truck: vehicleColors.map((col) => buildCrossyVehicle(holder, 'truck', col)),
+      }
+      holder.visible = false
+      return { holder, variants }
+    })
+
+    // Construction pit lane + hanging crane platforms.
+    const works = group(slot)
+    box(works, '#0c1026', 0, -1.25, 0, 24, 0.24, 1.98)
+    box(works, '#5e3c2e', 0, -0.68, 0.95, 24, 0.95, 0.12)
+    box(works, '#5e3c2e', 0, -0.68, -0.95, 24, 0.95, 0.12)
+    for (let x = -9; x <= 9; x++) {
+      const col = x % 2 ? '#ffca21' : dark
+      box(works, col, x, -0.08, 0.96, 1, 0.16, 0.14)
+      box(works, col, x, -0.08, -0.96, 1, 0.16, 0.14)
+    }
+    for (const side of [-1, 1]) {
+      box(works, '#ff6c1f', side * 9.3, 0.22, 0.65, 0.36, 0.56, 0.36)
+      box(works, white, side * 9.3, 0.28, 0.65, 0.38, 0.12, 0.38)
+      box(works, '#ff6c1f', side * 9.3, 0.22, -0.65, 0.36, 0.56, 0.36)
+      box(works, white, side * 9.3, 0.28, -0.65, 0.38, 0.12, 0.38)
+    }
+    const cranes = Array.from({ length: 3 }, () => buildCrossyCrane(works))
+
+    slot.visible = false
+    crossyLanes.push({ slot, safe, finish, road, works, vehicles, cranes })
+  }
+  return { g, crossyLanes }
+}
+
 function arenaStage(parent, game) {
+  if (game === 4) return buildCrossyStage(parent)
   const g = group(parent, 0, 0, 0),
     fixed = group(g),
     tiles = [],
@@ -1064,7 +1178,13 @@ export function init(canvas) {
   const lobby = stage(world),
     town = group(world),
     cityRing = backdrop(town),
-    arenas = [arenaStage(town, 0), arenaStage(town, 1), arenaStage(town, 2), arenaStage(town, 3)]
+    arenas = [
+      arenaStage(town, 0),
+      arenaStage(town, 1),
+      arenaStage(town, 2),
+      arenaStage(town, 3),
+      arenaStage(town, 4),
+    ]
   const people = new Map(),
     ghosts = new Map(),
     dropMap = new Map(),
@@ -1091,6 +1211,7 @@ export function init(canvas) {
     h = 0,
     lastTime = 0,
     lastCamPhase = '',
+    lastGame = null,
     camFov = 36
 
   function render(s, t, left, watch, meta = {}) {
@@ -1155,10 +1276,14 @@ export function init(canvas) {
     }
     town.visible = !final && !inStudio
     if (town.visible) {
+      lastGame = s.game
+      cityRing.g.visible = s.game !== 4
       arenas.forEach((a, idx) => (a.g.visible = s.game === idx))
-      cityRing.vehicles.forEach((car) => {
-        car.position.x = ((((car.userData.base + car.userData.speed * t + 20) % 40) + 40) % 40) - 20
-      })
+      if (s.game !== 4) {
+        cityRing.vehicles.forEach((car) => {
+          car.position.x = ((((car.userData.base + car.userData.speed * t + 20) % 40) + 40) % 40) - 20
+        })
+      }
     }
 
     if (lobby.g.visible) {
@@ -1272,6 +1397,7 @@ export function init(canvas) {
             : 'studio'
           : 'arena'
 
+    let crossyFocusZ = 0
     if (final) {
       targetPos.set(0, 4.45, Math.max(10.2, 14.4 / activeAspect))
       targetLook.set(0, 2.1, 0)
@@ -1304,6 +1430,18 @@ export function init(canvas) {
     } else if (inStudio) {
       targetPos.set(0, 12.2 * zoom, 13.8 * zoom)
       targetLook.set(0, 0.7, 0)
+    } else if (s.game === 4) {
+      const local = s.players.find((p) => p.id === meta.myId)
+      const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
+      const leader = s.players
+        .filter((p) => p.active)
+        .reduce((best, p) => (!best || (p.progress || 0) > (best.progress || 0) ? p : best), null)
+      const focus = followed || (local?.active ? local : leader) || local
+      const fx = focus ? focus.x * 0.28 : 0
+      const fz = focus ? focus.z : 0
+      crossyFocusZ = fz
+      targetPos.set(fx, 13.4 * zoom, fz + 10.6 * zoom)
+      targetLook.set(fx, 0, fz - 3.6)
     } else {
       const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
       if (followed) {
@@ -1433,9 +1571,21 @@ export function init(canvas) {
         }
         if (m.carried.visible && j === 1) arm.rotation.x = -2.3
       })
+      if (s.phase === 'play' && s.game === 4) {
+        if (p.hopAt != null && p.hopAt >= 0 && p.hopAt !== m.lastHop) {
+          m.lastHop = p.hopAt
+          m.hopTimer = 0.13
+        }
+        m.hopTimer = Math.max(0, (m.hopTimer || 0) - dt)
+      } else {
+        m.lastHop = -1
+        m.hopTimer = 0
+      }
+      const hopArc = m.hopTimer > 0 ? Math.sin((1 - m.hopTimer / 0.13) * Math.PI) * 0.68 : 0
       m.body.position.y =
         0.025 * Math.sin(t * 3 + i) +
         Math.abs(stride) * 0.115 +
+        hopArc +
         (expr === 'panic' ? Math.abs(Math.sin(t * 12 + i)) * 0.045 : 0)
       m.body.rotation.z = dropped
         ? Math.sin(dropped * 11) * 0.45
@@ -1500,7 +1650,7 @@ export function init(canvas) {
         if (root.parent !== world) world.add(root)
         const fallVisible =
           s.phase === 'play'
-            ? s.game === 1 || s.game === 3
+            ? s.game === 1 || s.game === 3 || s.game === 4
               ? arenaDropped < 0.85
               : arenaDropped < 0.5
             : studioDropped < 0.92
@@ -1512,13 +1662,17 @@ export function init(canvas) {
         const parade = ['final', 'result'].includes(s.phase)
         const seat = layout.find((row) => row.id === p.id)
         const predX =
-          (s.phase === 'play' && p.active) || s.phase === 'lobby'
-            ? clamp(p.x + ((p.moving ? p.dx * 5 : 0) + (p.vx || 0)) * sinceSec * 0.45, -7.13, 7.13)
-            : p.x
+          s.phase === 'play' && s.game === 4
+            ? p.x
+            : (s.phase === 'play' && p.active) || s.phase === 'lobby'
+              ? clamp(p.x + ((p.moving ? p.dx * 5 : 0) + (p.vx || 0)) * sinceSec * 0.45, -7.13, 7.13)
+              : p.x
         const predZ =
-          (s.phase === 'play' && p.active) || s.phase === 'lobby'
-            ? clamp(p.z + ((p.moving ? p.dz * 5 : 0) + (p.vz || 0)) * sinceSec * 0.45, -4.14, 4.14)
-            : p.z
+          s.phase === 'play' && s.game === 4
+            ? p.z
+            : (s.phase === 'play' && p.active) || s.phase === 'lobby'
+              ? clamp(p.z + ((p.moving ? p.dz * 5 : 0) + (p.vz || 0)) * sinceSec * 0.45, -4.14, 4.14)
+              : p.z
         const isResultWinner = s.phase === 'result' && s.winner === p.id
         const resultOther = s.phase === 'result' && !!s.winner && !isResultWinner
         const loserIdx = resultOther ? losers.findIndex((q) => q.id === p.id) : -1
@@ -1540,18 +1694,24 @@ export function init(canvas) {
           m.yaw = targetYaw
           m.last = s.phase
         } else if (p.active || s.phase === 'lobby') {
-          root.position.lerp(point.set(x, y, z), smoothAlpha)
+          const moveAlpha = s.game === 4 ? clamp(1 - Math.exp(-28 * dt), 0, 1) : smoothAlpha
+          root.position.lerp(point.set(x, y, z), moveAlpha)
           const diff = Math.atan2(Math.sin(targetYaw - m.yaw), Math.cos(targetYaw - m.yaw))
-          m.yaw += diff * smoothAlpha
+          m.yaw += diff * moveAlpha
         }
         if (studioDropped > 0.12) {
           const ft = studioDropped - 0.12
           root.position.y = -11 * ft * ft
         } else if (arenaDropped > 0) {
-          root.position.y =
-            s.game === 1 || s.game === 3
-              ? -12.5 * arenaDropped * arenaDropped
-              : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
+          if (s.game === 4 && p.fallType === 'car') {
+            root.position.x += (p.vx || 8) * dt * 0.7
+            root.position.y = Math.max(0, 3.2 * arenaDropped - 9 * arenaDropped * arenaDropped)
+          } else {
+            root.position.y =
+              s.game === 1 || s.game === 3 || s.game === 4
+                ? -12.5 * arenaDropped * arenaDropped
+                : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
+          }
         }
         root.scale.setScalar(final ? 1 : inStudio ? 1.17 : 0.86)
         root.rotation.y = m.yaw
@@ -1618,9 +1778,14 @@ export function init(canvas) {
         continue
       }
       const followed = gData.follow ? s.players.find((q) => q.id === gData.follow && q.active) : null
-      const followSide = followed ? (followed.x > 5.4 ? -1.35 : 1.35) : 0
-      const followX = followed ? clamp(followed.x + followSide, -7.13, 7.13) : gData.x
-      const followZ = followed ? clamp(followed.z - 0.25, -4.14, 4.14) : gData.z
+      const limitX = s.game === 4 ? 8 : 7.13
+      const followSide = followed ? (followed.x > limitX - 1.7 ? -1.35 : 1.35) : 0
+      const followX = followed ? clamp(followed.x + followSide, -limitX, limitX) : gData.x
+      const followZ = followed
+        ? s.game === 4
+          ? clamp(followed.z, -96, 2)
+          : clamp(followed.z - 0.25, -4.14, 4.14)
+        : gData.z
       const targetX = followed ? followX : isMine && meta.ghostPointer ? meta.ghostPointer.x : gData.x
       const targetZ = followed ? followZ : isMine && meta.ghostPointer ? meta.ghostPointer.z : gData.z
       let speedFrac = 0
@@ -1693,7 +1858,50 @@ export function init(canvas) {
       if (!final && town.visible && s.arena) {
         const a = s.arena,
           d = arenas[s.game]
-        if (s.game === 3) {
+        if (s.game === 4) {
+          const lanes = a.lanes || []
+          const camRow = Math.max(0, Math.round(-crossyFocusZ / 2))
+          const startRow = Math.max(0, camRow - 5)
+          d.crossyLanes.forEach((slotObj, idx) => {
+            const lane = lanes[startRow + idx]
+            slotObj.slot.visible = !!lane
+            if (!lane) return
+            slotObj.slot.position.set(0, 0, -lane.row * 2)
+            slotObj.safe.visible = lane.type === 'safe'
+            slotObj.road.visible = lane.type === 'road'
+            slotObj.works.visible = lane.type === 'works'
+            if (lane.type === 'safe') {
+              slotObj.finish.visible = lane.row === a.maxRow
+            } else if (lane.type === 'road') {
+              slotObj.vehicles.forEach((vSlot, vIdx) => {
+                const item = lane.items[vIdx]
+                vSlot.holder.visible = !!item
+                if (!item) return
+                let px = item.x + (s.phase === 'play' ? lane.dir * lane.speed * sinceSec : 0)
+                if (px > 12) px -= 24
+                if (px < -12) px += 24
+                vSlot.holder.position.set(px, 0, 0)
+                vSlot.holder.rotation.y = lane.dir > 0 ? 0 : Math.PI
+                for (const kind of ['car', 'van', 'truck']) {
+                  vSlot.variants[kind].forEach((mesh, cIdx) => {
+                    mesh.visible = kind === item.kind && cIdx === (item.color || 0) % 4
+                  })
+                }
+              })
+            } else if (lane.type === 'works') {
+              slotObj.cranes.forEach((craneMesh, cIdx) => {
+                const item = lane.items[cIdx]
+                craneMesh.visible = !!item
+                if (!item) return
+                let px = item.x + (s.phase === 'play' ? lane.dir * lane.speed * sinceSec : 0)
+                if (px > 12) px -= 24
+                if (px < -12) px += 24
+                craneMesh.position.set(px, 0.04 * Math.sin(t * 3 + lane.row + cIdx), 0)
+                craneMesh.scale.set(item.len, 1, 1)
+              })
+            }
+          })
+        } else if (s.game === 3) {
           d.arm.position.y += ((a.turning ? -0.6 : 0.26) - d.arm.position.y) * smoothAlpha
           d.arm.rotation.y = -(a.angle + (s.phase === 'play' ? a.speed * sinceSec : 0))
         } else if (s.game === 1) {
@@ -1829,6 +2037,9 @@ export function init(canvas) {
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
     if (!raycaster.ray.intersectPlane(groundPlane, pickHit)) return null
+    if (lastGame === 4) {
+      return { x: clamp(pickHit.x, -8, 8), z: clamp(pickHit.z, -96, 4) }
+    }
     return { x: clamp(pickHit.x, -7.13, 7.13), z: clamp(pickHit.z, -4.14, 4.14) }
   }
   return render

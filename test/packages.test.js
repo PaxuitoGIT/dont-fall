@@ -122,9 +122,9 @@ test('S5 dive and push work in Lluvia de paquetes while jump is disabled and Pix
   assert.ok(Math.hypot(rBot.players[1].input.x || 0, rBot.players[1].input.z || 0) > 0)
 })
 
-test('U3 Room 4-district draw reaches all 4 games and avoids 3 identical draws in a row', () => {
+test('U3 Room 5-district draw reaches all 5 games, caps drawGames to 4 unique cards and avoids 3 identical draws in a row', () => {
   const seen = new Set()
-  for (const roll of [0.1, 0.32, 0.61, 0.9]) {
+  for (const roll of [0.05, 0.25, 0.45, 0.65, 0.9]) {
     const r = new Room('ABCDE', [{ id: 'x', topic: 'T', difficulty: 'Fácil', options: [], answer: 'A' }])
     r.random = () => roll
     for (let i = 0; i < 3; i++) r.add(String(i), 'Ada' + i)
@@ -133,16 +133,21 @@ test('U3 Room 4-district draw reaches all 4 games and avoids 3 identical draws i
     r.reveal(0)
     r.tick(r.end, 0.05)
     seen.add(r.game)
+    assert.equal(r.drawGames.length, 4)
+    assert.equal(new Set(r.drawGames).size, 4)
+    assert.ok(r.drawGames.includes(r.game))
   }
-  assert.deepEqual([...seen].sort(), [0, 1, 2, 3])
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4])
 
   const r2 = new Room('ABCDE', [{ id: 'x', topic: 'T', difficulty: 'Fácil', options: [], answer: 'A' }])
   r2.random = () => 0.99
   for (let i = 0; i < 3; i++) r2.add(String(i), 'Ada' + i)
   r2.handle('0', { type: 'start' }, 0)
-  r2.history = [2, 2]
+  r2.history = [4, 4]
   for (const p of r2.players) r2.answers.set(p.id, 'A')
   r2.reveal(0)
   r2.tick(r2.end, 0.05)
-  assert.notEqual(r2.game, 2)
+  assert.notEqual(r2.game, 4)
+  assert.equal(r2.drawGames.length, 4)
+  assert.ok(r2.drawGames.includes(r2.game))
 })

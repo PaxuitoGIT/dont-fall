@@ -152,7 +152,7 @@ try {
   }
   for (let i = 0; i < 5; i++) {
     await wait('question')
-    room.random = () => [0.11, 0.35, 0.6, 0.85][i] ?? 0.11
+    room.random = () => [0.11, 0.35, 0.59, 0.79][i] ?? 0.11
     if (i === 0) {
       assert.equal(room.q.id, 'Q001')
       assert.equal(await a.locator('#lock').count(), 0)
@@ -176,6 +176,7 @@ try {
       assert.equal(room.game, i)
       if (i === 2) {
         room.end += 8000
+        assert.equal(await a.locator('.wheel > div').count(), 4)
         await capture('draw')
       }
       if (room.phase === 'draw') expire()
@@ -253,16 +254,35 @@ try {
   assert.equal(report.rounds, 5)
   assert.equal(report.rehearsal, true)
   assert.equal(report.players[0].score, 5)
-  assert.equal(report.fpsByDistrict.length, 4)
+  assert.equal(report.fpsByDistrict.length, 5)
   assert.ok(report.fpsByDistrict.every((n) => n === null || n > 0))
   assert.doesNotMatch(JSON.stringify(report), /Binhao|Canberra|Daniel/)
   await click(a, 'rematch')
   await wait('lobby')
   assert.ok(room.players.every((p) => p.score === 0))
   assert.equal(room.round, 0)
+  // Verify the 5th district (Hora punta) in real browser via sandbox with discrete grid hops
+  let seed = 17
+  room.random = () => {
+    seed = (seed * 48271) % 2147483647
+    return (seed % 10000) / 10000
+  }
+  await click(a, 'sandbox')
+  await a.click('[data-act="sandbox-go"][data-game="4"]')
+  await wait('ready')
+  expire()
+  await wait('play')
+  await a.keyboard.press('KeyW')
+  await a.waitForTimeout(220)
+  await a.keyboard.press('KeyW')
+  await a.waitForTimeout(220)
+  assert.ok(room.players[0].progress >= 1)
+  await capture('crossy')
+  await click(a, 'sandbox-exit')
+  await wait('lobby')
   assert.deepEqual(errors, [])
   console.log(
-    'PASS · two browsers, filter, four districts, movement, 5 points, rematch (accelerated server fixture)',
+    'PASS · two browsers, filter, five districts (4-card draw + Hora punta), movement, 5 points, rematch (accelerated server fixture)',
   )
 } finally {
   await browser?.close()

@@ -45,7 +45,13 @@ export const esc = (t) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 export const colors = ['#ff5266', '#469fff', '#16e19f', '#ffca21']
-export const games = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal']
+export const games = [
+  'Mercado a la fuga',
+  'Plaza Neón',
+  'Lluvia de paquetes',
+  'Barrido municipal',
+  'Hora punta',
+]
 export const symbols = ['● Círculo', '× Cruz', '◆ Rombo']
 export const botLevels = [
   { id: 'easy', label: 'Fácil', hint: 'Acierta pocas y comete fallos en pruebas', color: '#2fe5a1' },
@@ -89,7 +95,7 @@ export function entry(join) {
 export const instructions = `<h2>Cómo jugar</h2>
  <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA y ajusta su nivel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
- <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta elige un minijuego. Muévete con WASD o las flechas. En Mercado recoge monedas, en Plaza quédate sobre el símbolo indicado y en Lluvia de paquetes esquiva las zonas marcadas. En Barrido municipal salta la barra con Espacio y empuja con E.</p>
+ <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre cuatro minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Barrido salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
 export function mixer(mix) {
   return (
@@ -162,6 +168,7 @@ export function sandboxModal(s) {
     ['Plaza Neón', 'Alcanza la baldosa con el símbolo'],
     ['Lluvia de paquetes', 'Esquiva las zonas de impacto'],
     ['Barrido municipal', 'Salta la barra giratoria y empuja'],
+    ['Hora punta', 'Salta casilla a casilla entre coches y grúas'],
   ]
   return `<h2>Entorno de pruebas</h2>
  <p>Lanza cualquier minijuego directamente sin preguntas ni puntuación (${activeCount === 1 ? 'en solitario' : activeCount + ' participantes en sala'}).</p>
@@ -176,7 +183,7 @@ export function sandboxModal(s) {
 }
 export function sandboxBar(s, id) {
   const host = id === s.host
-  const short = ['Mercado', 'Plaza', 'Paquetes', 'Barrido']
+  const short = ['Mercado', 'Plaza', 'Paquetes', 'Barrido', 'Hora punta']
   if (!host)
     return '<div id="sandbox-bar" class="guest"><span>PRUEBAS</span><small>Modo pruebas · Controla el anfitrión</small></div>'
   return `<div id="sandbox-bar"><span>PRUEBAS</span>${short
@@ -292,11 +299,17 @@ export function ghostHud(s, p) {
               desc: 'Persigue con el ratón y haz clic junto a un rival para descolocarlo suavemente.',
               rule: 'Máx. 3 usos',
             }
-          : {
-              title: 'Soplo fantasmal',
-              desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
-              rule: 'Máx. 3 usos',
-            }
+          : s.game === 4
+            ? {
+                title: 'Toque de bocina',
+                desc: 'Haz clic junto a un rival en la carretera para darle un pequeño susto lateral.',
+                rule: 'Máx. 3 usos',
+              }
+            : {
+                title: 'Soplo fantasmal',
+                desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
+                rule: 'Máx. 3 usos',
+              }
   const exhausted = g.charges !== null && g.charges <= 0
   const cooling = !exhausted && g.cool > 0
   const pct = cooling
@@ -395,24 +408,26 @@ export function competition(s, id) {
       `<div class="result-banner ${winPlayer ? 'has-winner' : 'no-winner'}" style="--winner:${winPlayer ? colors[winPlayer.color] : '#728afa'}"><small>${kicker}</small><h1>${title}</h1>${s.winReason ? '<p class="win-reason">' + esc(s.winReason) + '</p>' : ''}${pips}<em class="next-cue">Volvemos al plató…</em></div>`
     )
   }
-  if (s.phase === 'draw') return drawCards(games)
+  if (s.phase === 'draw') return drawCards(games, s.drawGames)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
   const help =
-    s.game === 3
-      ? 'Salta la barra y evita que te empujen fuera del círculo'
-      : s.game === 1
-        ? 'Alcanza el símbolo antes de que caiga el suelo'
-        : s.game === 2
-          ? 'Esquiva los paquetes antes del impacto'
-          : a.overtime
-            ? 'Atrapa la moneda central'
-            : 'Recoge más monedas que tus rivales'
+    s.game === 4
+      ? 'Cruza casilla a casilla esquivando coches y subiendo a las grúas en las obras'
+      : s.game === 3
+        ? 'Salta la barra y evita que te empujen fuera del círculo'
+        : s.game === 1
+          ? 'Alcanza el símbolo antes de que caiga el suelo'
+          : s.game === 2
+            ? 'Esquiva los paquetes antes del impacto'
+            : a.overtime
+              ? 'Atrapa la moneda central'
+              : 'Recoge más monedas que tus rivales'
   return (
     board +
     `${s.sandbox ? sandboxBar(s, id) : ''}<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience" hidden>${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻'].map((v) => button('react', v, 'tool')).join('')}</div>
  <aside id="ghost-hud" hidden></aside>
- <div class="keys">${s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
+ <div class="keys">${s.game === 4 ? 'WASD / Flechas · Saltar de casilla en casilla' : s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )
 }

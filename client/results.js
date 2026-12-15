@@ -22,6 +22,7 @@ export function frameCounter() {
     { frames: 0, ms: 0 },
     { frames: 0, ms: 0 },
     { frames: 0, ms: 0 },
+    { frames: 0, ms: 0 },
   ]
   return {
     sample(time, game) {
@@ -30,6 +31,7 @@ export function frameCounter() {
         return
       }
       const row = districts[game]
+      if (!row) return
       if (last != null) {
         row.ms += time - last
         row.frames++

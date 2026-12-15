@@ -6,6 +6,7 @@ import {
   simulate,
   leaders,
   action,
+  hop,
   ghostTarget,
   ghostAction,
   ghostFollow,
@@ -16,6 +17,27 @@ const nameOf = (value) =>
   typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ').slice(0, 14) : ''
 const phases = ['draw', 'travel', 'ready', 'play']
 const botNames = ['Pixel · IA', 'Byte · IA', 'Chip · IA']
+const ALL_GAMES = [0, 1, 2, 3, 4]
+const DISTRICT_NAMES = [
+  'Mercado a la fuga',
+  'Plaza Neón',
+  'Lluvia de paquetes',
+  'Barrido municipal',
+  'Hora punta',
+]
+function pickDrawGames(chosen, random) {
+  const others = ALL_GAMES.filter((g) => g !== chosen)
+  for (let i = others.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[others[i], others[j]] = [others[j], others[i]]
+  }
+  const slots = [chosen, ...others.slice(0, 3)]
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[slots[i], slots[j]] = [slots[j], slots[i]]
+  }
+  return slots
+}
 export class Room {
   constructor(code, bank, random = Math.random, botRandom = Math.random) {
     this.code = code
@@ -95,6 +117,7 @@ export class Room {
     this.q = null
     this.arena = null
     this.game = null
+    this.drawGames = null
     this.sandbox = null
     this.winner = null
     this.winnerName = null
@@ -130,6 +153,7 @@ export class Room {
     this.winnerName = null
     this.winReason = ''
     this.game = null
+    this.drawGames = null
     this.arena = null
     for (const p of this.players) {
       place(p, p.color)
@@ -141,7 +165,7 @@ export class Room {
     this.set('question', now, 10000)
   }
   startSandbox(game, overtime, now) {
-    if (![0, 1, 2, 3].includes(game)) return false
+    if (!ALL_GAMES.includes(game)) return false
     const activeIds = this.players.filter((p) => !p.offline).map((p) => p.id)
     if (!activeIds.length) return false
     this.sandbox = { game, overtime: !!overtime, solo: activeIds.length === 1 }
@@ -178,9 +202,7 @@ export class Room {
   score(winner, now, reason) {
     if (this.resolved === this.round) return
     this.resolved = this.round
-    const districtName = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal'][
-      this.game
-    ]
+    const districtName = DISTRICT_NAMES[this.game]
     if (this.sandbox) {
       if (this.sandbox.solo) {
         const soloPlayer = winner || this.players.find((p) => !p.offline)
@@ -195,9 +217,13 @@ export class Room {
                 ? '¡Moneda de oro recogida!'
                 : 'Tiempo agotado sin moneda'
               : (soloPlayer?.coins ?? 0) + ' monedas recogidas'
-            : survived
-              ? 'Supervivencia completada en ' + districtName
-              : 'Eliminado en ' + districtName + ' (' + (this.arena?.elapsed || 0).toFixed(1) + ' s)')
+            : this.game === 4
+              ? survived
+                ? (soloPlayer?.progress ?? 0) + ' m avanzados en ' + districtName
+                : 'Eliminado en ' + districtName + ' (' + (soloPlayer?.progress ?? 0) + ' m)'
+              : survived
+                ? 'Supervivencia completada en ' + districtName
+                : 'Eliminado en ' + districtName + ' (' + (this.arena?.elapsed || 0).toFixed(1) + ' s)')
       } else {
         this.winner = winner?.id || null
         this.winnerName = winner?.name
@@ -209,9 +235,13 @@ export class Room {
                 ? '¡Moneda de oro en prórroga!'
                 : winner.coins + ' monedas recogidas'
               : 'Empate tras 2 prórrogas'
-            : winner
-              ? 'Último en pie en ' + districtName
-              : 'Empate tras 2 prórrogas')
+            : this.game === 4
+              ? winner
+                ? (winner.progress ?? 0) + ' m avanzados en ' + districtName
+                : 'Empate tras 2 prórrogas'
+              : winner
+                ? 'Último en pie en ' + districtName
+                : 'Empate tras 2 prórrogas')
       }
       this.set('result', now, 0)
       return
@@ -230,9 +260,13 @@ export class Room {
               ? '¡Moneda de oro en prórroga!'
               : winner.coins + ' monedas recogidas'
             : 'Empate tras 2 prórrogas'
-          : winner
-            ? 'Último en pie en ' + districtName
-            : 'Empate tras 2 prórrogas')
+          : this.game === 4
+            ? winner
+              ? (winner.progress ?? 0) + ' m avanzados en ' + districtName
+              : 'Empate tras 2 prórrogas'
+            : winner
+              ? 'Último en pie en ' + districtName
+              : 'Empate tras 2 prórrogas')
     if (winner && ++winner.score === 5) this.set('final', now)
     else this.set('result', now, 3100)
   }
@@ -272,9 +306,10 @@ export class Room {
       const recent = this.history.slice(-2)
       const pool =
         recent.length === 2 && recent[0] === recent[1]
-          ? [0, 1, 2, 3].filter((g) => g !== recent[0])
-          : [0, 1, 2, 3]
+          ? ALL_GAMES.filter((g) => g !== recent[0])
+          : ALL_GAMES
       this.game = pool[Math.floor(this.random() * pool.length)]
+      this.drawGames = pickDrawGames(this.game, this.random)
       this.history.push(this.game)
       arena(
         this,
@@ -292,7 +327,7 @@ export class Room {
     const host = id === this.host
     if (m.type === 'rematch' && host && this.phase === 'final') return this.lobby(now)
     if (host && (this.phase === 'lobby' || this.sandbox)) {
-      if (m.type === 'sandboxStart' && [0, 1, 2, 3].includes(m.game))
+      if (m.type === 'sandboxStart' && ALL_GAMES.includes(m.game))
         return this.startSandbox(m.game, Boolean(m.overtime), now)
       if (m.type === 'sandboxRestart' && this.sandbox)
         return this.startSandbox(this.sandbox.game, this.sandbox.overtime, now)
@@ -369,6 +404,7 @@ export class Room {
     if (!p.active || !['lobby', 'play'].includes(this.phase)) return
     if (m.type === 'move' && [-1, 0, 1].includes(m.x) && [-1, 0, 1].includes(m.z))
       p.input = { x: m.x, z: m.z }
+    if (m.type === 'hop') hop(this, p, m.x, m.z)
     if (m.type === 'action') action(this, p, m.value)
   }
   view(now) {
@@ -394,6 +430,7 @@ export class Room {
       end,
       now,
       game,
+      drawGames: this.drawGames,
       arena,
       lobbyHost: phase === 'lobby' ? this.lobbyHost : undefined,
       sandbox,

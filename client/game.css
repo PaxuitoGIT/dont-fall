@@ -1891,6 +1891,9 @@ dialog[data-kind='sandbox'] {
   border: 2px solid #6b8cff;
   box-shadow: 0 0.18rem 0 #090c3a;
 }
+.sandbox-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .sandbox-card strong {
   color: var(--yellow);
   font-size: 1rem;
