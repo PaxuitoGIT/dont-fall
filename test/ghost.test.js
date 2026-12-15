@@ -75,62 +75,133 @@ test('ghost follows clamped mouse target, stays hidden until acting, and active 
   assert.equal(activePlayer.ghost.reveal, 0)
 })
 
-for (const game of [0, 1, 2, 3])
-  for (const overtime of [false, true]) {
-    test(
-      'I5 ghost clicks have no competitive effect in district ' + game + (overtime ? ' overtime' : ''),
-      () => {
-        const control = setupGhostMatch(game),
-          observed = setupGhostMatch(game)
-        if (overtime)
-          for (const r of [control, observed]) {
-            arena(r, ['p1', 'p2'], true)
-            r.set('play', 0, 9000)
-          }
-        // Use identical starting conditions, including all pickups and hazards.
-        observed.arena = structuredClone(control.arena)
-        const ghost = observed.players[0].ghost
-        const click = (x, z) =>
-          observed.handle('human', { type: 'ghostAct', x, z, phase: 'play', round: observed.round }, 10)
-        const point = game === 0 ? observed.arena.coins[0] : observed.players[1]
-        click(point.x, point.z)
-        assert.equal(observed.arena.ghostFx.length, 1)
-        assert.equal(ghost.cool, game === 0 ? 4 : ghost.maxCool)
-        assert.equal(ghost.charges, game === 0 ? null : 2)
-        assert.ok(ghost.reveal > 0)
-        click(0, 0)
-        assert.equal(observed.arena.ghostFx.length, 1)
-        for (let ms = 0; ms <= 24000 && control.phase === 'play'; ms += 50) {
-          assert.deepEqual(observed.players.slice(1), control.players.slice(1))
-          const { ghostFx, nextFxId, ...board } = observed.arena
-          const { ghostFx: ignored, nextFxId: unused, ...expected } = control.arena
-          assert.deepEqual(board, expected)
-          control.tick(ms + 50, 0.05)
-          observed.tick(ms + 50, 0.05)
-        }
-        assert.ok(ghost.cool < ghost.maxCool)
-        assert.equal(observed.phase, control.phase)
-        assert.equal(observed.end, control.end)
-        assert.equal(observed.winner, control.winner)
-        assert.deepEqual(
-          observed.players.map((p) => p.score),
-          control.players.map((p) => p.score),
-        )
-      },
-    )
+test('Mercado ghost nudges nearby coin on a 4-second cooldown with unlimited uses and reveals briefly', () => {
+  const r = setupGhostMatch(0)
+  const human = r.players[0]
+  const rival = r.players[1]
+  const coin = r.arena.coins[0]
+  coin.x = 1
+  coin.z = 0
+  rival.x = 0.2
+  rival.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(coin.x > 1.5)
+  assert.ok(Math.abs(coin.x) <= 6.4 && Math.abs(coin.z) <= 3.5)
+  assert.equal(human.ghost.cool, 4)
+  assert.equal(human.ghost.charges, null)
+  assert.ok(human.ghost.reveal > 0)
+  assert.equal(r.arena.ghostFx.length, 1)
+
+  const shiftedX = coin.x
+  r.handle('human', { type: 'ghostAct', x: coin.x, z: coin.z, round: r.round, phase: 'play' }, 150)
+  assert.equal(coin.x, shiftedX)
+
+  for (let i = 1; i <= 82; i++) r.tick(100 + i * 50, 0.05)
+  assert.equal(human.ghost.cool, 0)
+  assert.equal(human.ghost.reveal, 0)
+  r.handle('human', { type: 'ghostAct', x: coin.x, z: coin.z, round: r.round, phase: 'play' }, 4300)
+  assert.equal(human.ghost.cool, 4)
+  assert.ok(human.ghost.reveal > 0)
+})
+
+test('Plaza Neon ghost gives a mild push limited to 3 uses and rejects invalid inputs', () => {
+  const r = setupGhostMatch(1)
+  const human = r.players[0]
+  const target = r.players[1]
+  target.x = 2
+  target.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: NaN, z: 0, round: r.round, phase: 'play' }, 50)
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round - 1, phase: 'play' }, 60)
+  assert.equal(human.ghost.charges, 3)
+
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(target.vx > 4.5 && target.vx < 7)
+  assert.ok(target.shield > 0)
+  assert.equal(human.ghost.charges, 2)
+  assert.ok(human.ghost.reveal > 0)
+
+  for (const expected of [1, 0]) {
+    human.ghost.cool = 0
+    target.shield = 0
+    r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 200)
+    assert.equal(human.ghost.charges, expected)
   }
-test('I5 ghost limits reject invalid inputs and exhausted actions', () => {
-  const r = setupGhostMatch(1),
-    g = r.players[0].ghost
-  const act = (x, round = r.round) =>
-    r.handle('human', { type: 'ghostAct', x, z: 0, round, phase: 'play' }, 10)
-  act(NaN)
-  act(1, r.round - 1)
-  assert.equal(g.charges, 3)
-  for (let i = 0; i < 4; i++) {
-    g.cool = 0
-    act(i)
-  }
-  assert.equal(g.charges, 0)
-  assert.equal(r.arena.ghostFx.length, 3)
+
+  human.ghost.cool = 0
+  human.ghost.reveal = 0
+  target.vx = 0
+  target.shield = 0
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 300)
+  assert.equal(target.vx, 0)
+  assert.equal(human.ghost.reveal, 0)
+})
+
+test('Lluvia de paquetes ghost unleashes a mild radial gust capped at 3 uses', () => {
+  const r = setupGhostMatch(2)
+  const human = r.players[0]
+  const [p1, p2] = [r.players[1], r.players[2]]
+  p1.x = 1
+  p1.z = 0
+  p2.x = -1
+  p2.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 0, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(p1.vx > 4 && p2.vx < -4)
+  assert.equal(human.ghost.charges, 2)
+  assert.ok(human.ghost.reveal > 0)
+  assert.equal(r.arena.ghostFx[0].mode, 'gust')
+})
+
+test('Barrido municipal ghost gives a mild push capped at 3 uses', () => {
+  const r = setupGhostMatch(3)
+  const human = r.players[0]
+  const target = r.players[1]
+  target.x = 2
+  target.z = 0
+
+  r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
+  assert.ok(target.vx > 4 && target.vx < 6.5)
+  assert.ok(target.shield > 0)
+  assert.equal(human.ghost.charges, 2)
+  assert.ok(human.ghost.reveal > 0)
+})
+
+test('ghostFollow teleports beside the focused player without overlapping, and releases when cleared', () => {
+  const r = setupGhostMatch(1)
+  const human = r.players[0]
+  const target = r.players[1]
+  target.x = 3.2
+  target.z = -1.5
+
+  r.handle('human', { type: 'ghostFollow', target: target.id, round: r.round, phase: 'play' }, 50)
+  assert.equal(human.ghost.follow, target.id)
+  assert.ok(Math.hypot(human.ghost.x - target.x, human.ghost.z - target.z) >= 1.0)
+  assert.ok(Math.hypot(human.ghost.x - target.x, human.ghost.z - target.z) <= 1.6)
+
+  target.x = 4.6
+  target.z = -0.4
+  r.tick(100, 0.05)
+  assert.ok(Math.hypot(human.ghost.tx - target.x, human.ghost.tz - target.z) >= 1.0)
+  assert.ok(human.ghost.x > 3.2)
+
+  r.handle('human', { type: 'ghostFollow', target: null, round: r.round, phase: 'play' }, 150)
+  assert.equal(human.ghost.follow, null)
+  r.handle('human', { type: 'ghostMove', x: -2, z: 1, round: r.round, phase: 'play' }, 160)
+  assert.equal(human.ghost.tx, -2)
+})
+
+test('ghost reactions reveal the ghost while active and keep tomato behavior intact', () => {
+  const r = setupGhostMatch(0)
+  const human = r.players[0]
+
+  r.handle('human', { type: 'reaction', value: '👏', round: r.round, phase: 'play' }, 100)
+  assert.equal(human.reaction, '👏')
+  assert.ok(human.ghost.reveal >= 2)
+  assert.equal(human.tomatoes, 0)
+
+  r.handle('human', { type: 'reaction', value: '🍅', round: r.round, phase: 'play' }, 2600)
+  assert.equal(human.reaction, '🍅')
+  assert.equal(human.tomatoes, 1)
 })

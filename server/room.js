@@ -1,6 +1,15 @@
 import { MatchReport } from './report.js'
 import { cycle, correct, eligible, levels, lock, publicQuestion } from './quiz.js'
-import { place, arena, simulate, leaders, action, ghostTarget, ghostAction } from './arena.js'
+import {
+  place,
+  arena,
+  simulate,
+  leaders,
+  action,
+  ghostTarget,
+  ghostAction,
+  ghostFollow,
+} from './arena.js'
 import { BOT_DIFFICULTIES, DEFAULT_BOT_DIFFICULTY, clearBotState, tickBotAnswers } from './bot.js'
 
 const nameOf = (value) =>
@@ -344,10 +353,16 @@ export class Room {
       ['👏', '🍅', '👻'].includes(m.value)
     ) {
       p.reaction = m.value
-      p.talk = now + 1200
-      if (m.value === '🍅') p.tomatoes++
+      if (m.value === '🍅') {
+        p.talk = now + 1200
+        p.tomatoes++
+      } else {
+        p.talk = now + 2400
+        if (p.ghost) p.ghost.reveal = Math.max(p.ghost.reveal || 0, 2.4)
+      }
     }
     if (m.type === 'ghostMove') ghostTarget(this, p, m.x, m.z)
+    if (m.type === 'ghostFollow') ghostFollow(this, p, m.target)
     if (m.type === 'ghostAct') ghostAction(this, p, m.x, m.z)
     if (!p.active || !['lobby', 'play'].includes(this.phase)) return
     if (m.type === 'move' && [-1, 0, 1].includes(m.x) && [-1, 0, 1].includes(m.z))

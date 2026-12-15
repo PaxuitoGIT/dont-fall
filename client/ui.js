@@ -1,4 +1,3 @@
-import { stand } from './audience.js'
 import { awards } from './results.js'
 import plus from 'lucide-static/icons/plus.svg'
 import users from 'lucide-static/icons/users.svg'
@@ -272,11 +271,32 @@ export function quiz(s, id) {
 export function ghostHud(s, p) {
   const g = p?.ghost
   if (!g) return ''
-  const meta = {
-    title: ['Destello dorado', 'Pulso de neón', 'Ráfaga espectral', 'Eco circular'][s.game],
-    desc: 'Haz clic para aparecer un instante. Tu destello no altera la partida.',
-    rule: 'Cada 4 s',
-  }
+  const meta =
+    s.game === 0
+      ? {
+          title: 'Travesura de monedas',
+          desc: s.arena?.overtime
+            ? 'Persigue con el ratón y haz clic cerca de un rival para darle un leve empujón.'
+            : 'Persigue con el ratón y haz clic cerca de una moneda para apartarla.',
+          rule: 'Cada 4 s',
+        }
+      : s.game === 1
+        ? {
+            title: 'Empujón espectral',
+            desc: 'Persigue con el ratón y haz clic junto a un rival para darle un empujoncito suave.',
+            rule: 'Máx. 3 usos',
+          }
+        : s.game === 3
+          ? {
+              title: 'Susto en el círculo',
+              desc: 'Persigue con el ratón y haz clic junto a un rival para descolocarlo suavemente.',
+              rule: 'Máx. 3 usos',
+            }
+          : {
+              title: 'Soplo fantasmal',
+              desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
+              rule: 'Máx. 3 usos',
+            }
   const exhausted = g.charges !== null && g.charges <= 0
   const cooling = !exhausted && g.cool > 0
   const pct = cooling
@@ -302,7 +322,11 @@ export function ghostHud(s, p) {
         g.maxCharges +
         ' usos</span></div>'
       : '<div class="ghost-charges"><span>' + meta.rule + '</span></div>'
-  return `<div class="ghost-kicker">👻 MODO FANTASMA</div><strong>${meta.title}</strong><p>${meta.desc}</p>${pips}<div class="ghost-bar"><i style="width:${pct}%"></i></div>${status}<small>Mueve el ratón · Clic izquierdo para actuar</small>`
+  const followed = g.follow ? s.players.find((q) => q.id === g.follow && q.active) : null
+  const hint = followed
+    ? 'Siguiendo a ' + esc(followed.name) + ' · Clic para actuar'
+    : 'Mueve el ratón · Clic izquierdo para actuar'
+  return `<div class="ghost-kicker">👻 MODO FANTASMA</div><strong>${meta.title}</strong><p>${meta.desc}</p>${pips}<div class="ghost-bar"><i style="width:${pct}%"></i></div>${status}<small>${hint}</small>`
 }
 export function competition(s, id) {
   const survival = s.game > 0,
@@ -387,7 +411,7 @@ export function competition(s, id) {
     board +
     `${s.sandbox ? sandboxBar(s, id) : ''}<div id="target"></div><div class="timer" id="timer"></div>
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
- <div id="audience" hidden>${stand}${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻', '🍅'].map((v) => button('react', v, 'tool')).join('')}</div>
+ <div id="audience" hidden>${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻'].map((v) => button('react', v, 'tool')).join('')}</div>
  <aside id="ghost-hud" hidden></aside>
  <div class="keys">${s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
   )

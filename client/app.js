@@ -1,4 +1,3 @@
-import { renderAudience, shoot } from './audience.js'
 import { wheelIndex, wheelStep } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
@@ -248,7 +247,6 @@ socket.on('state', (s) => {
     )
       fallWhistle()
     if (after) {
-      if (after.tomatoes > before.tomatoes) shoot($('#audience'))
       if (after.coins - before.coins >= 3) beep(1180)
       else if (after.coins > before.coins) beep(990)
       else if (before.ball && !after.ball && after.action === 'use') beep(340)
@@ -527,6 +525,7 @@ document.addEventListener('click', async (e) => {
     case 'camera': {
       const ids = state.players.filter((p) => p.active).map((p) => p.id)
       watch = ids[ids.indexOf(watch) + 1] ?? null
+      send('ghostFollow', { target: watch })
       break
     }
     case 'react':
@@ -619,6 +618,7 @@ window.addEventListener('pointermove', (e) => {
   if (e.target.closest?.('#audience,button,#tools')) return
   const self = me()
   if (!self || self.active || self.bot) return
+  if (self.ghost?.follow) return
   const pos = pickArena(e.clientX, e.clientY)
   if (!pos) return
   ghostPointer = pos
@@ -632,11 +632,16 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || !isGhostTurn()) return
   if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
+  const g = me().ghost
+  const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
+  if (g.follow) {
+    send('ghostAct')
+    if (canAct) whoosh()
+    return
+  }
   const pos = pickArena(e.clientX, e.clientY) || ghostPointer
   if (!pos) return
   ghostPointer = pos
-  const g = me().ghost
-  const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
   send('ghostAct', { x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) })
   if (canAct) whoosh()
 })
@@ -772,7 +777,6 @@ function frame(t) {
     const audience = $('#audience')
     if (audience) {
       audience.hidden = !me() || me().active || s.phase !== 'play'
-      if (!audience.hidden) renderAudience(audience, s.end - s.start - left, left)
     }
     const ghostEl = $('#ghost-hud')
     const ghostActive = !!(s.phase === 'play' && me() && !me().active && !me().bot && me().ghost)
@@ -807,8 +811,8 @@ function frame(t) {
     : simple(s)
   const active = new Set(labels.map((l) => l.id))
   for (const el of [...names.children]) if (!active.has(el.dataset.id)) el.remove()
-  for (const { id, x, y } of labels) {
-    const p = s.players.find((p) => p.id === id)
+  for (const item of labels) {
+    const { id, x, y } = item
     let el = document.getElementById('tag-' + id)
     if (!el) {
       el = document.createElement('span')
@@ -816,11 +820,28 @@ function frame(t) {
       el.dataset.id = id
       names.append(el)
     }
+    if (item.kind === 'ghost-react') {
+      const color = colors[item.color]
+      if (el._color !== color) {
+        el.style.setProperty('--player', color)
+        el._color = color
+      }
+      el.classList.add('ghost-react')
+      el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)'
+      if (el._label !== item.reaction) {
+        el.textContent = item.reaction
+        el._label = item.reaction
+      }
+      continue
+    }
+    const p = s.players.find((p) => p.id === id)
+    if (!p) continue
     const color = colors[p.color]
     if (el._color !== color) {
       el.style.setProperty('--player', color)
       el._color = color
     }
+    el.classList.remove('ghost-react')
     el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)'
     const nextLabel = (p.id === myId() ? '★ ' : '') + p.name
     if (el._label !== nextLabel) {
@@ -834,7 +855,7 @@ function frame(t) {
     }
   }
   const reactions = s.players
-    .filter((p) => p.reaction)
+    .filter((p) => p.reaction === '🍅')
     .map((p) => p.name + ' ' + p.reaction)
     .join('   ')
   if (reactions !== lastReaction) {

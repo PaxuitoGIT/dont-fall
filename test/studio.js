@@ -102,22 +102,22 @@ try {
   await page.waitForTimeout(160)
   assert.ok(r.players[0].ghost.cool > 0)
   assert.ok(r.players[0].ghost.reveal > 0)
+  assert.equal(await page.locator('#audience .track').count(), 0)
+  assert.equal(await page.getByText('🍅', { exact: true }).count(), 0)
   await click('camera')
   await page.waitForSelector('#names .watch')
-  await page.getByText('🍅', { exact: true }).click()
-  await page.waitForSelector('#target[data-reaction]')
-  assert.ok(
-    await page
-      .locator('#target')
-      .evaluate((el) => parseFloat(getComputedStyle(el, '::after').width) > 65),
-  )
-  assert.equal(r.players[0].tomatoes, 1)
-  await page.waitForFunction(() => document.querySelector('.heckle')?.textContent.includes('!'))
-  await page.waitForSelector('.stand-clock')
+  await page.waitForTimeout(100)
+  assert.ok(r.players[0].ghost.follow)
+  const followed = r.players.find((p) => p.id === r.players[0].ghost.follow)
+  assert.ok(Math.hypot(r.players[0].ghost.x - followed.x, r.players[0].ghost.z - followed.z) >= 1.0)
+  await page.getByText('👏', { exact: true }).click()
+  await page.waitForSelector('#names .ghost-react')
+  assert.equal(await page.locator('#names .ghost-react').textContent(), '👏')
+  assert.ok(r.players[0].ghost.reveal >= 1.5)
   await capture('spectator')
   assert.deepEqual(errors, [])
   console.log(
-    'PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal, ghost, spectator camera and tomato',
+    'PASS · one projected Chrome window and three socket clients, four portraits, hidden selection, reveal, ghost, side follow and floating reaction',
   )
 } finally {
   clients.forEach((c) => c.close())
