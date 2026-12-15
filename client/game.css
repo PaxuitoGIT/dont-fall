@@ -530,31 +530,42 @@ aside {
   display: grid;
   gap: 0.44rem;
   padding: 0.85rem 1.1rem;
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #5ee6ffaa #0c124480;
+  overflow-x: hidden;
+  overflow-y: auto;
   scrollbar-gutter: stable;
+}
+@supports not selector(::-webkit-scrollbar) {
+  aside,
+  dialog {
+    scrollbar-width: thin;
+    scrollbar-color: #5ee6ffaa #0c124480;
+  }
 }
 aside::-webkit-scrollbar,
 dialog::-webkit-scrollbar {
-  width: 0.46rem;
-  height: 0.46rem;
+  width: 0.68rem;
+  height: 0.68rem;
 }
 aside::-webkit-scrollbar-track,
 dialog::-webkit-scrollbar-track {
   background: #0a104088;
   border-radius: 999px;
-  margin: 0.45rem 0;
+  margin-block: 1.45rem;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 aside::-webkit-scrollbar-thumb,
 dialog::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #5ceaff, #7e7aff);
   border-radius: 999px;
-  border: 1px solid #d4f9ff55;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 aside::-webkit-scrollbar-thumb:hover,
 dialog::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #ffe259, #5ceaff);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 aside .primary,
 aside .blue {
