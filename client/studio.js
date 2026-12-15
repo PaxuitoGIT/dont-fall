@@ -1524,7 +1524,13 @@ export function init(canvas) {
     for (const [i, p] of s.players.entries()) {
       if (p.bot) continue
       if (!ghosts.has(p.id)) {
-        const gRig = { ...ghostAvatar(p), signature: signature(p), yaw: 0, placed: false }
+        const gRig = {
+          ...ghostAvatar(p),
+          signature: signature(p),
+          yaw: 0,
+          placed: false,
+          followId: null,
+        }
         world.add(gRig.root)
         ghosts.set(p.id, gRig)
       }
@@ -1543,20 +1549,25 @@ export function init(canvas) {
       gRig.root.visible = showGhost
       if (!showGhost) {
         gRig.placed = false
+        gRig.followId = null
         continue
       }
-      const targetX = isMine && meta.ghostPointer ? meta.ghostPointer.x : gData.x
-      const targetZ = isMine && meta.ghostPointer ? meta.ghostPointer.z : gData.z
+      const followed = gData.follow ? s.players.find((q) => q.id === gData.follow && q.active) : null
+      const followSide = followed ? (followed.x > 5.4 ? -1.35 : 1.35) : 0
+      const followX = followed ? clamp(followed.x + followSide, -7.13, 7.13) : gData.x
+      const followZ = followed ? clamp(followed.z - 0.25, -4.14, 4.14) : gData.z
+      const targetX = followed ? followX : isMine && meta.ghostPointer ? meta.ghostPointer.x : gData.x
+      const targetZ = followed ? followZ : isMine && meta.ghostPointer ? meta.ghostPointer.z : gData.z
       let speedFrac = 0
-      if (!gRig.placed) {
-        gRig.root.position.set(gData.x, 0, gData.z)
+      if (!gRig.placed || (gData.follow && gRig.followId !== gData.follow)) {
+        gRig.root.position.set(followed ? followX : gData.x, 0, followed ? followZ : gData.z)
         gRig.placed = true
       } else {
         const dx = targetX - gRig.root.position.x
         const dz = targetZ - gRig.root.position.z
         const distToTarget = Math.hypot(dx, dz)
         if (distToTarget > 0.03) {
-          const step = Math.min(distToTarget, (isMine ? 10.5 : 16) * dt)
+          const step = Math.min(distToTarget, (followed ? 14 : isMine ? 10.5 : 16) * dt)
           gRig.root.position.x += (dx / distToTarget) * step
           gRig.root.position.z += (dz / distToTarget) * step
           const targetYaw = Math.atan2(dx, dz)
@@ -1565,6 +1576,7 @@ export function init(canvas) {
           speedFrac = clamp(distToTarget / 1.4, 0, 1)
         }
       }
+      gRig.followId = gData.follow || null
       gRig.root.scale.setScalar(0.86)
       gRig.body.position.y = 0.42 + Math.sin(t * 4.4 + i) * 0.14
       gRig.body.rotation.y = gRig.yaw
@@ -1578,6 +1590,18 @@ export function init(canvas) {
         arm.rotation.x = -0.35 - speedFrac * 0.35
       })
       applyExpression(gRig, reveal > 0 ? 'win' : 'effort', t, i, 0)
+      if (p.reaction && p.reaction !== '🍅') {
+        point.set(gRig.root.position.x, gRig.body.position.y + 2.05, gRig.root.position.z)
+        point.project(camera)
+        labels.push({
+          id: 'ghost-react-' + p.id,
+          x: ((point.x + 1) * w) / 2,
+          y: ((1 - point.y) * topViewportH) / 2,
+          kind: 'ghost-react',
+          reaction: p.reaction,
+          color: p.color,
+        })
+      }
       const ready = gData.cool <= 0 && (gData.charges === null || gData.charges > 0)
       const alphaScale = isMine ? (reveal > 0 ? 0.85 : 0.56) : clamp(reveal / 0.35, 0, 1) * 0.78
       for (const mat of gRig.ghostMats) mat.opacity = alphaScale
