@@ -2,9 +2,14 @@ import { shuffled } from './quiz.js'
 import { resetBotPlay, stepBotPlay } from './bot.js'
 
 const clamp = (v, b) => Math.max(-b, Math.min(v, b))
+const clampRange = (v, min, max) => Math.max(min, Math.min(max, v))
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 const live = (p) => p.active
 const grid = Array.from({ length: 15 }, (_, i) => ({ x: (i % 5) * 3 - 6, z: Math.floor(i / 5) * 3 - 3 }))
+const CROSSY_CELL = 2
+const CROSSY_MAX_ROW = 48
+const CROSSY_HALF_X = 8
+const CROSSY_WRAP = 12
 
 export function place(p, index) {
   Object.assign(p, {
@@ -113,24 +118,125 @@ function initPackages(a, random = Math.random, protectedCells) {
   a.spawnTimer = Math.round(intervalMs * 0.55)
   syncZones(a)
 }
+function initCrossy(a, random = Math.random, overtime = false) {
+  const lanes = []
+  let activeRun = 0
+  let roadRun = 0
+  let worksRun = 0
+  let worksDir = 1
+  for (let row = 0; row <= CROSSY_MAX_ROW; row++) {
+    if (row <= 1 || row === CROSSY_MAX_ROW) {
+      lanes.push({ row, type: 'safe', dir: 1, speed: 0, items: [] })
+      activeRun = 0
+      roadRun = 0
+      worksRun = 0
+      continue
+    }
+    const wantSafe = activeRun >= 4 && (activeRun >= 6 || random() < 0.45)
+    if (wantSafe) {
+      lanes.push({ row, type: 'safe', dir: 1, speed: 0, items: [] })
+      activeRun = 0
+      roadRun = 0
+      worksRun = 0
+      continue
+    }
+    activeRun++
+    // Mostly road lanes (~68%), plus construction pits with moving cranes (~32%).
+    const isWorks = row >= 3 && worksRun < 2 && (roadRun >= 4 || random() < 0.32)
+    if (isWorks) {
+      worksRun++
+      roadRun = 0
+    } else {
+      roadRun++
+      worksRun = 0
+    }
+    const paceBoost = 1 + Math.min(0.45, row * 0.012) + (overtime ? 0.3 : 0)
+    if (isWorks) {
+      const dir = worksDir
+      worksDir = -worksDir
+      const speed = Number(((2.1 + random() * 1.1) * paceBoost).toFixed(2))
+      const len = Number((3.2 + random() * 0.6).toFixed(2))
+      const offset = random() * 8
+      const items = [0, 1, 2].map((i) => ({
+        x: Number((((offset + i * 8) % 24) - 12).toFixed(2)),
+        len,
+        kind: 'crane',
+        color: i % 2,
+      }))
+      lanes.push({ row, type: 'works', dir, speed, items })
+    } else {
+      const dir = random() < 0.5 ? 1 : -1
+      const speed = Number(((2.8 + random() * 2.1) * paceBoost).toFixed(2))
+      const kinds = [
+        ['car', 1.9],
+        ['van', 2.55],
+        ['truck', 3.25],
+      ]
+      const [kind, len] = kinds[Math.floor(random() * kinds.length)]
+      const count = kind === 'truck' ? 2 : 2 + (random() < 0.45 ? 1 : 0)
+      const spacing = 24 / count
+      const offset = random() * spacing
+      const items = Array.from({ length: count }, (_, i) => ({
+        x: Number((((offset + i * spacing) % 24) - 12).toFixed(2)),
+        len,
+        kind,
+        color: Math.floor(random() * 4),
+      }))
+      lanes.push({ row, type: 'road', dir, speed, items })
+    }
+  }
+  a.lanes = lanes
+  a.maxRow = CROSSY_MAX_ROW
+}
+export function hop(r, p, dx, dz) {
+  if (r.phase !== 'play' || r.game !== 4 || !p.active || !r.arena || r.arena.outcome) return false
+  if ((p.hopCool || 0) > 0) return false
+  if (![-1, 0, 1].includes(dx) || ![-1, 0, 1].includes(dz) || Math.abs(dx) + Math.abs(dz) !== 1)
+    return false
+  const nextRow = clampRange((p.row || 0) - dz, 0, CROSSY_MAX_ROW)
+  const nextLane = r.arena.lanes?.[nextRow]
+  let nextX = p.x
+  if (dx !== 0) {
+    nextX = clamp(p.x + dx * CROSSY_CELL, CROSSY_HALF_X)
+    if (nextLane?.type !== 'works')
+      nextX = clamp(Math.round(nextX / CROSSY_CELL) * CROSSY_CELL, CROSSY_HALF_X)
+  } else if (nextLane?.type !== 'works') {
+    nextX = clamp(Math.round(p.x / CROSSY_CELL) * CROSSY_CELL, CROSSY_HALF_X)
+  }
+  p.row = nextRow
+  p.x = Number(nextX.toFixed(2))
+  p.z = -nextRow * CROSSY_CELL
+  p.dx = dx
+  p.dz = dz
+  p.hopCool = 0.13
+  p.hopAt = r.arena.elapsed || 0
+  p.progress = Math.max(p.progress || 0, nextRow)
+  if (nextRow >= CROSSY_MAX_ROW) {
+    r.arena.outcome = [p]
+    r.arena.finishIn = 450
+  }
+  return true
+}
 function makeGhost(game, p) {
   const spec =
     game === 0
       ? { mode: 'coin', maxCool: 4, charges: null, maxCharges: null }
       : game === 1
         ? { mode: 'push', maxCool: 2.5, charges: 3, maxCharges: 3 }
-        : game === 3
+        : game === 3 || game === 4
           ? { mode: 'push', maxCool: 2.6, charges: 3, maxCharges: 3 }
           : { mode: 'gust', maxCool: 2.8, charges: 3, maxCharges: 3 }
-  const x = p.active ? clamp(p.x || 0, 7.13) : 0
-  const z = p.active ? clamp(p.z || 0, 4.14) : 0
+  const x = p.active ? clamp(p.x || 0, game === 4 ? CROSSY_HALF_X : 7.13) : 0
+  const z = p.active ? (game === 4 ? p.z || 0 : clamp(p.z || 0, 4.14)) : 0
   return { x, z, tx: x, tz: z, dx: 0, dz: 1, cool: 0, reveal: 0, follow: null, ...spec }
 }
-function followSpot(target) {
-  const side = target.x > 5.4 ? -1.35 : 1.35
+function followSpot(target, game = 0) {
+  const limitX = game === 4 ? CROSSY_HALF_X : 7.13
+  const side = target.x > limitX - 1.7 ? -1.35 : 1.35
   return {
-    x: clamp(target.x + side, 7.13),
-    z: clamp(target.z - 0.25, 4.14),
+    x: clamp(target.x + side, limitX),
+    z:
+      game === 4 ? clampRange(target.z, -CROSSY_MAX_ROW * CROSSY_CELL, 2) : clamp(target.z - 0.25, 4.14),
   }
 }
 export function ghostFollow(r, p, targetId) {
@@ -144,7 +250,7 @@ export function ghostFollow(r, p, targetId) {
     p.ghost.follow = null
     return false
   }
-  const spot = followSpot(target)
+  const spot = followSpot(target, r.game)
   p.ghost.follow = target.id
   p.ghost.x = p.ghost.tx = spot.x
   p.ghost.z = p.ghost.tz = spot.z
@@ -154,8 +260,8 @@ export function ghostTarget(r, p, x, z) {
   if (r.phase !== 'play' || p.active || p.bot || !p.ghost) return false
   if (p.ghost.follow) return false
   if (!Number.isFinite(x) || !Number.isFinite(z)) return false
-  p.ghost.tx = clamp(x, 7.13)
-  p.ghost.tz = clamp(z, 4.14)
+  p.ghost.tx = clamp(x, r.game === 4 ? CROSSY_HALF_X : 7.13)
+  p.ghost.tz = r.game === 4 ? clampRange(z, -CROSSY_MAX_ROW * CROSSY_CELL, 4) : clamp(z, 4.14)
   return true
 }
 export function ghostAction(r, p, x, z) {
@@ -166,7 +272,7 @@ export function ghostAction(r, p, x, z) {
   if (g.follow) {
     const followed = r.players.find((q) => q.id === g.follow && q.active)
     if (followed) {
-      const spot = followSpot(followed)
+      const spot = followSpot(followed, r.game)
       g.tx = g.x = spot.x
       g.tz = g.z = spot.z
     } else {
@@ -230,6 +336,20 @@ export function ghostAction(r, p, x, z) {
         if (dist(g, target) < 2.2 && target.shield <= 0) nudge(target, 4.8, 1.1)
       }
     }
+  } else if (r.game === 4) {
+    const target = all
+      .filter((q) => q.shield <= 0 && dist(g, q) < 2.5)
+      .reduce((best, q) => (!best || dist(g, q) < dist(g, best) ? q : best), null)
+    if (target) {
+      const dir = target.x >= g.x ? 1 : -1
+      const lane = r.arena.lanes?.[target.row || 0]
+      if (lane?.type !== 'works') {
+        target.x = Number(clamp(target.x + dir * 0.75, CROSSY_HALF_X).toFixed(2))
+      } else {
+        target.x = Number(clamp(target.x + dir * 0.45, CROSSY_HALF_X).toFixed(2))
+      }
+      target.shield = 1.3
+    }
   } else if (r.game === 1 || r.game === 3) {
     const target = all
       .filter((q) => q.shield <= 0 && dist(g, q) < 2.5)
@@ -265,6 +385,8 @@ export function arena(room, ids, overtime = false) {
     tiles: [],
     zones: [],
     drops: [],
+    lanes: [],
+    maxRow: 0,
     ghostFx: [],
     nextFxId: 0,
     elapsed: 0,
@@ -299,6 +421,30 @@ export function arena(room, ids, overtime = false) {
       p.x = Math.cos(angle) * 3.5
       p.z = Math.sin(angle) * 3.5
     }
+  }
+  if (room.game === 4) {
+    initCrossy(a, room.random, overtime)
+    const activePlayers = room.players.filter(live)
+    const starts =
+      activePlayers.length === 1
+        ? [0]
+        : activePlayers.length === 2
+          ? [-2, 2]
+          : activePlayers.length === 3
+            ? [-4, 0, 4]
+            : [-6, -2, 2, 6]
+    activePlayers.forEach((p, i) => {
+      p.x = starts[i] ?? 0
+      p.z = 0
+      p.dx = 0
+      p.dz = -1
+      p.row = 0
+      p.progress = 0
+      p.hopCool = 0
+      p.hopAt = -1
+      p.fallType = ''
+    })
+    return
   }
   if (room.game === 3) {
     a.angle = Math.PI / 2
@@ -406,26 +552,35 @@ export function simulate(r, dt) {
   const all = r.players.filter(live),
     a = r.arena
   for (const p of all) {
-    if (p.bot && r.phase === 'play') stepBotPlay(r, p, all, grid, dt, action)
+    if (p.bot && r.phase === 'play') stepBotPlay(r, p, all, grid, dt, action, hop)
+    if (r.phase === 'play' && r.game === 4) {
+      p.hopCool = Math.max(0, (p.hopCool || 0) - dt)
+      p.shield = Math.max(0, (p.shield || 0) - dt)
+      p.moving = false
+      continue
+    }
     move(p, dt)
   }
-  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) collision(all[i], all[j])
-  for (const p of all) {
-    p.x = clamp(p.x, 7.13)
-    p.z = clamp(p.z, 4.14)
-    if (r.phase === 'lobby') {
-      if (Math.abs(p.x) < 3.35 && Math.abs(p.z) < 2.06) {
-        if (3.35 - Math.abs(p.x) < 2.06 - Math.abs(p.z)) p.x = p.x < 0 ? -3.35 : 3.35
-        else p.z = p.z < 0 ? -2.06 : 2.06
-      }
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          const lz = sz * 2.8
-          if (p.x * sx > 5.73 && Math.abs(p.z - lz) < 0.89) {
-            const dx = p.x * sx - 5.73
-            const dz = 0.89 - Math.abs(p.z - lz)
-            if (dx < dz) p.x = sx * 5.73
-            else p.z = lz + (p.z < lz ? -0.89 : 0.89)
+  if (!(r.phase === 'play' && r.game === 4)) {
+    for (let i = 0; i < all.length; i++)
+      for (let j = i + 1; j < all.length; j++) collision(all[i], all[j])
+    for (const p of all) {
+      p.x = clamp(p.x, 7.13)
+      p.z = clamp(p.z, 4.14)
+      if (r.phase === 'lobby') {
+        if (Math.abs(p.x) < 3.35 && Math.abs(p.z) < 2.06) {
+          if (3.35 - Math.abs(p.x) < 2.06 - Math.abs(p.z)) p.x = p.x < 0 ? -3.35 : 3.35
+          else p.z = p.z < 0 ? -2.06 : 2.06
+        }
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const lz = sz * 2.8
+            if (p.x * sx > 5.73 && Math.abs(p.z - lz) < 0.89) {
+              const dx = p.x * sx - 5.73
+              const dz = 0.89 - Math.abs(p.z - lz)
+              if (dx < dz) p.x = sx * 5.73
+              else p.z = lz + (p.z < lz ? -0.89 : 0.89)
+            }
           }
         }
       }
@@ -454,7 +609,7 @@ export function simulate(r, dt) {
     if (g.follow) {
       const followed = r.players.find((q) => q.id === g.follow && q.active)
       if (followed) {
-        const spot = followSpot(followed)
+        const spot = followSpot(followed, r.game)
         g.tx = spot.x
         g.tz = spot.z
       } else {
@@ -468,8 +623,11 @@ export function simulate(r, dt) {
       const step = Math.min(d, 12 * dt)
       g.dx = dx / d
       g.dz = dz / d
-      g.x = clamp(g.x + g.dx * step, 7.13)
-      g.z = clamp(g.z + g.dz * step, 4.14)
+      g.x = clamp(g.x + g.dx * step, r.game === 4 ? CROSSY_HALF_X : 7.13)
+      g.z =
+        r.game === 4
+          ? clampRange(g.z + g.dz * step, -CROSSY_MAX_ROW * CROSSY_CELL, 4)
+          : clamp(g.z + g.dz * step, 4.14)
     }
   }
   if (a.ghostFx?.length) {
@@ -534,6 +692,56 @@ export function simulate(r, dt) {
       return Math.abs(s.x) < 8 && Math.abs(s.z) < 5
     })
     if (a.overtime && (r.sandbox?.solo ? all[0]?.coins > 0 : leaders(r).length === 1)) return leaders(r)
+  } else if (r.game === 4) {
+    a.elapsed += dt
+    if (a.outcome) {
+      a.finishIn -= dt * 1000
+      if (a.finishIn <= 0) return a.outcome
+      return
+    }
+    for (const lane of a.lanes) {
+      if (!lane.speed) continue
+      for (const item of lane.items) {
+        item.x += lane.dir * lane.speed * dt
+        if (item.x > CROSSY_WRAP) item.x -= CROSSY_WRAP * 2
+        if (item.x < -CROSSY_WRAP) item.x += CROSSY_WRAP * 2
+        item.x = Number(item.x.toFixed(3))
+      }
+    }
+    for (const p of all) {
+      const lane = a.lanes[p.row || 0]
+      if (!lane || lane.type === 'safe') continue
+      if (lane.type === 'road') {
+        const hit = lane.items.find((item) => Math.abs(p.x - item.x) < item.len * 0.5 + 0.34)
+        if (hit) {
+          p.active = false
+          p.fallType = 'car'
+          p.vx = lane.dir * 8
+        }
+      } else if (lane.type === 'works') {
+        const crane = lane.items.find((item) => Math.abs(p.x - item.x) <= item.len * 0.5 + 0.38)
+        if (crane) {
+          p.x = Number((p.x + lane.dir * lane.speed * dt).toFixed(3))
+          if (Math.abs(p.x) > CROSSY_HALF_X + 0.65) {
+            p.active = false
+            p.fallType = 'pit'
+          }
+        } else {
+          p.active = false
+          p.fallType = 'pit'
+        }
+      }
+    }
+    const minAlive = r.sandbox?.solo ? 1 : 2
+    const remaining = all.filter(live)
+    if (remaining.length < minAlive) {
+      if (remaining.length) a.outcome = remaining
+      else {
+        const best = Math.max(...all.map((p) => p.progress || 0))
+        a.outcome = all.filter((p) => (p.progress || 0) === best)
+      }
+      a.finishIn = 480
+    }
   } else if (r.game === 3) {
     a.elapsed += dt
     if (a.outcome) {
@@ -626,5 +834,11 @@ export function simulate(r, dt) {
 }
 export function leaders(r) {
   const all = r.players.filter(live)
-  return r.game === 0 ? all.filter((p) => p.coins === Math.max(...all.map((q) => q.coins))) : all
+  if (!all.length) return []
+  if (r.game === 0) return all.filter((p) => p.coins === Math.max(...all.map((q) => q.coins)))
+  if (r.game === 4) {
+    const best = Math.max(...all.map((q) => q.progress || 0))
+    return all.filter((p) => (p.progress || 0) === best)
+  }
+  return all
 }

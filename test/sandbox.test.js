@@ -21,8 +21,8 @@ function until(socket, check) {
   })
 }
 
-test('solo sandbox launches all four districts directly without scoring or instant exit', () => {
-  for (const game of [0, 1, 2, 3]) {
+test('solo sandbox launches all five districts directly without scoring or instant exit', () => {
+  for (const game of [0, 1, 2, 3, 4]) {
     const r = new Room('SBX' + game, sampleBank, () => 0.25)
     r.add('solo', 'Daniel')
     r.handle('solo', { type: 'sandboxStart', game, overtime: false }, 10)
@@ -62,12 +62,22 @@ test('solo sandbox launches all four districts directly without scoring or insta
       assert.equal(r.phase, 'result')
       assert.equal(r.winner, null)
       assert.match(r.winReason, /Eliminado en Lluvia de paquetes/)
-    } else {
+    } else if (game === 3) {
       r.players[0].x = 5
       for (let t = 1310; t <= 2500 && r.phase === 'play'; t += 50) r.tick(t, 0.05)
       assert.equal(r.phase, 'result')
       assert.equal(r.winner, null)
       assert.match(r.winReason, /Eliminado en Barrido municipal/)
+    } else {
+      const works = r.arena.lanes.find((l) => l.type === 'works')
+      r.players[0].row = works.row
+      r.players[0].z = -works.row * 2
+      r.players[0].x = 7.9
+      works.items = [{ x: -6, len: 2.2, kind: 'crane', color: 0 }]
+      for (let t = 1310; t <= 2500 && r.phase === 'play'; t += 50) r.tick(t, 0.05)
+      assert.equal(r.phase, 'result')
+      assert.equal(r.winner, null)
+      assert.match(r.winReason, /Eliminado en Hora punta/)
     }
     assert.equal(r.players[0].score, 0)
     assert.equal(r.end, 0)

@@ -14,5 +14,7 @@ test('S3 selection lands on the server district and wheelStep locks in sync with
   assert.ok(steps.every((s) => s >= 0))
   for (let i = 1; i < steps.length; i++) assert.ok(steps[i] <= steps[i - 1])
   assert.equal(drawCards(['A', 'B', 'C', 'D']).match(/<svg/g).length, 4)
+  assert.equal(drawCards(['A', 'B', 'C', 'D', 'E'], [4, 0, 2, 1]).match(/<svg/g).length, 4)
+  assert.match(drawCards(['A', 'B', 'C', 'D', 'E'], [4, 0, 2, 1]), /id="wheel0"[^>]*>.*E/)
   for (let n = 0; n <= 4; n++) assert.equal(new Set([1, 2, 3].map((round) => line(round, n))).size, 3)
 })

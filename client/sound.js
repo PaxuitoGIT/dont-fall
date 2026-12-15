@@ -50,8 +50,15 @@ function music(name, loop = false) {
   if (!current) return
   current.currentTime = 0
   current.loop = loop
+  current.playbackRate = 1
+  if ('preservesPitch' in current) current.preservesPitch = true
   refresh()
   current.play().catch(() => {})
+}
+export function musicRate(rate = 1) {
+  if (!current || !Number.isFinite(rate)) return
+  const clamped = Math.max(0.5, Math.min(2, Number(rate.toFixed(3))))
+  if (Math.abs((current.playbackRate || 1) - clamped) >= 0.008) current.playbackRate = clamped
 }
 function speak(name) {
   if (!mix.voice) return
@@ -256,7 +263,10 @@ export function sound(phase, game, overtime, hasWinner = false) {
     if (hasWinner) winJingle()
     else tieCue()
   } else if (phase === 'play') {
-    music(overtime ? 'prorroga' : ['mercado', 'neon', 'paquetes', 'neon'][game] || 'mercado', true)
+    music(
+      overtime ? 'prorroga' : ['mercado', 'neon', 'paquetes', 'neon', 'mercado'][game] || 'mercado',
+      true,
+    )
     beep(850)
   } else if (phase === 'final') {
     music('final')

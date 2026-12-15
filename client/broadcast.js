@@ -11,18 +11,20 @@ export function wheelIndex(remaining, winner, count = 3) {
 
 function preview(index) {
   const art =
-    index === 3
-      ? '<ellipse cx="110" cy="68" rx="91" ry="43" fill="#244782" stroke="#4cfdd1" stroke-width="5"/><path d="M42 93L178 43" stroke="#ff6729" stroke-width="14"/><path d="M42 93L178 43" stroke="#fff6c1" stroke-dasharray="6 10" stroke-width="12"/><circle cx="110" cy="68" r="13" fill="#ffb629"/>'
-      : index === 0
-        ? `<path fill="#b9534f" d="M25 35H195V109H25Z"/>
+    index === 4
+      ? '<rect x="14" y="16" width="192" height="90" rx="10" fill="#252c4a" stroke="#5ceaff" stroke-width="3"/><rect x="14" y="48" width="192" height="24" fill="#10142a"/><path d="M16 48H204M16 72H204" stroke="#ffca21" stroke-dasharray="10 8" stroke-width="4"/><rect x="74" y="51" width="72" height="18" rx="4" fill="#ffb91e" stroke="#18132b" stroke-width="2"/><path d="M84 51V16M136 51V16" stroke="#d8e6ff" stroke-width="2.5"/><path d="M20 32H200M20 90H200" stroke="#ffe98a" stroke-dasharray="12 10" stroke-width="2.5" opacity="0.7"/><rect x="34" y="22" width="38" height="18" rx="5" fill="#ff4769"/><rect x="44" y="25" width="16" height="12" rx="2" fill="#7de8ff"/><rect x="132" y="80" width="46" height="20" rx="5" fill="#32a4ff"/><rect x="140" y="83" width="16" height="14" rx="2" fill="#7de8ff"/>'
+      : index === 3
+        ? '<ellipse cx="110" cy="68" rx="91" ry="43" fill="#244782" stroke="#4cfdd1" stroke-width="5"/><path d="M42 93L178 43" stroke="#ff6729" stroke-width="14"/><path d="M42 93L178 43" stroke="#fff6c1" stroke-dasharray="6 10" stroke-width="12"/><circle cx="110" cy="68" r="13" fill="#ffb629"/>'
+        : index === 0
+          ? `<path fill="#b9534f" d="M25 35H195V109H25Z"/>
        <path fill="#672551" d="M35 42H185V94H35Z"/>
        ${Array.from({ length: 7 }, (_, i) => `<path transform="translate(${12 + i * 28} 0)" fill="${i % 2 ? '#fff5cd' : '#ff384d'}" d="M0 26L4 7H26L28 26V32A14 12 0 0 1 0 32Z"/>`).join('')}
        <rect x="17" y="88" width="186" height="19" rx="5" fill="#ff7461"/>
        ${[62, 110, 158].map((x, i) => `<g transform="translate(${x} ${i === 1 ? 53 : 71})"><circle r="19" fill="#ffac0d" stroke="#fff488" stroke-width="4"/><path fill="#fff9bd" d="M0-12L8 0L0 12L-8 0Z"/></g>`).join('')}`
-        : index === 1
-          ? `<path d="M0 87L45 35L90 87L135 35L180 87L220 35" fill="none" stroke="#7328b2" stroke-width="4"/>
+          : index === 1
+            ? `<path d="M0 87L45 35L90 87L135 35L180 87L220 35" fill="none" stroke="#7328b2" stroke-width="4"/>
        ${['#ff3862', '#24a9ff', '#ffc31e'].map((color, i) => `<g transform="translate(${45 + 65 * i} ${i === 1 ? 40 : 71}) rotate(${(i - 1) * 10})"><rect x="-29" y="-19" width="58" height="53" rx="10" fill="#180c57"/><rect x="-29" y="-26" width="58" height="50" rx="10" fill="${color}" stroke="#ffefff" stroke-width="2"/><path stroke="white" fill="none" stroke-width="6" d="${['M-12 0a12 12 0 1 1 24 0a12 12 0 1 1 -24 0', 'M-12-12L12 12M-12 12L12-12', 'M0-15L15 0L0 15L-15 0Z'][i]}"/></g>`).join('')}`
-          : `<rect x="14" y="84" width="192" height="22" rx="6" fill="#2c355f" stroke="#ffc31e" stroke-width="3"/>
+            : `<rect x="14" y="84" width="192" height="22" rx="6" fill="#2c355f" stroke="#ffc31e" stroke-width="3"/>
        ${[55, 110, 165].map((x) => `<ellipse cx="${x}" cy="95" rx="20" ry="7" fill="#ff3b5c" opacity="0.85"/>`).join('')}
        ${[
          [55, 42, -8],
@@ -37,9 +39,10 @@ function preview(index) {
   return '<svg aria-hidden="true" viewBox="0 0 220 122">' + art + '</svg>'
 }
 
-export function drawCards(games) {
+export function drawCards(games, slots) {
+  const list = Array.isArray(slots) && slots.length ? slots : games.map((_, i) => i)
   return `<div class="center lottery"><small id="draw-title">¿DÓNDE JUGAMOS?</small>
-    <div class="wheel">${games.map((name, i) => `<div id="wheel${i}">${preview(i)}<strong>${name}</strong></div>`).join('')}</div>
+    <div class="wheel">${list.map((gameId, i) => `<div id="wheel${i}">${preview(gameId)}<strong>${games[gameId]}</strong></div>`).join('')}</div>
     <span class="draw-track"></span></div>`
 }
 export function line(round, n) {

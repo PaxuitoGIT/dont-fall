@@ -2,6 +2,7 @@ import { wheelIndex, wheelStep } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
   sound,
+  musicRate,
   beep,
   wheelTick,
   wheelLock,
@@ -249,12 +250,13 @@ socket.on('state', (s) => {
     if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
       bonk()
     if (
-      (s.game === 1 || s.game === 3) &&
+      (s.game === 1 || s.game === 3 || s.game === 4) &&
       s.players.some((p) => !p.active && state.players.find((q) => q.id === p.id)?.active)
     )
       fallWhistle()
     if (after) {
-      if (after.coins - before.coins >= 3) beep(1180)
+      if (s.game === 4 && (after.row ?? 0) > (before.row ?? 0)) beep(620)
+      else if (after.coins - before.coins >= 3) beep(1180)
       else if (after.coins > before.coins) beep(990)
       else if (before.ball && !after.ball && after.action === 'use') beep(340)
       else if (after.shield > before.shield) beep(100)
@@ -590,6 +592,23 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (!['play', 'lobby'].includes(state.phase) || e.repeat) return
+  if (state.phase === 'play' && state.game === 4) {
+    const step = {
+      KeyW: [0, -1],
+      ArrowUp: [0, -1],
+      KeyS: [0, 1],
+      ArrowDown: [0, 1],
+      KeyA: [-1, 0],
+      ArrowLeft: [-1, 0],
+      KeyD: [1, 0],
+      ArrowRight: [1, 0],
+    }[e.code]
+    if (step) {
+      e.preventDefault()
+      send('hop', { x: step[0], z: step[1] })
+    }
+    return
+  }
   const cmd = { Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive', KeyE: 'use' }[e.code]
   if (cmd) {
     e.preventDefault()
@@ -655,6 +674,42 @@ window.addEventListener('pointerdown', (e) => {
 function simple(s) {
   // A DOM board also runs when a lab machine has WebGL disabled.
   const a = s.arena
+  if (s.game === 4 && !s.question) {
+    const focus = me()?.active
+      ? me()
+      : s.players.reduce(
+          (best, p) => (!best || (p.progress || 0) > (best.progress || 0) ? p : best),
+          null,
+        )
+    const minRow = Math.max(0, (focus?.row || 0) - 2)
+    const lanes = (a?.lanes || []).filter((l) => l.row >= minRow && l.row < minRow + 10)
+    scene.innerHTML =
+      '<div style="position:absolute;inset:0;display:grid;grid-template-rows:repeat(' +
+      Math.max(1, lanes.length) +
+      ',1fr)">' +
+      lanes
+        .slice()
+        .reverse()
+        .map((l) => {
+          const bg = l.type === 'safe' ? '#2c4a48' : l.type === 'works' ? '#2b1e16' : '#262b40'
+          const items = (l.items || [])
+            .map((it) => {
+              const left = Math.max(0, Math.min(96, 50 + (it.x / 8) * 48))
+              return `<b style="position:absolute;left:${left}%;top:18%">${l.type === 'works' ? '🏗️' : '🚗'}</b>`
+            })
+            .join('')
+          return `<div style="position:relative;background:${bg};border-bottom:1px solid #ffffff22">${items}</div>`
+        })
+        .join('') +
+      '</div>'
+    return s.players
+      .filter((p) => p.active)
+      .map((p) => ({
+        id: p.id,
+        x: scene.clientWidth * (0.5 + p.x / 16),
+        y: scene.clientHeight * Math.max(0.05, Math.min(0.95, 1 - ((p.row || 0) - minRow + 0.5) / 10)),
+      }))
+  }
   scene.innerHTML = s.question
     ? ''
     : s.game === 3
@@ -721,8 +776,10 @@ function frame(t) {
     previousCue = cue
   }
   if (s.phase === 'draw') {
+    const slots = s.drawGames?.length ? s.drawGames : [...games.keys()]
+    const winnerSlot = Math.max(0, slots.indexOf(s.game))
     const step = wheelStep(left)
-    const idx = wheelIndex(left, s.game, games.length)
+    const idx = wheelIndex(left, winnerSlot, slots.length)
     const cue = step === -1 ? 'wheel-lock' : 'wheel-step-' + step
     if (previousCue !== cue) {
       previousCue = cue
@@ -735,11 +792,18 @@ function frame(t) {
         wheelTick(idx, step)
       }
     }
-    for (const i of games.keys()) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
+    for (let i = 0; i < slots.length; i++) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
   }
   if (s.phase === 'travel' && !travelWarped && left <= 1040) {
     travelWarped = true
     triggerCurtain('curtain-warp')
+  }
+  if (s.phase === 'play' && s.game === 4) {
+    const totalMs = s.arena?.overtime ? 9000 : 20000
+    const progress = Math.max(0, Math.min(1, 1 - left / totalMs))
+    musicRate(1 + progress * 0.08 + progress * progress * 0.42)
+  } else {
+    musicRate(1)
   }
   if (s.phase === 'play' || s.phase === 'ready') {
     const a = s.arena
@@ -753,29 +817,34 @@ function frame(t) {
       }
     }
     const targetText =
-      s.game === 3
+      s.game === 4
         ? (a.overtime ? 'PRÓRROGA · ' : '') +
-          (a.turning
-            ? 'Barra desactivada · Cambio de giro'
-            : a.warning
-              ? '¡Va a cambiar el giro!'
-              : (a.speed < 0 ? '↶' : '↷') + ' · ¡Salta la barra!')
-        : s.game === 1
-          ? symbols[a.target] + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
-          : s.game === 2
-            ? (a.overtime ? '¡MUERTE SÚBITA! · ' : '') +
-              '📦 Nivel ' +
-              (a.level || 1) +
-              ' · ' +
-              fallingCount +
-              ' en caída'
-            : me()?.stun > 0
-              ? '💫 ¡Aturdido! ' + me().stun.toFixed(1) + ' s'
-              : me()?.ball
-                ? '🔴 ¡Pulsa E para lanzar y aturdir!'
-                : a.overtime
-                  ? '¡Moneda de oro!'
-                  : 'Recoge monedas · ⭐ +3'
+          (me()?.active
+            ? '🏁 ' + (me().progress || 0) + ' m · ¡Esquiva coches y usa las grúas!'
+            : '🏁 Carrera · Máx. ' + Math.max(0, ...s.players.map((p) => p.progress || 0)) + ' m')
+        : s.game === 3
+          ? (a.overtime ? 'PRÓRROGA · ' : '') +
+            (a.turning
+              ? 'Barra desactivada · Cambio de giro'
+              : a.warning
+                ? '¡Va a cambiar el giro!'
+                : (a.speed < 0 ? '↶' : '↷') + ' · ¡Salta la barra!')
+          : s.game === 1
+            ? symbols[a.target] + ' · ' + Math.max(0, a.closing / 1000).toFixed(1) + ' s'
+            : s.game === 2
+              ? (a.overtime ? '¡MUERTE SÚBITA! · ' : '') +
+                '📦 Nivel ' +
+                (a.level || 1) +
+                ' · ' +
+                fallingCount +
+                ' en caída'
+              : me()?.stun > 0
+                ? '💫 ¡Aturdido! ' + me().stun.toFixed(1) + ' s'
+                : me()?.ball
+                  ? '🔴 ¡Pulsa E para lanzar y aturdir!'
+                  : a.overtime
+                    ? '¡Moneda de oro!'
+                    : 'Recoge monedas · ⭐ +3'
     const targetEl = $('#target')
     if (targetEl && targetText !== lastTarget) {
       targetEl.textContent = targetText
@@ -801,7 +870,13 @@ function frame(t) {
     $('.keys').hidden = !me()?.active
     for (const p of s.players) {
       const el = document.getElementById('stat-' + p.id)
-      const nextStat = p.active ? (s.game ? '' : '🪙 ' + p.coins) : 'Grada'
+      const nextStat = p.active
+        ? s.game === 0
+          ? '🪙 ' + p.coins
+          : s.game === 4
+            ? '🏁 ' + (p.progress || 0) + ' m'
+            : ''
+        : 'Grada'
       if (el && el.textContent !== nextStat) el.textContent = nextStat
     }
   }

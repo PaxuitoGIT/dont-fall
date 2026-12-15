@@ -23,6 +23,8 @@ export const BOT_PROFILES = {
     sweepMiss: 0.35,
     sweepJitter: 0.14,
     sweepRadius: 3.15,
+    crossyThink: [0.46, 0.86],
+    crossyMistake: 0.24,
     canDive: false,
     pushChance: 0,
   },
@@ -45,6 +47,8 @@ export const BOT_PROFILES = {
     sweepMiss: 0.13,
     sweepJitter: 0.08,
     sweepRadius: 2.85,
+    crossyThink: [0.24, 0.44],
+    crossyMistake: 0.1,
     canDive: false,
     pushChance: 0.15,
   },
@@ -67,6 +71,8 @@ export const BOT_PROFILES = {
     sweepMiss: 0.03,
     sweepJitter: 0.04,
     sweepRadius: 2.65,
+    crossyThink: [0.15, 0.26],
+    crossyMistake: 0.03,
     canDive: true,
     pushChance: 0.4,
   },
@@ -89,6 +95,8 @@ export const BOT_PROFILES = {
     sweepMiss: 0,
     sweepJitter: 0,
     sweepRadius: 2.5,
+    crossyThink: [0.13, 0.18],
+    crossyMistake: 0,
     canDive: true,
     pushChance: 0.8,
   },
@@ -274,7 +282,7 @@ function tryPush(room, p, all, profile, rand, actionFn, deterministic = false, e
   if (target && (deterministic || rand() < profile.pushChance)) actionFn(room, p, 'use')
 }
 
-export function stepBotPlay(room, p, all, grid, dt, actionFn) {
+export function stepBotPlay(room, p, all, grid, dt, actionFn, hopFn) {
   const difficulty = normalizeBotDifficulty(room.config?.botDifficulty)
   const profile = botProfile(difficulty)
   const rand = room.botRandom || Math.random
@@ -296,6 +304,50 @@ export function stepBotPlay(room, p, all, grid, dt, actionFn) {
 
   // Solo very-hard bot keeps zero-delay immediate reactions; multiple very-hard bots stagger slightly to break ties.
   const soloVeryHard = difficulty === 'very-hard' && !mem.multipleBots
+
+  if (room.game === 4) {
+    mem.wait -= dt
+    if (mem.wait > 0 || (p.hopCool || 0) > 0 || !hopFn) return
+    mem.wait = range(profile.crossyThink, rand)
+    const lanes = a.lanes || []
+    const curLane = lanes[p.row || 0]
+    const nextRow = (p.row || 0) + 1
+    const nextLane = lanes[nextRow]
+    const wrapX = (val) => ((((val + 12) % 24) + 24) % 24) - 12
+    const laneSafeAt = (lane, x, lookAhead = 0.22) => {
+      if (!lane || lane.type === 'safe') return true
+      if (lane.type === 'road') {
+        return !lane.items.some((item) => {
+          const nx = wrapX(item.x + lane.dir * lane.speed * lookAhead)
+          return Math.abs(x - item.x) < item.len * 0.5 + 0.85 || Math.abs(x - nx) < item.len * 0.5 + 0.85
+        })
+      }
+      return lane.items.some((item) => {
+        const nx = wrapX(item.x + lane.dir * lane.speed * 0.14)
+        return Math.abs(x - nx) <= item.len * 0.5 + 0.12
+      })
+    }
+    const snapX = curLane?.type === 'works' ? p.x : Math.max(-8, Math.min(8, Math.round(p.x / 2) * 2))
+    const mistake = rand() < profile.crossyMistake
+    if (nextLane && (mistake || laneSafeAt(nextLane, snapX))) {
+      hopFn(room, p, 0, -1)
+      return
+    }
+    if (curLane?.type === 'works' && Math.abs(p.x) > 5.8) {
+      hopFn(room, p, p.x > 0 ? -1 : 1, 0)
+      return
+    }
+    if (nextLane?.type === 'works' && curLane?.type === 'safe') {
+      const crane = nextLane.items.reduce(
+        (best, item) => (!best || Math.abs(item.x - p.x) < Math.abs(best.x - p.x) ? item : best),
+        null,
+      )
+      if (crane && Math.abs(crane.x - p.x) > 1.8) {
+        hopFn(room, p, crane.x > p.x ? 1 : -1, 0)
+      }
+    }
+    return
+  }
 
   if (room.game === 0) {
     mem.wait -= dt
