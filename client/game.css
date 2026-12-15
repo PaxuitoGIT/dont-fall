@@ -530,7 +530,42 @@ aside {
   display: grid;
   gap: 0.44rem;
   padding: 0.85rem 1.1rem;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+@supports not selector(::-webkit-scrollbar) {
+  aside,
+  dialog {
+    scrollbar-width: thin;
+    scrollbar-color: #5ee6ffaa #0c124480;
+  }
+}
+aside::-webkit-scrollbar,
+dialog::-webkit-scrollbar {
+  width: 0.68rem;
+  height: 0.68rem;
+}
+aside::-webkit-scrollbar-track,
+dialog::-webkit-scrollbar-track {
+  background: #0a104088;
+  border-radius: 999px;
+  margin-block: 1.45rem;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+aside::-webkit-scrollbar-thumb,
+dialog::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #5ceaff, #7e7aff);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+aside::-webkit-scrollbar-thumb:hover,
+dialog::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffe259, #5ceaff);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 aside .primary,
 aside .blue {
@@ -1034,10 +1069,13 @@ body[data-project] [data-act='project'] {
   color: white;
 }
 #audience {
-  width: min(30rem, 80vw);
+  width: fit-content;
   border-radius: 1.2rem;
-  bottom: 1.2vh;
-  padding: 0.5rem 0.85rem;
+  bottom: 1.5vh;
+  padding: 0.45rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 #audience[hidden] {
   display: none;
@@ -1810,6 +1848,17 @@ body.ghost-mode {
 }
 .ghost-state.empty {
   color: #ff7e98;
+}
+#names span.ghost-react {
+  font-size: 1.55rem;
+  line-height: 1;
+  padding: 0.24rem 0.5rem;
+  border-radius: 999px;
+  background: #10164ce8;
+  border: 2px solid var(--player, #6df5ff);
+  box-shadow:
+    0 0.25rem 0.7rem #03051e99,
+    0 0 0.75rem #5bf3ff55;
 }
 dialog[data-kind='sandbox'] {
   max-width: min(95vw, 34rem);

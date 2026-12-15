@@ -712,6 +712,7 @@ function buildHost(parent, x = 0, y = 0, z = 0) {
     eyesHappy = group(head),
     eyesWide = group(head),
     eyesCross = group(head),
+    eyesSad = group(head),
     antennas = []
   for (const side of [-1, 1]) {
     box(eyesNormal, '!#ffdf23', 0.32 * side, 0.08, 0.525, 0.18, 0.22, 0.04)
@@ -721,6 +722,8 @@ function buildHost(parent, x = 0, y = 0, z = 0) {
     ball(eyesWide, '!#fff178', 0.32 * side, 0.09, 0.525, 0.27, 0.28, 0.06)
     box(eyesCross, '!#ff5f7e', 0.32 * side, 0.09, 0.525, 0.24, 0.052, 0.045).rotation.z = Math.PI / 4
     box(eyesCross, '!#ff5f7e', 0.32 * side, 0.09, 0.525, 0.24, 0.052, 0.045).rotation.z = -Math.PI / 4
+    box(eyesSad, '!#73c8ff', 0.32 * side, 0.05, 0.525, 0.23, 0.058, 0.045).rotation.z = side * 0.36
+    ball(eyesSad, '!#73c8ff', 0.32 * side, -0.02, 0.524, 0.13, 0.14, 0.04)
 
     ball(head, '#ffb10b', 0.81 * side, 0.01, 0, 0.28, 0.59, 0.56)
     const ant = group(head, side * 0.195, 0.56, 0)
@@ -735,11 +738,16 @@ function buildHost(parent, x = 0, y = 0, z = 0) {
   const mouthOpen = ball(head, '!#ff647f', 0, -0.22, 0.528, 0.22, 0.21, 0.05)
   const mouthWry = box(head, '!#ffda17', 0.03, -0.22, 0.529, 0.34, 0.052, 0.03)
   mouthWry.rotation.z = -0.18
+  const mouthSad = group(head)
+  for (let i = -2; i <= 2; i++)
+    box(mouthSad, '!#73c8ff', i * 0.075, -0.22 - 0.018 * i * i, 0.529, 0.064, 0.046, 0.028)
   mouthOpen.visible = false
   mouthWry.visible = false
+  mouthSad.visible = false
   eyesNormal.visible = false
   eyesWide.visible = false
   eyesCross.visible = false
+  eyesSad.visible = false
 
   const sweat = ball(head, '!#59f1ff', 0.65, 0.32, 0.46, 0.15, 0.22, 0.11)
   sweat.rotation.z = -0.25
@@ -761,9 +769,11 @@ function buildHost(parent, x = 0, y = 0, z = 0) {
     eyesHappy,
     eyesWide,
     eyesCross,
+    eyesSad,
     mouthSmile,
     mouthOpen,
     mouthWry,
+    mouthSad,
     sweat,
     antennas,
     leftArm,
@@ -779,9 +789,11 @@ function animateHost(rig, mood, t) {
   rig.eyesHappy.visible = mood === 'waiting' || mood === 'celebrate'
   rig.eyesWide.visible = mood === 'urgent'
   rig.eyesCross.visible = mood === 'tease'
+  rig.eyesSad.visible = false
   rig.mouthSmile.visible = mood === 'present' || mood === 'waiting' || mood === 'celebrate'
   rig.mouthOpen.visible = mood === 'urgent'
   rig.mouthWry.visible = mood === 'tease'
+  rig.mouthSad.visible = false
   rig.sweat.visible = mood === 'urgent'
 
   if (mood === 'present') {
@@ -1171,8 +1183,61 @@ export function init(canvas) {
         car.position.set(px, 0.145, pz)
         car.rotation.y = Math.atan2(tx, tz) - Math.PI / 2
       })
-      lobby.tv.tv.position.y = 1.48 + Math.sin(t * 3) * 0.07
-      lobby.tv.tv.rotation.y = Math.sin(t * 2) * 0.17
+      const lh = s.phase === 'lobby' ? s.lobbyHost : null
+      const rig = lobby.tv
+      const pushed = lh?.pushed > 0 ? Math.max(0, lh.pushed - sinceSec) : 0
+      const dancing = !pushed && lh?.dance > 0 ? Math.max(0, lh.dance - sinceSec) : 0
+      rig.eyesNormal.visible = false
+      rig.eyesWide.visible = false
+      rig.eyesCross.visible = false
+      rig.mouthOpen.visible = false
+      rig.mouthWry.visible = false
+      if (pushed > 0) {
+        const u = clamp(1 - pushed / 1.6, 0, 1)
+        const spin = 1 - Math.pow(1 - u, 3)
+        rig.glowMat.color.set('#6688ff')
+        rig.eyesHappy.visible = false
+        rig.eyesSad.visible = true
+        rig.mouthSmile.visible = false
+        rig.mouthSad.visible = true
+        rig.sweat.visible = true
+        rig.sweat.position.y = 0.32 - ((t * 2) % 0.35) * 0.45
+        rig.tv.position.y = 1.48 + Math.sin(u * Math.PI) * 0.16
+        rig.tv.rotation.y = Math.sin(t * 10) * 0.08
+        rig.tv.rotation.z = Math.sin(t * 20) * 0.06
+        rig.head.rotation.set(0.08, spin * Math.PI * 2, 0)
+        rig.leftArm.rotation.set(-0.35, 0, -2.45 - Math.sin(t * 14) * 0.16)
+        rig.rightArm.rotation.set(-0.35, 0, 2.45 + Math.sin(t * 14) * 0.16)
+        rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 18 + i) * 0.22))
+      } else if (dancing > 0) {
+        rig.glowMat.color.set('#22f2a8')
+        rig.eyesHappy.visible = true
+        rig.eyesSad.visible = false
+        rig.mouthSmile.visible = true
+        rig.mouthSad.visible = false
+        rig.sweat.visible = false
+        rig.tv.position.y = 1.48 + Math.abs(Math.sin(t * 9)) * 0.24
+        rig.tv.rotation.y = Math.sin(t * 4.5) * 0.42
+        rig.tv.rotation.z = Math.sin(t * 4.5) * 0.16
+        rig.head.rotation.set(0, 0, -Math.sin(t * 4.5) * 0.14)
+        rig.leftArm.rotation.set(Math.sin(t * 9) * 0.45, 0, -1.65 + Math.sin(t * 4.5) * 0.85)
+        rig.rightArm.rotation.set(-Math.sin(t * 9) * 0.45, 0, 1.65 + Math.sin(t * 4.5) * 0.85)
+        rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 11 + i * 2) * 0.25))
+      } else {
+        rig.glowMat.color.set('#58eaff')
+        rig.eyesHappy.visible = true
+        rig.eyesSad.visible = false
+        rig.mouthSmile.visible = true
+        rig.mouthSad.visible = false
+        rig.sweat.visible = false
+        rig.tv.position.y = 1.48 + Math.sin(t * 3) * 0.07
+        rig.tv.rotation.y = Math.sin(t * 2) * 0.17
+        rig.tv.rotation.z = 0
+        rig.head.rotation.set(0, 0, 0)
+        rig.leftArm.rotation.set(0.1, 0, -0.25 + Math.sin(t * 2.2) * 0.06)
+        rig.rightArm.rotation.set(0.1, 0, 0.25 - Math.sin(t * 2.2) * 0.06)
+        rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 4 + i * 1.5) * 0.08))
+      }
     }
 
     const elapsedFall = fall ? Math.max(0, (2300 - left) / 1000) : 0
@@ -1524,7 +1589,13 @@ export function init(canvas) {
     for (const [i, p] of s.players.entries()) {
       if (p.bot) continue
       if (!ghosts.has(p.id)) {
-        const gRig = { ...ghostAvatar(p), signature: signature(p), yaw: 0, placed: false }
+        const gRig = {
+          ...ghostAvatar(p),
+          signature: signature(p),
+          yaw: 0,
+          placed: false,
+          followId: null,
+        }
         world.add(gRig.root)
         ghosts.set(p.id, gRig)
       }
@@ -1543,20 +1614,25 @@ export function init(canvas) {
       gRig.root.visible = showGhost
       if (!showGhost) {
         gRig.placed = false
+        gRig.followId = null
         continue
       }
-      const targetX = isMine && meta.ghostPointer ? meta.ghostPointer.x : gData.x
-      const targetZ = isMine && meta.ghostPointer ? meta.ghostPointer.z : gData.z
+      const followed = gData.follow ? s.players.find((q) => q.id === gData.follow && q.active) : null
+      const followSide = followed ? (followed.x > 5.4 ? -1.35 : 1.35) : 0
+      const followX = followed ? clamp(followed.x + followSide, -7.13, 7.13) : gData.x
+      const followZ = followed ? clamp(followed.z - 0.25, -4.14, 4.14) : gData.z
+      const targetX = followed ? followX : isMine && meta.ghostPointer ? meta.ghostPointer.x : gData.x
+      const targetZ = followed ? followZ : isMine && meta.ghostPointer ? meta.ghostPointer.z : gData.z
       let speedFrac = 0
-      if (!gRig.placed) {
-        gRig.root.position.set(gData.x, 0, gData.z)
+      if (!gRig.placed || (gData.follow && gRig.followId !== gData.follow)) {
+        gRig.root.position.set(followed ? followX : gData.x, 0, followed ? followZ : gData.z)
         gRig.placed = true
       } else {
         const dx = targetX - gRig.root.position.x
         const dz = targetZ - gRig.root.position.z
         const distToTarget = Math.hypot(dx, dz)
         if (distToTarget > 0.03) {
-          const step = Math.min(distToTarget, (isMine ? 10.5 : 16) * dt)
+          const step = Math.min(distToTarget, (followed ? 14 : isMine ? 10.5 : 16) * dt)
           gRig.root.position.x += (dx / distToTarget) * step
           gRig.root.position.z += (dz / distToTarget) * step
           const targetYaw = Math.atan2(dx, dz)
@@ -1565,6 +1641,7 @@ export function init(canvas) {
           speedFrac = clamp(distToTarget / 1.4, 0, 1)
         }
       }
+      gRig.followId = gData.follow || null
       gRig.root.scale.setScalar(0.86)
       gRig.body.position.y = 0.42 + Math.sin(t * 4.4 + i) * 0.14
       gRig.body.rotation.y = gRig.yaw
@@ -1578,6 +1655,18 @@ export function init(canvas) {
         arm.rotation.x = -0.35 - speedFrac * 0.35
       })
       applyExpression(gRig, reveal > 0 ? 'win' : 'effort', t, i, 0)
+      if (p.reaction && p.reaction !== '🍅') {
+        point.set(gRig.root.position.x, gRig.body.position.y + 2.05, gRig.root.position.z)
+        point.project(camera)
+        labels.push({
+          id: 'ghost-react-' + p.id,
+          x: ((point.x + 1) * w) / 2,
+          y: ((1 - point.y) * topViewportH) / 2,
+          kind: 'ghost-react',
+          reaction: p.reaction,
+          color: p.color,
+        })
+      }
       const ready = gData.cool <= 0 && (gData.charges === null || gData.charges > 0)
       const alphaScale = isMine ? (reveal > 0 ? 0.85 : 0.56) : clamp(reveal / 0.35, 0, 1) * 0.78
       for (const mat of gRig.ghostMats) mat.opacity = alphaScale

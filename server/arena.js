@@ -124,10 +124,35 @@ function makeGhost(game, p) {
           : { mode: 'gust', maxCool: 2.8, charges: 3, maxCharges: 3 }
   const x = p.active ? clamp(p.x || 0, 7.13) : 0
   const z = p.active ? clamp(p.z || 0, 4.14) : 0
-  return { x, z, tx: x, tz: z, dx: 0, dz: 1, cool: 0, reveal: 0, ...spec }
+  return { x, z, tx: x, tz: z, dx: 0, dz: 1, cool: 0, reveal: 0, follow: null, ...spec }
+}
+function followSpot(target) {
+  const side = target.x > 5.4 ? -1.35 : 1.35
+  return {
+    x: clamp(target.x + side, 7.13),
+    z: clamp(target.z - 0.25, 4.14),
+  }
+}
+export function ghostFollow(r, p, targetId) {
+  if (r.phase !== 'play' || p.active || p.bot || !p.ghost) return false
+  if (!targetId) {
+    p.ghost.follow = null
+    return true
+  }
+  const target = r.players.find((q) => q.id === targetId && q.active)
+  if (!target) {
+    p.ghost.follow = null
+    return false
+  }
+  const spot = followSpot(target)
+  p.ghost.follow = target.id
+  p.ghost.x = p.ghost.tx = spot.x
+  p.ghost.z = p.ghost.tz = spot.z
+  return true
 }
 export function ghostTarget(r, p, x, z) {
   if (r.phase !== 'play' || p.active || p.bot || !p.ghost) return false
+  if (p.ghost.follow) return false
   if (!Number.isFinite(x) || !Number.isFinite(z)) return false
   p.ghost.tx = clamp(x, 7.13)
   p.ghost.tz = clamp(z, 4.14)
@@ -138,20 +163,86 @@ export function ghostAction(r, p, x, z) {
   if (r.phase !== 'play' || p.active || p.bot || !g || !r.arena || r.arena.outcome) return false
   if (g.cool > 0) return false
   if (g.charges !== null && g.charges <= 0) return false
-  // RF-13: spectator actions may only update the ghost and its visual effects.
-  if (!ghostTarget(r, p, x, z)) return false
-  const dx = g.tx - g.x,
-    dz = g.tz - g.z
-  const d = Math.hypot(dx, dz)
-  if (d > 0.05) {
-    g.dx = dx / d
-    g.dz = dz / d
+  if (g.follow) {
+    const followed = r.players.find((q) => q.id === g.follow && q.active)
+    if (followed) {
+      const spot = followSpot(followed)
+      g.tx = g.x = spot.x
+      g.tz = g.z = spot.z
+    } else {
+      g.follow = null
+      if (!ghostTarget(r, p, x, z)) return false
+      g.x = g.tx
+      g.z = g.tz
+    }
+  } else {
+    if (!ghostTarget(r, p, x, z)) return false
+    const dx = g.tx - g.x,
+      dz = g.tz - g.z
+    const d = Math.hypot(dx, dz)
+    if (d > 0.05) {
+      g.dx = dx / d
+      g.dz = dz / d
+    }
+    g.x = g.tx
+    g.z = g.tz
   }
-  g.x = g.tx
-  g.z = g.tz
+  const all = r.players.filter(live)
+  const nudge = (target, force, shieldSec = 1.3) => {
+    const d = dist(g, target)
+    const nx = d > 0.05 ? (target.x - g.x) / d : g.dx || 1
+    const nz = d > 0.05 ? (target.z - g.z) / d : g.dz || 0
+    target.vx += nx * force
+    target.vz += nz * force
+    target.shield = Math.max(target.shield || 0, shieldSec)
+  }
+  if (r.game === 0) {
+    const visibleCoins = r.arena.overtime ? [] : r.arena.coins.filter((c) => !c.delay)
+    const nearCoin = visibleCoins
+      .filter((c) => dist(g, c) < 2.6)
+      .reduce((best, c) => (!best || dist(g, c) < dist(g, best) ? c : best), null)
+    if (nearCoin) {
+      const rival = all.reduce(
+        (best, q) => (!best || dist(nearCoin, q) < dist(nearCoin, best) ? q : best),
+        null,
+      )
+      let nx = g.dx || 1,
+        nz = g.dz || 0
+      if (rival && dist(rival, nearCoin) < 4.5) {
+        const d = dist(rival, nearCoin) || 1
+        nx = (nearCoin.x - rival.x) / d
+        nz = (nearCoin.z - rival.z) / d
+      } else {
+        const d = dist(g, nearCoin)
+        if (d > 0.1) {
+          nx = (nearCoin.x - g.x) / d
+          nz = (nearCoin.z - g.z) / d
+        }
+      }
+      nearCoin.x = Number(clamp(nearCoin.x + nx * 2.0, 6.4).toFixed(2))
+      nearCoin.z = Number(clamp(nearCoin.z + nz * 2.0, 3.5).toFixed(2))
+      nearCoin.born = r.arena.elapsed || 0
+      for (const target of all) {
+        if (dist(g, target) < 1.3 && target.shield <= 0) nudge(target, 3.5, 1.0)
+      }
+    } else {
+      for (const target of all) {
+        if (dist(g, target) < 2.2 && target.shield <= 0) nudge(target, 4.8, 1.1)
+      }
+    }
+  } else if (r.game === 1 || r.game === 3) {
+    const target = all
+      .filter((q) => q.shield <= 0 && dist(g, q) < 2.5)
+      .reduce((best, q) => (!best || dist(g, q) < dist(g, best) ? q : best), null)
+    if (target) nudge(target, r.game === 3 ? 5.2 : 5.8, 1.3)
+  } else {
+    for (const target of all) {
+      if (target.shield <= 0 && dist(g, target) < 2.6) nudge(target, 5.4, 1.3)
+    }
+  }
   g.cool = g.maxCool
   if (g.charges !== null) g.charges--
-  g.reveal = 1.15
+  g.reveal = Math.max(g.reveal || 0, 1.15)
   r.arena.ghostFx = r.arena.ghostFx || []
   r.arena.ghostFx.push({
     id: (r.arena.nextFxId = (r.arena.nextFxId || 0) + 1),
@@ -267,6 +358,11 @@ export function action(r, p, type) {
         other.shield = 1
         if (!lobby) p.pushes++
       }
+    if (lobby && r.lobbyHost && dist(p, { x: 0, z: -3.95 }) < 2.65 && r.lobbyHost.pushed <= 0) {
+      r.lobbyHost.pushed = 1.6
+      r.lobbyHost.pushCount++
+      r.lobbyHost.dance = 0
+    }
   } else return
   p.action = type
 }
@@ -335,12 +431,36 @@ export function simulate(r, dt) {
       }
     }
   }
-  if (r.phase === 'lobby') return
+  if (r.phase === 'lobby') {
+    const h = r.lobbyHost
+    if (h) {
+      h.pushed = Math.max(0, h.pushed - dt)
+      h.dance = Math.max(0, h.dance - dt)
+      if (h.pushed <= 0 && h.dance <= 0) {
+        h.danceCool = Math.max(0, (h.danceCool ?? 6) - dt)
+        if (h.danceCool <= 0) {
+          h.danceCool = 4
+          if ((r.random || Math.random)() < 0.24) h.dance = 3.2
+        }
+      }
+    }
+    return
+  }
   for (const p of r.players) {
     if (p.active || p.bot || !p.ghost) continue
     const g = p.ghost
     g.cool = Math.max(0, g.cool - dt)
     g.reveal = Math.max(0, g.reveal - dt)
+    if (g.follow) {
+      const followed = r.players.find((q) => q.id === g.follow && q.active)
+      if (followed) {
+        const spot = followSpot(followed)
+        g.tx = spot.x
+        g.tz = spot.z
+      } else {
+        g.follow = null
+      }
+    }
     const dx = g.tx - g.x,
       dz = g.tz - g.z
     const d = Math.hypot(dx, dz)
