@@ -10,7 +10,7 @@ The following sections preserve the planned contract. The first implementation c
 | Boundary | Implemented files | Behavior |
 |---|---|---|
 | Views | [UI](../../client/ui.js), [controls](../../client/app.js) | Spanish HTML, keyboard selection, projection toggle, room setup and practice bot. |
-| Presentation | [Studio](../../client/studio.js), [sound](../../client/sound.js) | A persistent renderer draws a lit stage with lecterns and audience, a 3-district miniature city with cruising vehicles and suspension bridge, split portrait views and a 3D victory podium. Local audio never drives the server clock. |
+| Presentation | [Studio](../../client/studio.js), [sound](../../client/sound.js) | A persistent renderer draws a lit stage with lecterns and audience, a miniature city with cruising vehicles and suspension bridge, split portrait views and a 3D victory podium. Local audio never drives the server clock. |
 | Transport | [HTTP and sockets](../../server/http.js) | Static files come from dist. A socket sends enter, input or exit and receives sanitized state snapshots or notices. The server ticks every 50 ms, skipping redundant snapshots in static phases. |
 | Domain | [Room](../../server/room.js), [arena](../../server/arena.js), [quiz](../../server/quiz.js) | Lobby, question, reveal, draw, travel, ready, play, result and final. Overtime reuses ready and play. |
 | Data | [Bank loader](../../server/bank.js), [private records](../../server/questions.json) | 300 playable drafts. Flag SVGs are packaged locally and sent inline. Pictures use pictograms. The loader skips missing flag files and rejects incomplete SVG wrappers before the draw. Browser rendering failures still need a device check. |
@@ -63,6 +63,8 @@ An unexpected disconnect reserves the seat for 12 seconds from server detection.
 | `server/questions` | Private bank, validation, shuffle and answer checking | Never send solutions or accepted spellings until reveal. Keep Ñ distinct from N when normalizing input. |
 | `server/games` | Shared movement and district rules | Consume sequenced `player.input`. Each district implements prepare, step and resolve. Return ongoing, tied player IDs or one winner. |
 | `shared` | Phase names, event shapes, controls | No answer keys or server-only data. |
+
+Hora punta uses discrete grid hops and a 20-second regulation clock. Vehicles eliminate players and cranes carry them across gaps. At timeout the server compares progress and only tied leaders enter overtime. The four-card draw includes the selected district and three other distinct options from the five available.
 
 Barrido municipal uses a radius of four units. The server checks signed distance to the rotating arm and jump height, then resolves the entire tick together. The client renders the reported angle and angular speed. The two-attempt cap also applies to a simultaneous wipeout.
 

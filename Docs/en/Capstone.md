@@ -3,7 +3,7 @@
 **Binhao, Daniel and Marcos · 13 December 2026 · Four-district build**
 [Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
 
-This package covers the eight areas requested for the final pitch. The previous three-district build introduced Lluvia de paquetes. This revision adds Barrido municipal, a circular survival arena with a rotating arm. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
+This package covers the eight areas requested for the final pitch. The game now includes Hora punta, a 20-second crossing challenge. Each draw shows four of the five districts, including the selected one. [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
 
 ## 1. Business case
 
@@ -19,7 +19,7 @@ A browser room opens with a code. The screen divides into avatar close-ups. A wr
 | Skill challenges alone | Frequent action | Do inexperienced players feel competitive? |
 | Trivia and miniature districts | A shared reveal and two ways to earn points | How often does each person actually reach a district? |
 
-The academic MVP targets groups of two to four, four playable districts (Mercado a la fuga, Plaza Neón, Lluvia de paquetes and Barrido municipal) and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
+The academic MVP targets groups of two to four, five playable districts (Mercado a la fuga, Plaza Neón, Lluvia de paquetes, Barrido municipal and Hora punta) and a complete first-to-five match. Accounts, permanent rankings, sales and additional districts fall outside the scope. Test with classmates. Observe unaided joining, individual waiting time and requests for a rematch. Record why someone would leave. A positive response would support a use case for short social activities in class. Commercial demand remains untested.
 
 ## 2. Requirements specification
 
@@ -117,6 +117,8 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 ## 6. Testing report
 
+S2 uses the practice menu to sample all five districts with four contestants. This avoids random quiz failures and keeps the four-card draw independent of performance measurements. See [field checks](Field-check.md).
+
 S1 and I4 use complementary checks. Run `npm run group` for direct scoring and rematch with three then four browser contexts. Recovery tests use real local sockets. Neither measures classroom network performance.
 
 **84 automated checks passed locally in the combined four-district candidate** (incorporating the PR `#14` 53-check baseline, the `#29` integration checks, and the `#15–#27` + `#30` additions). [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases, including socket integration coverage for `I1`, `I4`, `I6`, `I8` and `I10`, repeated tie simulations across all three earlier districts plus Barrido municipal departure checks, portable Node 22+ LAN launcher checks and before/after TDD logs ([red](../evidence/I4-I10-red.txt), [green](../evidence/I4-I10-green.txt)). A browser exercise played all four districts, verified live host-to-guest filter modal sync, reached five points on the 3D podium and rematched with round and score counters reset using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
@@ -137,10 +139,10 @@ Set the presenter slider to zero to keep the music at its chosen volume througho
 1. Use [the local address](http://127.0.0.1:3173) on the host computer after following the [run instructions](../../README.md). For multiple laptops, connect to the same LAN service. Select **Crear sala**, share the room code and have friends select **Unirse**. Check your names on screen.
 2. When projecting, enable the screen control to hide your selection until the reveal. Choose a colour, face, hair and accessories. Practise with WASD or arrows, Space to jump and E to push. The host chooses difficulty and topics. If the pool is small, add topics or accept possible repeats.
 3. Select **Empezar**. Read the Spanish prompt, click an option or press its number to submit immediately. For typed questions, enter the full answer and press Enter. The timer allows up to ten seconds.
-4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. In Barrido municipal, press Space to clear the rotating arm and stay inside the circle. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
+4. Watch the reveal. A sole correct answer earns one point. If several players qualify, follow the district instructions. Collect coins in Mercado a la fuga, reach a matching symbol in Plaza Neón or dodge marked drop zones in Lluvia de paquetes. In Barrido municipal, press Space to clear the rotating arm and stay inside the circle. In Hora punta, tap W to hop forward, avoid vehicles and ride crane platforms across gaps. Distance decides the winner at timeout. Shift dives where enabled. E throws when carrying a ball or pushes in survival districts.
 5. Move the ghost with the mouse and click for a brief visual pulse. It cannot move players or coins. From the stands, change the camera, applaud, boo or send a cosmetic tomato reaction. Return next round. At five points, choose **Descargar estadísticas** before **Revancha** resets the match. The four frame-rate entries cover Mercado, Plaza, Lluvia de paquetes and Barrido municipal respectively. A null value means no interval was measured.
 
-For solo practice add up to three bots in the lobby and adjust the AI difficulty bar from **Fácil** to **Muy difícil** (controlling both trivia accuracy/response speed and minigame skill across all four districts; default **Normal**). Hosts can also open **Probar minijuegos** from the lobby to launch any district directly (solo or with the room, regular or overtime) via the in-game testing bar without affecting scores. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.
+For solo practice add up to three bots in the lobby and adjust the AI difficulty bar from **Fácil** to **Muy difícil** (controlling both trivia accuracy/response speed and minigame skill across all five districts, default **Normal**). Hosts can also open **Probar minijuegos** from the lobby to launch any district directly (solo or with the room, regular or overtime) via the in-game testing bar without affecting scores. To rehearse the pitch select the Australia option in the filters. The projector icon hides your selection. Use the keyboard to avoid cursor clues. For a rejected code, verify that both browsers reach the same server and that the room has a free seat and has yet to start.
 
 ![Lobby with central city](../evidence/lobby.png)
 

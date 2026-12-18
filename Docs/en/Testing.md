@@ -3,6 +3,20 @@
 **12 December 2026 · Game revision `31904fa` · Local verification by Codex**\
 [Capstone](Capstone.md) · [Original acceptance matrix](../Pruebas.md) · [Source tests](../../test)
 
+## S2 · Five districts · 18 December 2026
+
+On dd8c36a with the revised FPS script, Node 24.22.3 passed npm run check, npm test (111/111), npm run build and npm run fps. The first sandbox prototype inherited overtime after a tie. Returning to the lobby before selecting the next district fixed this. One 1280 × 720 headless Chrome client on an RTX 5070 with three bots recorded the following animation callback rates. The 95th percentile interval was 3.7 ms in each sample.
+
+| District | Active seconds | Mean FPS |
+| --- | ---: | ---: |
+| Mercado a la fuga | 24.026 | 279.12 |
+| Plaza Neón | 24.036 | 276.50 |
+| Lluvia de paquetes | 36.455 | 277.28 |
+| Barrido municipal | 14.833 | 277.63 |
+| Hora punta | 5.507 | 278.72 |
+
+These are single local observations. A short round can end early. Display refresh, classroom hardware and symbol readability require separate checks.
+
 ## Environment and scope
 
 Windows, Node.js 26.2.0, npm 12.0.2 and Google Chrome 158.0.8127.109. Playwright drove isolated Chrome contexts using software WebGL. Each browser exercise ran against its own Node server on the loopback interface. The smoke and studio runs used 1280 × 720. Practice used 1366 × 768. These runs establish behavior on one machine. They do not measure Wi-Fi latency, performance on the presentation laptop or player enjoyment.
