@@ -168,6 +168,32 @@ test('Barrido municipal ghost gives a mild push capped at 3 uses', () => {
   assert.ok(human.ghost.reveal > 0)
 })
 
+test('I5 shields, cooldowns and budgets limit ghost actions across five districts', () => {
+  for (const [game, cooldown] of [4, 2.5, 2.8, 2.6, 2.6].entries()) {
+    for (const overtime of [false, true]) {
+      const r = setupGhostMatch(game)
+      arena(r, ['p1', 'p2'], overtime)
+      const [spectator, target] = r.players
+      Object.assign(target, { x: 0, z: 0, shield: 1 })
+      const deadline = r.end
+      const before = structuredClone(target)
+      const coins = structuredClone(r.arena.coins)
+      const act = () =>
+        r.handle('human', { type: 'ghostAct', x: 0, z: 0, round: r.round, phase: 'play' }, 100)
+      act()
+      act()
+      assert.deepEqual(target, before)
+      assert.equal(r.arena.ghostFx.length, 1)
+      assert.equal(spectator.ghost.cool, cooldown)
+      assert.equal(spectator.ghost.charges, game === 0 ? null : 2)
+      if (overtime) assert.deepEqual(r.arena.coins, coins)
+      assert.equal(r.winner, null)
+      assert.equal(r.end, deadline)
+      assert.ok(r.players.every((p) => p.score === 0))
+    }
+  }
+})
+
 test('ghostFollow teleports beside the focused player without overlapping, and releases when cleared', () => {
   const r = setupGhostMatch(1)
   const human = r.players[0]
