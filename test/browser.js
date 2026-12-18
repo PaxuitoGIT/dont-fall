@@ -137,6 +137,9 @@ try {
   }
   room.random = () => 0.11
   await click(a, 'start')
+  await wait('intro')
+  assert.equal(room.view(room.start).question, undefined)
+  assert.equal(await a.locator('.choice').count(), 0)
   const answer = async (p, yes) => {
     const q = room.q
     if (q.options.length) {

@@ -300,6 +300,7 @@ export class Room {
       return
     }
     if (!this.end || now < this.end) return
+    if (this.phase === 'intro') return this.question(now)
     if (this.phase === 'reveal') {
       const active = this.players.filter((p) => p.active)
       if (active.length < 2) return this.score(active[0], now)
@@ -378,7 +379,8 @@ export class Room {
       const connected = this.players.filter((p) => !p.offline).length
       if (host && m.type === 'start' && this.count && connected >= 2) {
         this.lobby(now)
-        this.question(now)
+        if (m.intro === true) this.set('intro', now, 6200)
+        else this.question(now)
       }
     }
     if (m.round !== this.round || m.phase !== this.phase) return

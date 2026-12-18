@@ -1,5 +1,6 @@
 import { podiumLayout } from './podium.js'
 import * as T from 'three'
+import { avenue, studioFlight } from './studio-paths.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 const palette = ['#ff3556', '#287aff', '#00e29a', '#ffbb1b']
@@ -316,35 +317,58 @@ function tableCity(parent) {
   const root = group(parent, 0, 0.905, 0)
   const fixed = group(root)
 
-  // Island base, road loop & water canal.
+  // Outer avenue and quays. The canal passes under both road decks.
   soft(fixed, '#20285a', 0, 0.04, 0, 5.56, 0.09, 3.04)
-  box(fixed, '#2a3466', 0, 0.088, 0, 5.36, 0.02, 2.86)
-  box(fixed, '#171c43', 0, 0.098, 0, 4.75, 0.022, 2.28)
-  box(fixed, '#273164', 0, 0.106, 0, 4.12, 0.024, 1.66)
-  for (let x = -2.1; x <= 2.1; x += 0.42) {
-    box(fixed, '!#ffe588', x, 0.114, 0.99, 0.18, 0.012, 0.04)
-    box(fixed, '!#ffe588', x, 0.114, -0.99, 0.18, 0.012, 0.04)
+  box(fixed, '#6375ab', 0, 0.084, 0, 5.36, 0.018, 2.86)
+  box(fixed, '#139fc8', 1.29, 0.095, 0, 0.68, 0.012, 2.86)
+  box(fixed, '#202441', 0, 0.104, 0, 5.08, 0.016, 2.48)
+  box(fixed, '#536896', -0.6, 0.12, 0, 3.1, 0.018, 1.76)
+  box(fixed, '#2cbad1', 1.29, 0.115, 0, 0.68, 0.012, 1.76)
+  box(fixed, '#7287bb', 1.89, 0.12, 0, 0.52, 0.018, 1.76)
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 11; i++)
+      box(fixed, '!#fff0ac', (i - 5) * 0.39, 0.115, 1.07 * side, 0.18, 0.005, 0.028)
+    for (let i = -2; i <= 2; i++)
+      box(fixed, '!#fff0ac', 2.37 * side, 0.115, i * 0.32, 0.028, 0.005, 0.14)
+    for (let j = 0; j < 5; j++)
+      box(fixed, '!#eaf6ff', -0.52 + 0.055 * j, 0.116, side * 1.07, 0.028, 0.006, 0.26)
+    for (const z of [0.86, 1.27]) box(fixed, '#edf6ff', 1.29, 0.15, z * side, 0.81, 0.07, 0.035)
+    for (let i = 0; i < 4; i++)
+      box(fixed, '!#82f8ff', 1.11 + (i % 2) * 0.26, 0.124, side * (0.35 + 0.125 * i), 0.12, 0.004, 0.021)
+    box(fixed, '#f2dea0', 1.29 + side * 0.35, 0.138, 0, 0.05, 0.03, 1.74)
   }
-  for (const z of [-0.72, 0.72]) box(fixed, '!#ffffff', 0.22, 0.114, z, 0.28, 0.01, 0.12)
-  box(fixed, '!#25d8ff', 1.62, 0.105, 0.18, 1.32, 0.028, 2.48)
-  box(fixed, '#4d65ba', 1.62, 0.115, 0.18, 1.42, 0.02, 0.14)
-
-  // Miniature red suspension bridge spanning the canal.
-  box(fixed, '#3e4d82', 1.62, 0.25, 0.18, 1.56, 0.05, 0.34)
-  for (const sx of [-1, 1]) {
-    const px = 1.62 + sx * 0.42
-    box(fixed, '#e83d54', px, 0.44, 0.04, 0.075, 0.56, 0.075)
-    box(fixed, '#e83d54', px, 0.44, 0.32, 0.075, 0.56, 0.075)
-    box(fixed, '#e83d54', px, 0.62, 0.18, 0.08, 0.06, 0.35)
-    box(fixed, '!#ffe06b', px, 0.75, 0.04, 0.055, 0.055, 0.055)
-    box(fixed, '!#ffe06b', px, 0.75, 0.32, 0.055, 0.055, 0.055)
+  // Twin suspension cables share anchors with the red towers.
+  box(fixed, '#343c66', 1.29, 0.212, 0, 1.12, 0.07, 0.34)
+  for (const side of [-1, 1]) {
+    // Stairs take pedestrians from each quay to the raised footbridge.
+    for (let i = 0; i < 4; i++) {
+      const height = 0.12 - i * 0.029
+      box(fixed, '#a4bae6', 1.29 + side * (0.58 + i * 0.044), 0.129 + height / 2, 0, 0.044, height, 0.34)
+    }
+    const x = 1.29 + side * 0.33
+    box(fixed, '#ef4359', x, 0.635, 0, 0.062, 0.06, 0.36)
+    for (const z of [-0.15, 0.15]) {
+      box(fixed, '#ef4359', x, 0.42, z, 0.065, 0.58, 0.065)
+      ball(fixed, '!#ffe585', x, 0.72, z, 0.07, 0.07, 0.07)
+    }
+    const z = side * 0.15
+    for (let i = 0; i < 12; i++) {
+      const u = (i - 6) * 0.055
+      const start = 0.38 + 2.55 * u * u,
+        end = 0.38 + 2.55 * (u + 0.055) ** 2
+      box(
+        fixed,
+        '!#ffd474',
+        1.29 + u + 0.0275,
+        (start + end) / 2,
+        z,
+        Math.hypot(0.055, end - start),
+        0.018,
+        0.018,
+      ).rotation.z = Math.atan2(end - start, 0.055)
+      if (i % 2 === 1) box(fixed, '#fff6dd', 1.29 + u, (start + 0.24) / 2, z, 0.012, start - 0.24, 0.012)
+    }
   }
-  for (let i = -5; i <= 5; i++) {
-    const h = 0.22 + 0.28 * Math.abs(Math.sin((i / 6) * Math.PI))
-    box(fixed, '!#ffe89a', 1.62 + i * 0.12, 0.22 + h * 0.42, 0.04, 0.016, h, 0.016)
-    box(fixed, '!#ffe89a', 1.62 + i * 0.12, 0.22 + h * 0.42, 0.32, 0.016, h, 0.016)
-  }
-
   // Central roundabout fountain & broadcast spire tower.
   ball(fixed, '#181c4a', 0, 0.12, 0, 0.88, 0.08, 0.88)
   ball(fixed, '!#56f4ff', 0, 0.15, 0, 0.68, 0.05, 0.68)
@@ -357,25 +381,22 @@ function tableCity(parent) {
 
   // Detailed colorful city blocks with windows, roof caps, neon signs & helipad.
   const bldgSpecs = [
-    [-2.25, -0.58, 0.48, 0.95, 0.46, '#e05564', true],
-    [-1.72, -0.56, 0.44, 0.72, 0.44, '#4b65be', false],
-    [-1.18, -0.58, 0.46, 1.18, 0.46, '#2280bd', true],
-    [-0.64, -0.54, 0.42, 0.64, 0.42, '#9444ac', false],
-    [0.64, -0.54, 0.44, 0.88, 0.44, '#24a38f', true],
-    [-2.26, 0.56, 0.46, 0.68, 0.44, '#ffb129', false],
-    [-1.74, 0.56, 0.44, 1.02, 0.44, '#9444ac', true],
-    [-1.18, 0.55, 0.44, 0.58, 0.44, '#e05564', false],
-    [-0.64, 0.56, 0.42, 0.78, 0.42, '#4b65be', false],
-    [0.64, 0.56, 0.44, 0.62, 0.44, '#e05564', false],
-    [2.32, -0.58, 0.4, 0.86, 0.42, '#4b65be', true],
-    [2.34, 0.66, 0.38, 0.64, 0.4, '#2280bd', false],
-    [-2.38, 0.02, 0.36, 0.52, 0.52, '#24a38f', false],
-    [-0.18, -0.62, 0.38, 0.52, 0.38, '#ffb129', false],
-    [1.1, -0.58, 0.34, 0.48, 0.38, '#506be0', false],
+    [-1.89, -0.55, 0.42, 1.03, 0.44, '#e05564', true],
+    [-1.39, -0.56, 0.43, 0.74, 0.44, '#3b70d8', false],
+    [-0.86, -0.56, 0.42, 1.25, 0.44, '#2280bd', true],
+    [-0.37, -0.62, 0.38, 0.62, 0.34, '#9444ac', false],
+    [0.15, -0.62, 0.38, 0.72, 0.34, '#ffb129', false],
+    [0.65, -0.56, 0.38, 0.96, 0.44, '#24a38f', true],
+    [-1.89, 0.56, 0.4, 0.58, 0.42, '#ffb129', false],
+    [-1.39, 0.56, 0.43, 0.82, 0.42, '#9444ac', true],
+    [-0.86, 0.56, 0.43, 0.47, 0.42, '#e05564', false],
+    [-0.37, 0.62, 0.36, 0.53, 0.34, '#4b65be', false],
+    [0.65, 0.56, 0.38, 0.5, 0.44, '#e05564', false],
+    [1.89, -0.55, 0.37, 0.87, 0.44, '#4b65be', true],
   ]
   for (const [bx, bz, bw, bh, bd, col, tall] of bldgSpecs) {
-    box(fixed, col, bx, 0.11 + bh / 2, bz, bw, bh, bd)
-    box(fixed, '#b6c7fa', bx, 0.12 + bh, bz, bw + 0.04, 0.045, bd + 0.04)
+    box(fixed, col, bx, 0.13 + bh / 2, bz, bw, bh, bd)
+    box(fixed, '#b6c7fa', bx, 0.135 + bh, bz, bw + 0.04, 0.045, bd + 0.04)
     for (let y = 0.24; y < 0.1 + bh - 0.08; y += 0.16) {
       for (const ox of [-bw * 0.26, 0, bw * 0.26]) {
         box(
@@ -400,41 +421,61 @@ function tableCity(parent) {
         )
       }
     }
+    for (const side of [-1, 1]) {
+      for (let y = 0.26; y < bh; y += 0.18) {
+        box(fixed, '!#96dafa', bx + side * (bw / 2 + 0.005), y, bz, 0.012, 0.055, bd * 0.64)
+      }
+    }
     if (tall) {
+      box(fixed, '#40548c', bx - 0.087, bh + 0.19, bz, 0.14, 0.08, 0.23)
+      for (const offset of [-0.06, 0, 0.06])
+        box(fixed, '#90abeb', bx - 0.087, bh + 0.232, bz + offset, 0.115, 0.01, 0.024)
       box(fixed, '#dae6ff', bx + 0.06, 0.22 + bh, bz, 0.03, 0.22, 0.03)
       ball(fixed, '!#ff6ad5', bx + 0.06, 0.34 + bh, bz, 0.06, 0.06, 0.06)
       box(fixed, '!#59f1ff', bx, 0.06 + bh, bz + bd / 2 + 0.02, bw * 0.72, 0.04, 0.02)
     } else if (bx < -1.1 && bz > 0) {
-      box(fixed, '#202652', bx, 0.15 + bh, bz, 0.24, 0.02, 0.24)
-      box(fixed, '!#ffe869', bx, 0.165 + bh, bz, 0.12, 0.015, 0.04)
+      box(fixed, '#202652', bx, 0.17 + bh, bz, 0.24, 0.02, 0.24)
+      box(fixed, '!#ffe869', bx, 0.19 + bh, bz, 0.12, 0.015, 0.04)
+      for (const side of [-1, 1])
+        box(fixed, '!#ffe869', bx + side * 0.06, bh + 0.19, bz, 0.032, 0.015, 0.15)
+    } else {
+      box(fixed, '#2d579d', bx, bh + 0.17, bz, 0.24, 0.02, 0.22)
+      for (const x of [-0.07, 0, 0.07]) box(fixed, '#65ade1', bx + x, bh + 0.186, bz, 0.012, 0.014, 0.21)
     }
   }
 
   // Mini waterfront park with trees and streetlamps.
-  soft(fixed, '#18b885', -1.45, 0.112, 0.02, 0.78, 0.03, 0.44)
+  soft(fixed, '#18b885', -1.45, 0.137, 0.02, 1.24, 0.03, 0.44)
   for (const [tx, tz] of [
     [-1.72, -0.05],
     [-1.52, 0.1],
     [-1.24, -0.04],
     [-0.95, 0.05],
-    [0.95, 0.78],
-    [2.16, 0.12],
+    [0.15, 0.64],
+    [-1.97, 0.04],
     [-2.5, -1.25],
     [2.48, -1.25],
   ]) {
     box(fixed, '#9f4e37', tx, 0.18, tz, 0.045, 0.14, 0.045)
     shape(fixed, gem, '#19cf9b', tx, 0.28, tz, 0.19, 0.23, 0.19)
   }
-  for (const lx of [-1.85, -0.9, 0.9, 1.95]) {
-    for (const lz of [-1.22, 1.22]) {
+  for (const lx of [-1.85, -0.9, 0.52, 1.95]) {
+    for (const lz of [-1.32, 1.32]) {
       box(fixed, '#21295c', lx, 0.24, lz, 0.03, 0.28, 0.03)
       ball(fixed, '!#fff1a8', lx, 0.39, lz, 0.07, 0.07, 0.07)
     }
   }
+  box(fixed, '#168c87', 1.87, 0.143, 0.54, 0.56, 0.03, 0.55)
+  for (const z of [-0.55, 0.55]) {
+    const x = z < 0 ? 1.17 : 1.42
+    soft(fixed, '#f8f2d8', x, 0.154, z, 0.135, 0.062, 0.27)
+    box(fixed, z < 0 ? '#ff5369' : '#ffb825', x, 0.204, z, 0.1, 0.049, 0.12)
+    box(fixed, '#37468c', x, 0.21, z + 0.062, 0.088, 0.03, 0.01)
+  }
   batch(fixed)
 
   // Rotating Ferris wheel on the southeast plaza.
-  const ferrisBase = group(root, 2.28, 0.12, 1.05)
+  const ferrisBase = group(root, 1.87, 0.16, 0.51)
   box(ferrisBase, '#d4e2ff', -0.14, 0.28, 0, 0.04, 0.62, 0.04).rotation.z = -0.26
   box(ferrisBase, '#d4e2ff', 0.14, 0.28, 0, 0.04, 0.62, 0.04).rotation.z = 0.26
   const wheel = group(ferrisBase, 0, 0.52, 0.05)
@@ -451,18 +492,15 @@ function tableCity(parent) {
   box(radar, '!#67faff', 0.12, 0, 0, 0.22, 0.06, 0.06)
 
   // 6 mini vehicles cruising the outer studio-table ring avenue.
-  const loopCars = [
-    [0, '#ffb900'],
-    [1.6, '#4cd3ff'],
-    [3.1, '#ff5f7e'],
-    [4.4, '#1ce6a0'],
-    [5.6, '#ffb900'],
-    [6.7, '#9e7aff'],
-  ].map(([phase, col], idx) => {
+  const loopCars = ['#ffb900', '#4cd3ff', '#ff5f7e', '#1ce6a0', '#ffb900', '#9e7aff'].map((col, idx) => {
     const car = group(root, 0, 0.145, 0)
     box(car, col, 0, 0, 0, 0.24, 0.08, 0.12)
     box(car, '#8be4ff', 0, 0.05, 0, 0.13, 0.05, 0.1)
-    car.userData = { phase, speed: idx % 2 ? 0.55 : -0.48 }
+    for (const side of [-1, 1]) {
+      box(car, '!#fff3b1', 0.121, 0, 0.038 * side, 0.012, 0.034, 0.028)
+      box(car, '!#ff4567', -0.121, 0, 0.038 * side, 0.01, 0.03, 0.03)
+    }
+    car.userData = { phase: idx * 2.2 }
     return car
   })
 
@@ -981,6 +1019,8 @@ function stage(parent) {
       const section = sections[Math.floor(i / 4)]
       soft(section, palette[(row * 3 + i * 7) % 4], x, y, z, 0.48, 0.44, 0.44)
       ball(section, [skin, '#b56345', '#ffce94'][(row + i) % 3], x, y + 0.32, z, 0.43, 0.46, 0.43)
+      for (const side of [-1, 1])
+        ball(section, dark, x + side * 0.083, y + 0.315, z + 0.201, 0.045, 0.066, 0.03)
       ball(section, dark, x, y + 0.44, z - 0.05, 0.45, 0.32, 0.43)
     }
   }
@@ -1007,6 +1047,72 @@ function stage(parent) {
     box(rightPivot, '#141339', -0.515, 0, 0, 1.03, 0.05, 1.62)
     box(rightPivot, '!' + palette[i], -0.515, 0.032, 0.68, 0.76, 0.014, 0.08)
     hatches.push({ group: hatch, left: leftPivot, right: rightPivot })
+  }
+  // Fill the service aisles between the stage and the seating.
+  box(g, '#0e174a', 0, -0.8, 0, 23, 0.18, 18)
+  for (const sign of [-1, 1]) {
+    box(g, '!#455bdc', sign * 8.15, -0.68, 0, 0.06, 0.03, 9.5)
+    box(g, '!#455bdc', 0, -0.68, sign * 5.45, 16, 0.03, 0.06)
+  }
+  // Low side stands and a continuous LED fascia close the reverse camera angles.
+  for (const [x, z, yaw, count] of [
+    [-8.85, 0, Math.PI / 2, 10],
+    [8.85, 0, -Math.PI / 2, 10],
+    [0, 6.6, Math.PI, 19],
+  ]) {
+    const stand = group(g, x, 0, z)
+    stand.rotation.y = yaw
+    const width = count * 0.75
+    for (let row = 0; row < 2; row++) {
+      const y = 0.42 + row * 0.53
+      box(stand, '#11194d', 0, y / 2, -row * 0.75, width, y, 0.76)
+      box(stand, row ? '!#ff55b9' : '!#36dcff', 0, y - 0.09, 0.39 - row * 0.75, width, 0.07, 0.045)
+      for (let j = 0; j < count; j++) {
+        const px = (j - (count - 1) / 2) * 0.75
+        const hue = palette[(j + row * 3) % 4]
+        soft(stand, hue, px, y + 0.19, -row * 0.75, 0.47, 0.42, 0.42)
+        ball(
+          stand,
+          [skin, '#a8563b', '#ffce94'][(j + row) % 3],
+          px,
+          y + 0.5,
+          -row * 0.75,
+          0.44,
+          0.47,
+          0.43,
+        )
+        ball(stand, dark, px, y + 0.61, -row * 0.75 - 0.04, 0.47, 0.32, 0.45)
+        for (const side of [-1, 1])
+          ball(stand, dark, px + side * 0.086, y + 0.5, 0.2 - row * 0.75, 0.046, 0.069, 0.03)
+      }
+    }
+    for (const mesh of [...stand.children]) g.attach(mesh)
+    g.remove(stand)
+  }
+  for (const side of [-1, 1]) {
+    for (const z of [-5.25, 5.25]) {
+      const x = side * 8.9
+      box(g, '#0e144d', x, 1.35, z, 0.52, 3.4, 0.52)
+      for (let k = 0; k < 6; k++)
+        box(g, k % 2 ? '!#ff59c9' : '!#5ce9ff', x, 0.3 + k * 0.48, z, 0.57, 0.13, 0.57)
+      ball(g, '!#fff0ab', x, 3.16, z, 0.5, 0.5, 0.5)
+    }
+  }
+  // The skyline sits beyond the audience so the opening orbit never crosses it.
+  for (let i = 0; i < 42; i++) {
+    const a = (2 * Math.PI * i) / 42
+    const tower = group(g, 16 * Math.sin(a), -1, 16 * Math.cos(a))
+    tower.rotation.y = a + Math.PI
+    const height = 2.8 + ((i * 17) % 11) * 0.39
+    box(tower, i % 2 ? '#151c60' : '#242576', 0, height / 2, 0, 2.1, height, 1.5)
+    box(tower, i % 3 ? '!#459af4' : '!#ff63c8', 0, height, 0, 2.14, 0.08, 1.54)
+    for (let level = 1; level < height - 0.4; level += 0.58) {
+      for (const col of [-0.65, 0, 0.65])
+        if ((i + Math.round(level * 4) + Math.round(col * 3)) % 3)
+          box(tower, i % 4 ? '!#547bdd' : '!#ffbf6a', col, level, 0.76, 0.35, 0.21, 0.03)
+    }
+    for (const mesh of [...tower.children]) g.attach(mesh)
+    g.remove(tower)
   }
   batch(g)
   const beamGeo = new T.ConeGeometry(1.45, 8.2, 14, 1, true)
@@ -1300,13 +1406,9 @@ export function init(canvas) {
       lobby.diorama.wheel.rotation.z = t * 0.52
       lobby.diorama.radar.rotation.y = t * 2.1
       lobby.diorama.loopCars.forEach((car) => {
-        const a = t * car.userData.speed + car.userData.phase
-        const px = Math.cos(a) * 2.22
-        const pz = Math.sin(a) * 0.98
-        const tx = -Math.sin(a) * 2.22 * car.userData.speed
-        const tz = Math.cos(a) * 0.98 * car.userData.speed
-        car.position.set(px, 0.145, pz)
-        car.rotation.y = Math.atan2(tx, tz) - Math.PI / 2
+        const pos = avenue(t * 0.96 + car.userData.phase)
+        car.position.set(pos.x, 0.158, pos.z)
+        car.rotation.y = pos.yaw
       })
       const lh = s.phase === 'lobby' ? s.lobbyHost : null
       const rig = lobby.tv
@@ -1398,7 +1500,11 @@ export function init(canvas) {
           : 'arena'
 
     let crossyFocusZ = 0
-    if (final) {
+    if (s.phase === 'intro' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const path = studioFlight(1 - left / (s.end - s.start), zoom)
+      targetPos.set(path.x, path.y, path.z)
+      targetLook.set(0, path.focus, 0)
+    } else if (final) {
       targetPos.set(0, 4.45, Math.max(10.2, 14.4 / activeAspect))
       targetLook.set(0, 2.1, 0)
     } else if (s.phase === 'result' && s.winner) {
@@ -1454,6 +1560,7 @@ export function init(canvas) {
     }
 
     const snapCamera =
+      s.phase === 'intro' ||
       !lastCamPhase ||
       final ||
       lastCamPhase === 'final' ||
