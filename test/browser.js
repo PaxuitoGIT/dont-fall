@@ -83,6 +83,13 @@ try {
   await a.waitForSelector('#alias')
   assert.equal(await a.locator('.looks .look svg').count(), 16)
   assert.equal(await a.locator('[data-style="color"]:disabled').count(), 1)
+  await click(b, 'style')
+  await b.locator('[data-style="color"][value="2"]').click()
+  await a.waitForSelector('[data-style="color"][value="2"]:disabled')
+  assert.equal(await a.locator('[data-style="color"][value="1"]').isEnabled(), true)
+  room.handle(room.host, { type: 'style', color: 2 }, room.start)
+  assert.equal(room.players[0].color, 0)
+  await b.getByRole('button', { name: 'Listo' }).click()
   await a.locator('[data-part="hair"] [data-step="1"]').click()
   await a.waitForFunction(
     () => document.querySelector('[data-style="hair"][aria-pressed=true]')?.value === '1',
