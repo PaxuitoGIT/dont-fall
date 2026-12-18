@@ -121,6 +121,10 @@ Para el ensayo del 13 de diciembre de 2026, Codex implementó el informe local d
 3. Para pruebas, solicitar casos límite de sala llena, doble puntuación y empate. Comprobar que detectan un fallo conocido en un entorno de prueba antes de usar el resultado como evidencia.
 4. Asociar el cambio revisado, la ejecución de CI y la evidencia del comportamiento final. Registrar tiempo de revisión, fallos detectados y correcciones necesarias. Solo estimar ahorro si hay una comparación válida.
 
+## 2026-12-18 · S5 / Forward push
+
+Binhao pointed out the sideways T pose. Codex changed shoulder pitch, forward reach and torso lean, then inspected front and side views with a fixed action snapshot. Node 24 passed 112 tests, formatting, build and the two-client smoke run.
+
 ## 2026-12-13 · Editorial pass
 
 Binhao approved a question review. Gemini Neon flagged twelve items. Codex refined wording, one distractor and a battery diagram and kept all 300 entries in draft status for student verification. U5 compares runtime and worksheet records. Formatting initially failed on a missing final newline in arena.js after #19. With the newline restored, all 59 tests and Chrome smoke passed.
