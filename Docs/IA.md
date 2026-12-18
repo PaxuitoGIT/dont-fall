@@ -62,6 +62,10 @@ Binhao approved a fourth district. Codex implemented server-authoritative jumpin
 | Iteración de audio y filtros | Codex sintetizó las variantes graves [Retro](arte/audio/v0.6/robot-retro.wav) y [Locutor](arte/audio/v0.6/robot-locutor.wav), un motivo musical original y una [prueba de repetición](arte/audio/v0.6/prueba-repeticion.wav). Preparó la [distribución de preguntas](Preguntas.md). | Se comprobaron los archivos WAV, los niveles y los recuentos editoriales. Binhao eligió el locutor B como referencia. |
 | Música y banco v1.0 | Codex sintetizó una [maqueta original de 34 s](arte/audio/v1.0/gala-locutor-b.wav) con la voz B y preparó la [plantilla editorial](Banco-editorial.csv). | Se comprobaron duración, niveles y distribución de 300 fichas. Faltan la prueba de escucha repetida y la redacción y revisión de las preguntas. |
 
+## 2026-12-18 · RF-13 / I5
+
+Codex identified a mismatch between the spectator specification and Marcos's implementation. Binhao chose to keep the limited pushes. A discarded cosmetic-only prototype failed the studio check for the removed tomato button. This revision keeps the existing gameplay and compact audience controls. The 14 ghost and crossing tests passed, including shields, cooldowns and overtime coin protection across five districts. Fairness still requires human playtesting.
+
 ## 2026-12-13 · Studio
 
 Binhao prioritised atmosphere. Codex split the audience into six batched sections with a timed wave during reveals, draws and results. Individual spectators have no physics.
