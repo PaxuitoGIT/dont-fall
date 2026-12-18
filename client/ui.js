@@ -96,7 +96,7 @@ export function entry(join) {
 export const instructions = `<h2>Cómo jugar</h2>
  <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA y ajusta su nivel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
- <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre cuatro minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Barrido salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
+ <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre todos los minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Barrido salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
 export function mixer(mix) {
   return (
@@ -314,24 +314,24 @@ export function ghostHud(s, p) {
         ? {
             title: 'Empujón espectral',
             desc: 'Persigue con el ratón y haz clic junto a un rival para darle un empujoncito suave.',
-            rule: 'Cada 5 s · Ilimitado',
+            rule: 'Cada 3 s · Ilimitado',
           }
         : s.game === 3
           ? {
               title: 'Susto en el círculo',
               desc: 'Persigue con el ratón y haz clic junto a un rival para descolocarlo suavemente.',
-              rule: 'Cada 5 s · Ilimitado',
+              rule: 'Cada 3 s · Ilimitado',
             }
           : s.game === 4
             ? {
                 title: 'Toque de bocina',
                 desc: 'Haz clic junto a un rival en la carretera para darle un pequeño susto lateral.',
-                rule: 'Cada 5 s · Ilimitado',
+                rule: 'Cada 3 s · Ilimitado',
               }
             : {
                 title: 'Soplo fantasmal',
                 desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
-                rule: 'Cada 5 s · Ilimitado',
+                rule: 'Cada 3 s · Ilimitado',
               }
   const exhausted = g.charges !== null && g.charges <= 0
   const cooling = !exhausted && g.cool > 0
@@ -431,7 +431,7 @@ export function competition(s, id) {
       `<div class="result-banner ${winPlayer ? 'has-winner' : 'no-winner'}" style="--winner:${winPlayer ? colors[winPlayer.color] : '#728afa'}"><small>${kicker}</small><h1>${title}</h1>${s.winReason ? '<p class="win-reason">' + esc(s.winReason) + '</p>' : ''}${pips}<em class="next-cue">Volvemos al plató…</em></div>`
     )
   }
-  if (s.phase === 'draw') return drawCards(games, s.drawGames)
+  if (s.phase === 'draw') return drawCards(games, s.drawGames, s.game)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
   const help =
     s.game === 4

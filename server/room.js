@@ -26,16 +26,12 @@ const DISTRICT_NAMES = [
   'Hora punta',
 ]
 function pickDrawGames(chosen, random) {
-  const others = ALL_GAMES.filter((g) => g !== chosen)
-  for (let i = others.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[others[i], others[j]] = [others[j], others[i]]
-  }
-  const slots = [chosen, ...others.slice(0, 3)]
+  const slots = [...ALL_GAMES]
   for (let i = slots.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
     ;[slots[i], slots[j]] = [slots[j], slots[i]]
   }
+  if (!slots.includes(chosen)) slots[0] = chosen
   return slots
 }
 export class Room {

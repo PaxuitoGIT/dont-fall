@@ -1540,35 +1540,129 @@ body[data-project] [data-act='project'] {
   color: #fff49e;
   letter-spacing: 0.04em;
 }
-.lottery .wheel {
-  gap: 1.25rem;
+.roulette-window {
+  --card-w: min(21vw, 13.5rem);
+  --card-gap: 0.9rem;
+  --pitch: calc(var(--card-w) + var(--card-gap));
+  position: relative;
+  width: calc(var(--card-w) * 3 + var(--card-gap) * 2 + 1.2rem);
+  max-width: 92vw;
+  overflow: hidden;
+  padding: 0.95rem 0;
+  border-radius: 1.25rem;
+  background: #0a0c36cc;
+  border: 2px solid #5c7aff88;
+  box-shadow: inset 0 0 1.8rem #04051fdd;
 }
-.lottery .wheel div {
-  width: min(20vw, 13.5rem);
-  padding: 0.45rem 0.45rem 0.95rem;
-  opacity: 0.72;
+.roulette-window::before,
+.roulette-window::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.2rem;
+  z-index: 3;
+  pointer-events: none;
+}
+.roulette-window::before {
+  left: 0;
+  background: linear-gradient(90deg, #0a0c36ee, transparent);
+}
+.roulette-window::after {
+  right: 0;
+  background: linear-gradient(270deg, #0a0c36ee, transparent);
+}
+.roulette-needle {
+  position: absolute;
+  left: 50%;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: calc(var(--card-w) + 0.55rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 1.15rem;
+  border: 3px solid #ffe047;
+  box-shadow:
+    0 0 1.2rem #ffbf2f88,
+    inset 0 0 0.8rem #ffe04733;
+  transition:
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+.roulette-needle::before,
+.roulette-needle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 0.55rem solid transparent;
+  border-right: 0.55rem solid transparent;
+}
+.roulette-needle::before {
+  top: -0.2rem;
+  border-top: 0.72rem solid #ffe047;
+  filter: drop-shadow(0 2px 4px #090425aa);
+}
+.roulette-needle::after {
+  bottom: -0.2rem;
+  border-bottom: 0.72rem solid #ffe047;
+  filter: drop-shadow(0 -2px 4px #090425aa);
+}
+.roulette-window.locked .roulette-needle {
+  border-color: #fff6a6;
+  box-shadow:
+    0 0 2rem #ffca2acc,
+    0 0 0 2px #ff981d99,
+    inset 0 0 1.1rem #ffe04755;
+}
+.lottery .wheel {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--card-gap);
+  padding-inline: 0.6rem;
+  transform: translate3d(calc((1 - var(--pos, 1)) * var(--pitch)), 0, 0);
+  will-change: transform;
+}
+.lottery .wheel .wheel-card {
+  flex: 0 0 var(--card-w);
+  width: var(--card-w);
+  padding: 0.45rem 0.45rem 0.9rem;
+  opacity: 0.66;
+  transform: scale(0.95);
   background: linear-gradient(150deg, #2c55bb, #151664);
   transition:
-    transform 85ms,
-    opacity 85ms;
+    transform 90ms,
+    opacity 90ms,
+    border-color 90ms;
 }
-.lottery .wheel div:nth-child(2) {
+.lottery .wheel .wheel-card[data-game='1'] {
   background: linear-gradient(145deg, #8e2ab6, #292478);
 }
-.lottery .wheel div:nth-child(3) {
+.lottery .wheel .wheel-card[data-game='2'] {
   background: linear-gradient(145deg, #c95f18, #3d1d63);
 }
-.lottery .wheel div:nth-child(4) {
+.lottery .wheel .wheel-card[data-game='3'] {
   background: linear-gradient(145deg, #168278, #121846);
 }
-.lottery .wheel div.chosen {
+.lottery .wheel .wheel-card[data-game='4'] {
+  background: linear-gradient(145deg, #3a4fd4, #141a4e);
+}
+.lottery .wheel .wheel-card.chosen {
   color: white;
   opacity: 1;
   border-color: #ffe346;
   box-shadow:
+    0 0 0 2px #f59218,
+    0 0.35rem 1.25rem #ffb02d80;
+  transform: scale(1.02);
+}
+.lottery .wheel .wheel-card.chosen.locked {
+  animation: wheel-lock 0.36s ease-out;
+  box-shadow:
     0 0 0 3px #f59218,
-    0 0.4rem 1.5rem #ffb02d8c;
-  transform: translateY(-0.22rem) scale(1.035);
+    0 0.4rem 1.8rem #ffd23f99;
 }
 .lottery .wheel svg {
   display: block;
@@ -1577,7 +1671,15 @@ body[data-project] [data-act='project'] {
   margin: 0 auto 0.25rem;
 }
 .lottery .wheel strong {
-  font: 1.24rem Show;
+  font: 1.18rem Show;
+  display: block;
+  line-height: 1.1;
+}
+@media (max-width: 900px) {
+  .roulette-window {
+    --card-w: 27vw;
+    --card-gap: 0.55rem;
+  }
 }
 .draw-track {
   height: 0.35rem;
@@ -1600,9 +1702,6 @@ body[data-project] [data-act='project'] {
   }
   .draw .lottery {
     animation: draw-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .lottery .wheel div.chosen.locked {
-    animation: wheel-lock 0.36s ease-out;
   }
   .draw-track {
     animation: choose 1.55s ease-out both;

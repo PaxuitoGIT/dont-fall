@@ -1,4 +1,4 @@
-import { wheelIndex, wheelStep } from './broadcast.js'
+import { wheelPos, wheelStep, REEL_LAND } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
   sound,
@@ -113,6 +113,7 @@ let state,
   lastTarget = '',
   lastReaction = '',
   lastGhostHud = '',
+  lastDrawSlot = -1,
   lastPushCd = '',
   pushFlashUntil = 0,
   ghostPointer = null,
@@ -213,6 +214,7 @@ function draw(s) {
     lastTarget = ''
     lastReaction = ''
     lastGhostHud = ''
+    lastDrawSlot = -1
     lastPushCd = ''
     pushFlashUntil = 0
     ghostPointer = null
@@ -857,10 +859,10 @@ function frame(t) {
     previousCue = cue
   }
   if (s.phase === 'draw') {
-    const slots = s.drawGames?.length ? s.drawGames : [...games.keys()]
-    const winnerSlot = Math.max(0, slots.indexOf(s.game))
+    const pos = wheelPos(left)
     const step = wheelStep(left)
-    const idx = wheelIndex(left, winnerSlot, slots.length)
+    const activeSlot = step < 0 ? REEL_LAND : Math.round(pos)
+    $('#wheel-strip')?.style.setProperty('--pos', pos.toFixed(4))
     const cue = step === -1 ? 'wheel-lock' : 'wheel-step-' + step
     if (previousCue !== cue) {
       previousCue = cue
@@ -868,12 +870,17 @@ function frame(t) {
         wheelLock()
         const title = $('#draw-title')
         if (title) title.textContent = '¡DISTRITO ELEGIDO!'
-        $('#wheel' + idx)?.classList.add('locked')
+        $('#wheel' + REEL_LAND)?.classList.add('locked')
+        $('.roulette-window')?.classList.add('locked')
       } else {
-        wheelTick(idx, step)
+        wheelTick(activeSlot, step)
       }
     }
-    for (let i = 0; i < slots.length; i++) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
+    if (activeSlot !== lastDrawSlot) {
+      if (lastDrawSlot >= 0) $('#wheel' + lastDrawSlot)?.classList.remove('chosen')
+      $('#wheel' + activeSlot)?.classList.add('chosen')
+      lastDrawSlot = activeSlot
+    }
   }
   if (s.phase === 'travel' && !travelWarped && left <= 1040) {
     travelWarped = true

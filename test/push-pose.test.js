@@ -67,3 +67,17 @@ test('S5 rejected inputs cannot trigger or restart a push', () => {
   assert.equal(p.pushWait, 1.1)
   assert.equal(pushReach(p, 0.14), 0)
 })
+
+test('S5 active player push imparts strong knockback velocity to nearby rival', () => {
+  const p = { active: true, pushes: 0 }
+  const q = { active: true, pushes: 0 }
+  place(p, 0)
+  place(q, 1)
+  p.x = 0
+  p.z = 0
+  q.x = 1.1
+  q.z = 0
+  action({ players: [p, q], game: 3, phase: 'play' }, p, 'use')
+  assert.ok(Math.hypot(q.vx, q.vz) >= 14)
+  assert.equal(p.pushes, 1)
+})

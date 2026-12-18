@@ -1,12 +1,29 @@
-// The server chooses the district. The local wheel is only a broadcast effect.
+// The server chooses the district. The local reel is only a broadcast effect.
+export const REEL_START = 1
+export const REEL_LAND = 15
+export const REEL_LENGTH = 18
+
+export function wheelPos(remaining) {
+  if (remaining <= 460) return REEL_LAND
+  const u = Math.max(0, Math.min(1, 1 - (remaining - 460) / 1540))
+  const ease = 1 - Math.pow(1 - u, 3.2)
+  return REEL_START + (REEL_LAND - REEL_START) * ease
+}
 export function wheelStep(remaining) {
   if (remaining <= 460) return -1
-  const offset = Math.max(0, Math.min(1, (remaining - 460) / 1540))
-  return Math.floor(12 * offset ** 1.65)
+  return REEL_LAND - Math.round(wheelPos(remaining))
 }
-export function wheelIndex(remaining, winner, count = 3) {
+export function wheelIndex(remaining, winner, count = 5) {
   const step = wheelStep(remaining)
-  return step < 0 ? winner : (winner + step) % count
+  return step < 0 ? winner : (((winner - step) % count) + count) % count
+}
+export function reelSequence(order, winner) {
+  const list = Array.isArray(order) && order.length ? order : [0, 1, 2, 3, 4]
+  const winnerPos = Math.max(0, list.indexOf(winner))
+  return Array.from(
+    { length: REEL_LENGTH },
+    (_, k) => list[(((winnerPos + (k - REEL_LAND)) % list.length) + list.length) % list.length],
+  )
 }
 
 function preview(index) {
@@ -39,10 +56,15 @@ function preview(index) {
   return '<svg aria-hidden="true" viewBox="0 0 220 122">' + art + '</svg>'
 }
 
-export function drawCards(games, slots) {
+export function drawCards(games, slots, winner = 0) {
   const list = Array.isArray(slots) && slots.length ? slots : games.map((_, i) => i)
+  const target = list.includes(winner) ? winner : list[0]
+  const strip = reelSequence(list, target)
   return `<div class="center lottery"><small id="draw-title">¿DÓNDE JUGAMOS?</small>
-    <div class="wheel">${list.map((gameId, i) => `<div id="wheel${i}">${preview(gameId)}<strong>${games[gameId]}</strong></div>`).join('')}</div>
+    <div class="roulette-window" data-slots="3">
+      <div class="roulette-needle" aria-hidden="true"></div>
+      <div class="wheel" id="wheel-strip" style="--pos:${REEL_START}">${strip.map((gameId, k) => `<div id="wheel${k}" class="wheel-card" data-slot="${k}" data-game="${gameId}">${preview(gameId)}<strong>${games[gameId]}</strong></div>`).join('')}</div>
+    </div>
     <span class="draw-track"></span></div>`
 }
 export function line(round, n) {

@@ -105,7 +105,7 @@ test('Mercado ghost nudges nearby coin on a 4-second cooldown with unlimited use
   assert.ok(human.ghost.reveal > 0)
 })
 
-test('Plaza Neon ghost gives unlimited mild pushes on a 5-second cooldown and rejects invalid inputs', () => {
+test('Plaza Neon ghost gives unlimited mild pushes on a 3-second cooldown and rejects invalid inputs', () => {
   const r = setupGhostMatch(1)
   const human = r.players[0]
   const target = r.players[1]
@@ -116,17 +116,17 @@ test('Plaza Neon ghost gives unlimited mild pushes on a 5-second cooldown and re
   r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round - 1, phase: 'play' }, 60)
   assert.equal(human.ghost.charges, null)
   assert.equal(human.ghost.maxCharges, null)
-  assert.equal(human.ghost.maxCool, 5)
+  assert.equal(human.ghost.maxCool, 3)
   assert.equal(human.ghost.cool, 0)
 
   r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
   assert.ok(target.vx > 4.5 && target.vx < 7)
   assert.ok(target.shield > 0)
-  assert.equal(human.ghost.cool, 5)
+  assert.equal(human.ghost.cool, 3)
   assert.equal(human.ghost.charges, null)
   assert.ok(human.ghost.reveal > 0)
 
-  // Rejected during 5-second cooldown
+  // Rejected during 3-second cooldown
   human.ghost.reveal = 0
   target.vx = 0
   target.shield = 0
@@ -138,7 +138,7 @@ test('Plaza Neon ghost gives unlimited mild pushes on a 5-second cooldown and re
   for (let i = 0; i < 4; i++) {
     r.arena.closing = 1e6
     r.end = 1e9
-    for (let step = 1; step <= 102; step++) r.tick(200 + i * 5200 + step * 50, 0.05)
+    for (let step = 1; step <= 62; step++) r.tick(200 + i * 3200 + step * 50, 0.05)
     assert.equal(human.ghost.cool, 0)
     target.x = 2
     target.z = 0
@@ -147,15 +147,15 @@ test('Plaza Neon ghost gives unlimited mild pushes on a 5-second cooldown and re
     r.handle(
       'human',
       { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' },
-      200 + (i + 1) * 5200,
+      200 + (i + 1) * 3200,
     )
     assert.ok(target.vx > 4.5 && target.vx < 7)
-    assert.equal(human.ghost.cool, 5)
+    assert.equal(human.ghost.cool, 3)
     assert.equal(human.ghost.charges, null)
   }
 })
 
-test('Lluvia de paquetes ghost unleashes unlimited mild radial gusts on a 5-second cooldown', () => {
+test('Lluvia de paquetes ghost unleashes unlimited mild radial gusts on a 3-second cooldown', () => {
   const r = setupGhostMatch(2)
   const human = r.players[0]
   const [p1, p2] = [r.players[1], r.players[2]]
@@ -166,14 +166,14 @@ test('Lluvia de paquetes ghost unleashes unlimited mild radial gusts on a 5-seco
 
   r.handle('human', { type: 'ghostAct', x: 0, z: 0, round: r.round, phase: 'play' }, 100)
   assert.ok(p1.vx > 4 && p2.vx < -4)
-  assert.equal(human.ghost.cool, 5)
+  assert.equal(human.ghost.cool, 3)
   assert.equal(human.ghost.charges, null)
   assert.equal(human.ghost.maxCharges, null)
   assert.ok(human.ghost.reveal > 0)
   assert.equal(r.arena.ghostFx[0].mode, 'gust')
 })
 
-test('Barrido municipal ghost gives unlimited mild pushes on a 5-second cooldown', () => {
+test('Barrido municipal ghost gives unlimited mild pushes on a 3-second cooldown', () => {
   const r = setupGhostMatch(3)
   const human = r.players[0]
   const target = r.players[1]
@@ -183,14 +183,14 @@ test('Barrido municipal ghost gives unlimited mild pushes on a 5-second cooldown
   r.handle('human', { type: 'ghostAct', x: 1, z: 0, round: r.round, phase: 'play' }, 100)
   assert.ok(target.vx > 4 && target.vx < 6.5)
   assert.ok(target.shield > 0)
-  assert.equal(human.ghost.cool, 5)
+  assert.equal(human.ghost.cool, 3)
   assert.equal(human.ghost.charges, null)
   assert.equal(human.ghost.maxCharges, null)
   assert.ok(human.ghost.reveal > 0)
 })
 
 test('I5 shields and cooldowns limit ghost actions across five districts', () => {
-  for (const [game, cooldown] of [4, 5, 5, 5, 5].entries()) {
+  for (const [game, cooldown] of [4, 3, 3, 3, 3].entries()) {
     for (const overtime of [false, true]) {
       const r = setupGhostMatch(game)
       arena(r, ['p1', 'p2'], overtime)
