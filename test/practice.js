@@ -62,7 +62,7 @@ try {
     'One point at',
     Date.now() - start,
     'ms in',
-    ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal'][r.game],
+    ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal', 'Hora punta'][r.game],
   )
   await page.waitForSelector('body.question')
   assert.deepEqual(errors, [])
