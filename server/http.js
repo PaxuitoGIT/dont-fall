@@ -141,7 +141,13 @@ export function createGame(questions = bank, graceMs = 12000) {
     }
     for (const room of rooms.values()) {
       room.tick(t, dt)
-      const stamp = [room.round, room.phase, room.answers.size, room.players.length].join('.')
+      const stamp = [
+        room.round,
+        room.phase,
+        room.answers.size,
+        room.players.length,
+        room.introSkips?.size || 0,
+      ].join('.')
       // Skip redundant answer options and inline flag images between events.
       if (room.lastStamp === stamp && !['play', 'lobby'].includes(room.phase) && t - room.sentAt < 900)
         continue

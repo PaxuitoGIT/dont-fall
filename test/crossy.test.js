@@ -175,9 +175,9 @@ test('Hora punta bots advance across lanes and ghosts can roam/nudge far down th
     dx: 0,
     dz: 1,
     cool: 0,
-    maxCool: 2.6,
-    charges: 3,
-    maxCharges: 3,
+    maxCool: 3,
+    charges: null,
+    maxCharges: null,
     reveal: 0,
     follow: null,
     mode: 'push',
@@ -201,9 +201,9 @@ test('Hora punta bots advance across lanes and ghosts can roam/nudge far down th
     dx: 0,
     dz: 1,
     cool: 0,
-    maxCool: 2.6,
-    charges: 3,
-    maxCharges: 3,
+    maxCool: 3,
+    charges: null,
+    maxCharges: null,
     reveal: 0,
     follow: null,
     mode: 'push',
@@ -218,5 +218,6 @@ test('Hora punta bots advance across lanes and ghosts can roam/nudge far down th
   const acted = ghostAction(rGhost, rGhost.players[2], 0.5, -24)
   assert.equal(acted, true)
   assert.notEqual(target.x, beforeX)
-  assert.equal(rGhost.players[2].ghost.charges, 2)
+  assert.equal(rGhost.players[2].ghost.cool, 3)
+  assert.equal(rGhost.players[2].ghost.charges, null)
 })

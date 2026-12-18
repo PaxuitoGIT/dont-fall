@@ -16,11 +16,11 @@ test('A1 times only questions and actual play, measures spectator time and reset
     )
   r.tick(4000, 0.05)
   assert.equal(r.view(4000).report, undefined)
-  for (const t of [8000, 10000, 12000, 14000]) r.tick(t, 0.05)
+  for (const t of [8000, 12200, 14200, 16200]) r.tick(t, 0.05)
   r.players[0].score = 4
-  r.score(r.players[0], 20000)
-  const out = r.view(20000).report
-  assert.deepEqual([out.elapsedMs, out.questionMs, out.gameMs, out.gamePercent], [20000, 4000, 6000, 60])
+  r.score(r.players[0], 22200)
+  const out = r.view(22200).report
+  assert.deepEqual([out.elapsedMs, out.questionMs, out.gameMs, out.gamePercent], [22200, 4000, 6000, 60])
   assert.deepEqual(
     out.players.map((p) => p.watchMs),
     [0, 0, 6000],
@@ -30,15 +30,15 @@ test('A1 times only questions and actual play, measures spectator time and reset
     [1000, 2000, 3000],
   )
   assert.deepEqual(out.roundOutcomes, { zero: 0, direct: 0, duel: 1 })
-  assert.equal(out.transitionMs, 10000)
+  assert.equal(out.transitionMs, 12200)
   assert.equal(out.questionPercent, 40)
   assert.equal(out.gameMsByDistrict[r.game], 6000)
   assert.equal(out.departures, 0)
   assert.equal(out.formats['Test / Media'].hits, 2)
   assert.doesNotMatch(JSON.stringify(out), /SECRET|One|Two|Three|ABCDE|MISS/)
-  r.handle('One', { type: 'rematch' }, 20005)
+  r.handle('One', { type: 'rematch' }, 22205)
   assert.equal(r.metrics, null)
-  assert.equal(r.view(20006).report, undefined)
+  assert.equal(r.view(22206).report, undefined)
 })
 test('U7 share awards and ignore missing data and universal ties', () => {
   const p = [{ hits: 2 }, { hits: 2 }, { hits: 1 }]

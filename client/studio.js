@@ -327,16 +327,24 @@ function tableCity(parent) {
   box(fixed, '#2cbad1', 1.29, 0.115, 0, 0.68, 0.012, 1.76)
   box(fixed, '#7287bb', 1.89, 0.12, 0, 0.52, 0.018, 1.76)
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 11; i++)
+    for (let i = 0; i < 11; i++) {
+      if (i === 4) continue // Leave clear space for the crosswalk at x = -0.39.
       box(fixed, '!#fff0ac', (i - 5) * 0.39, 0.115, 1.07 * side, 0.18, 0.005, 0.028)
+    }
     for (let i = -2; i <= 2; i++)
       box(fixed, '!#fff0ac', 2.37 * side, 0.115, i * 0.32, 0.028, 0.005, 0.14)
-    for (let j = 0; j < 5; j++)
-      box(fixed, '!#eaf6ff', -0.52 + 0.055 * j, 0.116, side * 1.07, 0.028, 0.006, 0.26)
+    // Properly aligned zebra stripes running parallel to traffic across the road lane.
+    for (let j = -2; j <= 2; j++)
+      box(fixed, '!#eaf6ff', -0.39, 0.116, side * 1.07 + j * 0.068, 0.24, 0.006, 0.036)
     for (const z of [0.86, 1.27]) box(fixed, '#edf6ff', 1.29, 0.15, z * side, 0.81, 0.07, 0.035)
     for (let i = 0; i < 4; i++)
       box(fixed, '!#82f8ff', 1.11 + (i % 2) * 0.26, 0.124, side * (0.35 + 0.125 * i), 0.12, 0.004, 0.021)
     box(fixed, '#f2dea0', 1.29 + side * 0.35, 0.138, 0, 0.05, 0.03, 1.74)
+    // Street-works cones framing the bridge approach (Hora punta cue).
+    for (const cx of [0.82, 1.76]) {
+      box(fixed, '#ff6d1f', cx, 0.148, side * 0.84, 0.045, 0.055, 0.045)
+      box(fixed, '!#fff4cf', cx, 0.152, side * 0.84, 0.036, 0.012, 0.048)
+    }
   }
   // Twin suspension cables share anchors with the red towers.
   box(fixed, '#343c66', 1.29, 0.212, 0, 1.12, 0.07, 0.34)
@@ -371,89 +379,150 @@ function tableCity(parent) {
     }
   }
   // Central roundabout fountain & broadcast spire tower.
-  ball(fixed, '#181c4a', 0, 0.12, 0, 0.88, 0.08, 0.88)
-  ball(fixed, '!#56f4ff', 0, 0.15, 0, 0.68, 0.05, 0.68)
-  soft(fixed, '#29409e', 0, 0.48, 0, 0.34, 0.74, 0.34)
-  soft(fixed, '#4570df', 0, 0.92, 0, 0.26, 0.32, 0.26)
-  box(fixed, '!#59f1ff', 0, 0.84, 0, 0.42, 0.05, 0.42)
-  box(fixed, '!#ffcb2f', 0, 1.12, 0, 0.29, 0.05, 0.29)
-  box(fixed, '#d6e3ff', 0, 1.32, 0, 0.05, 0.46, 0.05)
-  ball(fixed, '!#ff579a', 0, 1.56, 0, 0.11, 0.11, 0.11)
+  ball(fixed, '#181c4a', 0.06, 0.12, -0.02, 0.78, 0.08, 0.78)
+  ball(fixed, '!#56f4ff', 0.06, 0.15, -0.02, 0.58, 0.05, 0.58)
+  soft(fixed, '#29409e', 0.06, 0.48, -0.02, 0.32, 0.74, 0.32)
+  soft(fixed, '#4570df', 0.06, 0.9, -0.02, 0.24, 0.32, 0.24)
+  box(fixed, '!#59f1ff', 0.06, 0.82, -0.02, 0.4, 0.05, 0.4)
+  box(fixed, '!#ffcb2f', 0.06, 1.1, -0.02, 0.27, 0.05, 0.27)
+  box(fixed, '#d6e3ff', 0.06, 1.3, -0.02, 0.05, 0.46, 0.05)
+  ball(fixed, '!#ff579a', 0.06, 1.54, -0.02, 0.11, 0.11, 0.11)
 
-  // Detailed colorful city blocks with windows, roof caps, neon signs & helipad.
-  const bldgSpecs = [
-    [-1.89, -0.55, 0.42, 1.03, 0.44, '#e05564', true],
-    [-1.39, -0.56, 0.43, 0.74, 0.44, '#3b70d8', false],
-    [-0.86, -0.56, 0.42, 1.25, 0.44, '#2280bd', true],
-    [-0.37, -0.62, 0.38, 0.62, 0.34, '#9444ac', false],
-    [0.15, -0.62, 0.38, 0.72, 0.34, '#ffb129', false],
-    [0.65, -0.56, 0.38, 0.96, 0.44, '#24a38f', true],
-    [-1.89, 0.56, 0.4, 0.58, 0.42, '#ffb129', false],
-    [-1.39, 0.56, 0.43, 0.82, 0.42, '#9444ac', true],
-    [-0.86, 0.56, 0.43, 0.47, 0.42, '#e05564', false],
-    [-0.37, 0.62, 0.36, 0.53, 0.34, '#4b65be', false],
-    [0.65, 0.56, 0.38, 0.5, 0.44, '#e05564', false],
-    [1.89, -0.55, 0.37, 0.87, 0.44, '#4b65be', true],
+  // NW: Vuelo rasante — Helipad tower with landing beacons & mini helicopter below.
+  const heliTowerH = 0.78
+  box(fixed, '#e69b24', -1.78, 0.13 + heliTowerH / 2, -0.48, 0.48, heliTowerH, 0.5)
+  box(fixed, '#b6c7fa', -1.78, 0.135 + heliTowerH, -0.48, 0.52, 0.045, 0.54)
+  for (let y = 0.25; y < 0.1 + heliTowerH - 0.06; y += 0.17) {
+    for (const ox of [-0.13, 0, 0.13]) {
+      box(fixed, '!#a9eeff', -1.78 + ox, y, -0.48 + 0.255, 0.08, 0.09, 0.015)
+      box(fixed, '!#a9eeff', -1.78 + ox, y, -0.48 - 0.255, 0.08, 0.09, 0.015)
+    }
+  }
+  const padY = 0.165 + heliTowerH
+  box(fixed, '#1b2248', -1.78, padY, -0.48, 0.4, 0.024, 0.4)
+  box(fixed, '!#ffe869', -1.78, padY + 0.015, -0.48, 0.15, 0.012, 0.042)
+  for (const side of [-1, 1]) {
+    box(fixed, '!#ffe869', -1.78 + side * 0.075, padY + 0.015, -0.48, 0.036, 0.012, 0.18)
+    for (const sz of [-1, 1])
+      ball(fixed, '!#59f1ff', -1.78 + side * 0.19, padY + 0.02, -0.48 + sz * 0.19, 0.04, 0.04, 0.04)
+  }
+
+  // N-West: Lluvia de paquetes — Logistics depot, stacked crates & drop target ring.
+  box(fixed, '#3b70d8', -1.12, 0.13 + 0.26, -0.5, 0.56, 0.52, 0.46)
+  box(fixed, '#9fb6ed', -1.12, 0.13 + 0.535, -0.5, 0.6, 0.04, 0.5)
+  box(fixed, '#1b254f', -1.12, 0.25, -0.26, 0.32, 0.24, 0.025)
+  for (let y = 0.42; y <= 0.56; y += 0.14)
+    for (const ox of [-0.14, 0.06]) box(fixed, '!#ffe997', -1.12 + ox, y, -0.265, 0.09, 0.08, 0.015)
+  // Roof target ring + mini stacked cardboard parcels with red tape.
+  ball(fixed, '!#ff3b5c', -1.24, 0.688, -0.5, 0.18, 0.012, 0.18)
+  ball(fixed, '#1b254f', -1.24, 0.692, -0.5, 0.11, 0.012, 0.11)
+  for (const [cx, cy, cz] of [
+    [-1.0, 0.72, -0.56],
+    [-0.96, 0.72, -0.42],
+    [-0.99, 0.81, -0.49],
+  ]) {
+    box(fixed, '#e69b4e', cx, cy, cz, 0.1, 0.09, 0.1)
+    box(fixed, '#ff3556', cx, cy, cz, 0.105, 0.026, 0.028)
+  }
+
+  // N-Center: Alarma de incendios — Red firehouse with arched bay, roof beacon & mini fire truck.
+  box(fixed, '#d93848', -0.42, 0.13 + 0.22, -0.52, 0.52, 0.44, 0.44)
+  box(fixed, '#f2e8dc', -0.42, 0.13 + 0.455, -0.52, 0.56, 0.04, 0.48)
+  box(fixed, '!#ffe37a', -0.42, 0.605, -0.52, 0.34, 0.04, 0.08)
+  box(fixed, '#1a2042', -0.42, 0.24, -0.295, 0.24, 0.22, 0.02)
+  box(fixed, '#ff2d4f', -0.42, 0.18, -0.17, 0.22, 0.09, 0.11)
+  box(fixed, '#8deeff', -0.35, 0.225, -0.17, 0.07, 0.05, 0.095)
+  ball(fixed, '!#ff6078', -0.39, 0.265, -0.17, 0.04, 0.04, 0.04)
+
+  // N-East of center: Tall apartment tower (for Alarma de incendios windows & skyline balance).
+  const aptSpecs = [
+    [0.56, -0.52, 0.44, 0.96, 0.44, '#24a38f', true],
+    [0.14, -0.62, 0.36, 0.64, 0.34, '#9444ac', false],
   ]
-  for (const [bx, bz, bw, bh, bd, col, tall] of bldgSpecs) {
+  for (const [bx, bz, bw, bh, bd, col, tall] of aptSpecs) {
     box(fixed, col, bx, 0.13 + bh / 2, bz, bw, bh, bd)
     box(fixed, '#b6c7fa', bx, 0.135 + bh, bz, bw + 0.04, 0.045, bd + 0.04)
     for (let y = 0.24; y < 0.1 + bh - 0.08; y += 0.16) {
       for (const ox of [-bw * 0.26, 0, bw * 0.26]) {
-        box(
-          fixed,
-          y > 0.62 ? '!#ffe997' : '!#a9eeff',
-          bx + ox,
-          y,
-          bz + bd / 2 + 0.01,
-          0.075,
-          0.085,
-          0.015,
-        )
-        box(
-          fixed,
-          y > 0.62 ? '!#ffe997' : '!#a9eeff',
-          bx + ox,
-          y,
-          bz - bd / 2 - 0.01,
-          0.075,
-          0.085,
-          0.015,
-        )
-      }
-    }
-    for (const side of [-1, 1]) {
-      for (let y = 0.26; y < bh; y += 0.18) {
-        box(fixed, '!#96dafa', bx + side * (bw / 2 + 0.005), y, bz, 0.012, 0.055, bd * 0.64)
+        const winCol = tall && Math.abs(ox) < 0.02 && y > 0.68 && y < 0.9 ? '!#ff7b3a' : '!#ffe997'
+        box(fixed, winCol, bx + ox, y, bz + bd / 2 + 0.01, 0.075, 0.085, 0.015)
+        box(fixed, '!#a9eeff', bx + ox, y, bz - bd / 2 - 0.01, 0.075, 0.085, 0.015)
       }
     }
     if (tall) {
-      box(fixed, '#40548c', bx - 0.087, bh + 0.19, bz, 0.14, 0.08, 0.23)
-      for (const offset of [-0.06, 0, 0.06])
-        box(fixed, '#90abeb', bx - 0.087, bh + 0.232, bz + offset, 0.115, 0.01, 0.024)
       box(fixed, '#dae6ff', bx + 0.06, 0.22 + bh, bz, 0.03, 0.22, 0.03)
       ball(fixed, '!#ff6ad5', bx + 0.06, 0.34 + bh, bz, 0.06, 0.06, 0.06)
       box(fixed, '!#59f1ff', bx, 0.06 + bh, bz + bd / 2 + 0.02, bw * 0.72, 0.04, 0.02)
-    } else if (bx < -1.1 && bz > 0) {
-      box(fixed, '#202652', bx, 0.17 + bh, bz, 0.24, 0.02, 0.24)
-      box(fixed, '!#ffe869', bx, 0.19 + bh, bz, 0.12, 0.015, 0.04)
-      for (const side of [-1, 1])
-        box(fixed, '!#ffe869', bx + side * 0.06, bh + 0.19, bz, 0.032, 0.015, 0.15)
-    } else {
-      box(fixed, '#2d579d', bx, bh + 0.17, bz, 0.24, 0.02, 0.22)
-      for (const x of [-0.07, 0, 0.07]) box(fixed, '#65ade1', bx + x, bh + 0.186, bz, 0.012, 0.014, 0.21)
     }
   }
 
-  // Mini waterfront park with trees and streetlamps.
-  soft(fixed, '#18b885', -1.45, 0.137, 0.02, 1.24, 0.03, 0.44)
+  // SW: Mercado a la fuga — Striped market stalls, counter & golden coin medallion.
+  soft(fixed, '#2b2459', -1.78, 0.136, 0.5, 0.72, 0.03, 0.56)
+  for (const ox of [-0.18, 0.18]) {
+    box(fixed, '#e65f52', -1.78 + ox, 0.21, 0.5, 0.28, 0.12, 0.38)
+    for (let s = 0; s < 3; s++)
+      box(
+        fixed,
+        s % 2 ? '#fff4cf' : '#ff3c55',
+        -1.78 + ox + (s - 1) * 0.095,
+        0.37,
+        0.5,
+        0.092,
+        0.045,
+        0.4,
+      )
+    for (const pz of [-0.16, 0.16]) box(fixed, '#7c2848', -1.78 + ox, 0.29, 0.5 + pz, 0.035, 0.14, 0.035)
+  }
+  ball(fixed, '!#ffd233', -1.78, 0.45, 0.5, 0.18, 0.18, 0.05)
+
+  // S-Center: Plaza Neón — Glowing neon checkerboard aligned with the fixed south crosswalk.
+  soft(fixed, '#181048', -0.52, 0.14, 0.5, 0.82, 0.04, 0.56)
+  const neonCols = ['#ff3862', '#1fa8ff', '#ffc31e', '#a94cff']
+  for (let gx = 0; gx < 4; gx++)
+    for (let gz = 0; gz < 2; gz++)
+      box(
+        fixed,
+        '!' + neonCols[(gx + gz * 2) % 4],
+        -0.52 + (gx - 1.5) * 0.18,
+        0.166,
+        0.5 + (gz - 0.5) * 0.22,
+        0.155,
+        0.018,
+        0.19,
+      )
+
+  // S-East of center: Suelo en obras (TNT Run) / Obra exprés — Scaffold & mini crane mast.
+  soft(fixed, '#20264c', 0.62, 0.14, 0.5, 0.58, 0.04, 0.52)
+  box(fixed, '#ffb81e', 0.62, 0.165, 0.74, 0.58, 0.025, 0.04)
+  for (let gx = 0; gx < 3; gx++)
+    for (let gz = 0; gz < 2; gz++)
+      box(
+        fixed,
+        (gx + gz) % 2 ? '#e05564' : '#f5d24e',
+        0.62 + (gx - 1) * 0.16,
+        0.172,
+        0.48 + (gz - 0.5) * 0.17,
+        0.135,
+        0.02,
+        0.145,
+      )
+  box(fixed, '#ffb81e', 0.83, 0.36, 0.34, 0.055, 0.44, 0.055)
+  box(fixed, '#ffb81e', 0.67, 0.56, 0.34, 0.36, 0.045, 0.045)
+
+  // NE Pier: Barrido municipal / Puerto Grúa circular deck.
+  ball(fixed, '#182458', 1.86, 0.14, -0.45, 0.54, 0.05, 0.54)
+  ball(fixed, '!#4fffe0', 1.86, 0.152, -0.45, 0.5, 0.036, 0.5)
+  ball(fixed, '#21448c', 1.86, 0.166, -0.45, 0.44, 0.028, 0.44)
+  ball(fixed, '#ffb824', 1.86, 0.21, -0.45, 0.1, 0.08, 0.1)
+
+  // Mini waterfront park with trees and streetlamps (Rey del parque cue).
+  soft(fixed, '#18b885', -1.16, 0.137, 0.14, 0.66, 0.03, 0.36)
   for (const [tx, tz] of [
-    [-1.72, -0.05],
-    [-1.52, 0.1],
-    [-1.24, -0.04],
-    [-0.95, 0.05],
-    [0.15, 0.64],
-    [-1.97, 0.04],
+    [-1.34, 0.08],
+    [-1.08, 0.19],
+    [-0.9, 0.08],
+    [-1.16, 0.48],
+    [0.14, 0.56],
     [-2.5, -1.25],
     [2.48, -1.25],
   ]) {
@@ -475,6 +544,20 @@ function tableCity(parent) {
   }
   batch(fixed)
 
+  // Miniature toy helicopter hovering slightly above the NW helipad (Vuelo rasante).
+  const heli = group(root, -1.78, padY + 0.12, -0.48)
+  box(heli, '#ff4d6d', 0, 0, 0, 0.15, 0.08, 0.22)
+  box(heli, '#8be8ff', 0, 0.01, 0.065, 0.12, 0.055, 0.11)
+  box(heli, '#ff4d6d', 0, 0.01, -0.15, 0.04, 0.035, 0.14)
+  const rotor = group(heli, 0, 0.055, 0)
+  box(rotor, '#e8f1ff', 0, 0, 0, 0.34, 0.01, 0.03)
+  box(rotor, '#e8f1ff', 0, 0, 0, 0.03, 0.01, 0.34)
+
+  // Miniature rotating sweeper arm on the NE circular pier (Barrido municipal).
+  const miniArm = group(root, 1.86, 0.215, -0.45)
+  box(miniArm, '#ff5a1f', 0, 0, 0, 0.42, 0.035, 0.05)
+  for (const side of [-1, 1]) box(miniArm, '!#fff4bd', side * 0.12, 0, 0, 0.07, 0.038, 0.053)
+
   // Rotating Ferris wheel on the southeast plaza.
   const ferrisBase = group(root, 1.87, 0.16, 0.51)
   box(ferrisBase, '#d4e2ff', -0.14, 0.28, 0, 0.04, 0.62, 0.04).rotation.z = -0.26
@@ -489,7 +572,7 @@ function tableCity(parent) {
   }
 
   // Spinning radar dish on the broadcast spire.
-  const radar = group(root, 0, 1.25, 0)
+  const radar = group(root, 0.06, 1.23, -0.02)
   box(radar, '!#67faff', 0.12, 0, 0, 0.22, 0.06, 0.06)
 
   // 6 mini vehicles cruising the outer studio-table ring avenue.
@@ -505,7 +588,7 @@ function tableCity(parent) {
     return car
   })
 
-  return { root, wheel, radar, loopCars }
+  return { root, wheel, radar, rotor, miniArm, loopCars }
 }
 
 // Surrounding city skyline & moving boulevards framing whichever minigame arena is active at (0, 0, 0).
@@ -851,13 +934,13 @@ function buildHost(parent, x = 0, y = 0, z = 0) {
   const tv = group(parent, x, y, z)
   const glowMat = new T.MeshBasicMaterial({ color: '#58eaff' })
   const glowBar = new T.Mesh(round, glowMat)
-  glowBar.position.set(0, 0.55, 0.4)
+  glowBar.position.set(0, 0, 0.4)
   glowBar.scale.set(1.52, 1.04, 0.12)
-  tv.add(glowBar)
 
   soft(tv, dark, 0, -0.34, 0, 0.68, 0.88, 0.46)
   box(tv, '#ff3556', 0, -0.05, 0.24, 0.24, 0.11, 0.06)
   const head = group(tv, 0, 0.55, 0)
+  head.add(glowBar)
   soft(head, white, 0, 0, 0, 1.6, 1.12, 0.91)
   soft(head, '#100d26', 0, 0, 0.42, 1.41, 0.94, 0.18)
 
@@ -1106,7 +1189,8 @@ function stage(parent) {
     tower.rotation.y = a + Math.PI
     const height = 2.8 + ((i * 17) % 11) * 0.39
     box(tower, i % 2 ? '#151c60' : '#242576', 0, height / 2, 0, 2.1, height, 1.5)
-    box(tower, i % 3 ? '!#459af4' : '!#ff63c8', 0, height, 0, 2.14, 0.08, 1.54)
+    box(tower, '#161d56', 0, height, 0, 2.14, 0.08, 1.54)
+    box(tower, i % 3 ? '!#3e7be0' : '!#c949a8', 0, height + 0.04, 0.72, 2.12, 0.05, 0.08)
     for (let level = 1; level < height - 0.4; level += 0.58) {
       for (const col of [-0.65, 0, 0.65])
         if ((i + Math.round(level * 4) + Math.round(col * 3)) % 3)
@@ -1319,7 +1403,8 @@ export function init(canvas) {
     lastTime = 0,
     lastCamPhase = '',
     lastGame = null,
-    camFov = 36
+    camFov = 36,
+    lobbyFrame = { ox: 0, oy: 0, zoom: 1 }
 
   function render(s, t, left, watch, meta = {}) {
     if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
@@ -1338,6 +1423,7 @@ export function init(canvas) {
     const travelRatio = s.phase === 'travel' ? clamp(1 - left / 2000, 0, 1) : 1
     const inStudio =
       s.phase === 'lobby' ||
+      s.phase === 'intro' ||
       s.phase === 'draw' ||
       s.phase === 'result' ||
       fall ||
@@ -1406,6 +1492,8 @@ export function init(canvas) {
       })
       lobby.diorama.wheel.rotation.z = t * 0.52
       lobby.diorama.radar.rotation.y = t * 2.1
+      lobby.diorama.rotor.rotation.y = t * 9.5
+      lobby.diorama.miniArm.rotation.y = t * 1.4
       lobby.diorama.loopCars.forEach((car) => {
         const pos = avenue(t * 0.96 + car.userData.phase)
         car.position.set(pos.x, 0.158, pos.z)
@@ -1434,8 +1522,8 @@ export function init(canvas) {
         rig.tv.rotation.y = Math.sin(t * 10) * 0.08
         rig.tv.rotation.z = Math.sin(t * 20) * 0.06
         rig.head.rotation.set(0.08, spin * Math.PI * 2, 0)
-        rig.leftArm.rotation.set(-0.35, 0, -2.45 - Math.sin(t * 14) * 0.16)
-        rig.rightArm.rotation.set(-0.35, 0, 2.45 + Math.sin(t * 14) * 0.16)
+        rig.leftArm.rotation.set(-0.35, 0, -1.85 - Math.sin(t * 14) * 0.15)
+        rig.rightArm.rotation.set(-0.35, 0, 1.85 + Math.sin(t * 14) * 0.15)
         rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 18 + i) * 0.22))
       } else if (dancing > 0) {
         rig.glowMat.color.set('#22f2a8')
@@ -1448,8 +1536,8 @@ export function init(canvas) {
         rig.tv.rotation.y = Math.sin(t * 4.5) * 0.42
         rig.tv.rotation.z = Math.sin(t * 4.5) * 0.16
         rig.head.rotation.set(0, 0, -Math.sin(t * 4.5) * 0.14)
-        rig.leftArm.rotation.set(Math.sin(t * 9) * 0.45, 0, -1.65 + Math.sin(t * 4.5) * 0.85)
-        rig.rightArm.rotation.set(-Math.sin(t * 9) * 0.45, 0, 1.65 + Math.sin(t * 4.5) * 0.85)
+        rig.leftArm.rotation.set(Math.sin(t * 9) * 0.35, 0, -1.25 + Math.sin(t * 4.5) * 0.55)
+        rig.rightArm.rotation.set(-Math.sin(t * 9) * 0.35, 0, 1.25 + Math.sin(t * 4.5) * 0.55)
         rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 11 + i * 2) * 0.25))
       } else {
         rig.glowMat.color.set('#58eaff')
@@ -1500,9 +1588,36 @@ export function init(canvas) {
             : 'studio'
           : 'arena'
 
+    let ox = 0,
+      oy = 0
+    if (s.phase === 'lobby') {
+      const ar = meta.asideRect
+      if (ar && ar.left > w * 0.45) {
+        const openW = ar.left
+        ox = (w - openW) / 2
+        oy = 0
+        lobbyFrame = { ox, oy, zoom: Math.max(1.12, 1.56 / Math.max(0.5, openW / h)) }
+      } else if (ar && ar.top > h * 0.35) {
+        const openH = ar.top
+        ox = 0
+        oy = (h - openH) / 2
+        lobbyFrame = { ox, oy, zoom: Math.max(1.12, 1.56 / Math.max(0.5, w / openH)) }
+      } else {
+        ox = w * 0.1575
+        oy = 0
+        lobbyFrame = { ox, oy, zoom: Math.max(1.12, 1.56 / Math.max(0.5, (w * 0.685) / h)) }
+      }
+    }
+
     let crossyFocusZ = 0
-    if (s.phase === 'intro' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const path = studioFlight(1 - left / (s.end - s.start), zoom)
+    if (s.phase === 'intro') {
+      const introProgress = clamp(1 - left / Math.max(1, s.end - s.start), 0, 1)
+      const u = clamp(introProgress / 0.12, 0, 1)
+      const e = u * u * (3 - 2 * u)
+      ox = lobbyFrame.ox * (1 - e)
+      oy = lobbyFrame.oy * (1 - e)
+      const introZoom = lobbyFrame.zoom + (zoom - lobbyFrame.zoom) * e
+      const path = studioFlight(introProgress, introZoom)
       targetPos.set(path.x, path.y, path.z)
       targetLook.set(0, path.focus, 0)
     } else if (final) {
@@ -1535,7 +1650,8 @@ export function init(canvas) {
         targetFov = 46 - 10 * e
       }
     } else if (inStudio) {
-      targetPos.set(0, 12.2 * zoom, 13.8 * zoom)
+      const studioZoom = s.phase === 'lobby' ? lobbyFrame.zoom : zoom
+      targetPos.set(0, 12.2 * studioZoom, 13.8 * studioZoom)
       targetLook.set(0, 0.7, 0)
     } else if (s.game === 4) {
       const local = s.players.find((p) => p.id === meta.myId)
@@ -1580,6 +1696,8 @@ export function init(canvas) {
     }
     camera.fov = camFov
     camera.aspect = activeAspect
+    if (Math.abs(ox) > 0.5 || Math.abs(oy) > 0.5) camera.setViewOffset(w, h, ox, oy, w, h)
+    else camera.clearViewOffset()
     camera.updateProjectionMatrix()
     camera.position.copy(camPos)
     camera.lookAt(camLook)

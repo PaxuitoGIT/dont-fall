@@ -200,7 +200,12 @@ try {
       assert.equal(room.game, i)
       if (i === 2) {
         room.end += 8000
-        assert.equal(await a.locator('.wheel > div').count(), 4)
+        assert.equal(await a.locator('.roulette-window[data-slots="3"]').count(), 1)
+        const gamesSeen = await a
+          .locator('.wheel-card')
+          .evaluateAll((els) => new Set(els.map((el) => el.dataset.game)).size)
+        assert.equal(gamesSeen, 5)
+        await a.waitForTimeout(450)
         await capture('draw')
       }
       if (room.phase === 'draw') expire()

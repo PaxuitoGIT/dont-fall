@@ -52,12 +52,12 @@ test('I5 reaction rate limit and audience isolation during gameplay', () => {
   r.handle('a', { type: 'start' }, 0)
   for (const id of ['a', 'b'])
     r.handle(id, { type: 'answer', value: r.q.answer, round: 1, phase: 'question' }, 2)
-  for (const time of [10000, 14000, 16000, 18000, 20000]) r.tick(time, 0.05)
+  for (const time of [10000, 14000, 18200, 20200, 22200]) r.tick(time, 0.05)
   const before = JSON.stringify(r.arena)
   const message = { type: 'reaction', value: '🍅', round: 1, phase: 'play' }
-  r.handle('c', message, 20050)
-  r.handle('c', message, 20055)
-  r.handle('a', message, 20050)
+  r.handle('c', message, 22250)
+  r.handle('c', message, 22255)
+  r.handle('a', message, 22250)
   assert.deepEqual(
     r.players.map((p) => p.tomatoes),
     [0, 0, 1],

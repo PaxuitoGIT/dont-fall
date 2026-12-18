@@ -96,7 +96,7 @@ export function entry(join) {
 export const instructions = `<h2>Cómo jugar</h2>
  <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA y ajusta su nivel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
- <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre cuatro minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Barrido salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
+ <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre todos los minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Barrido salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
 export function mixer(mix) {
   return (
@@ -121,6 +121,19 @@ export function poolText(count) {
 }
 export function canRehearse(config) {
   return config.topics.includes('Cultura general') && ['Mixta', 'Fácil'].includes(config.level)
+}
+export function introOverlay(s, id) {
+  const votes = s.introSkip?.votes || []
+  const needed = Math.max(1, s.introSkip?.needed || 1)
+  const voted = votes.includes(id)
+  const text = voted
+    ? needed > 1
+      ? '✓ Esperando… ' + votes.length + '/' + needed
+      : '✓ Saltando…'
+    : needed > 1
+      ? 'Saltar intro · ' + votes.length + '/' + needed
+      : 'Saltar intro'
+  return `<div class="intro-skip"><button type="button" id="skip-intro" data-act="skip-intro" class="${voted ? 'voted' : ''}" ${voted ? 'disabled' : ''}>${text}</button></div>`
 }
 export function lobby(s, id) {
   const host = id === s.host,
@@ -160,41 +173,39 @@ export function lobby(s, id) {
  ${host ? button('sandbox', game + 'Probar minijuegos', 'sub') : ''}
  <p>${s.count} preguntas ${s.count === 0 ? '· Elige algún tema' : s.count < 17 ? '· Pueden repetirse' : ''}${s.config.rehearsal ? ' · Ensayo' : ''}</p>
  ${host ? button('start', 'Empezar ' + arrow, 'primary', s.count && connected >= 2 ? '' : 'disabled') : '<p>Esperando al anfitrión…</p>'}
- </aside><div class="keys">WASD · Mover &nbsp; Espacio · Saltar &nbsp; E · Empujar</div>`
+ </aside><div class="keys"><span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span></div>`
 }
 export function sandboxModal(s) {
   const activeCount = s.players.filter((p) => !p.offline).length
-  const cards = [
-    ['Mercado a la fuga', 'Recoge monedas y lanza pelotas'],
-    ['Plaza Neón', 'Alcanza la baldosa con el símbolo'],
-    ['Lluvia de paquetes', 'Esquiva las zonas de impacto'],
-    ['Barrido municipal', 'Salta la barra giratoria y empuja'],
-    ['Hora punta', 'Salta casilla a casilla entre coches y grúas'],
-  ]
-  return `<h2>Entorno de pruebas</h2>
- <p>Lanza cualquier minijuego directamente sin preguntas ni puntuación (${activeCount === 1 ? 'en solitario' : activeCount + ' participantes en sala'}).</p>
- <label class="sandbox-toggle"><input type="checkbox" id="sandbox-overtime" ${s.sandbox?.overtime ? 'checked' : ''}>Empezar en prórroga (muerte súbita)</label>
- <div class="sandbox-grid">${cards
-   .map(
-     ([title, desc], i) =>
-       `<button type="button" class="sandbox-card" data-act="sandbox-go" data-game="${i}"><strong>${title}</strong><small>${desc}</small></button>`,
-   )
-   .join('')}</div>
- ${button('close', 'Cerrar', 'primary')}`
+  const cats = ['Todos', ...new Set(DISTRICTS.map((d) => d.category))]
+  return `<div class="sandbox-head"><h2>Entorno de pruebas</h2><span class="sandbox-count">${DISTRICTS.length} minijuegos · ${activeCount === 1 ? 'en solitario' : activeCount + ' en sala'}</span></div>
+ <div class="sandbox-toolbar">
+  <div class="sandbox-filters" role="group" aria-label="Filtrar por categoría">${cats
+    .map(
+      (cat, i) =>
+        `<button type="button" class="${i === 0 ? 'active' : ''}" data-act="sandbox-filter" data-cat="${cat}">${cat}</button>`,
+    )
+    .join('')}</div>
+  <input type="search" id="sandbox-search" class="sandbox-search" placeholder="Buscar minijuego…" aria-label="Buscar minijuego">
+  <label class="sandbox-toggle"><input type="checkbox" id="sandbox-overtime" ${s.sandbox?.overtime ? 'checked' : ''}>Prórroga</label>
+ </div>
+ <div class="sandbox-grid">${DISTRICTS.map(
+   (d) =>
+     `<button type="button" class="sandbox-card" data-act="sandbox-go" data-game="${d.id}" data-cat="${d.category}" data-search="${esc((d.name + ' ' + d.desc + ' ' + d.category).toLowerCase())}"><div class="sandbox-art" data-game="${d.id}">${districtArt(d.id)}<span class="sandbox-badge">${d.category} · ${d.duration}</span></div><div class="sandbox-info"><strong>${d.name}</strong><small>${d.desc}</small></div></button>`,
+ ).join('')}</div>
+ <p id="sandbox-empty" hidden>Ningún minijuego coincide con ese filtro.</p>
+ <div class="sandbox-foot">${button('close', 'Cerrar', 'primary')}</div>`
 }
 export function sandboxBar(s, id) {
   const host = id === s.host
-  const short = ['Mercado', 'Plaza', 'Paquetes', 'Barrido', 'Hora punta']
   if (!host)
     return '<div id="sandbox-bar" class="guest"><span>PRUEBAS</span><small>Modo pruebas · Controla el anfitrión</small></div>'
-  return `<div id="sandbox-bar"><span>PRUEBAS</span>${short
-    .map(
-      (label, i) =>
-        `<button type="button" data-act="sandbox-switch" data-game="${i}" class="${s.game === i ? 'active' : ''}">${label}</button>`,
-    )
-    .join(
-      '',
-    )}<button type="button" data-act="sandbox-overtime" class="${s.arena?.overtime ? 'active' : ''}">Prórroga</button><button type="button" data-act="sandbox-restart">Reiniciar</button><button type="button" data-act="sandbox-exit" class="exit">Plató</button></div>`
+  return `<div id="sandbox-bar"><span>PRUEBAS</span><div class="sandbox-tabs">${DISTRICTS.map(
+    (d) =>
+      `<button type="button" data-act="sandbox-switch" data-game="${d.id}" class="${s.game === d.id ? 'active' : ''}">${d.short}</button>`,
+  ).join(
+    '',
+  )}</div><button type="button" data-act="sandbox">Catálogo</button><button type="button" data-act="sandbox-overtime" class="${s.arena?.overtime ? 'active' : ''}">Prórroga</button><button type="button" data-act="sandbox-restart">Reiniciar</button><button type="button" data-act="sandbox-exit" class="exit">Plató</button></div>`
 }
 export function filters(s, id) {
   const host = s.host === id
@@ -261,7 +272,7 @@ export function wardrobe(s, id) {
     button('close', 'Listo', 'primary')
   )
 }
-import { drawCards, line } from './broadcast.js'
+import { drawCards, line, DISTRICTS, districtArt } from './broadcast.js'
 export function quiz(s, id) {
   const q = s.question,
     reveal = s.phase === 'reveal',
@@ -308,30 +319,30 @@ export function ghostHud(s, p) {
           desc: s.arena?.overtime
             ? 'Persigue con el ratón y haz clic cerca de un rival para darle un leve empujón.'
             : 'Persigue con el ratón y haz clic cerca de una moneda para apartarla.',
-          rule: 'Cada 4 s',
+          rule: 'Cada 4 s · Ilimitado',
         }
       : s.game === 1
         ? {
             title: 'Empujón espectral',
             desc: 'Persigue con el ratón y haz clic junto a un rival para darle un empujoncito suave.',
-            rule: 'Máx. 3 usos',
+            rule: 'Cada 3 s · Ilimitado',
           }
         : s.game === 3
           ? {
               title: 'Susto en el círculo',
               desc: 'Persigue con el ratón y haz clic junto a un rival para descolocarlo suavemente.',
-              rule: 'Máx. 3 usos',
+              rule: 'Cada 3 s · Ilimitado',
             }
           : s.game === 4
             ? {
                 title: 'Toque de bocina',
                 desc: 'Haz clic junto a un rival en la carretera para darle un pequeño susto lateral.',
-                rule: 'Máx. 3 usos',
+                rule: 'Cada 3 s · Ilimitado',
               }
             : {
                 title: 'Soplo fantasmal',
                 desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
-                rule: 'Máx. 3 usos',
+                rule: 'Cada 3 s · Ilimitado',
               }
   const exhausted = g.charges !== null && g.charges <= 0
   const cooling = !exhausted && g.cool > 0
@@ -431,7 +442,7 @@ export function competition(s, id) {
       `<div class="result-banner ${winPlayer ? 'has-winner' : 'no-winner'}" style="--winner:${winPlayer ? colors[winPlayer.color] : '#728afa'}"><small>${kicker}</small><h1>${title}</h1>${s.winReason ? '<p class="win-reason">' + esc(s.winReason) + '</p>' : ''}${pips}<em class="next-cue">Volvemos al plató…</em></div>`
     )
   }
-  if (s.phase === 'draw') return drawCards(games, s.drawGames)
+  if (s.phase === 'draw') return drawCards(games, s.drawGames, s.game)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
   const help =
     s.game === 4
@@ -451,6 +462,6 @@ export function competition(s, id) {
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience" hidden>${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻'].map((v) => button('react', v, 'tool')).join('')}</div>
  <aside id="ghost-hud" hidden></aside>
- <div class="keys">${s.game === 4 ? 'WASD / Flechas · Saltar de casilla en casilla' : s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
+ <div class="keys">${s.game === 4 ? 'WASD / Flechas · Saltar de casilla en casilla' : s.game === 3 ? '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : survival ? '<span>WASD · Mover</span><span>Mayús · Plancha</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd idle"><span class="push-fill"></span><b class="push-text">Clic izq. · Lanzar pelota</b></span>'}</div>`
   )
 }

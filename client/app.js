@@ -1,4 +1,4 @@
-import { wheelIndex, wheelStep } from './broadcast.js'
+import { wheelPos, wheelStep, REEL_LAND } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
   sound,
@@ -25,6 +25,7 @@ import {
   mixer,
   instructions,
   lobby,
+  introOverlay,
   filters,
   wardrobe,
   sandboxModal,
@@ -113,6 +114,9 @@ let state,
   lastTarget = '',
   lastReaction = '',
   lastGhostHud = '',
+  lastDrawSlot = -1,
+  lastPushCd = '',
+  pushFlashUntil = 0,
   ghostPointer = null,
   lastGhostSend = 0,
   pendingConfig = null,
@@ -211,6 +215,9 @@ function draw(s) {
     lastTarget = ''
     lastReaction = ''
     lastGhostHud = ''
+    lastDrawSlot = -1
+    lastPushCd = ''
+    pushFlashUntil = 0
     ghostPointer = null
     document.body.classList.remove('ghost-mode')
     modal.close()
@@ -234,7 +241,7 @@ function draw(s) {
   document.body.className = s.phase + (s.sandbox ? ' sandbox' : '')
   ui.innerHTML =
     s.phase === 'intro'
-      ? ''
+      ? introOverlay(s, id)
       : s.phase === 'lobby'
         ? lobby(s, id)
         : s.question
@@ -254,6 +261,10 @@ socket.on('state', (s) => {
     (s.lobbyHost?.pushCount || 0) > (state.lobbyHost?.pushCount || 0)
   )
     robotSad()
+  if (after && before && (after.pushWait || 0) > (before.pushWait || 0) + 0.5) {
+    pushFlashUntil = performance.now() + 260
+    if (s.phase === 'lobby' || after.action === before.action) beep(240)
+  }
   if (s.phase === 'play' && state?.phase === 'play') {
     if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
       bonk()
@@ -277,6 +288,7 @@ socket.on('state', (s) => {
   draw(s)
   if (newHost) notice('Ahora eres el anfitrión.')
   syncLobby(s)
+  syncIntroSkip(s)
   syncModal(s)
   if (s.phase === 'question') {
     for (const p of s.players) {
@@ -353,6 +365,23 @@ function applyBotDifficultyUi(difficulty, isHost) {
     btn.classList.toggle('active', btn.dataset.level === ai.id)
     btn.disabled = !isHost
   })
+}
+function syncIntroSkip(s) {
+  if (s.phase !== 'intro') return
+  const btn = $('#skip-intro')
+  if (!btn) return
+  const votes = s.introSkip?.votes || []
+  const needed = Math.max(1, s.introSkip?.needed || 1)
+  const voted = votes.includes(myId())
+  btn.disabled = voted
+  btn.classList.toggle('voted', voted)
+  btn.textContent = voted
+    ? needed > 1
+      ? '✓ Esperando… ' + votes.length + '/' + needed
+      : '✓ Saltando…'
+    : needed > 1
+      ? 'Saltar intro · ' + votes.length + '/' + needed
+      : 'Saltar intro'
 }
 function syncLobby(s) {
   if (s.phase !== 'lobby') {
@@ -452,6 +481,23 @@ modal.addEventListener('keydown', (e) => {
   e.preventDefault()
   cycleLook(row, e.key === 'ArrowRight' ? 1 : -1)
 })
+function filterSandbox(category) {
+  if (category) {
+    for (const pill of modal.querySelectorAll('[data-act="sandbox-filter"]'))
+      pill.classList.toggle('active', pill.dataset.cat === category)
+  }
+  const activeCat = modal.querySelector('[data-act="sandbox-filter"].active')?.dataset.cat || 'Todos'
+  const query = ($('#sandbox-search')?.value || '').trim().toLowerCase()
+  let shown = 0
+  for (const card of modal.querySelectorAll('.sandbox-card')) {
+    const matchCat = activeCat === 'Todos' || card.dataset.cat === activeCat
+    const matchQuery = !query || (card.dataset.search || '').includes(query)
+    const visible = matchCat && matchQuery
+    card.hidden = !visible
+    if (visible) shown++
+  }
+  if ($('#sandbox-empty')) $('#sandbox-empty').hidden = shown > 0
+}
 function updateFilters() {
   const topics = [...document.querySelectorAll('.topics input:checked')].map(
     (el) => state.topics[+el.value],
@@ -477,6 +523,7 @@ document.addEventListener('input', (e) => {
     localStorage.setItem('alias', el.value.trim())
     send('style', { name: el.value })
   }
+  if (el.id === 'sandbox-search') filterSandbox()
 })
 document.addEventListener('change', (e) => {
   const el = e.target
@@ -542,6 +589,9 @@ document.addEventListener('click', async (e) => {
       break
     case 'sandbox':
       popup(sandboxModal(state), 'sandbox')
+      break
+    case 'sandbox-filter':
+      filterSandbox(el.dataset.cat)
       break
     case 'sandbox-go': {
       const game = +el.dataset.game
@@ -619,6 +669,9 @@ document.addEventListener('click', async (e) => {
     case 'start':
       send('start', { intro: true })
       break
+    case 'skip-intro':
+      send('skipIntro')
+      break
     case 'rematch':
     case 'bot':
       send(act)
@@ -652,6 +705,13 @@ window.addEventListener('keydown', (e) => {
     if (/^[1-4]$/.test(e.key)) select(+e.key - 1)
     return
   }
+  if (state.phase === 'intro') {
+    if (!e.repeat && (e.code === 'Space' || e.key === 'Enter')) {
+      e.preventDefault()
+      send('skipIntro')
+    }
+    return
+  }
   if (!['play', 'lobby'].includes(state.phase) || e.repeat) return
   if (state.phase === 'play' && state.game === 4) {
     const step = {
@@ -670,7 +730,7 @@ window.addEventListener('keydown', (e) => {
     }
     return
   }
-  const cmd = { Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive', KeyE: 'use' }[e.code]
+  const cmd = { Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive' }[e.code]
   if (cmd) {
     e.preventDefault()
     send('action', { value: cmd })
@@ -717,20 +777,32 @@ window.addEventListener('pointermove', (e) => {
   }
 })
 window.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || !isGhostTurn()) return
-  if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
-  const g = me().ghost
-  const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
-  if (g.follow) {
-    send('ghostAct')
+  if (e.button !== 0 || !state || modal.open) return
+  if (isGhostTurn()) {
+    if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
+    const g = me().ghost
+    const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
+    if (g.follow) {
+      send('ghostAct')
+      if (canAct) whoosh()
+      return
+    }
+    const pos = pickArena(e.clientX, e.clientY) || ghostPointer
+    if (!pos) return
+    ghostPointer = pos
+    send('ghostAct', { x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) })
     if (canAct) whoosh()
     return
   }
-  const pos = pickArena(e.clientX, e.clientY) || ghostPointer
-  if (!pos) return
-  ghostPointer = pos
-  send('ghostAct', { x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) })
-  if (canAct) whoosh()
+  if (!['lobby', 'play'].includes(state.phase) || !me()?.active) return
+  if (state.phase === 'play' && state.game === 4) return
+  if (
+    e.target.closest(
+      'button, a, input, select, label, aside, dialog, nav, #tools, #audience, #ghost-hud, #sandbox-bar, .roomcode, .scores, .center, .result-banner, .keys',
+    )
+  )
+    return
+  send('action', { value: 'use' })
 })
 function simple(s) {
   // A DOM board also runs when a lab machine has WebGL disabled.
@@ -837,10 +909,12 @@ function frame(t) {
     previousCue = cue
   }
   if (s.phase === 'draw') {
-    const slots = s.drawGames?.length ? s.drawGames : [...games.keys()]
-    const winnerSlot = Math.max(0, slots.indexOf(s.game))
+    const pos = wheelPos(left)
     const step = wheelStep(left)
-    const idx = wheelIndex(left, winnerSlot, slots.length)
+    const activeSlot = step < 0 ? REEL_LAND : Math.round(pos)
+    $('#wheel-strip')?.style.setProperty('--pos', pos.toFixed(4))
+    const win = $('.roulette-window')
+    if (win) win.classList.toggle('suspense', step >= 0 && step <= 2)
     const cue = step === -1 ? 'wheel-lock' : 'wheel-step-' + step
     if (previousCue !== cue) {
       previousCue = cue
@@ -848,12 +922,18 @@ function frame(t) {
         wheelLock()
         const title = $('#draw-title')
         if (title) title.textContent = '¡DISTRITO ELEGIDO!'
-        $('#wheel' + idx)?.classList.add('locked')
+        $('#wheel' + REEL_LAND)?.classList.add('locked')
+        win?.classList.remove('suspense')
+        win?.classList.add('locked')
       } else {
-        wheelTick(idx, step)
+        wheelTick(activeSlot % 5, step)
       }
     }
-    for (let i = 0; i < slots.length; i++) $('#wheel' + i)?.classList.toggle('chosen', idx === i)
+    if (activeSlot !== lastDrawSlot) {
+      if (lastDrawSlot >= 0) $('#wheel' + lastDrawSlot)?.classList.remove('chosen')
+      $('#wheel' + activeSlot)?.classList.add('chosen')
+      lastDrawSlot = activeSlot
+    }
   }
   if (s.phase === 'travel' && !travelWarped && left <= 1040) {
     travelWarped = true
@@ -902,7 +982,7 @@ function frame(t) {
               : me()?.stun > 0
                 ? '💫 ¡Aturdido! ' + me().stun.toFixed(1) + ' s'
                 : me()?.ball
-                  ? '🔴 ¡Pulsa E para lanzar y aturdir!'
+                  ? '🔴 ¡Haz clic izquierdo para lanzar y aturdir!'
                   : a.overtime
                     ? '¡Moneda de oro!'
                     : 'Recoge monedas · ⭐ +3'
@@ -941,8 +1021,46 @@ function frame(t) {
       if (el && el.textContent !== nextStat) el.textContent = nextStat
     }
   }
+  const pushCdEl = $('#push-cd')
+  const selfPlayer = me()
+  if (
+    pushCdEl &&
+    selfPlayer?.active &&
+    (s.phase === 'lobby' || s.phase === 'play' || s.phase === 'ready')
+  ) {
+    const wait = Math.max(0, (selfPlayer.pushWait || 0) - sinceState / 1000)
+    const pulsing = t < pushFlashUntil
+    let cls = 'push-cd ready',
+      pct = 100,
+      text = 'Clic izq. · Empujar · Listo'
+    if (s.phase !== 'lobby' && s.game === 0) {
+      if (selfPlayer.ball) {
+        cls = 'push-cd ball'
+        pct = 100
+        text = 'Clic izq. · ¡Lanzar pelota!'
+      } else {
+        cls = 'push-cd idle'
+        pct = 0
+        text = 'Clic izq. · Lanzar pelota'
+      }
+    } else if (wait > 0.04) {
+      cls = 'push-cd cooling' + (pulsing ? ' pulse' : '')
+      pct = Math.max(0, Math.min(100, Math.round((1 - Math.min(2, wait) / 2) * 100)))
+      text = 'Empuje · ' + wait.toFixed(1) + ' s'
+    }
+    const sig = cls + '|' + pct + '|' + text
+    if (sig !== lastPushCd) {
+      lastPushCd = sig
+      pushCdEl.className = cls
+      const fill = pushCdEl.querySelector('.push-fill')
+      const label = pushCdEl.querySelector('.push-text')
+      if (fill) fill.style.width = pct + '%'
+      if (label) label.textContent = text
+    }
+  }
   const hostBox = $('#host-stage')?.getBoundingClientRect()
   const facesBox = $('.faces')?.getBoundingClientRect()
+  const asideBox = s.phase === 'lobby' ? $('aside')?.getBoundingClientRect() : null
   const labels = render
     ? render(s, t / 1000, left, watch, {
         myId: myId(),
@@ -950,6 +1068,7 @@ function frame(t) {
         ghostPointer,
         hostRect: hostBox && hostBox.width > 0 && hostBox.height > 0 ? hostBox : null,
         facesRect: facesBox && facesBox.width > 0 && facesBox.height > 0 ? facesBox : null,
+        asideRect: asideBox && asideBox.width > 0 && asideBox.height > 0 ? asideBox : null,
       })
     : simple(s)
   const active = new Set(labels.map((l) => l.id))

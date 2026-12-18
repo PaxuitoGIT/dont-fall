@@ -135,7 +135,14 @@ En ambos distritos el contacto separa suavemente a los muñecos. Probar un empuj
 
 ### Más posibilidades para la miniciudad
 
-Las referencias a puzles de piezas y a juegos de laberintos sirven para explorar otras habilidades. En **Obra exprés** se empujan pequeños módulos de edificios hasta su parcela. En **Estallido en cadena** se activan regalos de confeti y se busca cobertura tras las cajas. Ambas son propuestas. El [catálogo visual](arte/Guia-visual.md) ordena las diez candidatas por complejidad estimada. Puerto Grúa conserva sus referencias gráficas para una ampliación.
+Las referencias a puzles de piezas y a juegos de laberintos sirven para explorar otras habilidades. En **Obra exprés** se empujan pequeños módulos de edificios hasta su parcela. En **Estallido en cadena** se activan regalos de confeti y se busca cobertura tras las cajas. Ambas son propuestas. El [catálogo visual](arte/Guia-visual.md) ordena las candidatas por complejidad estimada. Puerto Grúa conserva sus referencias gráficas para una ampliación.
+
+Además, a partir de la nueva maqueta del plató se incorporan cuatro propuestas futuras adicionales:
+
+- **Vuelo rasante** *(helipuerto de la torre oeste).* Cada jugador pilota un helicóptero de juguete con el ratón sobre la ciudad y debe esquivar oleadas crecientes de proyectiles. Gana el último helicóptero en pie (o quien resista más tiempo en prórroga).
+- **Suelo en obras** *(andamio / azotea en construcción, estilo TNT Run).* Cada baldosa por la que pasas parpadea y desaparece a los pocos décimas de segundo. Gana el último concursante en pie sin caer al sótano.
+- **Bomba de confeti** *(plaza central, estilo patata caliente).* Un paquete chispeante pasa de mano en mano mediante choque o empujón; al agotarse su mecha elimina a quien lo lleve y vuelve a asignarse entre los supervivientes hasta quedar uno solo.
+- **Alarma de incendios** *(parque de bomberos y fachada de apartamentos, estilo matatopos).* Se encienden ventanas aleatorias con llamas; cada participante apunta con el ratón y dispara chorros de agua para apagarlas. Gana quien apague más incendios antes de que termine el reloj.
 
 ## 5. Preguntas, controles y ritmo
 

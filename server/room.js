@@ -26,16 +26,12 @@ const DISTRICT_NAMES = [
   'Hora punta',
 ]
 function pickDrawGames(chosen, random) {
-  const others = ALL_GAMES.filter((g) => g !== chosen)
-  for (let i = others.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[others[i], others[j]] = [others[j], others[i]]
-  }
-  const slots = [chosen, ...others.slice(0, 3)]
+  const slots = [...ALL_GAMES]
   for (let i = slots.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
     ;[slots[i], slots[j]] = [slots[j], slots[i]]
   }
+  if (!slots.includes(chosen)) slots[0] = chosen
   return slots
 }
 export class Room {
@@ -52,6 +48,7 @@ export class Room {
     this.config = { topics: this.topics, level: 'Mixta', botDifficulty: DEFAULT_BOT_DIFFICULTY }
     this.count = bank.length
     this.answers = new Map()
+    this.introSkips = new Set()
     this.history = []
     this.sandbox = null
     this.soloEntrantId = null
@@ -85,12 +82,17 @@ export class Room {
     if (this.phase !== 'final') this.metrics?.advance(this, now)
     this.players = this.players.filter((p) => p.id !== id)
     this.answers.delete(id)
+    this.introSkips.delete(id)
     if (this.phase === 'lobby' || this.phase === 'final') return
     if (this.sandbox?.solo) {
       if (id === this.soloEntrantId) this.lobby(now)
       return
     }
     if (this.players.length < 2) return this.lobby(now)
+    if (this.phase === 'intro') {
+      this.maybeSkipIntro(now)
+      return
+    }
     if (phases.includes(this.phase)) {
       if (this.arena?.outcome) {
         this.arena.outcome = this.arena.outcome.filter((p) => p.id !== id)
@@ -129,6 +131,7 @@ export class Room {
     this.winReason = ''
     this.history = []
     this.answers.clear()
+    this.introSkips.clear()
     this.deck = []
     this.lobbyHost = { pushed: 0, pushCount: 0, dance: 0, danceCool: 6 }
     this.players.forEach((p) => {
@@ -154,6 +157,7 @@ export class Room {
     this.publicQ = publicQuestion(this.q, this.random)
     this.round++
     this.answers.clear()
+    this.introSkips.clear()
     this.winner = null
     this.winnerName = null
     this.winReason = ''
@@ -323,7 +327,7 @@ export class Room {
         this,
         active.map((p) => p.id),
       )
-      this.set('draw', now, 2000)
+      this.set('draw', now, 4200)
     } else if (this.phase === 'draw') this.set('travel', now, 2000)
     else if (this.phase === 'travel') this.set('ready', now, 2000)
     else if (this.phase === 'ready')
@@ -386,11 +390,18 @@ export class Room {
       const connected = this.players.filter((p) => !p.offline).length
       if (host && m.type === 'start' && this.count && connected >= 2) {
         this.lobby(now)
-        if (m.intro === true) this.set('intro', now, 6200)
-        else this.question(now)
+        if (m.intro === true) {
+          this.introSkips.clear()
+          this.set('intro', now, 6200)
+        } else this.question(now)
       }
     }
     if (m.round !== this.round || m.phase !== this.phase) return
+    if (m.type === 'skipIntro' && this.phase === 'intro' && !p.bot) {
+      this.introSkips.add(id)
+      this.maybeSkipIntro(now)
+      return
+    }
     if (m.type === 'answer') lock(this, id, m.value, now)
     if (
       m.type === 'reaction' &&
@@ -416,6 +427,11 @@ export class Room {
       p.input = { x: m.x, z: m.z }
     if (m.type === 'hop') hop(this, p, m.x, m.z)
     if (m.type === 'action') action(this, p, m.value)
+  }
+  maybeSkipIntro(now) {
+    if (this.phase !== 'intro') return
+    const humans = this.players.filter((p) => !p.bot && !p.offline)
+    if (humans.length > 0 && humans.every((q) => this.introSkips.has(q.id))) this.question(now)
   }
   view(now) {
     const { code, config, topics, count, phase, round, start, end, game, arena, winner, host, sandbox } =
@@ -443,6 +459,15 @@ export class Room {
       drawGames: this.drawGames,
       arena,
       lobbyHost: phase === 'lobby' ? this.lobbyHost : undefined,
+      introSkip:
+        phase === 'intro'
+          ? {
+              votes: [...this.introSkips].filter((sid) =>
+                this.players.some((q) => q.id === sid && !q.bot && !q.offline),
+              ),
+              needed: this.players.filter((q) => !q.bot && !q.offline).length,
+            }
+          : undefined,
       sandbox,
       winner,
       winnerName: this.winnerName,

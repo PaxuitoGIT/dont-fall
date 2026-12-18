@@ -78,16 +78,17 @@ export function wheelTick(idx = 0, step = 0) {
   const t = context.currentTime
   const o = context.createOscillator()
   const gain = context.createGain()
-  const freq = 520 + (12 - Math.min(12, Math.max(0, step))) * 32 + idx * 18
+  const progress = 15 - Math.min(15, Math.max(0, step))
+  const freq = 460 + progress * 34 + (idx % 5) * 14
   o.type = 'triangle'
   o.frequency.setValueAtTime(freq, t)
-  o.frequency.exponentialRampToValueAtTime(freq * 0.65, t + 0.042)
-  gain.gain.setValueAtTime(0.16 * mix.fx, t)
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.048)
+  o.frequency.exponentialRampToValueAtTime(freq * 0.65, t + 0.048)
+  gain.gain.setValueAtTime((step <= 2 ? 0.2 : 0.15) * mix.fx, t)
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.056)
   o.connect(gain)
   gain.connect(context.destination)
   o.start(t)
-  o.stop(t + 0.05)
+  o.stop(t + 0.06)
 }
 export function wheelLock() {
   if (!mix.fx) return
