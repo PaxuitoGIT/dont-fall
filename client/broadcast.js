@@ -1,16 +1,19 @@
 // The server chooses the district. The local reel is only a broadcast effect.
+export const DRAW_MS = 4200
+export const DRAW_LOCK_MS = 900
+export const DRAW_SPIN_MS = 3300
 export const REEL_START = 1
-export const REEL_LAND = 15
-export const REEL_LENGTH = 18
+export const REEL_LAND = 16
+export const REEL_LENGTH = 19
 
 export function wheelPos(remaining) {
-  if (remaining <= 460) return REEL_LAND
-  const u = Math.max(0, Math.min(1, 1 - (remaining - 460) / 1540))
-  const ease = 1 - Math.pow(1 - u, 3.2)
+  if (remaining <= DRAW_LOCK_MS) return REEL_LAND
+  const u = Math.max(0, Math.min(1, 1 - (remaining - DRAW_LOCK_MS) / DRAW_SPIN_MS))
+  const ease = 1 - Math.pow(1 - u, 2.8)
   return REEL_START + (REEL_LAND - REEL_START) * ease
 }
 export function wheelStep(remaining) {
-  if (remaining <= 460) return -1
+  if (remaining <= DRAW_LOCK_MS) return -1
   return REEL_LAND - Math.round(wheelPos(remaining))
 }
 export function wheelIndex(remaining, winner, count = 5) {

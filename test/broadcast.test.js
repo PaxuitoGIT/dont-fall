@@ -5,6 +5,9 @@ import {
   wheelStep,
   wheelPos,
   reelSequence,
+  DRAW_MS,
+  DRAW_LOCK_MS,
+  DRAW_SPIN_MS,
   REEL_START,
   REEL_LAND,
   REEL_LENGTH,
@@ -13,21 +16,21 @@ import {
 } from '../client/broadcast.js'
 test('S3 3-quadrant reel rotates all districts, decelerates monotonically and lands on the server choice', () => {
   for (const game of [0, 1, 2, 3, 4]) {
-    const states = Array.from({ length: 2001 }, (_, i) => wheelIndex(2000 - i, game, 5))
+    const states = Array.from({ length: DRAW_MS + 1 }, (_, i) => wheelIndex(DRAW_MS - i, game, 5))
     assert.equal(new Set(states).size, 5)
-    assert.ok(states.slice(-460).every((x) => x === game))
+    assert.ok(states.slice(-DRAW_LOCK_MS).every((x) => x === game))
     assert.equal(wheelIndex(-100, game, 5), game)
     const seq = reelSequence([4, 0, 2, 1, 3], game)
     assert.equal(seq.length, REEL_LENGTH)
     assert.equal(seq[REEL_LAND], game)
     assert.deepEqual([...new Set(seq)].sort(), [0, 1, 2, 3, 4])
   }
-  assert.equal(wheelPos(2000), REEL_START)
-  assert.equal(wheelPos(460), REEL_LAND)
+  assert.equal(wheelPos(DRAW_MS), REEL_START)
+  assert.equal(wheelPos(DRAW_LOCK_MS), REEL_LAND)
   assert.equal(wheelPos(0), REEL_LAND)
-  assert.equal(wheelStep(460), -1)
+  assert.equal(wheelStep(DRAW_LOCK_MS), -1)
   assert.equal(wheelStep(0), -1)
-  const steps = Array.from({ length: 1540 }, (_, i) => wheelStep(2000 - i))
+  const steps = Array.from({ length: DRAW_SPIN_MS }, (_, i) => wheelStep(DRAW_MS - i))
   assert.ok(steps.every((s) => s >= 0))
   for (let i = 1; i < steps.length; i++) assert.ok(steps[i] <= steps[i - 1])
   const html = drawCards(['A', 'B', 'C', 'D', 'E'], [4, 0, 2, 1, 3], 2)

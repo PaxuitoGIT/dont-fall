@@ -863,6 +863,8 @@ function frame(t) {
     const step = wheelStep(left)
     const activeSlot = step < 0 ? REEL_LAND : Math.round(pos)
     $('#wheel-strip')?.style.setProperty('--pos', pos.toFixed(4))
+    const win = $('.roulette-window')
+    if (win) win.classList.toggle('suspense', step >= 0 && step <= 2)
     const cue = step === -1 ? 'wheel-lock' : 'wheel-step-' + step
     if (previousCue !== cue) {
       previousCue = cue
@@ -871,9 +873,10 @@ function frame(t) {
         const title = $('#draw-title')
         if (title) title.textContent = '¡DISTRITO ELEGIDO!'
         $('#wheel' + REEL_LAND)?.classList.add('locked')
-        $('.roulette-window')?.classList.add('locked')
+        win?.classList.remove('suspense')
+        win?.classList.add('locked')
       } else {
-        wheelTick(activeSlot, step)
+        wheelTick(activeSlot % 5, step)
       }
     }
     if (activeSlot !== lastDrawSlot) {

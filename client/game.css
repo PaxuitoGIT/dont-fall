@@ -1609,12 +1609,29 @@ body[data-project] [data-act='project'] {
   border-bottom: 0.72rem solid #ffe047;
   filter: drop-shadow(0 -2px 4px #090425aa);
 }
+.roulette-window.suspense .roulette-needle {
+  animation: needle-suspense 0.42s ease-in-out infinite alternate;
+}
 .roulette-window.locked .roulette-needle {
   border-color: #fff6a6;
   box-shadow:
     0 0 2rem #ffca2acc,
     0 0 0 2px #ff981d99,
     inset 0 0 1.1rem #ffe04755;
+}
+@keyframes needle-suspense {
+  from {
+    border-color: #ffe047;
+    box-shadow:
+      0 0 1.2rem #ffbf2f88,
+      inset 0 0 0.8rem #ffe04733;
+  }
+  to {
+    border-color: #fff7b8;
+    box-shadow:
+      0 0 1.85rem #ffd23fdd,
+      inset 0 0 1rem #ffe04755;
+  }
 }
 .lottery .wheel {
   display: flex;
@@ -1685,6 +1702,7 @@ body[data-project] [data-act='project'] {
   height: 0.35rem;
   background: repeating-linear-gradient(90deg, #ffdf40 0 0.8rem, transparent 0.8rem 1rem);
   border-radius: 1rem;
+  animation: choose 3.3s cubic-bezier(0.15, 0.85, 0.25, 1) both;
 }
 .timer.urgent {
   background: #ae113f;
@@ -1702,9 +1720,6 @@ body[data-project] [data-act='project'] {
   }
   .draw .lottery {
     animation: draw-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .draw-track {
-    animation: choose 1.55s ease-out both;
   }
 }
 @keyframes desk-rise {

@@ -48,7 +48,7 @@ test('host can add up to 3 AI rivals to fill a 4-seat room, remove them, and ent
   r.handle('human', { type: 'answer', value: 'Sídney', round: 1, phase: 'question' }, 500)
   r.tick(4500, 0.05)
   assert.equal(r.phase, 'reveal')
-  for (const t of [8500, 10500, 12500, 14500]) r.tick(t, 0.05)
+  for (const t of [8500, 12700, 14700, 16700]) r.tick(t, 0.05)
   assert.equal(r.phase, 'play')
   const human = r.players.find((p) => p.id === 'human')
   assert.equal(human.active, false)

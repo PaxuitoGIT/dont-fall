@@ -319,7 +319,7 @@ export class Room {
         this,
         active.map((p) => p.id),
       )
-      this.set('draw', now, 2000)
+      this.set('draw', now, 4200)
     } else if (this.phase === 'draw') this.set('travel', now, 2000)
     else if (this.phase === 'travel') this.set('ready', now, 2000)
     else if (this.phase === 'ready')
