@@ -122,6 +122,19 @@ export function poolText(count) {
 export function canRehearse(config) {
   return config.topics.includes('Cultura general') && ['Mixta', 'Fácil'].includes(config.level)
 }
+export function introOverlay(s, id) {
+  const votes = s.introSkip?.votes || []
+  const needed = Math.max(1, s.introSkip?.needed || 1)
+  const voted = votes.includes(id)
+  const text = voted
+    ? needed > 1
+      ? '✓ Esperando… ' + votes.length + '/' + needed
+      : '✓ Saltando…'
+    : needed > 1
+      ? 'Saltar intro · ' + votes.length + '/' + needed
+      : 'Saltar intro'
+  return `<div class="intro-skip"><button type="button" id="skip-intro" data-act="skip-intro" class="${voted ? 'voted' : ''}" ${voted ? 'disabled' : ''}>${text}</button></div>`
+}
 export function lobby(s, id) {
   const host = id === s.host,
     bots = s.players.filter((p) => p.bot).length,

@@ -583,6 +583,40 @@ dialog[data-kind='filters'] {
 .intro #names {
   display: none;
 }
+.intro-skip {
+  position: fixed;
+  right: 2.4vw;
+  bottom: 2.6vh;
+  z-index: 6;
+}
+#skip-intro {
+  padding: 0.62rem 1.2rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 950;
+  color: #fff8d6;
+  background: #090e40e6;
+  border: 2px solid #5deeffcc;
+  box-shadow:
+    0 0.25rem 1rem #04051faa,
+    0 0 0.9rem #3ce8ff33;
+  transition:
+    transform 0.14s ease,
+    background 0.14s ease,
+    border-color 0.14s ease;
+}
+#skip-intro:hover:not(:disabled) {
+  background: #17287a;
+  border-color: var(--yellow);
+  transform: translateY(-2px);
+}
+#skip-intro.voted,
+#skip-intro:disabled {
+  opacity: 0.88;
+  border-color: #4bf7b4;
+  color: #c8ffe8;
+  background: #0f3848e8;
+}
 .roomcode {
   top: 1.8vh;
   left: 34.25%;

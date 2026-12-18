@@ -25,6 +25,7 @@ import {
   mixer,
   instructions,
   lobby,
+  introOverlay,
   filters,
   wardrobe,
   sandboxModal,
@@ -240,7 +241,7 @@ function draw(s) {
   document.body.className = s.phase + (s.sandbox ? ' sandbox' : '')
   ui.innerHTML =
     s.phase === 'intro'
-      ? ''
+      ? introOverlay(s, id)
       : s.phase === 'lobby'
         ? lobby(s, id)
         : s.question
@@ -287,6 +288,7 @@ socket.on('state', (s) => {
   draw(s)
   if (newHost) notice('Ahora eres el anfitrión.')
   syncLobby(s)
+  syncIntroSkip(s)
   syncModal(s)
   if (s.phase === 'question') {
     for (const p of s.players) {
@@ -363,6 +365,23 @@ function applyBotDifficultyUi(difficulty, isHost) {
     btn.classList.toggle('active', btn.dataset.level === ai.id)
     btn.disabled = !isHost
   })
+}
+function syncIntroSkip(s) {
+  if (s.phase !== 'intro') return
+  const btn = $('#skip-intro')
+  if (!btn) return
+  const votes = s.introSkip?.votes || []
+  const needed = Math.max(1, s.introSkip?.needed || 1)
+  const voted = votes.includes(myId())
+  btn.disabled = voted
+  btn.classList.toggle('voted', voted)
+  btn.textContent = voted
+    ? needed > 1
+      ? '✓ Esperando… ' + votes.length + '/' + needed
+      : '✓ Saltando…'
+    : needed > 1
+      ? 'Saltar intro · ' + votes.length + '/' + needed
+      : 'Saltar intro'
 }
 function syncLobby(s) {
   if (s.phase !== 'lobby') {
@@ -650,6 +669,9 @@ document.addEventListener('click', async (e) => {
     case 'start':
       send('start', { intro: true })
       break
+    case 'skip-intro':
+      send('skipIntro')
+      break
     case 'rematch':
     case 'bot':
       send(act)
@@ -681,6 +703,13 @@ window.addEventListener('keydown', (e) => {
       confirmAnswer()
     }
     if (/^[1-4]$/.test(e.key)) select(+e.key - 1)
+    return
+  }
+  if (state.phase === 'intro') {
+    if (!e.repeat && (e.code === 'Space' || e.key === 'Enter')) {
+      e.preventDefault()
+      send('skipIntro')
+    }
     return
   }
   if (!['play', 'lobby'].includes(state.phase) || e.repeat) return

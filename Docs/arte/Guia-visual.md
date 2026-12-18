@@ -23,6 +23,10 @@ La estimación presupone que los tres estudiantes ya comparten un sistema de mov
 | 8 | Obra exprés | Girar módulos y comprobar si encajan en una cuadrícula | Evitar bloqueos o piezas irresolubles |
 | 9 | Estallido en cadena | Propagar confeti entre regalos y coberturas | Resolver todas las cadenas del mismo instante |
 | 10 | Salto de altura | Encadenar saltos, planchas y aterrizajes en altura | Sincronizar plataformas, cámara y meta |
+| 11 | Vuelo rasante | Pilotar un helicóptero con el ratón esquivando proyectiles desde el helipuerto | Latencia del puntero y colisiones justas |
+| 12 | Suelo en obras | Baldosas que caen tras ser pisadas (estilo *TNT Run*) | Sincronizar desapariciones y evitar trampas de red |
+| 13 | Bomba de confeti | Patata caliente: pasar el paquete chispeante antes de que estalle | Cooldown de pase para evitar intercambios instantáneos |
+| 14 | Alarma de incendios | Apuntar con el ratón a ventanas en llamas aleatorias (estilo matatopos) | Adjudicar cada incendio apagado una sola vez |
 
 **Alcance de entrega.** Probar Mercado a la fuga y Plaza Neón con 2, 3 y 4 jugadores antes de ampliar. Los lanzamientos de objetos en el mercado se añaden después de validar la recogida. Si queda margen, continuar con Lluvia de paquetes y Rey del parque. La ruleta del concurso seguirá eligiendo al azar entre las pruebas ya disponibles.
 
@@ -47,6 +51,13 @@ Los concursantes recorren pasillos entre cajas en el distrito de almacenes. Con 
 - Un regalo activo por participante, recorridos iniciales equivalentes y al menos dos salidas por puesto. Vista alta que permita leer las líneas antes de moverse.
 - El servidor calcula todos los efectos del mismo instante antes de evaluar quién sigue en pie. Si caen los últimos a la vez, se reinicia solo con ellos.
 - En muerte súbita se anuncia qué coberturas irán desapareciendo en orden fijo. Se retiran por parejas opuestas. No hay modificadores aleatorios.
+
+### Nuevas propuestas ligadas a la maqueta
+
+- **Vuelo rasante.** Aprovecha el helipuerto de la torre noroeste. Cada participante controla un helicóptero de juguete siguiendo el cursor del ratón y esquiva proyectiles laterales o radiales cuya densidad sube con el reloj. Gana el último en pie.
+- **Suelo en obras.** En la zona de andamios y azotea, cada losa pisada vibra y desaparece poco después (estilo *TNT Run*). Sin saltos dobles infinitos y con varias plantas si hace falta alargar la ronda. Gana el último en pie.
+- **Bomba de confeti.** Variante urbana de la patata caliente. Quien porta el paquete chispeante corre ligeramente más rápido y lo traspasa al chocar o empujar a un rival (con inmunidad breve al receptor para evitar rebotes). Al explotar la mecha, cae por la trampilla. Gana el último en pie.
+- **Alarma de incendios.** En la fachada junto al parque de bomberos se abren ventanas con llamas de forma aleatoria (estilo matatopos). Cada jugador apunta con el ratón y hace clic izquierdo para apagarlas con agua. El servidor adjudica cada llama una única vez; gana quien acumule más incendios apagados.
 
 ## Referencias de pantalla
 
