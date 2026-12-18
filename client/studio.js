@@ -1,3 +1,4 @@
+import { pushReach } from './push-pose.js'
 import { podiumLayout } from './podium.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -1546,22 +1547,24 @@ export function init(canvas) {
       const tuck = airborne ? Math.min(1, p.y * 1.6) : 0
       m.legs[0].rotation.x = stride + 0.95 * tuck
       m.legs[1].rotation.x = -stride - 0.55 * tuck
+      const reach = liveBody ? pushReach(p, sinceSec) : 0
       m.arms.forEach((arm, j) => {
         const sign = j ? 1 : -1
-        arm.rotation.x = sign * stride
+        // The hands rest below their shoulders. Negative pitch extends them along local +Z.
+        arm.rotation.x = sign * stride * (1 - reach) - reach * 1.7
+        arm.position.z = reach * 0.19
         arm.rotation.z =
           sign *
-          (p.action === 'use' && (p.cool > 1.55 || p.pushWait > 1.8)
-            ? 1.4
-            : dropped || s.winner === p.id || (final && rank === 0)
-              ? 2.45
-              : expr === 'panic'
-                ? 1.85 + Math.sin(t * 14 + j) * 0.2
-                : portrait && s.phase === 'reveal'
-                  ? p.active
-                    ? 2.45 + Math.sin(10 * t) * 0.15
-                    : 1.04
-                  : 0.2)
+          (1 - reach) *
+          (dropped || s.winner === p.id || (final && rank === 0)
+            ? 2.45
+            : expr === 'panic'
+              ? 1.85 + Math.sin(t * 14 + j) * 0.2
+              : portrait && s.phase === 'reveal'
+                ? p.active
+                  ? 2.45 + Math.sin(10 * t) * 0.15
+                  : 1.04
+                : 0.2)
         if (portrait && s.phase === 'question') {
           arm.rotation.x = p.locked
             ? -1.24
@@ -1606,6 +1609,7 @@ export function init(canvas) {
             : expr === 'sad'
               ? 0.1
               : 0
+      m.body.rotation.x += 0.13 * reach
       m.head.rotation.z =
         Math.sin(t * 2 + i) * 0.047 +
         ((p.stun || 0) > 0 && !portrait

@@ -68,6 +68,8 @@ A narrow filter may repeat prompts. Show the count and let the host widen it. If
 
 ## 4. Logical architecture
 
+A push uses the avatar’s forward axis. The client animates a short two-handed extension and recovery from the server cooldown, including the independent Barrido push timer. Collision range and scoring are unchanged.
+
 In survival practice with multiple qualifying bots, the server varies how long each bot takes to notice a new tile pattern, reconsider a parcel route or check for a jump. Timing and targets stay private and reset per attempt. The same collision and scoring rules decide the outcome. The S7 simulation in [Testing](Testing.md) compares unresolved rounds with the earlier immediate reactions.
 
 For S5 the server places the first three-point coin centrally, varies the position of safe Plaza tiles and avoids occupied starts in the first three package warnings. Later drops may target players. Playtest whether these openings feel fair.
