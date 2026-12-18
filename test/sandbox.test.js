@@ -156,6 +156,30 @@ test('sandbox enforces host authorization, ignores invalid games, blocks competi
   assert.equal(r.sandbox, null)
 })
 
+test('RF-08 solo practice follows the entrant when a reserved guest reconnects', () => {
+  for (const leaving of ['host', 'guest']) {
+    const r = new Room('SEAT', sampleBank, () => 0.25)
+    r.add('host', 'Ana')
+    r.add('guest', 'Bea')
+    r.players[1].offline = true
+    r.handle('host', { type: 'sandboxStart', game: 0 }, 0)
+    r.tick(1200, 0.05)
+    r.players[1].offline = false
+    assert.equal(r.players[1].active, false)
+    r.leave(leaving, 1300)
+    if (leaving === 'host') {
+      assert.equal(r.host, 'guest')
+      assert.equal(r.phase, 'lobby')
+      assert.equal(r.sandbox, null)
+      assert.equal(r.winner, null)
+      assert.equal(r.players[0].active, true)
+    } else {
+      assert.equal(r.phase, 'play')
+      assert.equal(r.host, 'host')
+    }
+  }
+})
+
 test('sandbox synchronizes start, district switch and lobby return over real sockets', async (t) => {
   const app = createGame(sampleBank)
   app.http.listen(0, '127.0.0.1')
