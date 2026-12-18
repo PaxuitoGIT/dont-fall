@@ -462,6 +462,23 @@ modal.addEventListener('keydown', (e) => {
   e.preventDefault()
   cycleLook(row, e.key === 'ArrowRight' ? 1 : -1)
 })
+function filterSandbox(category) {
+  if (category) {
+    for (const pill of modal.querySelectorAll('[data-act="sandbox-filter"]'))
+      pill.classList.toggle('active', pill.dataset.cat === category)
+  }
+  const activeCat = modal.querySelector('[data-act="sandbox-filter"].active')?.dataset.cat || 'Todos'
+  const query = ($('#sandbox-search')?.value || '').trim().toLowerCase()
+  let shown = 0
+  for (const card of modal.querySelectorAll('.sandbox-card')) {
+    const matchCat = activeCat === 'Todos' || card.dataset.cat === activeCat
+    const matchQuery = !query || (card.dataset.search || '').includes(query)
+    const visible = matchCat && matchQuery
+    card.hidden = !visible
+    if (visible) shown++
+  }
+  if ($('#sandbox-empty')) $('#sandbox-empty').hidden = shown > 0
+}
 function updateFilters() {
   const topics = [...document.querySelectorAll('.topics input:checked')].map(
     (el) => state.topics[+el.value],
@@ -487,6 +504,7 @@ document.addEventListener('input', (e) => {
     localStorage.setItem('alias', el.value.trim())
     send('style', { name: el.value })
   }
+  if (el.id === 'sandbox-search') filterSandbox()
 })
 document.addEventListener('change', (e) => {
   const el = e.target
@@ -552,6 +570,9 @@ document.addEventListener('click', async (e) => {
       break
     case 'sandbox':
       popup(sandboxModal(state), 'sandbox')
+      break
+    case 'sandbox-filter':
+      filterSandbox(el.dataset.cat)
       break
     case 'sandbox-go': {
       const game = +el.dataset.game

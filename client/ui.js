@@ -164,37 +164,35 @@ export function lobby(s, id) {
 }
 export function sandboxModal(s) {
   const activeCount = s.players.filter((p) => !p.offline).length
-  const cards = [
-    ['Mercado a la fuga', 'Recoge monedas y lanza pelotas'],
-    ['Plaza Neón', 'Alcanza la baldosa con el símbolo'],
-    ['Lluvia de paquetes', 'Esquiva las zonas de impacto'],
-    ['Barrido municipal', 'Salta la barra giratoria y empuja'],
-    ['Hora punta', 'Salta casilla a casilla entre coches y grúas'],
-  ]
-  return `<h2>Entorno de pruebas</h2>
- <p>Lanza cualquier minijuego directamente sin preguntas ni puntuación (${activeCount === 1 ? 'en solitario' : activeCount + ' participantes en sala'}).</p>
- <label class="sandbox-toggle"><input type="checkbox" id="sandbox-overtime" ${s.sandbox?.overtime ? 'checked' : ''}>Empezar en prórroga (muerte súbita)</label>
- <div class="sandbox-grid">${cards
-   .map(
-     ([title, desc], i) =>
-       `<button type="button" class="sandbox-card" data-act="sandbox-go" data-game="${i}"><strong>${title}</strong><small>${desc}</small></button>`,
-   )
-   .join('')}</div>
- ${button('close', 'Cerrar', 'primary')}`
+  const cats = ['Todos', ...new Set(DISTRICTS.map((d) => d.category))]
+  return `<div class="sandbox-head"><h2>Entorno de pruebas</h2><span class="sandbox-count">${DISTRICTS.length} minijuegos · ${activeCount === 1 ? 'en solitario' : activeCount + ' en sala'}</span></div>
+ <div class="sandbox-toolbar">
+  <div class="sandbox-filters" role="group" aria-label="Filtrar por categoría">${cats
+    .map(
+      (cat, i) =>
+        `<button type="button" class="${i === 0 ? 'active' : ''}" data-act="sandbox-filter" data-cat="${cat}">${cat}</button>`,
+    )
+    .join('')}</div>
+  <input type="search" id="sandbox-search" class="sandbox-search" placeholder="Buscar minijuego…" aria-label="Buscar minijuego">
+  <label class="sandbox-toggle"><input type="checkbox" id="sandbox-overtime" ${s.sandbox?.overtime ? 'checked' : ''}>Prórroga</label>
+ </div>
+ <div class="sandbox-grid">${DISTRICTS.map(
+   (d) =>
+     `<button type="button" class="sandbox-card" data-act="sandbox-go" data-game="${d.id}" data-cat="${d.category}" data-search="${esc((d.name + ' ' + d.desc + ' ' + d.category).toLowerCase())}"><div class="sandbox-art" data-game="${d.id}">${districtArt(d.id)}<span class="sandbox-badge">${d.category} · ${d.duration}</span></div><div class="sandbox-info"><strong>${d.name}</strong><small>${d.desc}</small></div></button>`,
+ ).join('')}</div>
+ <p id="sandbox-empty" hidden>Ningún minijuego coincide con ese filtro.</p>
+ <div class="sandbox-foot">${button('close', 'Cerrar', 'primary')}</div>`
 }
 export function sandboxBar(s, id) {
   const host = id === s.host
-  const short = ['Mercado', 'Plaza', 'Paquetes', 'Barrido', 'Hora punta']
   if (!host)
     return '<div id="sandbox-bar" class="guest"><span>PRUEBAS</span><small>Modo pruebas · Controla el anfitrión</small></div>'
-  return `<div id="sandbox-bar"><span>PRUEBAS</span>${short
-    .map(
-      (label, i) =>
-        `<button type="button" data-act="sandbox-switch" data-game="${i}" class="${s.game === i ? 'active' : ''}">${label}</button>`,
-    )
-    .join(
-      '',
-    )}<button type="button" data-act="sandbox-overtime" class="${s.arena?.overtime ? 'active' : ''}">Prórroga</button><button type="button" data-act="sandbox-restart">Reiniciar</button><button type="button" data-act="sandbox-exit" class="exit">Plató</button></div>`
+  return `<div id="sandbox-bar"><span>PRUEBAS</span><div class="sandbox-tabs">${DISTRICTS.map(
+    (d) =>
+      `<button type="button" data-act="sandbox-switch" data-game="${d.id}" class="${s.game === d.id ? 'active' : ''}">${d.short}</button>`,
+  ).join(
+    '',
+  )}</div><button type="button" data-act="sandbox">Catálogo</button><button type="button" data-act="sandbox-overtime" class="${s.arena?.overtime ? 'active' : ''}">Prórroga</button><button type="button" data-act="sandbox-restart">Reiniciar</button><button type="button" data-act="sandbox-exit" class="exit">Plató</button></div>`
 }
 export function filters(s, id) {
   const host = s.host === id
@@ -261,7 +259,7 @@ export function wardrobe(s, id) {
     button('close', 'Listo', 'primary')
   )
 }
-import { drawCards, line } from './broadcast.js'
+import { drawCards, line, DISTRICTS, districtArt } from './broadcast.js'
 export function quiz(s, id) {
   const q = s.question,
     reveal = s.phase === 'reveal',

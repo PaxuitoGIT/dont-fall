@@ -8,6 +8,8 @@ import {
   DRAW_MS,
   DRAW_LOCK_MS,
   DRAW_SPIN_MS,
+  DISTRICTS,
+  districtArt,
   REEL_START,
   REEL_LAND,
   REEL_LENGTH,
@@ -40,5 +42,13 @@ test('S3 3-quadrant reel rotates all districts, decelerates monotonically and la
     html,
     new RegExp(`id="wheel${REEL_LAND}"[^>]*data-game="2"[^>]*>[\\s\\S]*?<strong>C</strong>`),
   )
+  assert.equal(DISTRICTS.length, 5)
+  const arts = DISTRICTS.map((d) => {
+    const svg = districtArt(d.id)
+    assert.match(svg, /^<svg aria-hidden="true" viewBox="0 0 220 122">[\s\S]*<\/svg>$/)
+    assert.doesNotMatch(svg, /\bid=/)
+    return svg
+  })
+  assert.equal(new Set(arts).size, 5)
   for (let n = 0; n <= 4; n++) assert.equal(new Set([1, 2, 3].map((round) => line(round, n))).size, 3)
 })
