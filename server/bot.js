@@ -225,6 +225,16 @@ function steer(p, goal, speedScale, stopRadius = 0.28) {
   p.input = { x: (dx / d) * mag, z: (dz / d) * mag }
 }
 
+function diveTowardGoal(room, p, actionFn) {
+  // Actions run before move() updates the facing direction for this tick.
+  const { x, z } = p.input
+  const length = Math.hypot(x, z)
+  if (!length) return
+  p.dx = x / length
+  p.dz = z / length
+  actionFn(room, p, 'dive')
+}
+
 function nearest(p, items) {
   return items.reduce((best, c) => (!best || dist(p, c) < dist(p, best) ? c : best), null)
 }
@@ -399,7 +409,7 @@ export function stepBotPlay(room, p, all, grid, dt, actionFn, hopFn) {
     }
     steer(p, mem.goal, profile.speedScale)
     if (profile.canDive && !mem.waveWrong && a.closing < 650 && mem.goal && dist(p, mem.goal) > 1.35) {
-      actionFn(room, p, 'dive')
+      diveTowardGoal(room, p, actionFn)
     }
     if (!mem.waveWrong && a.tiles[cell(p)] === a.target && a.closing < 1400) {
       tryPush(room, p, all, profile, rand, actionFn, soloVeryHard)
@@ -422,7 +432,7 @@ export function stepBotPlay(room, p, all, grid, dt, actionFn, hopFn) {
     steer(p, mem.goal, profile.speedScale)
     if (profile.canDive) {
       const imminent = a.drops.find((d) => d.cell === cell(p) && d.remaining > 0 && d.remaining < 460)
-      if (imminent && mem.goal && dist(p, mem.goal) > 0.8) actionFn(room, p, 'dive')
+      if (imminent && mem.goal && dist(p, mem.goal) > 0.8) diveTowardGoal(room, p, actionFn)
     }
     if (!a.drops.some((d) => d.cell === cell(p) && d.remaining > 0)) {
       tryPush(room, p, all, profile, rand, actionFn, soloVeryHard)

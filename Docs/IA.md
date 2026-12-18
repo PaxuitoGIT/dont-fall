@@ -24,6 +24,10 @@ Binhao approved measuring balance before tuning. Gemini Neon identified departur
 
 Codex añadió un podio de tres dimensiones y separó el encuadre del panel de premios. La inspección visual de `victory.png` detectó que las etiquetas flotantes faltaban en el primer fotograma tras el salto de cámara; se corrigió actualizando `camera.matrixWorldInverse` antes de proyectar los nombres y ampliando la comprobación en `test/browser.js`. La prueba de dos a cuatro plazas comprueba la posición del campeón y la misma altura para empates. Con Node 24 pasaron formato, 24 pruebas, compilación y partida acelerada con dos navegadores. Se verificó la separación del panel y la visibilidad de las etiquetas a 1280 × 720 con densidad reducida. Falta valorar la proyección en clase.
 
+## 2026-12-18 · S5 / Bot movement
+
+Gemini Neon flagged a stale facing direction when a bot dives before movement updates. Codex reproduced a positive Z impulse with a negative Z escape route, fixed the two bot dive paths and reran the difficulty and reaction suites. The regression failed before the change and all nine tests passed afterwards. Difficulty balance still needs human review.
+
 ## 2026-12-13 · S5
 
 Binhao prioritised fair play. Codex proposed central bonus placement, variable safe positions and initial package clearance. The first random layout failed S7 with two and four idle players. Mirrored tiles restored equal starts. 54 tests and accelerated browser smoke passed. Automated geometry checks cannot establish perceived fairness.

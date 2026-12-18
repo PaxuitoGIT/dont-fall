@@ -13,6 +13,24 @@ function generator(seed) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
+test('S5 a diving bot turns toward the safe lane before applying the impulse', () => {
+  const r = new Room('DIVE', bank, generator(1), generator(2))
+  r.add('host', 'Ana')
+  r.handle('host', { type: 'bot' }, 0)
+  r.handle('host', { type: 'botDifficulty', value: 'very-hard' }, 0)
+  r.startSandbox(2, false, 0)
+  r.tick(1200, 0.05)
+  const bot = r.players[1]
+  Object.assign(bot, { x: 0, z: 0, dx: 0, dz: 1 })
+  r.arena.drops = Array.from({ length: 15 }, (_, cell) => ({ cell, remaining: 400 })).filter(
+    (d) => d.cell !== 2,
+  )
+  r.tick(1250, 0.05)
+  assert.equal(bot.action, 'dive')
+  assert.ok(bot.vz < 0)
+  assert.ok(bot.z < 0)
+})
+
 function until(socket, check) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(Error('Missing state for ' + socket.id)), 3000)
