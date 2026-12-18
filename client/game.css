@@ -371,6 +371,91 @@ dialog {
   width: 100%;
   overflow: auto;
 }
+dialog[data-kind='style'] {
+  max-width: min(94vw, 32rem);
+  padding: 1rem 1.4rem;
+  background: linear-gradient(145deg, #213582, #0b124c 75%);
+}
+dialog[data-kind='style'] h2 {
+  margin-bottom: 0.55rem;
+}
+dialog[data-kind='style'] label {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  margin: 0.45rem 0;
+  gap: 1rem;
+}
+dialog[data-kind='style'] #alias {
+  padding: 0.44em 0.8em;
+}
+.looks {
+  touch-action: pan-y;
+  margin: 0.5rem 0;
+  min-width: 0;
+}
+.looks legend {
+  font-size: 0.87rem;
+  margin-bottom: 0.16rem;
+  color: #dbe5ff;
+}
+.looks > div {
+  display: grid;
+  grid-template-columns: 1.75rem repeat(4, 1fr) 1.75rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+.looks .step {
+  border-radius: 50%;
+  height: 1.75rem;
+  background: #3c55ae;
+  padding: 0.3rem;
+}
+.looks .step:first-child svg {
+  transform: rotate(180deg);
+}
+.looks .look {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  font-size: clamp(11px, 0.78rem, 16px);
+  border: 2px solid #4059b9;
+  border-radius: 0.72rem;
+  background: #101950;
+  padding: 0.2rem 0.05rem 0.32rem;
+}
+.looks .look svg {
+  height: clamp(29px, 6.55vh, 72px);
+  width: auto;
+  max-width: 100%;
+}
+.looks .look[aria-pressed='true'] {
+  background: #ffda46;
+  color: #281650;
+  border-color: #fff1a7;
+  box-shadow: 0 3px #ec832c;
+}
+.looks .look[aria-pressed='true'] svg {
+  animation: look-in 0.18s ease-out;
+}
+.looks .look:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.looks button:focus-visible {
+  outline: 2px solid cyan;
+  outline-offset: 2px;
+}
+@keyframes look-in {
+  from {
+    transform: scale(0.8) translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .looks .look[aria-pressed='true'] svg {
+    animation: none;
+  }
+}
 dialog::backdrop {
   background: #020621a6;
   backdrop-filter: blur(7px);

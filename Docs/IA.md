@@ -92,6 +92,10 @@ Codex propuso una diana de precisión local y sintetizó tres fragmentos origina
 
 Binhao asked to continue MVP validation and defer the pitch. Gemini Neon reviewed synchronised survival decisions and suggested separate random inputs and private timers. Codex implemented district-specific delays and ran seeded comparisons. A single short delay was insufficient for Plaza. Multi-bot rounds without a point fell from 164 to 11 out of 180 in the idle-player fixture. Student review and human difficulty testing remain open.
 
+## 2026-12-18 · RF-14 / Wardrobe
+
+Binhao requested horizontal selectors with illustrations and captions. Gemini Neon drew 16 inline SVGs. Codex integrated server-synchronised controls and added two-browser coverage. Local Chrome inspection at 1280 × 720 confirmed all four rows and the confirmation button fit.
+
 ## 2026-12-13 · Character motion
 
 Binhao approved comic movement. Codex added a server-height driven leg tuck and short landing squash. Collision bounds and jump timing remain unchanged.

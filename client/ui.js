@@ -1,3 +1,4 @@
+import { wardrobeIcon } from './wardrobe-icons.js'
 import { awards } from './results.js'
 import plus from 'lucide-static/icons/plus.svg'
 import users from 'lucide-static/icons/users.svg'
@@ -207,26 +208,48 @@ export function filters(s, id) {
 export function wardrobe(s, id) {
   const p = s.players.find((p) => p.id === id)
   if (!p) return ''
-  const row = (title, k, values) =>
-    '<label>' +
-    title +
-    '<select data-style="' +
-    k +
-    '">' +
-    values
-      .map(
-        (v, i) =>
-          '<option value="' +
-          i +
-          '" ' +
-          (i === p[k] ? 'selected' : '') +
-          (k === 'color' && s.players.some((q) => q.id !== id && q.color === i) ? ' disabled' : '') +
-          '>' +
-          v +
-          '</option>',
-      )
-      .join('') +
-    '</select></label>'
+  const row = (title, k, values) => {
+    const step = (dir, label) =>
+      '<button type="button" class="step" data-step="' +
+      dir +
+      '" aria-label="' +
+      title +
+      ' ' +
+      label +
+      '">' +
+      arrow +
+      '</button>'
+    return (
+      '<fieldset class="looks" data-part="' +
+      k +
+      '"><legend>' +
+      title +
+      '</legend><div>' +
+      step(-1, 'anterior') +
+      values
+        .map((value, i) => {
+          const busy = k === 'color' && s.players.some((q) => q.id !== id && q.color === i)
+          return (
+            '<button type="button" class="look" data-style="' +
+            k +
+            '" value="' +
+            i +
+            '" aria-pressed="' +
+            (p[k] === i) +
+            '" ' +
+            (busy ? 'disabled title="Color ocupado"' : '') +
+            '>' +
+            wardrobeIcon(k, i) +
+            '<span>' +
+            value +
+            '</span></button>'
+          )
+        })
+        .join('') +
+      step(1, 'siguiente') +
+      '</div></fieldset>'
+    )
+  }
   return (
     '<h2>Vestuario</h2><label>Nombre<input maxlength="14" id="alias" value="' +
     esc(p.name) +
