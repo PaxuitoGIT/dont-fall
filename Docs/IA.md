@@ -76,6 +76,10 @@ Codex dibujó tarjetas originales para los dos distritos y añadió gestos, púb
 
 **Valor observado.** Se ha identificado un conflicto concreto entre el peso deseado de los minijuegos y el punto directo por acierto único. El cambio de motor también ha quedado reflejado en los diagramas y el plan de pruebas. No se ha medido el tiempo ahorrado ni la mejora de calidad del producto.
 
+## 2026-12-18 · RF-08 / Reserved seats
+
+Gemini Neon identified a possible empty trial after reconnection. Codex reproduced it and observed the returning spectator winning without playing. The room now tracks the solo entrant privately. The regression checks both departure orders. This is a simulated reconnection, pending a physical network trial.
+
 ## 2026-12-13 · Mixer
 
 Binhao prioritised sound polish. Codex found muted speech still attenuated music and added a mock-audio regression. 60 tests and accelerated Chrome smoke passed. Listening fatigue remains a human A2 task.

@@ -54,6 +54,7 @@ export class Room {
     this.answers = new Map()
     this.history = []
     this.sandbox = null
+    this.soloEntrantId = null
     this.lobbyHost = { pushed: 0, pushCount: 0, dance: 0, danceCool: 6 }
   }
   get host() {
@@ -85,9 +86,12 @@ export class Room {
     this.players = this.players.filter((p) => p.id !== id)
     this.answers.delete(id)
     if (this.phase === 'lobby' || this.phase === 'final') return
-    if (this.players.length < (this.sandbox?.solo ? 1 : 2)) return this.lobby(now)
+    if (this.sandbox?.solo) {
+      if (id === this.soloEntrantId) this.lobby(now)
+      return
+    }
+    if (this.players.length < 2) return this.lobby(now)
     if (phases.includes(this.phase)) {
-      if (this.sandbox?.solo) return
       if (this.arena?.outcome) {
         this.arena.outcome = this.arena.outcome.filter((p) => p.id !== id)
         if (this.arena.outcome.length < 2) this.score(this.arena.outcome[0], now)
@@ -119,6 +123,7 @@ export class Room {
     this.game = null
     this.drawGames = null
     this.sandbox = null
+    this.soloEntrantId = null
     this.winner = null
     this.winnerName = null
     this.winReason = ''
@@ -169,6 +174,7 @@ export class Room {
     const activeIds = this.players.filter((p) => !p.offline).map((p) => p.id)
     if (!activeIds.length) return false
     this.sandbox = { game, overtime: !!overtime, solo: activeIds.length === 1 }
+    this.soloEntrantId = this.sandbox.solo ? activeIds[0] : null
     this.metrics = null
     this.q = null
     this.publicQ = null
