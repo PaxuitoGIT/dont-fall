@@ -394,14 +394,56 @@ function syncModal(s) {
     if ($('#pool')) $('#pool').textContent = poolText(s.count)
   }
   if (modal.dataset.kind === 'style') {
-    const selectColor = modal.querySelector('[data-style="color"]')
-    if (selectColor) {
-      for (const opt of selectColor.options) {
-        opt.disabled = s.players.some((q) => q.id !== myId() && q.color === +opt.value)
+    const player = s.players.find((q) => q.id === myId())
+    if (!player) return
+    for (const option of modal.querySelectorAll('.look')) {
+      const part = option.dataset.style
+      if (part === 'color') {
+        option.disabled = s.players.some((q) => q.id !== player.id && q.color === +option.value)
+        option.title = option.disabled ? 'Color ocupado' : ''
       }
+      const pressed = String(player[part] === +option.value)
+      if (option.getAttribute('aria-pressed') !== pressed) option.setAttribute('aria-pressed', pressed)
     }
+    for (const step of modal.querySelectorAll('[data-part="color"] .step'))
+      step.disabled = modal.querySelectorAll('[data-style="color"]:enabled').length < 2
   }
 }
+function cycleLook(row, dir) {
+  const options = Array.from(row.querySelectorAll('.look:enabled'))
+  if (options.length < 2) return
+  const i = options.findIndex((option) => option.getAttribute('aria-pressed') === 'true')
+  const next = options[(i + dir + options.length) % options.length]
+  next.focus({ preventScroll: true })
+  next.click()
+}
+let swipe
+modal.addEventListener('pointerdown', (e) => {
+  const row = e.target.closest('.looks')
+  swipe = row && { row, x: e.clientX, y: e.clientY }
+})
+modal.addEventListener('pointerup', (e) => {
+  if (!swipe) return
+  const { row, x, y } = swipe
+  swipe = null
+  const dx = e.clientX - x
+  if (Math.abs(dx) < 32 || Math.abs(dx) < Math.abs(e.clientY - y)) return
+  swipe = false
+  cycleLook(row, dx < 0 ? 1 : -1)
+})
+modal.addEventListener(
+  'click',
+  (e) => {
+    if (e.detail && swipe === false) e.stopPropagation()
+  },
+  true,
+)
+modal.addEventListener('keydown', (e) => {
+  const row = e.target.closest('.looks')
+  if (!row || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return
+  e.preventDefault()
+  cycleLook(row, e.key === 'ArrowRight' ? 1 : -1)
+})
 function updateFilters() {
   const topics = [...document.querySelectorAll('.topics input:checked')].map(
     (el) => state.topics[+el.value],
@@ -431,12 +473,18 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target
   if (el.id === 'level' || el.id === 'rehearsal' || el.closest('.topics')) updateFilters()
-  if (el.dataset.style) send('style', { [el.dataset.style]: +el.value })
 })
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('button')
   if (!el) return
   beep()
+  if (el.dataset.step) return cycleLook(el.closest('.looks'), +el.dataset.step)
+  if (el.dataset.style) {
+    const row = el.closest('.looks')
+    for (const option of row.querySelectorAll('.look'))
+      option.setAttribute('aria-pressed', String(option === el))
+    return send('style', { [el.dataset.style]: +el.value })
+  }
   const act = el.dataset.act
   switch (act) {
     case 'close':
@@ -476,7 +524,10 @@ document.addEventListener('click', async (e) => {
       popup(entry(act === 'join'))
       break
     case 'style':
-      if (me()) popup(wardrobe(state, myId()), 'style')
+      if (me()) {
+        popup(wardrobe(state, myId()), 'style')
+        syncModal(state)
+      }
       break
     case 'filters':
       popup(filters(state, myId()), 'filters')
