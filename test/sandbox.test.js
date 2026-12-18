@@ -84,6 +84,31 @@ test('solo sandbox launches all five districts directly without scoring or insta
   }
 })
 
+test('solo Mercado overtime without a coin ends without a winner and can be retried', () => {
+  const r = new Room('OT02', sampleBank, () => 0.25)
+  r.add('solo', 'Ana')
+  r.handle('solo', { type: 'sandboxStart', game: 0, overtime: true }, 0)
+  r.tick(1200, 0.05)
+  const deadline = r.end
+  r.tick(deadline, 0.05)
+  assert.equal(r.phase, 'result')
+  assert.equal(r.view(deadline).winner, null)
+  assert.equal(r.winnerName, null)
+  assert.equal(r.winReason, 'Tiempo agotado sin moneda')
+  assert.equal(r.players[0].score, 0)
+
+  r.handle('solo', { type: 'sandboxRestart' }, deadline + 1)
+  assert.equal(r.phase, 'ready')
+  assert.equal(r.arena.overtime, true)
+  assert.equal(r.winReason, '')
+  r.tick(r.end, 0.05)
+  r.players[0].x = 0
+  r.players[0].z = 0
+  r.tick(deadline + 1300, 0.05)
+  assert.equal(r.winner, 'solo')
+  assert.equal(r.players[0].score, 0)
+})
+
 test('solo Mercado overtime waits until the golden coin is picked up or timer expires', () => {
   const r = new Room('OT01', sampleBank, () => 0.25)
   r.add('solo', 'Daniel')

@@ -206,7 +206,8 @@ export class Room {
     if (this.sandbox) {
       if (this.sandbox.solo) {
         const soloPlayer = winner || this.players.find((p) => !p.offline)
-        const survived = this.game === 0 || !!winner?.active
+        const survived =
+          this.game === 0 ? !this.arena.overtime || soloPlayer?.coins > 0 : !!winner?.active
         this.winner = survived ? soloPlayer?.id || null : null
         this.winnerName = survived ? soloPlayer?.name : null
         this.winReason =
