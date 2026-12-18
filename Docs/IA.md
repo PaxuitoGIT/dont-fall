@@ -133,6 +133,10 @@ Binhao approved a question review. Gemini Neon flagged twelve items. Codex refin
 
 Gemini 4 Neon señaló ambigüedades en Q199, Q243 y Q286 y el rechazo de letras separadas por espacios en Q084. Codex ajustó 18 enunciados o fichas en el JSON y el CSV, conservó la regla de usar las letras exactas de los anagramas e incorporó la comparación automática de los 300 identificadores. Se comprobaron los huecos con espacios y las banderas ausentes o incompletas antes de empezar. La revisión de fuentes, la dificultad y la aprobación de cada ficha siguen en manos del equipo.
 
+## 2026-12-18 · RF-02 / Studio opening
+
+Binhao requested a complete studio, a full camera turn and fixes to the tabletop city. Codex traced cars crossing blocks and water to the previous elliptical route. The new path follows the road. Gemini Neon suggested checking repeated starts and rejected answers. Local tests cover those inputs, seat departure, a full turn and the first question deadline. Chrome captures prompted a higher camera path behind the presenter.
+
 ## 2026-12-13 · Broadcast
 
 Codex noticed a reveal capture during the transparent animation frame. The projection check now waits for four readable badges and verifies the 3/1 split and text bounds. Binhao requested polish. Projector readability requires hardware review.

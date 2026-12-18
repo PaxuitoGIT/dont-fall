@@ -217,6 +217,7 @@ function draw(s) {
     $('#toast').hidden = true
     choice = -1
     held.clear()
+    if (s.phase === 'intro') whoosh()
     if (s.phase === 'lobby') frames = frameCounter()
     if (s.phase === 'question') {
       watch = null
@@ -231,7 +232,14 @@ function draw(s) {
     sound(s.phase, s.game, s.arena?.overtime, !!s.winner)
   }
   document.body.className = s.phase + (s.sandbox ? ' sandbox' : '')
-  ui.innerHTML = s.phase === 'lobby' ? lobby(s, id) : s.question ? quiz(s, id) : competition(s, id)
+  ui.innerHTML =
+    s.phase === 'intro'
+      ? ''
+      : s.phase === 'lobby'
+        ? lobby(s, id)
+        : s.question
+          ? quiz(s, id)
+          : competition(s, id)
   names.replaceChildren()
   tools()
   if ($('#typed')) $('#typed').focus()
@@ -608,8 +616,10 @@ document.addEventListener('click', async (e) => {
       setTimeout(() => URL.revokeObjectURL(link.href), 1000)
       break
     }
-    case 'rematch':
     case 'start':
+      send('start', { intro: true })
+      break
+    case 'rematch':
     case 'bot':
       send(act)
       break

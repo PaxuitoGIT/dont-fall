@@ -580,6 +580,22 @@ dialog[data-kind='filters'] {
   background: #a9306c;
   box-shadow: 0 0 1rem white;
 }
+.intro #names {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro #scene {
+    animation: open-stage 0.58s cubic-bezier(0.25, 0.7, 0.25, 1) both;
+  }
+  @keyframes open-stage {
+    from {
+      inset: 7% 31% 6% 0;
+    }
+    to {
+      inset: 0;
+    }
+  }
+}
 .lobby #scene,
 .lobby #names {
   right: 31%;
