@@ -583,27 +583,9 @@ dialog[data-kind='filters'] {
 .intro #names {
   display: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .intro #scene {
-    animation: open-stage 0.58s cubic-bezier(0.25, 0.7, 0.25, 1) both;
-  }
-  @keyframes open-stage {
-    from {
-      inset: 7% 31% 6% 0;
-    }
-    to {
-      inset: 0;
-    }
-  }
-}
-.lobby #scene,
-.lobby #names {
-  right: 31%;
-  top: 7%;
-  bottom: 6%;
-}
 .roomcode {
-  left: 34%;
+  top: 1.8vh;
+  left: 34.25%;
   transform: translateX(-50%);
   color: var(--cyan);
   font-size: 0.87rem;
@@ -741,8 +723,73 @@ aside p {
   width: max-content;
   max-width: 93vw;
 }
+.keys {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+}
 .lobby .keys {
-  left: 34%;
+  bottom: 1.8vh;
+  left: 34.25%;
+}
+.push-cd {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 10.6rem;
+  background: #17205a;
+  border: 1px solid #4ef2b8aa;
+  transition:
+    transform 0.14s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.push-cd .push-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(90deg, #17b88788, #4ef2b866);
+  transition: width 80ms linear;
+}
+.push-cd .push-text {
+  position: relative;
+  z-index: 1;
+  font-size: 0.82rem;
+  color: #dcfff2;
+  font-variant-numeric: tabular-nums;
+}
+.push-cd.cooling {
+  border-color: #ffd64faa;
+  background: #1c1a49;
+}
+.push-cd.cooling .push-fill {
+  background: linear-gradient(90deg, #ff7b54aa, #ffd64f88);
+}
+.push-cd.cooling .push-text {
+  color: #ffe999;
+}
+.push-cd.ball {
+  border-color: #ff6b86cc;
+  box-shadow: 0 0 0.7rem #ff4a6e66;
+}
+.push-cd.ball .push-fill {
+  background: linear-gradient(90deg, #ff3556aa, #ff996688);
+}
+.push-cd.idle {
+  border-color: #6b7ec488;
+}
+.push-cd.idle .push-text {
+  color: #b7c7ff;
+}
+.push-cd.pulse {
+  transform: scale(1.08);
+  box-shadow: 0 0 0.9rem #ffd64f99;
 }
 .faces {
   position: absolute;
@@ -1366,9 +1413,9 @@ body[data-project] [data-act='project'] {
     gap: 0.45rem;
     width: 33%;
   }
-  .lobby #scene,
-  .lobby #names {
-    right: 34%;
+  .roomcode,
+  .lobby .keys {
+    left: 32.25%;
   }
 }
 @media (max-aspect-ratio: 4/5) {
@@ -1397,10 +1444,6 @@ body[data-project] [data-act='project'] {
   }
   .live {
     font-size: 10px;
-  }
-  .lobby #scene,
-  .lobby #names {
-    inset: 6% 0 48%;
   }
   aside {
     inset: 52% 4% 1%;

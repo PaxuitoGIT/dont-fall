@@ -851,13 +851,13 @@ function buildHost(parent, x = 0, y = 0, z = 0) {
   const tv = group(parent, x, y, z)
   const glowMat = new T.MeshBasicMaterial({ color: '#58eaff' })
   const glowBar = new T.Mesh(round, glowMat)
-  glowBar.position.set(0, 0.55, 0.4)
+  glowBar.position.set(0, 0, 0.4)
   glowBar.scale.set(1.52, 1.04, 0.12)
-  tv.add(glowBar)
 
   soft(tv, dark, 0, -0.34, 0, 0.68, 0.88, 0.46)
   box(tv, '#ff3556', 0, -0.05, 0.24, 0.24, 0.11, 0.06)
   const head = group(tv, 0, 0.55, 0)
+  head.add(glowBar)
   soft(head, white, 0, 0, 0, 1.6, 1.12, 0.91)
   soft(head, '#100d26', 0, 0, 0.42, 1.41, 0.94, 0.18)
 
@@ -1106,7 +1106,8 @@ function stage(parent) {
     tower.rotation.y = a + Math.PI
     const height = 2.8 + ((i * 17) % 11) * 0.39
     box(tower, i % 2 ? '#151c60' : '#242576', 0, height / 2, 0, 2.1, height, 1.5)
-    box(tower, i % 3 ? '!#459af4' : '!#ff63c8', 0, height, 0, 2.14, 0.08, 1.54)
+    box(tower, '#161d56', 0, height, 0, 2.14, 0.08, 1.54)
+    box(tower, i % 3 ? '!#3e7be0' : '!#c949a8', 0, height + 0.04, 0.72, 2.12, 0.05, 0.08)
     for (let level = 1; level < height - 0.4; level += 0.58) {
       for (const col of [-0.65, 0, 0.65])
         if ((i + Math.round(level * 4) + Math.round(col * 3)) % 3)
@@ -1319,7 +1320,8 @@ export function init(canvas) {
     lastTime = 0,
     lastCamPhase = '',
     lastGame = null,
-    camFov = 36
+    camFov = 36,
+    lobbyFrame = { ox: 0, oy: 0, zoom: 1 }
 
   function render(s, t, left, watch, meta = {}) {
     if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
@@ -1338,6 +1340,7 @@ export function init(canvas) {
     const travelRatio = s.phase === 'travel' ? clamp(1 - left / 2000, 0, 1) : 1
     const inStudio =
       s.phase === 'lobby' ||
+      s.phase === 'intro' ||
       s.phase === 'draw' ||
       s.phase === 'result' ||
       fall ||
@@ -1434,8 +1437,8 @@ export function init(canvas) {
         rig.tv.rotation.y = Math.sin(t * 10) * 0.08
         rig.tv.rotation.z = Math.sin(t * 20) * 0.06
         rig.head.rotation.set(0.08, spin * Math.PI * 2, 0)
-        rig.leftArm.rotation.set(-0.35, 0, -2.45 - Math.sin(t * 14) * 0.16)
-        rig.rightArm.rotation.set(-0.35, 0, 2.45 + Math.sin(t * 14) * 0.16)
+        rig.leftArm.rotation.set(-0.35, 0, -1.85 - Math.sin(t * 14) * 0.15)
+        rig.rightArm.rotation.set(-0.35, 0, 1.85 + Math.sin(t * 14) * 0.15)
         rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 18 + i) * 0.22))
       } else if (dancing > 0) {
         rig.glowMat.color.set('#22f2a8')
@@ -1448,8 +1451,8 @@ export function init(canvas) {
         rig.tv.rotation.y = Math.sin(t * 4.5) * 0.42
         rig.tv.rotation.z = Math.sin(t * 4.5) * 0.16
         rig.head.rotation.set(0, 0, -Math.sin(t * 4.5) * 0.14)
-        rig.leftArm.rotation.set(Math.sin(t * 9) * 0.45, 0, -1.65 + Math.sin(t * 4.5) * 0.85)
-        rig.rightArm.rotation.set(-Math.sin(t * 9) * 0.45, 0, 1.65 + Math.sin(t * 4.5) * 0.85)
+        rig.leftArm.rotation.set(Math.sin(t * 9) * 0.35, 0, -1.25 + Math.sin(t * 4.5) * 0.55)
+        rig.rightArm.rotation.set(-Math.sin(t * 9) * 0.35, 0, 1.25 + Math.sin(t * 4.5) * 0.55)
         rig.antennas.forEach((a, i) => (a.rotation.z = Math.sin(t * 11 + i * 2) * 0.25))
       } else {
         rig.glowMat.color.set('#58eaff')
@@ -1500,9 +1503,36 @@ export function init(canvas) {
             : 'studio'
           : 'arena'
 
+    let ox = 0,
+      oy = 0
+    if (s.phase === 'lobby') {
+      const ar = meta.asideRect
+      if (ar && ar.left > w * 0.45) {
+        const openW = ar.left
+        ox = (w - openW) / 2
+        oy = 0
+        lobbyFrame = { ox, oy, zoom: Math.max(1.12, 1.56 / Math.max(0.5, openW / h)) }
+      } else if (ar && ar.top > h * 0.35) {
+        const openH = ar.top
+        ox = 0
+        oy = (h - openH) / 2
+        lobbyFrame = { ox, oy, zoom: Math.max(1.12, 1.56 / Math.max(0.5, w / openH)) }
+      } else {
+        ox = w * 0.1575
+        oy = 0
+        lobbyFrame = { ox, oy, zoom: Math.max(1.12, 1.56 / Math.max(0.5, (w * 0.685) / h)) }
+      }
+    }
+
     let crossyFocusZ = 0
-    if (s.phase === 'intro' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const path = studioFlight(1 - left / (s.end - s.start), zoom)
+    if (s.phase === 'intro') {
+      const introProgress = clamp(1 - left / Math.max(1, s.end - s.start), 0, 1)
+      const u = clamp(introProgress / 0.12, 0, 1)
+      const e = u * u * (3 - 2 * u)
+      ox = lobbyFrame.ox * (1 - e)
+      oy = lobbyFrame.oy * (1 - e)
+      const introZoom = lobbyFrame.zoom + (zoom - lobbyFrame.zoom) * e
+      const path = studioFlight(introProgress, introZoom)
       targetPos.set(path.x, path.y, path.z)
       targetLook.set(0, path.focus, 0)
     } else if (final) {
@@ -1535,7 +1565,8 @@ export function init(canvas) {
         targetFov = 46 - 10 * e
       }
     } else if (inStudio) {
-      targetPos.set(0, 12.2 * zoom, 13.8 * zoom)
+      const studioZoom = s.phase === 'lobby' ? lobbyFrame.zoom : zoom
+      targetPos.set(0, 12.2 * studioZoom, 13.8 * studioZoom)
       targetLook.set(0, 0.7, 0)
     } else if (s.game === 4) {
       const local = s.players.find((p) => p.id === meta.myId)
@@ -1580,6 +1611,8 @@ export function init(canvas) {
     }
     camera.fov = camFov
     camera.aspect = activeAspect
+    if (Math.abs(ox) > 0.5 || Math.abs(oy) > 0.5) camera.setViewOffset(w, h, ox, oy, w, h)
+    else camera.clearViewOffset()
     camera.updateProjectionMatrix()
     camera.position.copy(camPos)
     camera.lookAt(camLook)

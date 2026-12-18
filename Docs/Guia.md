@@ -10,7 +10,7 @@ En el ordenador que ejecuta el servidor, abre [el juego local](http://127.0.0.1:
 2. Una persona elige **Crear sala** y comparte el código con el resto del grupo.
 3. Los demás eligen **Unirse**, escriben el código y comprueban que aparecen en la lista.
 4. En el vestuario puedes cambiar tu nombre, color, peinado y expresión. Prueba gafas, sombrero o bigote y pulsa **Listo**. Si un compañero ya tiene tu color, elige otro.
-5. Mientras esperas puedes correr con **WASD** o las flechas, saltar con **Espacio** y empujar con **E**. Las acciones de la sala no cuentan para los premios.
+5. Mientras esperas puedes correr con **WASD** o las flechas, saltar con **Espacio** y empujar con **clic izquierdo** (el indicador inferior muestra la recarga). Las acciones de la sala no cuentan para los premios.
 6. El anfitrión elige la dificultad y marca una o varias temáticas. Puede seleccionar todas. En Mixta se busca un 50 % de preguntas fáciles, un 30 % medias y un 20 % difíciles. Si hay menos de 17 preguntas veréis un aviso. Podéis añadir temas o seguir con la selección si queda al menos una pregunta. Al agotarlas se vuelven a barajar solo las elegidas. Cuando estéis entre dos y cuatro, pulsa **Empezar** y cada personaje vuelve a su atril.
 
 Para ensayar en clase elige Cultura general y Mixta o Fácil, y marca **Ensayo · Empezar con Australia**. El icono del monitor oculta tu selección. En el proyector usa el teclado para que el ratón no dé pistas.
@@ -29,12 +29,12 @@ Si acertáis varios, la ruleta decide a qué parte de la ciudad vais. Espera la 
 
 | Distrito | Cómo jugar |
 |---|---|
-| Plaza Neón | Usa WASD o las flechas para llegar a una baldosa con el símbolo anunciado antes de que se hunda el resto. Prueba **Mayús** para lanzarte en plancha y **E** para empujar. |
-| Lluvia de paquetes | Evita las casillas marcadas antes de que caiga cada paquete. Usa **Mayús** para lanzarte en plancha y **E** para empujar. |
-| Barrido municipal | Mantente dentro del círculo y salta la barra con **Espacio**. Pulsa **E** para empujar. La barra se desactiva un instante al cambiar de sentido. |
-| Mercado a la fuga | Corre sobre las monedas para recogerlas. Intenta conseguir más que tus rivales antes de que termine el tiempo. Si llevas una pelota, pulsa **E** para lanzarla. |
+| Plaza Neón | Usa WASD o las flechas para llegar a una baldosa con el símbolo anunciado antes de que se hunda el resto. Prueba **Mayús** para lanzarte en plancha y **clic izquierdo** para empujar. |
+| Lluvia de paquetes | Evita las casillas marcadas antes de que caiga cada paquete. Usa **Mayús** para lanzarte en plancha y **clic izquierdo** para empujar. |
+| Barrido municipal | Mantente dentro del círculo y salta la barra con **Espacio**. Haz **clic izquierdo** para empujar. La barra se desactiva un instante al cambiar de sentido. |
+| Mercado a la fuga | Corre sobre las monedas para recogerlas. Intenta conseguir más que tus rivales antes de que termine el tiempo. Si llevas una pelota, haz **clic izquierdo** para lanzarla. |
 
-Los personajes chocan entre sí. Las acciones disponibles se explican antes de cada salida. Si caes, mueve el fantasma con el ratón o elige **Cambiar foco** para seguir a alguien. Con un clic puedes apartar una moneda o empujar en Mercado cada 4 s. La moneda de desempate está protegida. En Plaza, Barrido y Hora punta puedes empujar a un rival cercano. En Lluvia lanzas una ráfaga a tu alrededor. En estos cuatro distritos tienes tres usos por intento. Espera a que se recargue y evita los escudos. También puedes reaccionar con 👏 o 👻.
+Los personajes chocan entre sí. Las acciones disponibles se explican antes de cada salida. Si caes, mueve el fantasma con el ratón o elige **Cambiar foco** para seguir a alguien. Con un clic puedes apartar una moneda o empujar en Mercado cada 4 s. La moneda de desempate está protegida. En Plaza, Barrido y Hora punta puedes empujar a un rival cercano. En Lluvia lanzas una ráfaga a tu alrededor. En estos cuatro distritos puedes actuar de forma ilimitada cada 5 s. Espera a que se recargue y evita los escudos. También puedes reaccionar con 👏 o 👻.
 
 En Mercado a la fuga gana quien reúne más monedas. En los otros tres distritos gana el último en pie. Si hay empate, solo los empatados siguen en muerte súbita. En la plaza tendrás menos tiempo y en el mercado habrá una moneda de desempate. Hay un máximo de dos prórrogas de nueve segundos. Si continúa el empate nadie puntúa. Quien consiga cinco puntos gana el concurso. Tras la victoria veréis las estadísticas y premios de la partida. Los premios son solo para reírse y no cambian el resultado. Elegid **Revancha** para volver a jugar con los marcadores a cero.
 

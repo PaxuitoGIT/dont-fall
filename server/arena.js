@@ -221,11 +221,9 @@ function makeGhost(game, p) {
   const spec =
     game === 0
       ? { mode: 'coin', maxCool: 4, charges: null, maxCharges: null }
-      : game === 1
-        ? { mode: 'push', maxCool: 2.5, charges: 3, maxCharges: 3 }
-        : game === 3 || game === 4
-          ? { mode: 'push', maxCool: 2.6, charges: 3, maxCharges: 3 }
-          : { mode: 'gust', maxCool: 2.8, charges: 3, maxCharges: 3 }
+      : game === 2
+        ? { mode: 'gust', maxCool: 5, charges: null, maxCharges: null }
+        : { mode: 'push', maxCool: 5, charges: null, maxCharges: null }
   const x = p.active ? clamp(p.x || 0, game === 4 ? CROSSY_HALF_X : 7.13) : 0
   const z = p.active ? (game === 4 ? p.z || 0 : clamp(p.z || 0, 4.14)) : 0
   return { x, z, tx: x, tz: z, dx: 0, dz: 1, cool: 0, reveal: 0, follow: null, ...spec }
@@ -495,7 +493,10 @@ export function action(r, p, type) {
       if (p.pushWait > 0) return
       p.pushWait = 2
       p.cool = 0.12
-    } else p.cool = 2
+    } else {
+      p.pushWait = 2
+      p.cool = 2
+    }
     for (const other of r.players)
       if (other !== p && other.active && dist(p, other) < 2.05 && other.shield <= 0) {
         const d = dist(p, other) || 1

@@ -113,6 +113,8 @@ let state,
   lastTarget = '',
   lastReaction = '',
   lastGhostHud = '',
+  lastPushCd = '',
+  pushFlashUntil = 0,
   ghostPointer = null,
   lastGhostSend = 0,
   pendingConfig = null,
@@ -211,6 +213,8 @@ function draw(s) {
     lastTarget = ''
     lastReaction = ''
     lastGhostHud = ''
+    lastPushCd = ''
+    pushFlashUntil = 0
     ghostPointer = null
     document.body.classList.remove('ghost-mode')
     modal.close()
@@ -254,6 +258,10 @@ socket.on('state', (s) => {
     (s.lobbyHost?.pushCount || 0) > (state.lobbyHost?.pushCount || 0)
   )
     robotSad()
+  if (after && before && (after.pushWait || 0) > (before.pushWait || 0) + 0.5) {
+    pushFlashUntil = performance.now() + 260
+    if (s.phase === 'lobby' || after.action === before.action) beep(240)
+  }
   if (s.phase === 'play' && state?.phase === 'play') {
     if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
       bonk()
@@ -670,7 +678,7 @@ window.addEventListener('keydown', (e) => {
     }
     return
   }
-  const cmd = { Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive', KeyE: 'use' }[e.code]
+  const cmd = { Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive' }[e.code]
   if (cmd) {
     e.preventDefault()
     send('action', { value: cmd })
@@ -717,20 +725,32 @@ window.addEventListener('pointermove', (e) => {
   }
 })
 window.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || !isGhostTurn()) return
-  if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
-  const g = me().ghost
-  const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
-  if (g.follow) {
-    send('ghostAct')
+  if (e.button !== 0 || !state || modal.open) return
+  if (isGhostTurn()) {
+    if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
+    const g = me().ghost
+    const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
+    if (g.follow) {
+      send('ghostAct')
+      if (canAct) whoosh()
+      return
+    }
+    const pos = pickArena(e.clientX, e.clientY) || ghostPointer
+    if (!pos) return
+    ghostPointer = pos
+    send('ghostAct', { x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) })
     if (canAct) whoosh()
     return
   }
-  const pos = pickArena(e.clientX, e.clientY) || ghostPointer
-  if (!pos) return
-  ghostPointer = pos
-  send('ghostAct', { x: Number(pos.x.toFixed(2)), z: Number(pos.z.toFixed(2)) })
-  if (canAct) whoosh()
+  if (!['lobby', 'play'].includes(state.phase) || !me()?.active) return
+  if (state.phase === 'play' && state.game === 4) return
+  if (
+    e.target.closest(
+      'button, a, input, select, label, aside, dialog, nav, #tools, #audience, #ghost-hud, #sandbox-bar, .roomcode, .scores, .center, .result-banner, .keys',
+    )
+  )
+    return
+  send('action', { value: 'use' })
 })
 function simple(s) {
   // A DOM board also runs when a lab machine has WebGL disabled.
@@ -902,7 +922,7 @@ function frame(t) {
               : me()?.stun > 0
                 ? '💫 ¡Aturdido! ' + me().stun.toFixed(1) + ' s'
                 : me()?.ball
-                  ? '🔴 ¡Pulsa E para lanzar y aturdir!'
+                  ? '🔴 ¡Haz clic izquierdo para lanzar y aturdir!'
                   : a.overtime
                     ? '¡Moneda de oro!'
                     : 'Recoge monedas · ⭐ +3'
@@ -941,8 +961,46 @@ function frame(t) {
       if (el && el.textContent !== nextStat) el.textContent = nextStat
     }
   }
+  const pushCdEl = $('#push-cd')
+  const selfPlayer = me()
+  if (
+    pushCdEl &&
+    selfPlayer?.active &&
+    (s.phase === 'lobby' || s.phase === 'play' || s.phase === 'ready')
+  ) {
+    const wait = Math.max(0, (selfPlayer.pushWait || 0) - sinceState / 1000)
+    const pulsing = t < pushFlashUntil
+    let cls = 'push-cd ready',
+      pct = 100,
+      text = 'Clic izq. · Empujar · Listo'
+    if (s.phase !== 'lobby' && s.game === 0) {
+      if (selfPlayer.ball) {
+        cls = 'push-cd ball'
+        pct = 100
+        text = 'Clic izq. · ¡Lanzar pelota!'
+      } else {
+        cls = 'push-cd idle'
+        pct = 0
+        text = 'Clic izq. · Lanzar pelota'
+      }
+    } else if (wait > 0.04) {
+      cls = 'push-cd cooling' + (pulsing ? ' pulse' : '')
+      pct = Math.max(0, Math.min(100, Math.round((1 - Math.min(2, wait) / 2) * 100)))
+      text = 'Empuje · ' + wait.toFixed(1) + ' s'
+    }
+    const sig = cls + '|' + pct + '|' + text
+    if (sig !== lastPushCd) {
+      lastPushCd = sig
+      pushCdEl.className = cls
+      const fill = pushCdEl.querySelector('.push-fill')
+      const label = pushCdEl.querySelector('.push-text')
+      if (fill) fill.style.width = pct + '%'
+      if (label) label.textContent = text
+    }
+  }
   const hostBox = $('#host-stage')?.getBoundingClientRect()
   const facesBox = $('.faces')?.getBoundingClientRect()
+  const asideBox = s.phase === 'lobby' ? $('aside')?.getBoundingClientRect() : null
   const labels = render
     ? render(s, t / 1000, left, watch, {
         myId: myId(),
@@ -950,6 +1008,7 @@ function frame(t) {
         ghostPointer,
         hostRect: hostBox && hostBox.width > 0 && hostBox.height > 0 ? hostBox : null,
         facesRect: facesBox && facesBox.width > 0 && facesBox.height > 0 ? facesBox : null,
+        asideRect: asideBox && asideBox.width > 0 && asideBox.height > 0 ? asideBox : null,
       })
     : simple(s)
   const active = new Set(labels.map((l) => l.id))

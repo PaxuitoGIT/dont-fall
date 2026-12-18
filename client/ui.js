@@ -160,7 +160,7 @@ export function lobby(s, id) {
  ${host ? button('sandbox', game + 'Probar minijuegos', 'sub') : ''}
  <p>${s.count} preguntas ${s.count === 0 ? '· Elige algún tema' : s.count < 17 ? '· Pueden repetirse' : ''}${s.config.rehearsal ? ' · Ensayo' : ''}</p>
  ${host ? button('start', 'Empezar ' + arrow, 'primary', s.count && connected >= 2 ? '' : 'disabled') : '<p>Esperando al anfitrión…</p>'}
- </aside><div class="keys">WASD · Mover &nbsp; Espacio · Saltar &nbsp; E · Empujar</div>`
+ </aside><div class="keys"><span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span></div>`
 }
 export function sandboxModal(s) {
   const activeCount = s.players.filter((p) => !p.offline).length
@@ -308,30 +308,30 @@ export function ghostHud(s, p) {
           desc: s.arena?.overtime
             ? 'Persigue con el ratón y haz clic cerca de un rival para darle un leve empujón.'
             : 'Persigue con el ratón y haz clic cerca de una moneda para apartarla.',
-          rule: 'Cada 4 s',
+          rule: 'Cada 4 s · Ilimitado',
         }
       : s.game === 1
         ? {
             title: 'Empujón espectral',
             desc: 'Persigue con el ratón y haz clic junto a un rival para darle un empujoncito suave.',
-            rule: 'Máx. 3 usos',
+            rule: 'Cada 5 s · Ilimitado',
           }
         : s.game === 3
           ? {
               title: 'Susto en el círculo',
               desc: 'Persigue con el ratón y haz clic junto a un rival para descolocarlo suavemente.',
-              rule: 'Máx. 3 usos',
+              rule: 'Cada 5 s · Ilimitado',
             }
           : s.game === 4
             ? {
                 title: 'Toque de bocina',
                 desc: 'Haz clic junto a un rival en la carretera para darle un pequeño susto lateral.',
-                rule: 'Máx. 3 usos',
+                rule: 'Cada 5 s · Ilimitado',
               }
             : {
                 title: 'Soplo fantasmal',
                 desc: 'Mueve el ratón y haz clic para lanzar una ráfaga suave que descoloca a los rivales.',
-                rule: 'Máx. 3 usos',
+                rule: 'Cada 5 s · Ilimitado',
               }
   const exhausted = g.charges !== null && g.charges <= 0
   const cooling = !exhausted && g.cool > 0
@@ -451,6 +451,6 @@ export function competition(s, id) {
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience" hidden>${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻'].map((v) => button('react', v, 'tool')).join('')}</div>
  <aside id="ghost-hud" hidden></aside>
- <div class="keys">${s.game === 4 ? 'WASD / Flechas · Saltar de casilla en casilla' : s.game === 3 ? 'WASD · Mover　Espacio · Saltar　E · Empujar' : survival ? 'WASD · Mover　Mayús · Plancha　E · Empujar' : 'WASD · Mover　Espacio · Saltar　E · Lanzar pelota'}</div>`
+ <div class="keys">${s.game === 4 ? 'WASD / Flechas · Saltar de casilla en casilla' : s.game === 3 ? '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : survival ? '<span>WASD · Mover</span><span>Mayús · Plancha</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd idle"><span class="push-fill"></span><b class="push-text">Clic izq. · Lanzar pelota</b></span>'}</div>`
   )
 }
