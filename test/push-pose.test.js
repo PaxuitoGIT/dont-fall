@@ -17,3 +17,21 @@ test('S5 a push extends then retracts in the lobby and during Barrido recovery',
   assert.equal(pushReach({ action: 'use', cool: 0.5 }), 0)
   assert.equal(pushReach({ action: 'dive', cool: 1.15 }), 0)
 })
+
+test('S5 rejected inputs cannot trigger or restart a push', () => {
+  const p = { active: true }
+  place(p, 0)
+  const room = { players: [p], game: 3, phase: 'play' }
+  p.stun = 1
+  action(room, p, 'use')
+  assert.equal(pushReach(p, 0.14), 0)
+  p.stun = 0
+  p.active = false
+  action(room, p, 'use')
+  assert.equal(pushReach(p, 0.14), 0)
+  p.active = true
+  p.pushWait = 1.1
+  action(room, p, 'use')
+  assert.equal(p.pushWait, 1.1)
+  assert.equal(pushReach(p, 0.14), 0)
+})
