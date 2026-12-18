@@ -146,6 +146,8 @@ For solo practice add up to three bots in the lobby and adjust the AI difficulty
 
 ![Private quiz controls](../evidence/question.png)
 
+In solo Mercado overtime the player must collect the gold coin before time expires. A timeout ends the trial without a winner. Retrying does not award match points.
+
 ## 8. AI use and evaluation
 
 Character animation is local. The displayed landing squash lasts 260 ms and leaves authoritative positions and hit tests unchanged.
