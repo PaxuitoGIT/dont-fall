@@ -8,7 +8,7 @@ Record the build SHA, player count, laptop models, browser versions, resolution 
 
 ## Repeatable S2 run
 
-Build with Node 24, then run `npm run fps -- --headed` on each demonstration computer with Chrome visible and the power mode recorded. Keep the window in the foreground. The fixture selects Q001, fills the other three seats with bots and draws each district once. Clocks, physics, spawns and winners run normally. The controlled seat submits the answer and stands still. Rerun if WebGL is unavailable or the tab loses visibility. Do not mix these sessions into A1.
+Build with Node 24, then run `npm run fps -- --headed` on each demonstration computer with Chrome visible and the power mode recorded. Keep the window in the foreground. The fixture reads all five district cards in the practice menu and enters each with three normal bots and one idle player. It returns to the lobby between samples to clear overtime. Clocks, physics, spawns and winners run normally. Rerun if WebGL is unavailable or the tab loses visibility. Do not mix these sessions into A1.
 
 Each JSON line reports a district, the number of animation intervals, their total time in milliseconds, mean FPS and the 95th percentile of interval duration. A slow interval means a visible hitch may have occurred. Compare each unrounded mean to 30. A result below target is recorded as `atLeast30: false` and does not stop the next district. Check the renderer before interpreting results. Use `npm run fps -- --software` only for a separate software baseline.
 

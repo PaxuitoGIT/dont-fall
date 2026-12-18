@@ -5,7 +5,6 @@ import { chromium } from 'playwright'
 import { createGame } from '../server/http.js'
 import { bank } from '../server/bank.js'
 
-const names = ['Mercado a la fuga', 'Plaza Neón', 'Lluvia de paquetes', 'Barrido municipal']
 const args = process.argv.slice(2)
 const software = args.includes('--software')
 const headed = args.includes('--headed')
@@ -33,7 +32,7 @@ try {
   for (let i = 1; i <= 3; i++) {
     await click('bot')
     await page.waitForFunction(
-      (n) => document.querySelector('.players')?.querySelectorAll('div:not(.bot-controls)').length === n,
+      (n) => document.querySelectorAll('.players [data-seat]').length === n,
       i + 1,
     )
   }
@@ -45,17 +44,22 @@ try {
     return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'Unknown'
   })
   console.log(JSON.stringify({ renderer, headed, software, viewport: [1280, 720], bots: 3 }))
-  await click('start')
+  await click('sandbox')
+  const names = await page.locator('[data-act="sandbox-go"] strong').allTextContents()
+  assert.equal(names.length, 5)
+  assert.ok(names.includes('Hora punta'))
+  assert.equal(new Set(names).size, names.length)
   for (const [id, district] of names.entries()) {
-    await page.waitForSelector('body.question .choice')
-    const original = r.random
-    // Override only the draw. Keep the actual random generator for arena physics.
-    r.random = () => {
-      r.random = original
-      return (id + 0.5) / names.length
+    if (id > 0) {
+      // Switching directly inherits the previous round's overtime setting.
+      await page.locator('#sandbox-bar [data-act="sandbox-exit"]').click()
+      await page.waitForSelector('body.lobby')
+      await click('sandbox')
     }
-    await page.locator('.choice').filter({ hasText: 'Canberra' }).click()
-    await page.waitForSelector('body.reveal')
+    await page.click('[data-act="sandbox-go"][data-game="' + id + '"]')
+    await page.waitForSelector('body.ready')
+    assert.equal(r.game, id)
+    assert.equal(r.arena.overtime, false)
     assert.equal(r.players.filter((p) => p.active).length, 4)
     const sample = await page.evaluate(
       () =>
