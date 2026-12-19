@@ -49,37 +49,203 @@ function floor(g, kit, color) {
   kit.box(base, color, 0, -0.06, 0, 15, 0.12, 9)
   return base
 }
+
+function leaderColor(s) {
+  const entries = Object.entries(s.arena.points || {})
+  if (!entries.length) return -1
+  const best = Math.max(...entries.map(([, pts]) => pts))
+  if (best <= 0) return -1
+  const tops = entries.filter(([, pts]) => pts === best)
+  if (tops.length !== 1) return -1
+  const player = s.players?.find((p) => p.id === tops[0][0])
+  return player ? player.color : -1
+}
+
+function buildBench(base, kit, x, z) {
+  const { box } = kit
+  for (const sx of [-0.62, 0.62]) {
+    box(base, '#2c324a', x + sx, 0.19, z, 0.1, 0.38, 0.42)
+    box(base, '#2c324a', x + sx, 0.44, z - 0.19, 0.09, 0.48, 0.09)
+  }
+  box(base, '#b56c3d', x, 0.34, z + 0.04, 1.56, 0.08, 0.46)
+  box(base, '#cf854e', x, 0.6, z - 0.18, 1.56, 0.16, 0.07)
+  box(base, '#b56c3d', x, 0.44, z - 0.18, 1.56, 0.12, 0.07)
+}
+
+function buildLamp(base, kit, x, z) {
+  const { box, ball, shape, T } = kit
+  box(base, '#262f46', x, 0.1, z, 0.32, 0.2, 0.32)
+  box(base, '#2e3852', x, 1.25, z, 0.11, 2.3, 0.11)
+  box(base, '#262f46', x, 2.52, z, 0.36, 0.08, 0.36)
+  ball(base, '!#ffe893', x, 2.34, z, 0.34, 0.36, 0.34)
+  shape(base, new T.CircleGeometry(1.15, 24), '!#ffe89f', x, 0.015, z).rotation.x = -Math.PI / 2
+}
+
 const king = {
   art: parkArt,
   build(g, kit) {
-    const { group, T, shape, box, ball, batch } = kit
+    const { group, T, shape, box, ball, soft, batch, palette } = kit
     const base = floor(g, kit, '#1d9a74')
-    for (let i = -3; i <= 3; i++) box(base, '#33b47c', i * 2, 0.005, 0, 1, 0.01, 8.94)
-    for (const z of [-4.94, 4.94]) {
-      for (let x = -7; x <= 7; x += 2) {
-        box(base, '#934b42', x, 0.36, z, 0.25, 0.72, 0.25)
-        ball(base, '#46c871', x, 1, z, 1.22, 1.48, 1.22)
-        ball(base, '#a5e464', x - 0.15, 1.3, z, 0.72, 0.87, 0.72)
+    for (let i = -3; i <= 3; i++) box(base, '#2cb078', i * 2, 0.005, 0, 1, 0.01, 8.94)
+
+    // Winding gravel footpaths connecting the park edges to the center plaza.
+    const gravel = '#e4c796',
+      edging = '#c7a472'
+    const paths = [
+      [-6.3, 2.3, 1.4, 0.9, 0.26],
+      [-5, 1.9, 1.6, 0.88, 0.3],
+      [-3.5, 1.35, 1.8, 0.88, 0.34],
+      [-1.9, 0.72, 1.8, 0.88, 0.28],
+      [6.3, -2.3, 1.4, 0.9, 0.26],
+      [5, -1.9, 1.6, 0.88, 0.3],
+      [3.5, -1.35, 1.8, 0.88, 0.34],
+      [1.9, -0.72, 1.8, 0.88, 0.28],
+      [-4.2, -2.5, 1.5, 0.76, -0.52],
+      [-2.8, -1.65, 1.7, 0.76, -0.45],
+      [4.2, 2.5, 1.5, 0.76, -0.52],
+      [2.8, 1.65, 1.7, 0.76, -0.45],
+    ]
+    for (const [x, z, w, d, rot] of paths) {
+      box(base, edging, x, 0.008, z, w + 0.14, 0.012, d + 0.14).rotation.y = rot
+      box(base, gravel, x, 0.013, z, w, 0.012, d).rotation.y = rot
+    }
+    shape(base, new T.RingGeometry(1.75, 2.15, 40), gravel, 0, 0.014, 0).rotation.x = -Math.PI / 2
+
+    // Wooden perimeter fence posts and horizontal rails.
+    for (let x = -7; x <= 7; x += 2) {
+      box(base, '#8a5035', x, 0.26, -4.54, 0.16, 0.52, 0.16)
+      box(base, '#8a5035', x, 0.18, 4.54, 0.14, 0.36, 0.14)
+    }
+    for (const y of [0.16, 0.38]) box(base, '#b97b4c', 0, y, -4.54, 14.2, 0.08, 0.08)
+    for (const sx of [-1, 1]) {
+      for (let z = -3; z <= 3; z += 2) box(base, '#8a5035', sx * 7.52, 0.24, z, 0.15, 0.48, 0.15)
+      box(base, '#b97b4c', sx * 7.52, 0.3, 0, 0.08, 0.08, 9.1)
+    }
+
+    // Park benches and warm streetlamps.
+    buildBench(base, kit, -3.5, -4.02)
+    buildBench(base, kit, 3.5, -4.02)
+    for (const [x, z] of [
+      [-6.25, -4.15],
+      [6.25, -4.15],
+      [-6.25, 4.15],
+      [6.25, 4.15],
+    ])
+      buildLamp(base, kit, x, z)
+
+    // Colorful flowerbeds framing the park corners and back lawn.
+    const flowerCols = ['#ff5d8f', '#ffdd44', '#b48bff', '#ff8a3d']
+    const beds = [
+      [-1.5, -3.98],
+      [1.5, -3.98],
+      [-5.6, -3.4],
+      [5.6, -3.4],
+      [-5.2, 3.7],
+      [5.2, 3.7],
+    ]
+    beds.forEach(([bx, bz], i) => {
+      soft(base, '#1b8059', bx, 0.12, bz, 1.32, 0.22, 0.62)
+      for (let k = -1; k <= 1; k++) {
+        ball(base, flowerCols[(i + k + 4) % 4], bx + k * 0.34, 0.26, bz + (k % 2) * 0.1, 0.2, 0.18, 0.2)
+      }
+    })
+
+    // Tree trunks stay static inside base; canopies sway in update().
+    const treePositions = []
+    for (const z of [-5.05, 5.05]) {
+      for (let x = -7; x <= 7; x += 2.8) {
+        box(base, '#934b42', x, 0.38, z, 0.26, 0.76, 0.26)
+        treePositions.push({ x, z, phase: x * 0.6 + z * 0.3 })
       }
     }
     batch(base)
+
+    const trees = treePositions.map(({ x, z, phase }) => {
+      const canopy = group(g, x, 0.72, z)
+      ball(canopy, '#3ec46e', 0, 0.34, 0, 1.24, 1.46, 1.24)
+      ball(canopy, '#9ae663', -0.14, 0.66, 0.08, 0.76, 0.88, 0.76)
+      ball(canopy, '#25a75f', 0.24, 0.22, -0.1, 0.62, 0.68, 0.62)
+      return { canopy, phase }
+    })
+
     const zone = group(g)
-    shape(zone, new T.RingGeometry(0.87, 1, 48), '!#ffde41', 0, 0.032, 0).rotation.x = -Math.PI / 2
-    shape(zone, new T.CircleGeometry(0.87, 48), '#126954', 0, 0.03, 0).rotation.x = -Math.PI / 2
+    shape(zone, new T.RingGeometry(0.86, 1, 48), '!#ffde41', 0, 0.034, 0).rotation.x = -Math.PI / 2
+    shape(zone, new T.CircleGeometry(0.86, 48), '#126954', 0, 0.03, 0).rotation.x = -Math.PI / 2
+    const leaderRings = palette.map((col) => {
+      const ring = shape(zone, new T.RingGeometry(1.0, 1.15, 48), '!' + col, 0, 0.038, 0)
+      ring.rotation.x = -Math.PI / 2
+      ring.visible = false
+      return ring
+    })
     for (const x of [-0.36, 0, 0.36]) {
-      box(zone, '!#ffc328', x, 0.05, 0, 0.18, 0.02, 0.56).rotation.y = -x
-      ball(zone, '!#fff69c', x * 1.22, 0.06, -0.34, 0.12, 0.03, 0.12)
+      box(zone, '!#ffc328', x, 0.052, 0, 0.18, 0.02, 0.56).rotation.y = -x
+      ball(zone, '!#fff69c', x * 1.22, 0.062, -0.34, 0.12, 0.03, 0.12)
     }
-    box(zone, '!#ffce32', 0, 0.06, 0.24, 0.87, 0.02, 0.19)
-    return zone
+    box(zone, '!#ffce32', 0, 0.062, 0.24, 0.87, 0.02, 0.19)
+
+    // Floating 3D golden crown kept outside zone XZ scaling so it never distorts in overtime.
+    const crown = group(g, 0, 1.78, 0)
+    shape(crown, new T.CylinderGeometry(0.46, 0.4, 0.24, 16), '!#ffca28', 0, 0, 0)
+    for (let i = 0; i < 4; i++) {
+      const angle = (i * Math.PI) / 2
+      const sx = Math.cos(angle) * 0.38
+      const sz = Math.sin(angle) * 0.38
+      const spike = shape(crown, new T.ConeGeometry(0.15, 0.34, 4), '!#ffe45e', sx, 0.26, sz)
+      spike.rotation.y = -angle
+      ball(crown, '!#fff9b0', sx, 0.45, sz, 0.12, 0.12, 0.12)
+    }
+    shape(crown, new T.OctahedronGeometry(0.13), '!#ff3e6c', 0, 0.02, 0.43)
+
+    // Pulsing preview ring marking the next relocation spot.
+    const preview = group(g)
+    shape(preview, new T.RingGeometry(0.84, 1.02, 48), '!#fff59d', 0, 0.042, 0).rotation.x = -Math.PI / 2
+    shape(preview, new T.RingGeometry(0.48, 0.58, 36), '!#ffaa22', 0, 0.044, 0).rotation.x = -Math.PI / 2
+    const previewArrow = shape(preview, new T.ConeGeometry(0.28, 0.55, 6), '!#ffe047', 0, 1.1, 0)
+    previewArrow.rotation.x = Math.PI
+    preview.visible = false
+
+    return { zone, leaderRings, crown, preview, previewArrow, trees }
   },
-  update(zone, s) {
-    zone.scale.set(s.arena.radius, 1, s.arena.radius)
+  update(model, s, t) {
+    const a = s.arena
+    const zPos = a.zone || { x: 0, z: 0 }
+    model.zone.position.set(zPos.x, 0, zPos.z)
+    model.zone.scale.set(a.radius, 1, a.radius)
+
+    const leader = leaderColor(s)
+    model.leaderRings.forEach((ring, i) => {
+      ring.visible = i === leader
+      if (ring.visible) {
+        const pulse = 1 + Math.sin(t * 7) * 0.05
+        ring.scale.set(pulse, pulse, 1)
+      }
+    })
+
+    model.crown.position.set(zPos.x, 1.72 + Math.sin(t * 3.1) * 0.16, zPos.z)
+    model.crown.rotation.y = t * 1.6
+
+    if (a.nextZone) {
+      model.preview.visible = true
+      model.preview.position.set(a.nextZone.x, 0, a.nextZone.z)
+      const pulse = a.radius * (0.94 + Math.sin(t * 12) * 0.08)
+      model.preview.scale.set(pulse, 1, pulse)
+      model.previewArrow.position.y = 1.05 + Math.abs(Math.sin(t * 6)) * 0.35
+      model.previewArrow.rotation.y = t * 2.5
+    } else {
+      model.preview.visible = false
+    }
+
+    for (const { canopy, phase } of model.trees) {
+      canopy.rotation.z = Math.sin(t * 1.4 + phase) * 0.055
+      canopy.rotation.x = Math.cos(t * 1.1 + phase) * 0.03
+    }
   },
   hud(s, id) {
-    return scores(s, id) == null
-      ? 'Rey del parque'
-      : 'En el círculo · ' + (scores(s, id) / 1000).toFixed(1) + ' s'
+    const base =
+      scores(s, id) == null
+        ? 'Rey del parque'
+        : 'En el círculo · ' + (scores(s, id) / 1000).toFixed(1) + ' s'
+    return s.arena.nextZone ? base + ' · ¡Zona en movimiento!' : base
   },
 }
 
@@ -87,13 +253,75 @@ const pitches = [262, 330, 392, 523]
 const music = {
   art: musicArt,
   build(g, kit) {
-    const { box, soft, ball, group, batch, palette } = kit
-    const base = floor(g, kit, '#291d66')
+    const { T, box, soft, ball, shape, group, batch, palette } = kit
+    const base = floor(g, kit, '#241759')
     for (let i = -7; i <= 7; i++) box(base, '#5e46aa', i, 0.006, 0, 0.024, 0.01, 9)
     for (let i = -4; i <= 4; i++) box(base, '#5e46aa', 0, 0.006, i, 15, 0.01, 0.024)
-    for (let i = 0; i < 24; i++)
-      box(base, '!' + palette[i % 4], i * 0.6 - 6.9, 0.05, -4.55, 0.4, 0.45 + ((i * 5) % 7) * 0.14, 0.2)
+    shape(base, new T.RingGeometry(3.85, 4.02, 48), '!#6c56cf', 0, 0.012, 0).rotation.x = -Math.PI / 2
+
+    // Open-air concert stage back riser, speaker stacks and DJ/synth booth.
+    box(base, '#1b1442', 0, 0.25, -4.65, 14.8, 0.5, 0.7)
+    for (const sx of [-6.45, 6.45]) {
+      box(base, '#1a1a35', sx, 1.05, -4.3, 1.3, 2.1, 1.1)
+      for (const wy of [0.62, 1.48]) {
+        shape(base, new T.RingGeometry(0.24, 0.38, 20), '!#43d8ff', sx, wy, -3.73)
+        ball(base, '#2c2b4f', sx, wy, -3.75, 0.44, 0.44, 0.1)
+      }
+    }
+    // DJ/synth booth at center-back.
+    box(base, '#1f1648', 0, 0.6, -4.25, 3.2, 1.2, 0.9)
+    box(base, '!#49e6ff', 0, 0.95, -3.78, 2.9, 0.09, 0.05)
+    box(base, '!#ff4791', 0, 0.34, -3.78, 2.9, 0.09, 0.05)
+    box(base, '#2e255f', 0, 1.24, -4.18, 2.7, 0.1, 0.65)
+    for (let k = -5; k <= 5; k++) {
+      box(base, k % 2 ? '#1a1830' : '!#f5f7ff', k * 0.18, 1.31, -4.02, 0.15, 0.06, 0.3)
+    }
+    for (const tx of [-1.08, 1.08]) {
+      shape(base, new T.CylinderGeometry(0.24, 0.24, 0.06, 16), '#141126', tx, 1.31, -4.2)
+      shape(base, new T.RingGeometry(0.18, 0.23, 16), '!#ffcf32', tx, 1.35, -4.2).rotation.x =
+        -Math.PI / 2
+    }
+
+    // Overhead light truss spanning across the stage.
+    for (const sx of [-6.8, 6.8]) {
+      box(base, '#2f3554', sx, 2.55, -4.55, 0.3, 5.1, 0.3)
+    }
+    box(base, '#3b4269', 0, 5.1, -4.55, 13.9, 0.26, 0.26)
+    box(base, '#282e4d', 0, 4.78, -4.55, 13.9, 0.16, 0.2)
+    for (let x = -6; x <= 6; x += 1.5) {
+      box(base, '#4c5480', x, 4.94, -4.55, 0.08, 0.34, 0.08)
+    }
     batch(base)
+
+    // Animated bouncing equalizer bars along the back wall.
+    const eqBars = []
+    for (let i = 0; i < 24; i++) {
+      const bar = box(g, '!' + palette[i % 4], i * 0.56 - 6.44, 0.5, -4.82, 0.38, 1, 0.18)
+      eqBars.push(bar)
+    }
+
+    // Sweeping colorful spotlights hanging from the overhead truss.
+    const spotlights = [-4.5, -1.5, 1.5, 4.5].map((x, i) => {
+      const rig = group(g, x, 4.75, -4.45)
+      box(rig, '#1a1e35', 0, -0.1, 0, 0.36, 0.28, 0.36)
+      ball(rig, '!' + palette[i], 0, -0.24, 0.05, 0.26, 0.2, 0.26)
+      const beam = new T.Mesh(
+        new T.ConeGeometry(1.5, 5.8, 16, 1, true),
+        new T.MeshBasicMaterial({
+          color: palette[i],
+          transparent: true,
+          opacity: 0.12,
+          depthWrite: false,
+          side: T.DoubleSide,
+        }),
+      )
+      beam.position.set(0, -3.1, 0.65)
+      beam.rotation.x = 0.22
+      rig.add(beam)
+      return { rig, phase: i * 1.4 }
+    })
+
+    // Four colored pads with distinct floating 3D emblems (colorblind readability) and ripple rings.
     const pads = pitches.map((_, i) => {
       const pad = group(g)
       soft(pad, '!' + palette[i], 0, 0.04, 0, 2.1, 0.13, 2.1)
@@ -101,25 +329,91 @@ const music = {
       for (let n = 0; n <= i; n++)
         ball(pad, '!' + palette[i], (n - i * 0.5) * 0.39, 0.16, 0, 0.32, 0.045, 0.36)
       const lamp = soft(pad, '!#fff7a1', 0, 0.17, 0, 1.75, 0.08, 1.75)
-      return { pad, lamp }
+      const missLamp = soft(pad, '!#ff224c', 0, 0.19, 0, 1.88, 0.08, 1.88)
+      missLamp.visible = false
+
+      const emblem = group(pad, 0, 0.8, 0)
+      if (i === 0) {
+        // Ring / Circle emblem
+        shape(emblem, new T.TorusGeometry(0.28, 0.075, 10, 24), '!' + palette[i], 0, 0, 0)
+      } else if (i === 1) {
+        // Triangle / Pyramid emblem
+        shape(emblem, new T.ConeGeometry(0.32, 0.54, 3), '!' + palette[i], 0, 0, 0)
+      } else if (i === 2) {
+        // Diamond / Octahedron emblem
+        shape(emblem, new T.OctahedronGeometry(0.3), '!' + palette[i], 0, 0, 0)
+      } else {
+        // Double eighth-note emblem
+        ball(emblem, '!' + palette[i], -0.18, -0.14, 0, 0.24, 0.19, 0.18)
+        ball(emblem, '!' + palette[i], 0.18, -0.1, 0, 0.24, 0.19, 0.18)
+        box(emblem, '!' + palette[i], -0.09, 0.1, 0, 0.06, 0.44, 0.06)
+        box(emblem, '!' + palette[i], 0.27, 0.14, 0, 0.06, 0.44, 0.06)
+        box(emblem, '!' + palette[i], 0.09, 0.34, 0, 0.42, 0.08, 0.07).rotation.z = 0.11
+      }
+
+      const ripple = shape(pad, new T.RingGeometry(0.86, 1.04, 36), '!' + palette[i], 0, 0.21, 0)
+      ripple.rotation.x = -Math.PI / 2
+      ripple.visible = false
+
+      return { pad, lamp, missLamp, emblem, ripple }
     })
-    return { pads, last: null }
+
+    return { pads, eqBars, spotlights, lastKey: null, lastMissAt: -1 }
   },
   update(model, s, t, { beep }) {
     const a = s.arena
-    model.pads.forEach(({ pad, lamp }, i) => {
-      pad.position.set(a.pads[i].x, 0, a.pads[i].z)
-      lamp.visible = i === a.flash
-      pad.scale.setScalar(lamp.visible ? 1.18 : 1)
+    const missPad = a.lastMissPad && a.elapsed - a.lastMissPad.at < 0.45 ? a.lastMissPad.pad : -1
+    const missAge = missPad >= 0 ? a.elapsed - a.lastMissPad.at : 1
+
+    model.pads.forEach(({ pad, lamp, missLamp, emblem, ripple }, i) => {
+      const shakeX = i === missPad ? Math.sin(t * 58) * 0.14 * (1 - missAge / 0.45) : 0
+      pad.position.set(a.pads[i].x + shakeX, 0, a.pads[i].z)
+
+      const flashing = i === a.flash
+      lamp.visible = flashing
+      missLamp.visible = i === missPad
+      pad.scale.setScalar(flashing ? 1.18 : i === missPad ? 1.06 : 1)
+
+      emblem.position.y = (flashing ? 1.08 : 0.78) + Math.sin(t * 2.8 + i) * 0.09
+      emblem.rotation.y = t * (flashing ? 3.2 : 1.1) + i * 0.8
+
+      const hitAt = a.padHits?.[i] ?? -1
+      const hitAge = hitAt >= 0 ? a.elapsed - hitAt : 1
+      const showRipple = flashing || hitAge < 0.55
+      ripple.visible = showRipple
+      if (showRipple) {
+        const progress = flashing ? (t * 2.4) % 1 : Math.min(1, hitAge / 0.55)
+        const scale = 0.9 + progress * 1.1
+        ripple.scale.set(scale, scale, 1)
+      }
     })
+
+    const boost = a.flash >= 0 ? 1.65 : 1
+    model.eqBars.forEach((bar, i) => {
+      const h = (0.4 + Math.abs(Math.sin(t * (3 + (i % 5) * 0.45) + i * 0.65)) * 1.55) * boost
+      bar.scale.y = h
+      bar.position.y = 0.5 + h * 0.5
+    })
+
+    for (const { rig, phase } of model.spotlights) {
+      rig.rotation.z = Math.sin(t * 0.9 + phase) * 0.34
+      rig.rotation.x = Math.cos(t * 0.65 + phase) * 0.12
+    }
+
     const key = a.bar + '-' + a.notes.length
-    if (a.flash >= 0 && key !== model.last) beep(pitches[a.flash])
-    model.last = key
+    if (a.flash >= 0 && key !== model.lastKey) beep(pitches[a.flash])
+    model.lastKey = key
+
+    if (a.lastMissPad && a.lastMissPad.at !== model.lastMissAt) {
+      beep(140)
+      model.lastMissAt = a.lastMissPad.at
+    }
   },
   hud(s, id) {
     const a = s.arena
     if (a.flash >= 0) return 'Escucha · ' + ['Do', 'Mi', 'Sol', 'Do ↑'][a.flash]
     if (scores(s, id) == null) return 'Memoria musical'
+    if (a.miss?.[id] > a.elapsed) return '¡Nota incorrecta! Reinicia'
     const done = a.progress[id] === a.notes.length
     return (
       (done ? '¡Completa!' : 'Repite ' + a.progress[id] + '/' + a.notes.length) +
@@ -130,46 +424,185 @@ const music = {
   },
 }
 
+function buildCone(base, kit, x, z) {
+  const { T, box, shape } = kit
+  box(base, '#262339', x, 0.04, z, 0.46, 0.08, 0.46)
+  shape(base, new T.ConeGeometry(0.18, 0.58, 12), '#ff6c2c', x, 0.34, z)
+  shape(base, new T.CylinderGeometry(0.085, 0.13, 0.12, 12), '!#fff8ee', x, 0.36, z)
+}
+
+function buildGirderStack(base, kit, x, z) {
+  const { box } = kit
+  for (const dx of [-0.55, 0.55]) box(base, '#a8643a', x + dx, 0.08, z, 0.16, 0.16, 0.9)
+  for (let row = 0; row < 2; row++) {
+    for (let k = -1; k <= 1; k += 2) {
+      const gz = z + k * 0.22
+      const gy = 0.22 + row * 0.26
+      box(base, '#8e98b3', x, gy, gz, 1.75, 0.08, 0.24)
+      box(base, '#5d6680', x, gy + 0.09, gz, 1.75, 0.1, 0.1)
+      box(base, '#8e98b3', x, gy + 0.18, gz, 1.75, 0.08, 0.24)
+    }
+  }
+}
+
 const works = {
   art: worksArt,
   build(g, kit) {
-    const { box, soft, group, batch, palette } = kit
-    const base = floor(g, kit, '#464866')
+    const { T, box, soft, ball, shape, group, batch, palette } = kit
+    const base = floor(g, kit, '#4b4d6b')
     for (let i = -7; i <= 7; i++) box(base, '#6d7498', i, 0.006, 0, 0.02, 0.01, 9)
     for (let i = -4; i <= 4; i++) box(base, '#6d7498', 0, 0.006, i, 15, 0.01, 0.02)
+
+    // Striped hazard curbs along left, right and back edges.
     for (const side of [-1, 1]) {
       for (let i = -4; i <= 4; i++)
         box(base, i % 2 ? '#ffcd32' : '#272438', side * 7.42, 0.16, i, 0.16, 0.32, 1)
     }
+    for (let i = -7; i <= 7; i++) box(base, i % 2 ? '#ffcd32' : '#272438', i, 0.12, -4.5, 1, 0.24, 0.2)
+
+    // Stacked steel girders and orange traffic cones.
+    buildGirderStack(base, kit, -6.25, -4.02)
+    buildGirderStack(base, kit, 6.25, -4.02)
+    for (const [cx, cz] of [
+      [-6.8, 3.85],
+      [6.8, 3.85],
+      [-6.8, -3.1],
+      [6.8, -3.1],
+    ])
+      buildCone(base, kit, cx, cz)
+
+    // Towering yellow toy crane behind the rails.
+    const craneX = -5.6,
+      craneZ = -5.75
+    box(base, '#3f4259', craneX, 0.24, craneZ, 1.8, 0.48, 1.8)
+    for (const sx of [-0.42, 0.42]) {
+      for (const sz of [-0.42, 0.42]) {
+        box(base, '#ffcd32', craneX + sx, 3.2, craneZ + sz, 0.14, 6.2, 0.14)
+      }
+    }
+    for (let y = 1.0; y <= 5.8; y += 0.95) {
+      box(base, '#38314b', craneX, y, craneZ - 0.42, 0.9, 0.09, 0.09)
+      box(base, '#38314b', craneX, y, craneZ + 0.42, 0.9, 0.09, 0.09)
+      box(base, '#38314b', craneX - 0.42, y, craneZ, 0.09, 0.09, 0.9)
+      box(base, '#38314b', craneX + 0.42, y, craneZ, 0.09, 0.09, 0.9)
+    }
+    // Operator cab and jib boom stretching over the lanes.
+    box(base, '#ffba22', craneX + 0.45, 5.45, craneZ + 0.65, 0.9, 0.85, 0.9)
+    box(base, '!#86feff', craneX + 0.45, 5.55, craneZ + 1.12, 0.66, 0.48, 0.06)
+    box(base, '#ffcd32', craneX + 3.8, 6.2, craneZ, 12.6, 0.28, 0.56)
+    box(base, '#e0aa22', craneX - 1.9, 6.08, craneZ, 2.6, 0.24, 0.56)
+    box(base, '#6e738c', craneX - 2.6, 5.75, craneZ, 1.1, 0.72, 0.84)
+    shape(base, new T.ConeGeometry(0.48, 1.1, 4), '#ffcd32', craneX, 6.95, craneZ)
     batch(base)
-    return palette.map((col) => {
+
+    // Gently swaying crane hook hanging from the boom.
+    const hook = group(g, craneX + 7.2, 6.1, craneZ)
+    box(hook, '#2b2d42', 0, -1.65, 0, 0.06, 3.3, 0.06)
+    box(hook, '#ffcd32', 0, -3.32, 0, 0.42, 0.34, 0.28)
+    box(hook, '#262436', 0, -3.56, 0, 0.16, 0.26, 0.16)
+
+    const lanes = palette.map((col) => {
       const lane = group(g),
         load = group(lane),
-        goal = group(lane)
+        goal = group(lane),
+        chevrons = group(lane),
+        tower = group(lane, 0, 0, -3.65)
       for (const sign of [-1, 1]) {
         box(lane, '#212541', sign * 0.68, 0.03, 0, 0.12, 0.055, 5.9)
         box(goal, '!#fff391', sign * 0.71, 0.08, 0, 0.1, 0.06, 1.4)
         box(goal, '!#fff391', 0, 0.08, sign * 0.71, 1.4, 0.06, 0.1)
         box(goal, '!#fff391', sign * 0.17, 0.1, 0, 0.14, 0.05, 0.53).rotation.y = sign * 0.76
       }
+      for (let z = -2.4; z <= 2.4; z += 0.8) box(lane, '#3a3752', 0, 0.014, z, 1.24, 0.02, 0.14)
+
+      // Glowing floor speed-chevron boost pad at z = 0.
+      const boostPad = group(lane, 0, 0.028, 0)
+      box(boostPad, '#1f2847', 0, 0, 0, 1.12, 0.022, 0.9)
+      const boostStrips = []
+      for (const bz of [-0.22, 0.06, 0.34]) {
+        for (const sign of [-1, 1]) {
+          const strip = box(boostPad, '!#49f6ff', sign * 0.18, 0.022, bz, 0.11, 0.02, 0.42)
+          strip.rotation.y = sign * 0.72
+          boostStrips.push(strip)
+        }
+      }
+
+      // Animated directional chevrons pointing toward current goal.
+      const arrowRows = [-1.45, -0.75, 0.95].map((cz) => {
+        const row = group(chevrons, 0, 0.026, cz)
+        for (const sign of [-1, 1]) {
+          box(row, '!#ffe866', sign * 0.16, 0, 0, 0.1, 0.02, 0.36).rotation.y = sign * 0.72
+        }
+        return row
+      })
+
+      // Flashing construction beacons at the active goal corners.
       box(goal, col, 0, 0.052, 0, 1.42, 0.05, 1.42)
+      const beacons = [-0.72, 0.72].map((bx) => {
+        box(goal, '#262438', bx, 0.18, -0.72, 0.18, 0.24, 0.18)
+        const dome = ball(goal, '!#ffe84a', bx, 0.34, -0.72, 0.22, 0.22, 0.22)
+        return dome
+      })
+
+      // Modular toy building block pushed by the player.
       soft(load, col, 0, 0.42, 0, 1, 0.83, 1)
       box(load, '#faf4da', 0, 0.84, 0, 1.05, 0.08, 1.05)
       box(load, col, 0, 0.92, 0, 0.6, 0.1, 0.6)
       for (const z of [-0.51, 0.51])
         for (const x of [-0.29, 0, 0.29]) box(load, '!#86feff', x, 0.53, z, 0.18, 0.24, 0.04)
-      return { lane, load, goal }
+
+      // Stackable delivered building floors rising behind each lane as points grow.
+      const floors = Array.from({ length: 8 }, (_, f) => {
+        const unit = group(tower, 0, f * 0.54, 0)
+        soft(unit, col, 0, 0.25, 0, 1.08, 0.48, 0.9)
+        box(unit, '#faf4da', 0, 0.51, 0, 1.14, 0.06, 0.96)
+        for (const x of [-0.3, 0, 0.3]) box(unit, '!#86feff', x, 0.27, 0.46, 0.18, 0.22, 0.04)
+        unit.visible = false
+        return unit
+      })
+
+      return { lane, load, goal, chevrons, arrowRows, boostPad, boostStrips, beacons, floors }
     })
+
+    return { hook, lanes }
   },
-  update(models, s) {
-    models.forEach(({ lane, load, goal }, i) => {
-      const item = Object.values(s.arena.loads).find((q) => q.color === i)
-      lane.visible = !!item
-      if (!item) return
+  update(model, s, t) {
+    model.hook.rotation.z = Math.sin(t * 1.15) * 0.14
+    model.hook.rotation.x = Math.cos(t * 0.85) * 0.05
+
+    const entries = Object.entries(s.arena.loads || {})
+    model.lanes.forEach(({ lane, load, goal, chevrons, arrowRows, boostPad, beacons, floors }, i) => {
+      const entry = entries.find(([, q]) => q.color === i)
+      lane.visible = !!entry
+      if (!entry) return
+      const [ownerId, item] = entry
       lane.position.x = item.x
       goal.position.z = item.goal
       goal.rotation.y = item.goal > 0 ? Math.PI : 0
+      chevrons.rotation.y = item.goal > 0 ? Math.PI : 0
+
+      arrowRows.forEach((row, idx) => {
+        const pulse = Math.sin(t * 6.5 - idx * 1.4)
+        row.visible = pulse > -0.35
+        row.scale.setScalar(0.95 + Math.max(0, pulse) * 0.18)
+      })
+
+      const boosted = item.boostAt != null && s.arena.elapsed - item.boostAt < 0.35
+      boostPad.scale.set(boosted ? 1.12 : 1, 1, boosted ? 1.18 : 1)
+
+      const shoved = item.shoveAt != null && s.arena.elapsed - item.shoveAt < 0.25
       load.position.z = item.z
+      load.scale.set(shoved ? 0.94 : 1, shoved ? 1.08 : 1, shoved ? 1.14 : 1)
+
+      const blink = Math.floor(t * 4.5 + i) % 2
+      beacons.forEach((dome, bi) => {
+        dome.visible = bi === blink
+      })
+
+      const delivered = scores(s, ownerId) || 0
+      floors.forEach((unit, f) => {
+        unit.visible = f < delivered
+      })
     })
   },
   hud(s, id) {

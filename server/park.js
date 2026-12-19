@@ -27,15 +27,33 @@ function speed(r, p) {
   return pace * (r.arena.botPace[p.id] ?? 1)
 }
 
+function pickZone(r, current) {
+  const rand = r.random ?? Math.random
+  for (let i = 0; i < 6; i++) {
+    const x = Number(((rand() * 2 - 1) * 4.2).toFixed(2))
+    const z = Number(((rand() * 2 - 1) * 2.2).toFixed(2))
+    if (Math.hypot(x - current.x, z - current.z) >= 2.2) return { x, z }
+  }
+  const sx = current.x >= 0 ? -1 : 1
+  const sz = current.z >= 0 ? -1 : 1
+  return { x: Number((sx * 3.4).toFixed(2)), z: Number((sz * 1.6).toFixed(2)) }
+}
+
 const king = {
   leaders,
   input: () => false,
   setup(r, all) {
     spawn(r, all, 4.2)
-    r.arena.radius = r.arena.overtime ? 1.08 : 1.75
+    const a = r.arena
+    a.radius = a.overtime ? 1.08 : 1.75
+    a.zone = { x: 0, z: 0 }
+    a.nextZone = null
+    a.zoneMoves = a.overtime ? [4.5] : [8, 16]
+    a.zoneIndex = 0
   },
   bot(r, p, dt, action) {
-    steer(p, 0, 0, speed(r, p))
+    const target = r.arena.nextZone || r.arena.zone || { x: 0, z: 0 }
+    steer(p, target.x, target.z, speed(r, p))
     if (
       r.players.some(
         (q) => q.active && p !== q && Math.hypot(q.x - p.x, q.z - p.z) < 1.9 && q.shield <= 0,
@@ -45,7 +63,18 @@ const king = {
   },
   tick(r, all, dt) {
     const a = r.arena
-    for (const p of all) if (Math.hypot(p.x, p.z) <= a.radius) a.points[p.id] += Math.round(dt * 1000)
+    if (!a.zone) a.zone = { x: 0, z: 0 }
+    const moveAt = a.zoneMoves?.[a.zoneIndex]
+    if (moveAt !== undefined) {
+      if (!a.nextZone && a.elapsed >= moveAt - 1.5) a.nextZone = pickZone(r, a.zone)
+      if (a.elapsed >= moveAt) {
+        a.zone = a.nextZone || pickZone(r, a.zone)
+        a.nextZone = null
+        a.zoneIndex++
+      }
+    }
+    for (const p of all)
+      if (Math.hypot(p.x - a.zone.x, p.z - a.zone.z) <= a.radius) a.points[p.id] += Math.round(dt * 1000)
   },
 }
 
@@ -61,7 +90,18 @@ const music = {
   input: () => false,
   setup(r, all) {
     spawn(r, all, 4.2)
-    Object.assign(r.arena, { pads, notes: [], bar: -1, flash: -1, progress: {}, lastPad: {} })
+    Object.assign(r.arena, {
+      pads,
+      notes: [],
+      bar: -1,
+      flash: -1,
+      progress: {},
+      lastPad: {},
+      miss: {},
+      lastHit: {},
+      padHits: pads.map(() => -1),
+      lastMissPad: null,
+    })
   },
   bot(r, p) {
     const a = r.arena
@@ -93,40 +133,96 @@ const music = {
       const last = a.lastPad[p.id]
       a.lastPad[p.id] = pad
       const step = a.progress[p.id]
-      if (pad < 0 || a.flash >= 0 || step >= length || last === pad) continue
+      if (pad < 0 || a.flash >= 0 || step >= length || last === pad || (p.stun || 0) > 0) continue
       if (a.notes[step] === pad) {
         if (p.bot) a.resume[p.id] = a.elapsed + 1.25 * (1 - speed(r, p))
         a.progress[p.id]++
         a.points[p.id] += step + 1 === length ? 2 : 1
+        a.lastHit[p.id] = { id: p.id, pad, at: a.elapsed }
+        a.padHits[pad] = a.elapsed
+      } else {
+        a.progress[p.id] = 0
+        a.miss[p.id] = a.elapsed + 0.45
+        a.lastMissPad = { pad, at: a.elapsed }
+        p.stun = Math.max(p.stun || 0, 0.35)
+        if (p.bot) a.resume[p.id] = a.elapsed + 0.55
       }
     }
   },
 }
 
-// Each parcel has its own rail. Contact pushes the module, then the next
-// delivery reverses direction. The rails leave room to walk around either end.
+// Each parcel has its own rail. Contact or a shove pushes the module, crossing
+// the lane boost chevron nudges it ahead, and each delivery reverses direction.
+function applyBoost(a, load, prevZ) {
+  if (load.boostUsed) return
+  const dir = Math.sign(load.goal)
+  const crossed = dir * prevZ <= 0 && dir * load.z >= 0
+  if (crossed || Math.abs(load.z) <= 0.45) {
+    load.boostUsed = true
+    load.z += dir * 0.65
+    load.boostAt = a.elapsed
+  }
+}
+
+function deliverLoad(a, p, load) {
+  const dir = Math.sign(load.goal)
+  if (dir * (load.goal - load.z) > 0.04) return false
+  a.points[p.id]++
+  load.z = load.goal
+  load.goal = -load.goal
+  load.boostUsed = false
+  return true
+}
+
 const works = {
   leaders,
-  input: () => false,
+  input(r, p, m) {
+    if (m?.kind !== 'use' || (r.phase && r.phase !== 'play') || !p.active || (p.stun || 0) > 0)
+      return false
+    const a = r.arena
+    const load = a.loads?.[p.id]
+    if (!load || (a.shoves?.[p.id] ?? 0) > a.elapsed) return false
+    const dir = Math.sign(load.goal)
+    const behind = dir * (load.z - p.z)
+    if (Math.abs(p.x - load.x) > 0.95 || behind < 0 || behind > 1.75) return false
+    const prevZ = load.z
+    load.z += dir * 1.65
+    a.shoves[p.id] = a.elapsed + 1.8
+    load.shoveAt = a.elapsed
+    if (!deliverLoad(a, p, load)) {
+      applyBoost(a, load, prevZ)
+      deliverLoad(a, p, load)
+    }
+    return true
+  },
   setup(r, all) {
     spawn(r, all, 0)
     const a = r.arena
     a.loads = {}
+    a.shoves = {}
+    a.boosts = {}
     all.forEach((p, i) => {
       p.x = (i - (all.length - 1) / 2) * 3.45
       p.z = 3.45
-      a.loads[p.id] = { x: p.x, z: 1.75, goal: -2.45, color: p.color }
+      a.loads[p.id] = { x: p.x, z: 1.75, goal: -2.45, color: p.color, boostUsed: false }
+      a.shoves[p.id] = 0
+      a.boosts[p.id] = { x: p.x, z: 0 }
     })
   },
-  bot(r, p) {
-    const load = r.arena.loads[p.id]
+  bot(r, p, dt, action) {
+    const a = r.arena
+    const load = a.loads[p.id]
     const dir = Math.sign(load.goal)
     const behind = (load.z - p.z) * dir
     if (behind < 0.48) {
       const side = load.x + (p.x < load.x ? -1 : 1) * 1.14
       steer(p, side, load.z - dir * 1.1, speed(r, p))
-    } else if (Math.abs(p.x - load.x) > 0.28) steer(p, load.x, load.z - dir * 0.95, speed(r, p))
-    else steer(p, load.x, load.goal, speed(r, p))
+    } else if (Math.abs(p.x - load.x) > 0.28) {
+      steer(p, load.x, load.z - dir * 0.95, speed(r, p))
+    } else {
+      steer(p, load.x, load.goal, speed(r, p))
+      if (behind <= 1.55 && (a.shoves?.[p.id] ?? 0) <= a.elapsed) action?.(r, p, 'use')
+    }
   },
   tick(r, all) {
     const a = r.arena
@@ -135,11 +231,12 @@ const works = {
       const dir = Math.sign(load.goal)
       const distance = dir * (load.z - p.z)
       if (Math.abs(p.x - load.x) > 0.76 || distance < 0 || distance >= 0.86) continue
+      const prevZ = load.z
       load.z = p.z + dir * 0.86
-      if (dir * (load.goal - load.z) > 0.04) continue
-      a.points[p.id]++
-      load.z = load.goal
-      load.goal = -load.goal
+      if (!deliverLoad(a, p, load)) {
+        applyBoost(a, load, prevZ)
+        deliverLoad(a, p, load)
+      }
     }
   },
 }
