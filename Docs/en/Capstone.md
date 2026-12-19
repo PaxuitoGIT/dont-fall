@@ -144,6 +144,8 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 
 ## 7. User guide
 
+The final podium includes all contestants, including those eliminated in the last district. A crown identifies the winner. The adjacent standings show the scores. Choose Revancha to keep the room and reset the match.
+
 Empezar plays the local entrance theme (`entrada.wav` at `8/6.2` speed) during the 6.2 s camera orbit. The music slider controls it. Voting to skip the opening stops the track as the first question appears (one vote suffices when solo with bots).
 
 In Hora punta (`4`), tap W to hop forward, avoid vehicles and ride crane platforms across gaps. Distance decides the winner at timeout.

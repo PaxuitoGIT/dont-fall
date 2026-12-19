@@ -12,6 +12,10 @@ Binhao approved separate topic PRs and deferred the presentation. Codex coordina
 
 During the requested MVP review, Codex and Gemini Neon independently identified a false success on an empty Mercado overtime run. Codex reproduced a winner ID alongside the timeout message and added a regression for expiry and successful retry. The correction only affects solo practice. The new assertion failed on main and all five sandbox tests passed after the fix. No student playtest is implied.
 
+## 2026-12-19 · Podium visibility · RF-21
+
+Binhao reported an empty runner-up platform. Codex reproduced it with an accelerated Puerto Grúa finish. The browser returned only the winner's label for two seats. The final scene now ignores district eligibility. After the change, node test/podium.js verified the complete set of seat IDs with two, three and four participants on Node 24.22.3. Bots and forced eliminations exercise the rendering path only.
+
 ## 2026-12-13 · S1 / I4
 
 Binhao prioritised multiplayer reliability. Codex adapted the previous group fixture for immediate answer selection and assigned four-seat recovery coverage to Gemini Neon. Browser fixtures accelerate reveals and results. All 54 local tests passed. Three and four Chrome contexts agreed on standings and rematch. Classroom validation remains open.
