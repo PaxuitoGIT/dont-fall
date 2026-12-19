@@ -286,7 +286,9 @@ const music = {
     const base = floor(g, kit, '#17123a')
     for (let i = -7; i <= 7; i++) box(base, '#3d307c', i, 0.005, 0, 0.024, 0.008, 9)
     for (let i = -4; i <= 4; i++) box(base, '#3d307c', 0, 0.005, i, 15, 0.008, 0.024)
-    shape(base, new T.RingGeometry(3.76, 3.9, 64), '!#5b46c2', 0, 0.01, 0).rotation.x = -Math.PI / 2
+    const floorRing = shape(base, new T.RingGeometry(0.984, 1.016, 64), '!#5b46c2', 0, 0.01, 0)
+    floorRing.rotation.x = -Math.PI / 2
+    floorRing.scale.set(4.35, 3.05, 1)
 
     // Sleek dark concert stage riser at back with twin speaker stacks.
     box(base, '#141033', 0, 0.31, -4.65, 14.8, 0.62, 1.15)
@@ -351,10 +353,10 @@ const music = {
     const pads = pitches.map((_, i) => {
       const col = PAD_COLS[i]
       const pad = group(g)
-      soft(pad, '!' + col, 0, 0.045, 0, 2.08, 0.12, 2.08)
-      soft(pad, '#0e1530', 0, 0.1, 0, 1.78, 0.065, 1.78)
-      const okFlash = soft(pad, '!#fff6bf', 0, 0.106, 0, 1.74, 0.068, 1.74)
-      const errFlash = soft(pad, '!#ff224c', 0, 0.11, 0, 1.94, 0.072, 1.94)
+      soft(pad, '!' + col, 0, 0.045, 0, 1.92, 0.12, 1.92)
+      soft(pad, '#0e1530', 0, 0.1, 0, 1.64, 0.065, 1.64)
+      const okFlash = soft(pad, '!#fff6bf', 0, 0.106, 0, 1.6, 0.068, 1.6)
+      const errFlash = soft(pad, '!#ff224c', 0, 0.11, 0, 1.78, 0.072, 1.78)
       okFlash.visible = false
       errFlash.visible = false
 
@@ -380,7 +382,7 @@ const music = {
         box(emblem, '!' + col, 0.14, 0, -0.3, 0.515, 0.04, 0.115)
       }
 
-      const ripple = shape(pad, new T.RingGeometry(0.88, 1.08, 40), '!' + col, 0, 0.175, 0)
+      const ripple = shape(pad, new T.RingGeometry(0.82, 1.0, 40), '!' + col, 0, 0.175, 0)
       ripple.rotation.x = -Math.PI / 2
       ripple.visible = false
 
@@ -398,8 +400,10 @@ const music = {
     model.pads.forEach(({ pad, okFlash, errFlash, emblem, ripple }, i) => {
       const press = a.padPress?.[i]
       const pressAge = press ? a.elapsed - press.at : 99
-      const okPressed = press && press.ok && pressAge >= 0 && pressAge < 0.45
-      const errPressed = (press && !press.ok && pressAge >= 0 && pressAge < 0.45) || i === missPad
+      const okPressed = Boolean(press && press.ok && pressAge >= 0 && pressAge < 0.45)
+      const errPressed = Boolean(
+        (press && !press.ok && pressAge >= 0 && pressAge < 0.45) || i === missPad,
+      )
       const activeErrAge = press && !press.ok && pressAge >= 0 && pressAge < 0.45 ? pressAge : missAge
       const flashing = i === a.flash
 
@@ -420,13 +424,14 @@ const music = {
       pad.position.set(a.pads[i].x + shakeX, bounceY, a.pads[i].z)
       pad.scale.setScalar(padScale)
 
-      okFlash.visible = flashing || (okPressed && pressAge < 0.28)
-      errFlash.visible = errPressed
+      const active = s.phase !== 'ready'
+      okFlash.visible = Boolean(active && (flashing || (okPressed && pressAge < 0.28)))
+      errFlash.visible = Boolean(active && errPressed)
       emblem.position.y = okFlash.visible ? 0.17 : 0.155
 
       const hitAt = a.padHits?.[i] ?? -1
       const hitAge = hitAt >= 0 ? a.elapsed - hitAt : 99
-      const showRipple = flashing || okPressed || (hitAge >= 0 && hitAge < 0.48)
+      const showRipple = Boolean(active && (flashing || okPressed || (hitAge >= 0 && hitAge < 0.48)))
       ripple.visible = showRipple
       if (showRipple) {
         const progress = flashing ? (t * 2.4) % 1 : Math.min(1, (okPressed ? pressAge : hitAge) / 0.45)

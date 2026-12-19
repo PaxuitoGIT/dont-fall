@@ -105,16 +105,16 @@ const king = {
 
 // Only published beats exist. There is no future sequence to infer from a snapshot.
 const pads = [
-  { x: 0, z: -2.45 },
-  { x: 2.6, z: 0 },
-  { x: 0, z: 2.45 },
-  { x: -2.6, z: 0 },
+  { x: 0, z: -3.05 },
+  { x: 4.35, z: 0 },
+  { x: 0, z: 3.05 },
+  { x: -4.35, z: 0 },
 ]
 const music = {
   leaders,
   input: () => false,
   setup(r, all) {
-    spawn(r, all, 4.2)
+    spawn(r, all, 1.35)
     Object.assign(r.arena, {
       pads,
       notes: [],
@@ -158,7 +158,7 @@ const music = {
     }
     a.flash = beat < length ? a.notes.at(-1) : -1
     for (const p of all) {
-      const pad = pads.findIndex((c) => Math.hypot(p.x - c.x, p.z - c.z) <= 1)
+      const pad = pads.findIndex((c) => Math.hypot(p.x - c.x, p.z - c.z) <= 0.95)
       const last = a.lastPad[p.id]
       a.lastPad[p.id] = pad
       const step = a.progress[p.id]

@@ -170,6 +170,68 @@ test('Memoria musical resets progress, stuns and records error events on wrong p
   assert.match(visuals[6].hud(r, p.id), /Error! Empieza de nuevo/)
 })
 
+test('Memoria musical keeps all pads unlit with strict booleans at setup and spaces pads safely', () => {
+  const r = match(6)
+  const a = r.arena
+  const kit = makeKit()
+  const scene = visuals[6].build(new T.Group(), kit)
+
+  // Verify initial state at elapsed = 0 has strict false visibility on every pad (never null).
+  assert.strictEqual(a.elapsed, 0)
+  assert.strictEqual(a.flash, -1)
+  assert.deepEqual(a.padPress, [null, null, null, null])
+  visuals[6].update(scene, r, 0, kit)
+  for (const pad of scene.pads) {
+    assert.strictEqual(pad.okFlash.visible, false)
+    assert.strictEqual(pad.errFlash.visible, false)
+    assert.strictEqual(pad.ripple.visible, false)
+  }
+  for (const bulb of scene.bulbs) {
+    for (const part of [bulb.rig, bulb.off, bulb.lit, bulb.ok, bulb.err, bulb.halo]) {
+      assert.strictEqual(typeof part.visible, 'boolean')
+    }
+  }
+
+  // Even if state carries a flash or press during the ready phase, pads stay dark.
+  r.phase = 'ready'
+  a.flash = 1
+  a.padPress[0] = { at: 0, ok: true, color: 0, seq: 1 }
+  a.padPress[2] = { at: 0, ok: false, color: 1, seq: 2 }
+  visuals[6].update(scene, r, 0, kit)
+  for (const pad of scene.pads) {
+    assert.strictEqual(pad.okFlash.visible, false)
+    assert.strictEqual(pad.errFlash.visible, false)
+    assert.strictEqual(pad.ripple.visible, false)
+  }
+
+  // Pairwise distance between all pads must be at least 5.0 units.
+  for (let i = 0; i < a.pads.length; i++) {
+    for (let j = i + 1; j < a.pads.length; j++) {
+      const dist = Math.hypot(a.pads[i].x - a.pads[j].x, a.pads[i].z - a.pads[j].z)
+      assert.ok(dist >= 5.0, `pads ${i} and ${j} too close: ${dist}`)
+    }
+  }
+
+  // Initial spawns for 2, 3 and 4 players must sit strictly outside every pad trigger radius.
+  for (const count of [2, 3, 4]) {
+    const players = Array.from({ length: count }, (_, color) => ({
+      id: 's' + color,
+      color,
+      active: true,
+    }))
+    const room = { game: 6, players, arena: { overtime: false, elapsed: 0 }, random: () => 0 }
+    park[6].setup(room, players)
+    for (const p of players) {
+      for (const pad of room.arena.pads) {
+        assert.ok(
+          Math.hypot(p.x - pad.x, p.z - pad.z) > 0.95,
+          `player ${p.id} spawned inside pad trigger radius`,
+        )
+      }
+    }
+  }
+})
+
 test('Memoria musical overtime keeps all four notes available without replaying on second eight', () => {
   const r = match(6, true)
   r.arena.elapsed = 8.1
