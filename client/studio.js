@@ -2016,7 +2016,7 @@ export function init(canvas) {
             : studioDropped < 0.92
         root.visible =
           !pointerGame &&
-          (inStudio || p.active || m.wasActive) &&
+          (final || inStudio || p.active || m.wasActive) &&
           fallVisible &&
           s.phase !== 'draw' &&
           !(s.phase === 'travel' && inStudio)
