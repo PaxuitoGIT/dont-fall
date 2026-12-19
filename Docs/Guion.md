@@ -33,17 +33,17 @@ Por eso decidimos que, si nadie acierta, el punto queda desierto. Si acierta una
 
 ## 3. Planificación · Binhao · 1:25–2:20
 
-*Señala Puerto Grúa como ejemplo de reducción de alcance. Pasa la palabra a Daniel.*
+*Señala las tres etapas del desarrollo. Pasa la palabra a Daniel.*
 
 El riesgo al empezar era dedicar todo el tiempo a crear minijuegos y llegar al final sin poder jugar una partida. Así que el primer objetivo fue que dos navegadores entraran en la misma sala, respondieran a una pregunta y vieran el mismo marcador. Después añadimos una prueba completa y la revancha.
 
 Con esa base pudimos trabajar en paralelo. Daniel participó en las herramientas de práctica y en la revisión de preguntas. Marcos trabajó en los espectadores y los bots. Yo coordiné la integración y las decisiones sobre el plató y el sonido.
 
-También recortamos alcance. Dos pruebas tenían una barra giratoria muy parecida y las reunimos en Puerto Grúa. Daniel, ¿cómo conseguimos que los tres veamos el mismo resultado?
+Daniel, ¿cómo conseguimos que los tres veamos el mismo resultado?
 
 ## 4. Arquitectura lógica · Daniel · 2:20–3:25
 
-*Recorre el diagrama de izquierda a derecha y vuelve con el resultado. No leas cada componente.*
+*El vídeo arranca solo. Sigue la respuesta hasta el servidor y señala el regreso del resultado.*
 
 Vamos a seguir una respuesta desde que alguien pulsa una tecla. A la izquierda está el navegador. Ahí dibujamos los personajes con Three.js y recogemos lo que hace el jugador. En el centro está Socket.IO, que mantiene la comunicación con la sala. Y a la derecha tenemos el servidor, que decide si acepta esa respuesta.
 
@@ -53,7 +53,7 @@ Mientras la pregunta está abierta, los demás pueden saber que he respondido, p
 
 ## 5. Arquitectura física · Daniel · 3:25–4:40
 
-*Distingue el ordenador que sirve el juego del jugador que dirige la sala. A las 4:35 deja preparada la ventana del juego.*
+*El vídeo arranca solo. Señala la sala y el portátil servidor. A las 4:35 prepara el juego.*
 
 Ahora vamos a situar esas piezas en el aula. Un portátil ejecuta Node.js y sirve el juego por la red local. En los demás ordenadores abrimos la dirección de ese portátil y escribimos el código de la sala. Los invitados solo necesitan un navegador. Elegimos esta solución porque así podíamos probar cambios entre los tres sin instalar el juego en cada equipo.
 

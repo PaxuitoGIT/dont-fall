@@ -1,12 +1,12 @@
 # Don't Fall! · Checkpoint 3 presentation
 
-The ten-slide deck is in English. The [Spanish rehearsal script](../Guion.md) ([printable PDF](../Guion.pdf)) includes the speaker handoffs and a local fallback. Each presenter has 3 minutes and 20 seconds, including the live sequence. These are rehearsal targets.
+The [ten-slide PowerPoint](Delivery/Dont-Fall.pptx) is in English. Open it in desktop PowerPoint and start Slide Show mode. Slides advance manually. The silent videos on slides 4 and 5 start automatically and run for 65 and 75 seconds respectively. Both are embedded, so the deck can travel on its own. The [Spanish rehearsal script](../Guion.md) ([printable PDF](../Guion.pdf)) includes the speaker handoffs and a local fallback. Each presenter has 3 minutes and 20 seconds, including the live sequence. These are rehearsal targets.
 
 | Slide | Time | Speaker | Topic |
 | --- | --- | --- | --- |
 | 1 | 0:00–0:35 | Binhao | Opening question |
 | 2 | 0:35–1:25 | Binhao | Problem and solution |
-| 3 | 1:25–2:20 | Binhao | Project planning and scope |
+| 3 | 1:25–2:20 | Binhao | Project planning and integration |
 | 4 | 2:20–3:25 | Daniel | Logical architecture |
 | 5 | 3:25–4:40 | Daniel | Physical architecture |
 | 6 | 4:40–6:40 | Marcos | Live product demonstration |

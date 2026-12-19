@@ -231,4 +231,8 @@ Binhao confirmed LAN play and review of all questions, selected a local bot fall
 
 ## 2026-12-19 · Final presentation
 
-Binhao confirmed that the team can speak Spanish while projecting English slides. Codex prepared ten English slides and proposed a Spanish script with 200 seconds per speaker. The two-minute demonstration uses a disclosed rehearsal question and a random district. A local practice run with bots is the contingency. The durations are allocations, not measurements of a human rehearsal. The editable deck is kept separately from this repository.
+Binhao confirmed that the team can speak Spanish while projecting English slides. Codex prepared ten English slides and proposed a Spanish script with 200 seconds per speaker. The two-minute demonstration uses a disclosed rehearsal question and a random district. A local practice run with bots is the contingency. The durations are allocations, not measurements of a human rehearsal. The first editable deck was kept separately from the repository.
+
+## 2026-12-19 · PowerPoint revision
+
+Binhao requested removal of a planning example and silent visual support for the architecture sections. Codex updated the Spanish script, reused the game artwork and browser captures, and prepared an English PowerPoint with native transitions and entrance effects. Two original silent H.264 demonstrations explain the logical and physical architecture. They illustrate message flow and recovery using the planned narration timings. They are not measurements of network performance. The packaged videos were checked for duration, track count and autoplay in desktop PowerPoint.
