@@ -4,8 +4,8 @@ function parkArt() {
  <path fill="#eaffff" d="M-5 32q0-12 10-10 10-19 25-2 17-3 15 12m120 1q-2-10 12-9 10-15 24-1 14 1 11 10"/>
  <path fill="#5a90be" d="M0 70V45h26V28h19v12h14V22h27v34h58V30h16v13h35V24h15v15h10v45z"/>
  <path fill="#53b779" d="M0 59q110-26 220 0v63H0z"/><path fill="#90db61" d="M0 72q110-25 220 0v40H0z"/>
- <path fill="#ffd497" d="M0 117 90 61h14L47 122H0m220 0L118 60h16l86 47"/>
- ${[16, 43, 177, 204].map((x, i) => `<g transform="translate(${x} ${i === 1 || i === 2 ? 59 : 74})"><ellipse rx="16" ry="5" fill="#309574"/><path stroke="#843f39" stroke-width="5" d="M0 0v-22"/><path fill="#108464" d="M-16-13v-19L0-44l16 12v19L0-8z"/><path fill="#21c886" d="M-16-13v-19L0-44v36z"/><path fill="#8afa89" d="M-16-32 0-44l16 12-16 6z"/></g>`).join('')}
+ <path fill="#e8dec2" d="M0 117 90 61h14L47 122H0m220 0L118 60h16l86 47"/>
+ ${[16, 43, 177, 204].map((x, i) => `<g transform="translate(${x} ${i === 1 || i === 2 ? 59 : 74})"><ellipse rx="16" ry="5" fill="#309574"/><path stroke="#843f39" stroke-width="5" d="M0 0v-22"/><path fill="#187a58" d="M-15-14 0-42l15 28z"/><path fill="#259e6d" d="M-11-24 0-46l11 22z"/><path fill="#3bc27f" d="M-7-33 0-48l7 15z"/></g>`).join('')}
  <ellipse cx="110" cy="91" rx="68" ry="21" fill="#098266"/><ellipse cx="110" cy="85" rx="66" ry="21" fill="#50ca79" stroke="#ffe245" stroke-width="5"/>
  <ellipse cx="110" cy="85" rx="51" ry="15" fill="#13a778" stroke="#fff9ac" stroke-width="2" stroke-dasharray="6 4"/>
  <ellipse cx="110" cy="81" rx="37" ry="9" fill="#14695e"/>
@@ -17,29 +17,29 @@ function parkArt() {
    [110, 11],
    [155, 21],
  ]
-   .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff294" stroke-width="2"/>`)
+   .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff294" stroke-width="2"/>`)
    .join('')}</g>
  <path fill="#fffbea" d="m47 86 3 8 9 2-9 3-3 9-3-9-9-3 9-2zm128-72 3 6 6 2-6 2-3 6-2-6-7-2 7-2z"/>`
 }
 function musicArt() {
-  return `<path fill="#2a145f" d="M0 0h220v122H0z"/><path fill="#4a219f" d="m0 0 112 106L64 0m93 0-46 105L220 0"/><path fill="#151d62" d="M0 58h220v64H0z"/>
+  return `<path fill="#1b1246" d="M0 0h220v122H0z"/><path fill="#2d1c6e" d="m0 0 112 106L64 0m93 0-46 105L220 0"/><path fill="#151d62" d="M0 58h220v64H0z"/>
  ${Array.from({ length: 22 }, (_, i) => `<path stroke="${i % 2 ? '#ae48f2' : '#44dbff'}" stroke-width="6" d="M${5 + i * 10} 55v-${9 + ((i * 19) % 28)}"/>`).join('')}
- <path fill="none" stroke="#6357d7" d="M0 70h220M0 90h220M0 115h220M55 58 8 122M90 58l-15 64m50-64 17 64m20-64 52 64"/>
- ${['#ff497d', '#ffcd46', '#33f8c1', '#649aff'].map((col, i) => `<g transform="translate(${[110, 166, 110, 54][i]} ${[58, 79, 99, 79][i]})"><path fill="${col}" stroke="#100c40" stroke-width="3" d="M-41-5 0-20 41-5V3L0 19-41 3z"/><path fill="${i === 2 ? '#fbffd3' : '#392261'}" d="M-34-5 0-17 34-5 0 7z"/><circle cy="-5" r="5" fill="${col}"/></g>`).join('')}
- <g transform="rotate(6 105 35)" fill="#ffcf32" stroke="#241049" stroke-width="4" stroke-linejoin="round"><path d="M77 46a12 9 0 1 0 10 9V25l39-11v20a12 9 0 1 0 10 9V0L77 15Z"/><path stroke="#fff598" stroke-width="3" d="m82 18 49-13"/></g>
+ <path fill="none" stroke="#4f45a8" d="M0 70h220M0 90h220M0 115h220M55 58 8 122M90 58l-15 64m50-64 17 64m20-64 52 64"/>
+ ${['#ff497d', '#4da6ff', '#2bf0a8', '#ffd23f'].map((col, i) => `<g transform="translate(${[110, 166, 110, 54][i]} ${[58, 79, 99, 79][i]})"><path fill="${col}" stroke="#100c40" stroke-width="3" d="M-41-5 0-20 41-5V3L0 19-41 3z"/><path fill="#0e1530" d="M-34-5 0-17 34-5 0 7z"/><circle cy="-5" r="5" fill="${col}"/></g>`).join('')}
+ <g transform="rotate(6 105 35)" fill="#ffd23f" stroke="#241049" stroke-width="4" stroke-linejoin="round"><path d="M77 46a12 9 0 1 0 10 9V25l39-11v20a12 9 0 1 0 10 9V0L77 15Z"/><path stroke="#fff598" stroke-width="3" d="m82 18 49-13"/></g>
  <path fill="#fff" d="m51 8 2 7 8 2-8 3-2 7-2-7-8-3 8-2zm126 12 3 7 6 2-6 3-3 6-2-6-6-3 6-2z"/>`
 }
 function worksArt() {
   return `<path fill="#ff9e59" d="M0 0h220v122H0z"/><circle fill="#ffef9d" cx="57" cy="40" r="33"/>
  <path fill="#b55b59" d="M0 78V36h14v9h22v24h19V50h19v27h87V50h24V23h18v37h17v35H0z"/>
- <path fill="#393762" d="M0 86 220 69v53H0z"/><path stroke="#63649a" stroke-width="2" d="M0 98 220 78M0 120l220-31M54 82l-21 40m111-46 58 46"/>
- <path fill="none" stroke="#692f3e" stroke-width="4" d="M24 111V11h153v11H45v85M26 31l17 15-17 15 17 15-17 15 17 14M25 25 86 2l71 11"/>
- <path stroke="#ffd04a" stroke-width="6" fill="none" d="M24 108V16h151M45 16v89"/><path stroke="#37254f" stroke-width="3" d="M119 18v12L88 49m31-19 29 18"/>
- <path stroke="#ffe84a" fill="#63537f" stroke-width="3" stroke-dasharray="8 3" d="M68 100 118 85l52 11-50 20z"/>
- <path stroke="#421e49" stroke-width="3" fill="#ff4648" d="M83 47 127 36l31 12v34L113 95 83 81Z"/><path fill="#ffb022" d="M84 49 112 60v32L84 80z"/><path fill="#fff5c3" d="M86 47 126 38l28 10-41 10z"/>
- ${[0, 1, 2].map((n) => `<path fill="#8cf9ff" stroke="#3a3763" stroke-width="2" d="M${119 + n * 13} ${65 - 3 * n}l9-3v16l-9 3z"/>`).join('')}
- <path fill="#72dfff" stroke="#413967" stroke-width="2" d="M89 57l16 7v15l-16-7z"/>
- <path stroke="#231947" stroke-width="3" fill="#ff7740" d="M172 109l11-35h7l12 35z"/><path stroke="#fff" stroke-width="6" d="M180 94h14"/><path stroke="#231947" stroke-width="5" d="M167 111h39"/>`
+ <path fill="#2c3040" d="M0 82h220v40H0z"/><path stroke="#ffcf33" stroke-width="3" stroke-dasharray="10 7" d="M0 102h220"/>
+ <rect x="18" y="64" width="66" height="22" rx="3" fill="#dce0ec" stroke="#421e49" stroke-width="2"/>
+ <rect x="136" y="64" width="66" height="22" rx="3" fill="#dce0ec" stroke="#421e49" stroke-width="2"/>
+ <path fill="#ff6b6b" stroke="#421e49" stroke-width="2" d="M28 50h26v18H28z"/><path fill="#fff5c3" d="M25 50l16-12 16 12z"/>
+ <path fill="#3bc27f" stroke="#421e49" stroke-width="2" d="M148 48h28v20h-28z"/><path fill="#ffe047" d="M145 48l17-12 17 12z"/>
+ <path stroke="#421e49" stroke-width="3" fill="#ff4648" d="M88 57h42v26H88z"/><path fill="#fff5c3" d="M84 57l25-14 25 14z"/>
+ <circle cx="97" cy="86" r="5" fill="#231947"/><circle cx="121" cy="86" r="5" fill="#231947"/>
+ <rect x="97" y="65" width="9" height="10" fill="#8cf9ff"/><rect x="112" y="65" width="9" height="10" fill="#8cf9ff"/>`
 }
 
 const scores = (s, id) => s.arena.points[id]
@@ -61,154 +61,192 @@ function leaderColor(s) {
   return player ? player.color : -1
 }
 
-function buildBench(base, kit, x, z) {
+function buildBench(base, kit, x, z, facing = 1) {
   const { box } = kit
-  for (const sx of [-0.62, 0.62]) {
-    box(base, '#2c324a', x + sx, 0.19, z, 0.1, 0.38, 0.42)
-    box(base, '#2c324a', x + sx, 0.44, z - 0.19, 0.09, 0.48, 0.09)
+  for (const sx of [-0.54, 0.54]) {
+    box(base, '#2c324a', x + sx, 0.16, z, 0.09, 0.32, 0.36)
+    box(base, '#2c324a', x + sx, 0.38, z - facing * 0.15, 0.08, 0.4, 0.08)
   }
-  box(base, '#b56c3d', x, 0.34, z + 0.04, 1.56, 0.08, 0.46)
-  box(base, '#cf854e', x, 0.6, z - 0.18, 1.56, 0.16, 0.07)
-  box(base, '#b56c3d', x, 0.44, z - 0.18, 1.56, 0.12, 0.07)
+  box(base, '#b56c3d', x, 0.29, z + facing * 0.03, 1.32, 0.07, 0.38)
+  box(base, '#cf854e', x, 0.52, z - facing * 0.14, 1.32, 0.14, 0.07)
+  box(base, '#b56c3d', x, 0.38, z - facing * 0.14, 1.32, 0.11, 0.07)
 }
 
-function buildLamp(base, kit, x, z) {
-  const { box, ball, shape, T } = kit
-  box(base, '#262f46', x, 0.1, z, 0.32, 0.2, 0.32)
-  box(base, '#2e3852', x, 1.25, z, 0.11, 2.3, 0.11)
-  box(base, '#262f46', x, 2.52, z, 0.36, 0.08, 0.36)
-  ball(base, '!#ffe893', x, 2.34, z, 0.34, 0.36, 0.34)
-  shape(base, new T.CircleGeometry(1.15, 24), '!#ffe89f', x, 0.015, z).rotation.x = -Math.PI / 2
+function buildPlanter(base, kit, x, z, offset = 0) {
+  const { box, shape, T } = kit
+  const flowerCols = ['#ff5d8f', '#ffd23f', '#a884ff', '#ff8a3d']
+  box(base, '#cfc3a7', x, 0.1, z, 1.65, 0.2, 0.48)
+  box(base, '#5c4030', x, 0.21, z, 1.48, 0.03, 0.34)
+  for (let k = -1; k <= 1; k++) {
+    shape(
+      base,
+      new T.OctahedronGeometry(0.115),
+      flowerCols[(offset + k + 4) % 4],
+      x + k * 0.42,
+      0.28,
+      z + (k % 2) * 0.05,
+    )
+    box(base, '#1f8a5b', x + k * 0.42, 0.24, z + (k % 2) * 0.05, 0.18, 0.05, 0.18)
+  }
+}
+
+function buildPillarLantern(base, kit, x, z) {
+  const { box, shape, T } = kit
+  box(base, '#a5614d', x, 0.39, z, 0.48, 0.78, 0.48)
+  box(base, '#dfd3b8', x, 0.84, z, 0.58, 0.12, 0.58)
+  box(base, '#2c3345', x, 0.94, z, 0.28, 0.08, 0.28)
+  shape(base, new T.OctahedronGeometry(0.21), '!#ffe9a8', x, 1.13, z)
+  box(base, '#2c3345', x, 1.32, z, 0.24, 0.05, 0.24)
+}
+
+function buildHedgeBay(base, kit, x, z, w, d) {
+  const { box } = kit
+  box(base, '#bfb59c', x, 0.09, z, w, 0.18, d)
+  box(base, '#125f43', x, 0.39, z, w - 0.06, 0.42, d - 0.08)
+  box(base, '#1d7e57', x, 0.63, z, w - 0.14, 0.08, d - 0.16)
+}
+
+function buildConicalTree(g, kit, x, z, scale = 1) {
+  const { group, shape, T } = kit
+  const tree = group(g, x, 0, z)
+  shape(
+    tree,
+    new T.CylinderGeometry(0.14 * scale, 0.19 * scale, 0.8 * scale, 6),
+    '#7c4835',
+    0,
+    0.4 * scale,
+    0,
+  )
+  const canopy = group(tree, 0, 0.7 * scale, 0)
+  shape(canopy, new T.ConeGeometry(0.95 * scale, 1.25 * scale, 7), '#187a58', 0, 0.58 * scale, 0)
+  shape(canopy, new T.ConeGeometry(0.76 * scale, 1.08 * scale, 7), '#259e6d', 0, 1.22 * scale, 0)
+  shape(canopy, new T.ConeGeometry(0.52 * scale, 0.88 * scale, 7), '#3bc27f', 0, 1.78 * scale, 0)
+  return canopy
 }
 
 const king = {
   art: parkArt,
   build(g, kit) {
-    const { group, T, shape, box, ball, soft, batch, palette } = kit
-    const base = floor(g, kit, '#1d9a74')
-    for (let i = -3; i <= 3; i++) box(base, '#2cb078', i * 2, 0.005, 0, 1, 0.01, 8.94)
+    const { group, T, shape, box, batch, palette } = kit
+    const base = floor(g, kit, '#1fa176')
 
-    // Winding gravel footpaths connecting the park edges to the center plaza.
-    const gravel = '#e4c796',
-      edging = '#c7a472'
-    const paths = [
-      [-6.3, 2.3, 1.4, 0.9, 0.26],
-      [-5, 1.9, 1.6, 0.88, 0.3],
-      [-3.5, 1.35, 1.8, 0.88, 0.34],
-      [-1.9, 0.72, 1.8, 0.88, 0.28],
-      [6.3, -2.3, 1.4, 0.9, 0.26],
-      [5, -1.9, 1.6, 0.88, 0.3],
-      [3.5, -1.35, 1.8, 0.88, 0.34],
-      [1.9, -0.72, 1.8, 0.88, 0.28],
-      [-4.2, -2.5, 1.5, 0.76, -0.52],
-      [-2.8, -1.65, 1.7, 0.76, -0.45],
-      [4.2, 2.5, 1.5, 0.76, -0.52],
-      [2.8, 1.65, 1.7, 0.76, -0.45],
-    ]
-    for (const [x, z, w, d, rot] of paths) {
-      box(base, edging, x, 0.008, z, w + 0.14, 0.012, d + 0.14).rotation.y = rot
-      box(base, gravel, x, 0.013, z, w, 0.012, d).rotation.y = rot
-    }
-    shape(base, new T.RingGeometry(1.75, 2.15, 40), gravel, 0, 0.014, 0).rotation.x = -Math.PI / 2
+    // Manicured alternating lawn stripes flush over base deck.
+    for (let i = -3; i <= 3; i++) box(base, '#2ab885', i * 2, 0.004, 0, 1, 0.008, 8.92)
 
-    // Wooden perimeter fence posts and horizontal rails.
-    for (let x = -7; x <= 7; x += 2) {
-      box(base, '#8a5035', x, 0.26, -4.54, 0.16, 0.52, 0.16)
-      box(base, '#8a5035', x, 0.18, 4.54, 0.14, 0.36, 0.14)
-    }
-    for (const y of [0.16, 0.38]) box(base, '#b97b4c', 0, y, -4.54, 14.2, 0.08, 0.08)
+    // Symmetrical paved stone cross-plaza split cleanly around central disc (zero z-fighting).
+    const plaza = '#e8dec2'
+    const curb = '#cfc2a0'
+    shape(base, new T.CylinderGeometry(2.06, 2.06, 0.008, 48), curb, 0, 0.008, 0)
+    shape(base, new T.CylinderGeometry(1.9, 1.9, 0.008, 48), plaza, 0, 0.012, 0)
+    shape(base, new T.RingGeometry(1.22, 1.42, 48), '#32947f', 0, 0.018, 0).rotation.x = -Math.PI / 2
+    shape(base, new T.RingGeometry(0.68, 0.8, 40), '#fff5d6', 0, 0.019, 0).rotation.x = -Math.PI / 2
+    shape(base, new T.CircleGeometry(0.66, 36), '#237873', 0, 0.018, 0).rotation.x = -Math.PI / 2
     for (const sx of [-1, 1]) {
-      for (let z = -3; z <= 3; z += 2) box(base, '#8a5035', sx * 7.52, 0.24, z, 0.15, 0.48, 0.15)
-      box(base, '#b97b4c', sx * 7.52, 0.3, 0, 0.08, 0.08, 9.1)
+      box(base, curb, sx * 4.7, 0.008, 0, 5.54, 0.004, 1.5)
+      box(base, plaza, sx * 4.7, 0.011, 0, 5.48, 0.006, 1.32)
+    }
+    for (const sz of [-1, 1]) {
+      box(base, curb, 0, 0.008, sz * 3.2, 1.5, 0.004, 2.52)
+      box(base, plaza, 0, 0.011, sz * 3.2, 1.32, 0.006, 2.46)
     }
 
-    // Park benches and warm streetlamps.
-    buildBench(base, kit, -3.5, -4.02)
-    buildBench(base, kit, 3.5, -4.02)
-    for (const [x, z] of [
-      [-6.25, -4.15],
-      [6.25, -4.15],
-      [-6.25, 4.15],
-      [6.25, 4.15],
-    ])
-      buildLamp(base, kit, x, z)
-
-    // Colorful flowerbeds framing the park corners and back lawn.
-    const flowerCols = ['#ff5d8f', '#ffdd44', '#b48bff', '#ff8a3d']
-    const beds = [
-      [-1.5, -3.98],
-      [1.5, -3.98],
-      [-5.6, -3.4],
-      [5.6, -3.4],
-      [-5.2, 3.7],
-      [5.2, 3.7],
-    ]
-    beds.forEach(([bx, bz], i) => {
-      soft(base, '#1b8059', bx, 0.12, bz, 1.32, 0.22, 0.62)
-      for (let k = -1; k <= 1; k++) {
-        ball(base, flowerCols[(i + k + 4) % 4], bx + k * 0.34, 0.26, bz + (k % 2) * 0.1, 0.2, 0.18, 0.2)
-      }
-    })
-
-    // Tree trunks stay static inside base; canopies sway in update().
-    const treePositions = []
-    for (const z of [-5.05, 5.05]) {
-      for (let x = -7; x <= 7; x += 2.8) {
-        box(base, '#934b42', x, 0.38, z, 0.26, 0.76, 0.26)
-        treePositions.push({ x, z, phase: x * 0.6 + z * 0.3 })
-      }
+    // Perimeter brick pillars topped by warm globe lanterns framing walkways.
+    for (const sz of [-1, 1]) {
+      const z = sz * 4.68
+      for (const x of [-7.68, -4.6, -1.35, 1.35, 4.6, 7.68]) buildPillarLantern(base, kit, x, z)
+      buildHedgeBay(base, kit, -6.14, z, 2.5, 0.44)
+      buildHedgeBay(base, kit, -2.975, z, 2.66, 0.44)
+      buildHedgeBay(base, kit, 2.975, z, 2.66, 0.44)
+      buildHedgeBay(base, kit, 6.14, z, 2.5, 0.44)
     }
+    for (const sx of [-1, 1]) {
+      const x = sx * 7.68
+      for (const z of [-1.35, 1.35]) buildPillarLantern(base, kit, x, z)
+      buildHedgeBay(base, kit, x, -3.015, 0.44, 2.7)
+      buildHedgeBay(base, kit, x, 3.015, 0.44, 2.7)
+    }
+
+    // Wooden benches and tidy flower planters recessed along north and south hedges.
+    buildBench(base, kit, -3.0, -4.18, 1)
+    buildBench(base, kit, 3.0, -4.18, 1)
+    buildBench(base, kit, -3.0, 4.18, -1)
+    buildBench(base, kit, 3.0, 4.18, -1)
+    buildPlanter(base, kit, -6.14, -4.18, 0)
+    buildPlanter(base, kit, 6.14, -4.18, 1)
+    buildPlanter(base, kit, -6.14, 4.18, 2)
+    buildPlanter(base, kit, 6.14, 4.18, 3)
+
     batch(base)
 
-    const trees = treePositions.map(({ x, z, phase }) => {
-      const canopy = group(g, x, 0.72, z)
-      ball(canopy, '#3ec46e', 0, 0.34, 0, 1.24, 1.46, 1.24)
-      ball(canopy, '#9ae663', -0.14, 0.66, 0.08, 0.76, 0.88, 0.76)
-      ball(canopy, '#25a75f', 0.24, 0.22, -0.1, 0.62, 0.68, 0.62)
-      return { canopy, phase }
-    })
+    // Faceted conical toy trees strictly outside the perimeter hedge.
+    const treeSpecs = [
+      [-8.4, -6.05, 1.1],
+      [-5.8, -6.05, 0.98],
+      [-2.9, -6.05, 1.12],
+      [2.9, -6.05, 1.12],
+      [5.8, -6.05, 0.98],
+      [8.4, -6.05, 1.1],
+      [-9.1, -3.2, 0.96],
+      [-9.1, 0.3, 1.05],
+      [-9.1, 3.3, 0.92],
+      [9.1, -3.2, 0.96],
+      [9.1, 0.3, 1.05],
+      [9.1, 3.3, 0.92],
+    ]
+    const trees = treeSpecs.map(([x, z, scale]) => ({
+      canopy: buildConicalTree(g, kit, x, z, scale),
+      phase: x * 0.5 + z * 0.3,
+    }))
 
+    // Sleek continuously moving golden capture ring.
     const zone = group(g)
-    shape(zone, new T.RingGeometry(0.86, 1, 48), '!#ffde41', 0, 0.034, 0).rotation.x = -Math.PI / 2
-    shape(zone, new T.CircleGeometry(0.86, 48), '#126954', 0, 0.03, 0).rotation.x = -Math.PI / 2
+    shape(zone, new T.RingGeometry(0.86, 1, 56), '!#ffde41', 0, 0.032, 0).rotation.x = -Math.PI / 2
+    shape(zone, new T.RingGeometry(0.75, 0.79, 48), '!#fff7a8', 0, 0.034, 0).rotation.x = -Math.PI / 2
+    if (T.Mesh && T.MeshBasicMaterial) {
+      const inner = new T.Mesh(
+        new T.CircleGeometry(0.86, 56),
+        new T.MeshBasicMaterial({
+          color: '#24cf8c',
+          transparent: true,
+          opacity: 0.28,
+          depthWrite: false,
+        }),
+      )
+      inner.position.set(0, 0.026, 0)
+      inner.rotation.x = -Math.PI / 2
+      zone.add(inner)
+    } else {
+      shape(zone, new T.CircleGeometry(0.86, 56), '#24cf8c', 0, 0.026, 0).rotation.x = -Math.PI / 2
+    }
     const leaderRings = palette.map((col) => {
-      const ring = shape(zone, new T.RingGeometry(1.0, 1.15, 48), '!' + col, 0, 0.038, 0)
+      const ring = shape(zone, new T.RingGeometry(1.02, 1.15, 56), '!' + col, 0, 0.036, 0)
       ring.rotation.x = -Math.PI / 2
       ring.visible = false
       return ring
     })
-    for (const x of [-0.36, 0, 0.36]) {
-      box(zone, '!#ffc328', x, 0.052, 0, 0.18, 0.02, 0.56).rotation.y = -x
-      ball(zone, '!#fff69c', x * 1.22, 0.062, -0.34, 0.12, 0.03, 0.12)
-    }
-    box(zone, '!#ffce32', 0, 0.062, 0.24, 0.87, 0.02, 0.19)
+    box(zone, '!#ffde41', 0, 0.036, 0, 0.16, 0.01, 0.52)
+    box(zone, '!#ffde41', 0, 0.036, 0, 0.52, 0.01, 0.16)
 
-    // Floating 3D golden crown kept outside zone XZ scaling so it never distorts in overtime.
-    const crown = group(g, 0, 1.78, 0)
-    shape(crown, new T.CylinderGeometry(0.46, 0.4, 0.24, 16), '!#ffca28', 0, 0, 0)
+    // Geometric low-poly golden crown outside zone scaling so it stays crisp in overtime.
+    const crown = group(g, 0, 1.68, 0)
+    shape(crown, new T.CylinderGeometry(0.46, 0.39, 0.22, 8), '!#ffbe26', 0, 0, 0)
+    const rim = shape(crown, new T.TorusGeometry(0.4, 0.036, 6, 8), '!#ffe875', 0, -0.09, 0)
+    rim.rotation.x = Math.PI / 2
     for (let i = 0; i < 4; i++) {
       const angle = (i * Math.PI) / 2
-      const sx = Math.cos(angle) * 0.38
-      const sz = Math.sin(angle) * 0.38
-      const spike = shape(crown, new T.ConeGeometry(0.15, 0.34, 4), '!#ffe45e', sx, 0.26, sz)
+      const sx = Math.cos(angle) * 0.36
+      const sz = Math.sin(angle) * 0.36
+      const spike = shape(crown, new T.ConeGeometry(0.155, 0.36, 4), '!#ffdf4d', sx, 0.26, sz)
       spike.rotation.y = -angle
-      ball(crown, '!#fff9b0', sx, 0.45, sz, 0.12, 0.12, 0.12)
+      shape(crown, new T.OctahedronGeometry(0.055), '!#fffce0', sx, 0.45, sz)
     }
-    shape(crown, new T.OctahedronGeometry(0.13), '!#ff3e6c', 0, 0.02, 0.43)
+    shape(crown, new T.OctahedronGeometry(0.095), '!#ff3b6b', 0, 0.01, 0.44)
 
-    // Pulsing preview ring marking the next relocation spot.
-    const preview = group(g)
-    shape(preview, new T.RingGeometry(0.84, 1.02, 48), '!#fff59d', 0, 0.042, 0).rotation.x = -Math.PI / 2
-    shape(preview, new T.RingGeometry(0.48, 0.58, 36), '!#ffaa22', 0, 0.044, 0).rotation.x = -Math.PI / 2
-    const previewArrow = shape(preview, new T.ConeGeometry(0.28, 0.55, 6), '!#ffe047', 0, 1.1, 0)
-    previewArrow.rotation.x = Math.PI
-    preview.visible = false
-
-    return { zone, leaderRings, crown, preview, previewArrow, trees }
+    return { zone, leaderRings, crown, trees }
   },
   update(model, s, t) {
     const a = s.arena
-    const zPos = a.zone || { x: 0, z: 0 }
+    const zPos = a.zone || { x: 0, z: 0, vx: 0, vz: 0 }
     model.zone.position.set(zPos.x, 0, zPos.z)
     model.zone.scale.set(a.radius, 1, a.radius)
 
@@ -216,195 +254,231 @@ const king = {
     model.leaderRings.forEach((ring, i) => {
       ring.visible = i === leader
       if (ring.visible) {
-        const pulse = 1 + Math.sin(t * 7) * 0.05
+        const pulse = 1 + Math.sin(t * 7) * 0.045
         ring.scale.set(pulse, pulse, 1)
       }
     })
 
-    model.crown.position.set(zPos.x, 1.72 + Math.sin(t * 3.1) * 0.16, zPos.z)
-    model.crown.rotation.y = t * 1.6
-
-    if (a.nextZone) {
-      model.preview.visible = true
-      model.preview.position.set(a.nextZone.x, 0, a.nextZone.z)
-      const pulse = a.radius * (0.94 + Math.sin(t * 12) * 0.08)
-      model.preview.scale.set(pulse, 1, pulse)
-      model.previewArrow.position.y = 1.05 + Math.abs(Math.sin(t * 6)) * 0.35
-      model.previewArrow.rotation.y = t * 2.5
-    } else {
-      model.preview.visible = false
-    }
+    model.crown.position.set(zPos.x, 1.66 + Math.sin(t * 3.1) * 0.14, zPos.z)
+    model.crown.rotation.y = t * 1.5
+    model.crown.rotation.z = -(zPos.vx || 0) * 0.035
+    model.crown.rotation.x = (zPos.vz || 0) * 0.035
 
     for (const { canopy, phase } of model.trees) {
-      canopy.rotation.z = Math.sin(t * 1.4 + phase) * 0.055
-      canopy.rotation.x = Math.cos(t * 1.1 + phase) * 0.03
+      canopy.rotation.z = Math.sin(t * 1.3 + phase) * 0.045
+      canopy.rotation.x = Math.cos(t * 1.05 + phase) * 0.025
     }
   },
   hud(s, id) {
-    const base =
-      scores(s, id) == null
-        ? 'Rey del parque'
-        : 'En el círculo · ' + (scores(s, id) / 1000).toFixed(1) + ' s'
-    return s.arena.nextZone ? base + ' · ¡Zona en movimiento!' : base
+    return scores(s, id) == null
+      ? 'Rey del parque'
+      : 'Sigue el círculo · ' + (scores(s, id) / 1000).toFixed(1) + ' s'
   },
 }
 
 const pitches = [262, 330, 392, 523]
+const PAD_COLS = ['#ff497d', '#4da6ff', '#2bf0a8', '#ffd23f']
+
 const music = {
   art: musicArt,
   build(g, kit) {
-    const { T, box, soft, ball, shape, group, batch, palette } = kit
-    const base = floor(g, kit, '#241759')
-    for (let i = -7; i <= 7; i++) box(base, '#5e46aa', i, 0.006, 0, 0.024, 0.01, 9)
-    for (let i = -4; i <= 4; i++) box(base, '#5e46aa', 0, 0.006, i, 15, 0.01, 0.024)
-    shape(base, new T.RingGeometry(3.85, 4.02, 48), '!#6c56cf', 0, 0.012, 0).rotation.x = -Math.PI / 2
+    const { T, box, soft, ball, shape, group, batch } = kit
+    const base = floor(g, kit, '#17123a')
+    for (let i = -7; i <= 7; i++) box(base, '#3d307c', i, 0.005, 0, 0.024, 0.008, 9)
+    for (let i = -4; i <= 4; i++) box(base, '#3d307c', 0, 0.005, i, 15, 0.008, 0.024)
+    shape(base, new T.RingGeometry(3.76, 3.9, 64), '!#5b46c2', 0, 0.01, 0).rotation.x = -Math.PI / 2
 
-    // Open-air concert stage back riser, speaker stacks and DJ/synth booth.
-    box(base, '#1b1442', 0, 0.25, -4.65, 14.8, 0.5, 0.7)
-    for (const sx of [-6.45, 6.45]) {
-      box(base, '#1a1a35', sx, 1.05, -4.3, 1.3, 2.1, 1.1)
-      for (const wy of [0.62, 1.48]) {
-        shape(base, new T.RingGeometry(0.24, 0.38, 20), '!#43d8ff', sx, wy, -3.73)
-        ball(base, '#2c2b4f', sx, wy, -3.75, 0.44, 0.44, 0.1)
+    // Sleek dark concert stage riser at back with twin speaker stacks.
+    box(base, '#141033', 0, 0.31, -4.65, 14.8, 0.62, 1.15)
+    box(base, '!#44dbff', 0, 0.6, -4.06, 14.8, 0.05, 0.04)
+    box(base, '!#ff497d', 0, 0.06, -4.06, 14.8, 0.05, 0.04)
+    for (const sx of [-6.25, 6.25]) {
+      box(base, '#171730', sx, 1.38, -4.45, 1.45, 2.05, 1.05)
+      box(base, '#25264a', sx, 1.38, -3.91, 1.25, 1.85, 0.05)
+      for (const wy of [0.92, 1.8]) {
+        shape(base, new T.RingGeometry(0.24, 0.38, 24), '!#43d8ff', sx, wy, -3.87)
+        ball(base, '#2e2b54', sx, wy, -3.89, 0.42, 0.42, 0.08)
       }
     }
-    // DJ/synth booth at center-back.
-    box(base, '#1f1648', 0, 0.6, -4.25, 3.2, 1.2, 0.9)
-    box(base, '!#49e6ff', 0, 0.95, -3.78, 2.9, 0.09, 0.05)
-    box(base, '!#ff4791', 0, 0.34, -3.78, 2.9, 0.09, 0.05)
-    box(base, '#2e255f', 0, 1.24, -4.18, 2.7, 0.1, 0.65)
+
+    // Center DJ/synth booth mounted on stage riser.
+    box(base, '#1c1545', 0, 0.9, -4.42, 4.2, 1.24, 0.96)
+    box(base, '!#44dbff', 0, 1.46, -3.92, 4.0, 0.06, 0.04)
+    box(base, '#2d245e', 0, 1.54, -4.35, 3.8, 0.1, 0.72)
     for (let k = -5; k <= 5; k++) {
-      box(base, k % 2 ? '#1a1830' : '!#f5f7ff', k * 0.18, 1.31, -4.02, 0.15, 0.06, 0.3)
+      box(base, k % 2 ? '#1a1830' : '!#f5f7ff', k * 0.18, 1.61, -4.16, 0.15, 0.06, 0.3)
     }
-    for (const tx of [-1.08, 1.08]) {
-      shape(base, new T.CylinderGeometry(0.24, 0.24, 0.06, 16), '#141126', tx, 1.31, -4.2)
-      shape(base, new T.RingGeometry(0.18, 0.23, 16), '!#ffcf32', tx, 1.35, -4.2).rotation.x =
+    for (const tx of [-1.42, 1.42]) {
+      shape(base, new T.CylinderGeometry(0.24, 0.24, 0.06, 20), '#121024', tx, 1.61, -4.36)
+      shape(base, new T.RingGeometry(0.18, 0.22, 20), '!#ffd23f', tx, 1.65, -4.36).rotation.x =
         -Math.PI / 2
     }
 
-    // Overhead light truss spanning across the stage.
-    for (const sx of [-6.8, 6.8]) {
-      box(base, '#2f3554', sx, 2.55, -4.55, 0.3, 5.1, 0.3)
-    }
-    box(base, '#3b4269', 0, 5.1, -4.55, 13.9, 0.26, 0.26)
-    box(base, '#282e4d', 0, 4.78, -4.55, 13.9, 0.16, 0.2)
-    for (let x = -6; x <= 6; x += 1.5) {
-      box(base, '#4c5480', x, 4.94, -4.55, 0.08, 0.34, 0.08)
+    // Clean rear truss framing the equalizer deck (no sweeping floor cones or blobs).
+    for (const sx of [-6.9, 6.9]) box(base, '#2d3354', sx, 2.45, -4.85, 0.26, 4.9, 0.26)
+    box(base, '#384069', 0, 4.82, -4.85, 14.0, 0.24, 0.24)
+    for (let i = 0; i < 4; i++) {
+      box(base, '!' + PAD_COLS[i], (i - 1.5) * 3.1, 4.64, -4.74, 0.72, 0.1, 0.1)
     }
     batch(base)
 
-    // Animated bouncing equalizer bars along the back wall.
+    // Four glowing sequence progress bulbs mounted along the front face of the DJ/synth riser.
+    const bulbs = Array.from({ length: 4 }, (_, i) => {
+      const rig = group(g, (i - 1.5) * 0.86, 0.76, -3.91)
+      const housing = shape(rig, new T.CylinderGeometry(0.25, 0.25, 0.08, 20), '#2c2754', 0, 0, 0)
+      housing.rotation.x = Math.PI / 2
+      const off = shape(rig, new T.CylinderGeometry(0.17, 0.17, 0.09, 20), '#1d193d', 0, 0, 0.01)
+      off.rotation.x = Math.PI / 2
+      const lit = shape(rig, new T.CylinderGeometry(0.18, 0.18, 0.1, 20), '!' + PAD_COLS[i], 0, 0, 0.02)
+      lit.rotation.x = Math.PI / 2
+      const ok = shape(rig, new T.CylinderGeometry(0.18, 0.18, 0.1, 20), '!#2bf0a8', 0, 0, 0.02)
+      ok.rotation.x = Math.PI / 2
+      const err = shape(rig, new T.CylinderGeometry(0.18, 0.18, 0.1, 20), '!#ff224c', 0, 0, 0.02)
+      err.rotation.x = Math.PI / 2
+      const halo = shape(rig, new T.RingGeometry(0.2, 0.29, 20), '!#fff8b8', 0, 0, 0.06)
+      lit.visible = ok.visible = err.visible = halo.visible = false
+      return { rig, off, lit, ok, err, halo }
+    })
+
+    // Animated equalizer bars behind the stage riser.
     const eqBars = []
-    for (let i = 0; i < 24; i++) {
-      const bar = box(g, '!' + palette[i % 4], i * 0.56 - 6.44, 0.5, -4.82, 0.38, 1, 0.18)
+    for (let i = 0; i < 18; i++) {
+      const bar = box(g, '!' + PAD_COLS[i % 4], i * 0.68 - 5.78, 1.0, -5.08, 0.42, 1, 0.16)
       eqBars.push(bar)
     }
 
-    // Sweeping colorful spotlights hanging from the overhead truss.
-    const spotlights = [-4.5, -1.5, 1.5, 4.5].map((x, i) => {
-      const rig = group(g, x, 4.75, -4.45)
-      box(rig, '#1a1e35', 0, -0.1, 0, 0.36, 0.28, 0.36)
-      ball(rig, '!' + palette[i], 0, -0.24, 0.05, 0.26, 0.2, 0.26)
-      const beam = new T.Mesh(
-        new T.ConeGeometry(1.5, 5.8, 16, 1, true),
-        new T.MeshBasicMaterial({
-          color: palette[i],
-          transparent: true,
-          opacity: 0.12,
-          depthWrite: false,
-          side: T.DoubleSide,
-        }),
-      )
-      beam.position.set(0, -3.1, 0.65)
-      beam.rotation.x = 0.22
-      rig.add(beam)
-      return { rig, phase: i * 1.4 }
-    })
-
-    // Four colored pads with distinct floating 3D emblems (colorblind readability) and ripple rings.
+    // Four sleek beveled arcade floor pads with ONE bold clean emblem centered per pad.
     const pads = pitches.map((_, i) => {
+      const col = PAD_COLS[i]
       const pad = group(g)
-      soft(pad, '!' + palette[i], 0, 0.04, 0, 2.1, 0.13, 2.1)
-      soft(pad, '#272257', 0, 0.11, 0, 1.78, 0.08, 1.78)
-      for (let n = 0; n <= i; n++)
-        ball(pad, '!' + palette[i], (n - i * 0.5) * 0.39, 0.16, 0, 0.32, 0.045, 0.36)
-      const lamp = soft(pad, '!#fff7a1', 0, 0.17, 0, 1.75, 0.08, 1.75)
-      const missLamp = soft(pad, '!#ff224c', 0, 0.19, 0, 1.88, 0.08, 1.88)
-      missLamp.visible = false
+      soft(pad, '!' + col, 0, 0.045, 0, 2.08, 0.12, 2.08)
+      soft(pad, '#0e1530', 0, 0.1, 0, 1.78, 0.065, 1.78)
+      const okFlash = soft(pad, '!#fff6bf', 0, 0.106, 0, 1.74, 0.068, 1.74)
+      const errFlash = soft(pad, '!#ff224c', 0, 0.11, 0, 1.94, 0.072, 1.94)
+      okFlash.visible = false
+      errFlash.visible = false
 
-      const emblem = group(pad, 0, 0.8, 0)
+      const emblem = group(pad, 0, 0.155, 0)
       if (i === 0) {
-        // Ring / Circle emblem
-        shape(emblem, new T.TorusGeometry(0.28, 0.075, 10, 24), '!' + palette[i], 0, 0, 0)
+        // Bold clean ring
+        shape(emblem, new T.RingGeometry(0.4, 0.6, 32), '!' + col, 0, 0, 0).rotation.x = -Math.PI / 2
       } else if (i === 1) {
-        // Triangle / Pyramid emblem
-        shape(emblem, new T.ConeGeometry(0.32, 0.54, 3), '!' + palette[i], 0, 0, 0)
+        // Bold sharp triangle pointing up (-z)
+        const tri = shape(emblem, new T.CircleGeometry(0.58, 3), '!' + col, 0, 0, 0.06)
+        tri.rotation.x = -Math.PI / 2
+        tri.rotation.z = Math.PI / 2
       } else if (i === 2) {
-        // Diamond / Octahedron emblem
-        shape(emblem, new T.OctahedronGeometry(0.3), '!' + palette[i], 0, 0, 0)
+        // Bold clean diamond
+        box(emblem, '!' + col, 0, 0, 0, 0.78, 0.036, 0.78).rotation.y = Math.PI / 4
       } else {
-        // Double eighth-note emblem
-        ball(emblem, '!' + palette[i], -0.18, -0.14, 0, 0.24, 0.19, 0.18)
-        ball(emblem, '!' + palette[i], 0.18, -0.1, 0, 0.24, 0.19, 0.18)
-        box(emblem, '!' + palette[i], -0.09, 0.1, 0, 0.06, 0.44, 0.06)
-        box(emblem, '!' + palette[i], 0.27, 0.14, 0, 0.06, 0.44, 0.06)
-        box(emblem, '!' + palette[i], 0.09, 0.34, 0, 0.42, 0.08, 0.07).rotation.z = 0.11
+        // Bold crisp centered double-eighth note (♫) lying flat with zero dots underneath.
+        for (const nx of [-0.21, 0.23]) {
+          shape(emblem, new T.CylinderGeometry(0.155, 0.155, 0.04, 20), '!' + col, nx, 0, 0.2)
+        }
+        box(emblem, '!' + col, -0.08, 0, -0.06, 0.075, 0.04, 0.5)
+        box(emblem, '!' + col, 0.36, 0, -0.06, 0.075, 0.04, 0.5)
+        box(emblem, '!' + col, 0.14, 0, -0.3, 0.515, 0.04, 0.115)
       }
 
-      const ripple = shape(pad, new T.RingGeometry(0.86, 1.04, 36), '!' + palette[i], 0, 0.21, 0)
+      const ripple = shape(pad, new T.RingGeometry(0.88, 1.08, 40), '!' + col, 0, 0.175, 0)
       ripple.rotation.x = -Math.PI / 2
       ripple.visible = false
 
-      return { pad, lamp, missLamp, emblem, ripple }
+      return { pad, okFlash, errFlash, emblem, ripple }
     })
 
-    return { pads, eqBars, spotlights, lastKey: null, lastMissAt: -1 }
+    return { pads, bulbs, eqBars, lastKey: null, lastStepSeq: 0, lastMissAt: -1 }
   },
-  update(model, s, t, { beep }) {
+  update(model, s, t, ctx) {
+    const { beep } = ctx
     const a = s.arena
     const missPad = a.lastMissPad && a.elapsed - a.lastMissPad.at < 0.45 ? a.lastMissPad.pad : -1
     const missAge = missPad >= 0 ? a.elapsed - a.lastMissPad.at : 1
 
-    model.pads.forEach(({ pad, lamp, missLamp, emblem, ripple }, i) => {
-      const shakeX = i === missPad ? Math.sin(t * 58) * 0.14 * (1 - missAge / 0.45) : 0
-      pad.position.set(a.pads[i].x + shakeX, 0, a.pads[i].z)
-
+    model.pads.forEach(({ pad, okFlash, errFlash, emblem, ripple }, i) => {
+      const press = a.padPress?.[i]
+      const pressAge = press ? a.elapsed - press.at : 99
+      const okPressed = press && press.ok && pressAge >= 0 && pressAge < 0.45
+      const errPressed = (press && !press.ok && pressAge >= 0 && pressAge < 0.45) || i === missPad
+      const activeErrAge = press && !press.ok && pressAge >= 0 && pressAge < 0.45 ? pressAge : missAge
       const flashing = i === a.flash
-      lamp.visible = flashing
-      missLamp.visible = i === missPad
-      pad.scale.setScalar(flashing ? 1.18 : i === missPad ? 1.06 : 1)
 
-      emblem.position.y = (flashing ? 1.08 : 0.78) + Math.sin(t * 2.8 + i) * 0.09
-      emblem.rotation.y = t * (flashing ? 3.2 : 1.1) + i * 0.8
+      let shakeX = 0
+      let bounceY = 0
+      let padScale = 1
+      if (errPressed) {
+        shakeX = Math.sin(activeErrAge * 68) * 0.17 * Math.max(0, 1 - activeErrAge / 0.45)
+        bounceY = -0.04 * Math.max(0, 1 - activeErrAge / 0.45)
+        padScale = 1.05
+      } else if (okPressed) {
+        bounceY = -0.1 * Math.exp(-pressAge * 9) * Math.cos(pressAge * 24)
+        padScale = 1 + 0.14 * Math.exp(-pressAge * 8)
+      } else if (flashing) {
+        padScale = 1.13
+        bounceY = 0.04
+      }
+      pad.position.set(a.pads[i].x + shakeX, bounceY, a.pads[i].z)
+      pad.scale.setScalar(padScale)
+
+      okFlash.visible = flashing || (okPressed && pressAge < 0.28)
+      errFlash.visible = errPressed
+      emblem.position.y = okFlash.visible ? 0.17 : 0.155
 
       const hitAt = a.padHits?.[i] ?? -1
-      const hitAge = hitAt >= 0 ? a.elapsed - hitAt : 1
-      const showRipple = flashing || hitAge < 0.55
+      const hitAge = hitAt >= 0 ? a.elapsed - hitAt : 99
+      const showRipple = flashing || okPressed || (hitAge >= 0 && hitAge < 0.48)
       ripple.visible = showRipple
       if (showRipple) {
-        const progress = flashing ? (t * 2.4) % 1 : Math.min(1, hitAge / 0.55)
-        const scale = 0.9 + progress * 1.1
+        const progress = flashing ? (t * 2.4) % 1 : Math.min(1, (okPressed ? pressAge : hitAge) / 0.45)
+        const scale = 0.9 + progress * 1.15
         ripple.scale.set(scale, scale, 1)
       }
     })
 
-    const boost = a.flash >= 0 ? 1.65 : 1
-    model.eqBars.forEach((bar, i) => {
-      const h = (0.4 + Math.abs(Math.sin(t * (3 + (i % 5) * 0.45) + i * 0.65)) * 1.55) * boost
-      bar.scale.y = h
-      bar.position.y = 0.5 + h * 0.5
+    // Sequence progress bulbs on DJ/synth riser front face.
+    const localId =
+      ctx?.myId ??
+      s.me ??
+      s.players?.find((p) => p.active && !p.bot)?.id ??
+      s.players?.find((p) => p.active)?.id
+    const barLen = a.overtime ? 4 : 2 + Math.min(2, Math.max(0, a.bar ?? 0))
+    const total = Math.max(barLen, a.notes?.length || 0)
+    const done = localId != null ? a.progress?.[localId] || 0 : 0
+    const isErr = localId != null && (a.miss?.[localId] ?? -1) > a.elapsed
+    const isComplete = total > 0 && done >= total && a.flash < 0 && !isErr
+    const blinkErr = isErr && Math.floor(t * 14) % 2 === 0
+    model.bulbs.forEach(({ rig, off, lit, ok, err, halo }, i) => {
+      rig.visible = i < total
+      if (!rig.visible) return
+      err.visible = isErr && blinkErr
+      ok.visible = isComplete
+      lit.visible = !isErr && !isComplete && i < done
+      off.visible = !err.visible && !ok.visible && !lit.visible
+      halo.visible = lit.visible || ok.visible || err.visible
     })
 
-    for (const { rig, phase } of model.spotlights) {
-      rig.rotation.z = Math.sin(t * 0.9 + phase) * 0.34
-      rig.rotation.x = Math.cos(t * 0.65 + phase) * 0.12
-    }
+    const boost = a.flash >= 0 ? 1.65 : 1
+    model.eqBars.forEach((bar, i) => {
+      const h = (0.4 + Math.abs(Math.sin(t * (3 + (i % 5) * 0.45) + i * 0.65)) * 1.45) * boost
+      bar.scale.y = h
+      bar.position.y = 0.62 + h * 0.5
+    })
 
     const key = a.bar + '-' + a.notes.length
     if (a.flash >= 0 && key !== model.lastKey) beep(pitches[a.flash])
     model.lastKey = key
 
-    if (a.lastMissPad && a.lastMissPad.at !== model.lastMissAt) {
+    if (a.stepEvent && a.stepEvent.seq !== model.lastStepSeq) {
+      model.lastStepSeq = a.stepEvent.seq
+      if (!a.stepEvent.id || a.stepEvent.id === localId)
+        beep(a.stepEvent.ok ? pitches[a.stepEvent.pad] : 140)
+      if (!a.stepEvent.ok && a.lastMissPad && (!a.stepEvent.id || a.stepEvent.id === localId))
+        model.lastMissAt = a.lastMissPad.at
+    } else if (
+      a.lastMissPad &&
+      a.lastMissPad.at !== model.lastMissAt &&
+      (!a.lastMissPad.id || a.lastMissPad.id === localId)
+    ) {
       beep(140)
       model.lastMissAt = a.lastMissPad.at
     }
@@ -413,200 +487,287 @@ const music = {
     const a = s.arena
     if (a.flash >= 0) return 'Escucha · ' + ['Do', 'Mi', 'Sol', 'Do ↑'][a.flash]
     if (scores(s, id) == null) return 'Memoria musical'
-    if (a.miss?.[id] > a.elapsed) return '¡Nota incorrecta! Reinicia'
-    const done = a.progress[id] === a.notes.length
-    return (
-      (done ? '¡Completa!' : 'Repite ' + a.progress[id] + '/' + a.notes.length) +
-      ' · ' +
-      scores(s, id) +
-      ' pts'
-    )
+    if (a.miss?.[id] > a.elapsed) return '✗ ¡Error! Empieza de nuevo'
+    return '✓ ' + a.progress[id] + '/' + a.notes.length + ' · ' + scores(s, id) + ' pts'
   },
 }
 
-function buildCone(base, kit, x, z) {
-  const { T, box, shape } = kit
-  box(base, '#262339', x, 0.04, z, 0.46, 0.08, 0.46)
-  shape(base, new T.ConeGeometry(0.18, 0.58, 12), '#ff6c2c', x, 0.34, z)
-  shape(base, new T.CylinderGeometry(0.085, 0.13, 0.12, 12), '!#fff8ee', x, 0.36, z)
+const WORKS_BLOCKS = [
+  { x: -3.6, z: -1.55, w: 3.2, d: 1.5, wall: '#ff7b6b', awning: '#ffd23f' },
+  { x: 3.6, z: -1.55, w: 3.2, d: 1.5, wall: '#4cd3a5', awning: '#ffffff' },
+  { x: -3.6, z: 1.55, w: 3.2, d: 1.5, wall: '#66b3ff', awning: '#ffe066' },
+  { x: 3.6, z: 1.55, w: 3.2, d: 1.5, wall: '#ffd166', awning: '#ff6b8a' },
+]
+
+const WORKS_PLOTS = [
+  { x: -6.0, z: -3.2 },
+  { x: 0, z: -3.2 },
+  { x: 6.0, z: -3.2 },
+  { x: -6.0, z: 3.2 },
+  { x: 0, z: 3.2 },
+  { x: 6.0, z: 3.2 },
+]
+
+const HOUSE_SLOTS = [
+  { x: -6.0, z: -5.1, rot: 0 },
+  { x: 0, z: -5.1, rot: 0 },
+  { x: 6.0, z: -5.1, rot: 0 },
+  { x: -6.0, z: 5.1, rot: Math.PI },
+  { x: 0, z: 5.1, rot: Math.PI },
+  { x: 6.0, z: 5.1, rot: Math.PI },
+]
+
+function buildCityBlock(base, kit, spec) {
+  const { box, shape, T } = kit
+  const { x, z, w, d, wall, awning } = spec
+  // Curb & light-grey raised sidewalk slab.
+  box(base, '#b0b7c9', x, 0.08, z, w + 0.04, 0.16, d + 0.04)
+  box(base, '#dce0ec', x, 0.17, z, w - 0.06, 0.04, d - 0.06)
+
+  // Low-profile colorful toy kiosk/shop on inner side so players remain clearly readable.
+  const sx = x - Math.sign(x) * 0.45
+  box(base, wall, sx, 0.47, z, 1.15, 0.56, 0.82)
+  box(base, '#faf4e6', sx, 0.77, z, 1.21, 0.06, 0.88)
+  box(base, '#2c3348', sx, 0.36, z + 0.42, 0.22, 0.34, 0.04)
+  box(base, '!#8ef8ff', sx + 0.3, 0.46, z + 0.42, 0.24, 0.2, 0.04)
+  box(base, '!#8ef8ff', sx - 0.3, 0.46, z + 0.42, 0.24, 0.2, 0.04)
+  for (let k = -2; k <= 2; k++) {
+    box(base, k % 2 ? awning : '#ff4d6d', sx + k * 0.22, 0.65, z + 0.5, 0.21, 0.09, 0.24).rotation.x =
+      0.35
+  }
+
+  // Tiny faceted park tree, bench and compact streetlamp on the block plaza.
+  const tx = x + Math.sign(x) * 0.92
+  shape(base, new T.CylinderGeometry(0.06, 0.08, 0.32, 6), '#7c4835', tx, 0.34, z - 0.18)
+  shape(base, new T.ConeGeometry(0.32, 0.52, 6), '#1f8a5b', tx, 0.64, z - 0.18)
+  shape(base, new T.ConeGeometry(0.22, 0.38, 6), '#3bc27f', tx, 0.86, z - 0.18)
+
+  const bx = tx - Math.sign(x) * 0.38
+  box(base, '#2c324a', bx, 0.26, z + 0.38, 0.42, 0.06, 0.18)
+  box(base, '#b56c3d', bx, 0.31, z + 0.38, 0.44, 0.04, 0.18)
+
+  const lx = x + Math.sign(x) * 1.32
+  box(base, '#2c3345', lx, 0.52, z + 0.46, 0.06, 0.68, 0.06)
+  shape(base, new T.OctahedronGeometry(0.085), '!#ffe9a8', lx, 0.88, z + 0.46)
 }
 
-function buildGirderStack(base, kit, x, z) {
-  const { box } = kit
-  for (const dx of [-0.55, 0.55]) box(base, '#a8643a', x + dx, 0.08, z, 0.16, 0.16, 0.9)
-  for (let row = 0; row < 2; row++) {
-    for (let k = -1; k <= 1; k += 2) {
-      const gz = z + k * 0.22
-      const gy = 0.22 + row * 0.26
-      box(base, '#8e98b3', x, gy, gz, 1.75, 0.08, 0.24)
-      box(base, '#5d6680', x, gy + 0.09, gz, 1.75, 0.1, 0.1)
-      box(base, '#8e98b3', x, gy + 0.18, gz, 1.75, 0.08, 0.24)
-    }
-  }
+function buildMiniatureHouse(parent, kit, color, low = false) {
+  const { group, box, shape, T } = kit
+  const unit = group(parent)
+  const h = low ? 0.44 : 0.56
+  box(unit, '#cfd4e2', 0, 0.03, 0, 1.24, 0.06, 0.9)
+  box(unit, '#faf2df', 0, 0.06 + h * 0.5, 0, 1.04, h, 0.76)
+  const roof = shape(
+    unit,
+    new T.ConeGeometry(0.76, low ? 0.34 : 0.44, 4),
+    color,
+    0,
+    0.06 + h + (low ? 0.16 : 0.21),
+    0,
+    1.16,
+    1,
+    0.88,
+  )
+  roof.rotation.y = Math.PI / 4
+  box(unit, '#6e4738', 0, 0.22, 0.39, 0.2, 0.28, 0.04)
+  box(unit, '!#ffe89a', -0.29, 0.3, 0.39, 0.18, 0.18, 0.04)
+  box(unit, '!#ffe89a', 0.29, 0.3, 0.39, 0.18, 0.18, 0.04)
+  return unit
 }
 
 const works = {
   art: worksArt,
   build(g, kit) {
-    const { T, box, soft, ball, shape, group, batch, palette } = kit
-    const base = floor(g, kit, '#4b4d6b')
-    for (let i = -7; i <= 7; i++) box(base, '#6d7498', i, 0.006, 0, 0.02, 0.01, 9)
-    for (let i = -4; i <= 4; i++) box(base, '#6d7498', 0, 0.006, i, 15, 0.01, 0.02)
+    const { T, box, soft, shape, group, batch, palette } = kit
+    const base = floor(g, kit, '#2c3040')
 
-    // Striped hazard curbs along left, right and back edges.
-    for (const side of [-1, 1]) {
-      for (let i = -4; i <= 4; i++)
-        box(base, i % 2 ? '#ffcd32' : '#272438', side * 7.42, 0.16, i, 0.16, 0.32, 1)
-    }
-    for (let i = -7; i <= 7; i++) box(base, i % 2 ? '#ffcd32' : '#272438', i, 0.12, -4.5, 1, 0.24, 0.2)
+    // Outer concrete sidewalk aprons framing the miniature city streets.
+    box(base, '#c8cedd', 0, 0.04, -5.12, 16.7, 0.16, 1.24)
+    box(base, '#c8cedd', 0, 0.04, 5.12, 16.7, 0.16, 1.24)
+    box(base, '#c8cedd', -7.95, 0.04, 0, 0.9, 0.16, 9.0)
+    box(base, '#c8cedd', 7.95, 0.04, 0, 0.9, 0.16, 9.0)
 
-    // Stacked steel girders and orange traffic cones.
-    buildGirderStack(base, kit, -6.25, -4.02)
-    buildGirderStack(base, kit, 6.25, -4.02)
-    for (const [cx, cz] of [
-      [-6.8, 3.85],
-      [6.8, 3.85],
-      [-6.8, -3.1],
-      [6.8, -3.1],
-    ])
-      buildCone(base, kit, cx, cz)
-
-    // Towering yellow toy crane behind the rails.
-    const craneX = -5.6,
-      craneZ = -5.75
-    box(base, '#3f4259', craneX, 0.24, craneZ, 1.8, 0.48, 1.8)
-    for (const sx of [-0.42, 0.42]) {
-      for (const sz of [-0.42, 0.42]) {
-        box(base, '#ffcd32', craneX + sx, 3.2, craneZ + sz, 0.14, 6.2, 0.14)
+    // Crisp yellow dashed centerlines along outer & central streets.
+    for (const rz of [-3.2, 0, 3.2]) {
+      for (let x = -6.7; x <= 6.7; x += 0.95) {
+        if (Math.abs(x) < 0.7 || Math.abs(Math.abs(x) - 6.0) < 0.65) continue
+        box(base, '#ffcf33', x, 0.006, rz, 0.48, 0.006, 0.09)
       }
     }
-    for (let y = 1.0; y <= 5.8; y += 0.95) {
-      box(base, '#38314b', craneX, y, craneZ - 0.42, 0.9, 0.09, 0.09)
-      box(base, '#38314b', craneX, y, craneZ + 0.42, 0.9, 0.09, 0.09)
-      box(base, '#38314b', craneX - 0.42, y, craneZ, 0.09, 0.09, 0.9)
-      box(base, '#38314b', craneX + 0.42, y, craneZ, 0.09, 0.09, 0.9)
+    for (const cx of [-6.0, 0, 6.0]) {
+      for (let z = -3.7; z <= 3.7; z += 0.9) {
+        if (Math.abs(z) < 0.6 || Math.abs(Math.abs(z) - 3.2) < 0.65) continue
+        box(base, '#ffcf33', cx, 0.006, z, 0.09, 0.006, 0.46)
+      }
     }
-    // Operator cab and jib boom stretching over the lanes.
-    box(base, '#ffba22', craneX + 0.45, 5.45, craneZ + 0.65, 0.9, 0.85, 0.9)
-    box(base, '!#86feff', craneX + 0.45, 5.55, craneZ + 1.12, 0.66, 0.48, 0.06)
-    box(base, '#ffcd32', craneX + 3.8, 6.2, craneZ, 12.6, 0.28, 0.56)
-    box(base, '#e0aa22', craneX - 1.9, 6.08, craneZ, 2.6, 0.24, 0.56)
-    box(base, '#6e738c', craneX - 2.6, 5.75, craneZ, 1.1, 0.72, 0.84)
-    shape(base, new T.ConeGeometry(0.48, 1.1, 4), '#ffcd32', craneX, 6.95, craneZ)
+
+    // Clean intersection zebra stripes around central cross-avenue.
+    for (const [ix, iz, horiz] of [
+      [-1.05, 0, false],
+      [1.05, 0, false],
+      [0, -1.0, true],
+      [0, 1.0, true],
+    ]) {
+      for (let k = -2; k <= 2; k++) {
+        if (horiz) box(base, '#eef1f8', k * 0.28, 0.007, iz, 0.13, 0.006, 0.42)
+        else box(base, '#eef1f8', ix, 0.007, k * 0.26, 0.42, 0.006, 0.12)
+      }
+    }
+
+    // Faint painted plot bays at all 6 intersections.
+    for (const pt of WORKS_PLOTS) {
+      for (const s of [-1, 1]) {
+        box(base, '#50586e', pt.x + s * 0.62, 0.007, pt.z, 0.08, 0.006, 1.28)
+        box(base, '#50586e', pt.x, 0.007, pt.z + s * 0.62, 1.28, 0.006, 0.08)
+      }
+    }
+
+    // 4 raised miniature city blocks with low-profile shops, trees, benches and streetlamps.
+    for (const b of WORKS_BLOCKS) buildCityBlock(base, kit, b)
+
+    // Empty house foundations along outer sidewalk slots.
+    for (const slot of HOUSE_SLOTS) {
+      box(base, '#9fa8bf', slot.x, 0.13, slot.z, 1.32, 0.04, 0.96)
+    }
+
+    // Compact yellow tower crane tucked neatly behind the NW sidewalk corner.
+    const craneX = -7.85
+    const craneZ = -5.05
+    box(base, '#3f4259', craneX, 0.22, craneZ, 0.9, 0.44, 0.9)
+    for (const sx of [-0.22, 0.22]) {
+      for (const sz of [-0.22, 0.22]) {
+        box(base, '#ffcd32', craneX + sx, 2.2, craneZ + sz, 0.09, 4.0, 0.09)
+      }
+    }
+    box(base, '#ffcd32', craneX + 1.8, 4.25, craneZ, 4.8, 0.2, 0.36)
+    box(base, '#ffba22', craneX + 0.2, 3.85, craneZ + 0.3, 0.62, 0.56, 0.62)
+    shape(base, new T.ConeGeometry(0.32, 0.72, 4), '#ffcd32', craneX, 4.72, craneZ)
+
     batch(base)
 
-    // Gently swaying crane hook hanging from the boom.
-    const hook = group(g, craneX + 7.2, 6.1, craneZ)
-    box(hook, '#2b2d42', 0, -1.65, 0, 0.06, 3.3, 0.06)
-    box(hook, '#ffcd32', 0, -3.32, 0, 0.42, 0.34, 0.28)
-    box(hook, '#262436', 0, -3.56, 0, 0.16, 0.26, 0.16)
+    // Gently swaying hook under the compact NW crane boom.
+    const hook = group(g, craneX + 3.4, 4.18, craneZ)
+    box(hook, '#2b2d42', 0, -0.9, 0, 0.05, 1.8, 0.05)
+    box(hook, '#ffcd32', 0, -1.85, 0, 0.3, 0.24, 0.22)
 
-    const lanes = palette.map((col) => {
-      const lane = group(g),
-        load = group(lane),
-        goal = group(lane),
-        chevrons = group(lane),
-        tower = group(lane, 0, 0, -3.65)
-      for (const sign of [-1, 1]) {
-        box(lane, '#212541', sign * 0.68, 0.03, 0, 0.12, 0.055, 5.9)
-        box(goal, '!#fff391', sign * 0.71, 0.08, 0, 0.1, 0.06, 1.4)
-        box(goal, '!#fff391', 0, 0.08, sign * 0.71, 1.4, 0.06, 0.1)
-        box(goal, '!#fff391', sign * 0.17, 0.1, 0, 0.14, 0.05, 0.53).rotation.y = sign * 0.76
-      }
-      for (let z = -2.4; z <= 2.4; z += 0.8) box(lane, '#3a3752', 0, 0.014, z, 1.24, 0.02, 0.14)
-
-      // Glowing floor speed-chevron boost pad at z = 0.
-      const boostPad = group(lane, 0, 0.028, 0)
-      box(boostPad, '#1f2847', 0, 0, 0, 1.12, 0.022, 0.9)
-      const boostStrips = []
-      for (const bz of [-0.22, 0.06, 0.34]) {
-        for (const sign of [-1, 1]) {
-          const strip = box(boostPad, '!#49f6ff', sign * 0.18, 0.022, bz, 0.11, 0.02, 0.42)
-          strip.rotation.y = sign * 0.72
-          boostStrips.push(strip)
-        }
-      }
-
-      // Animated directional chevrons pointing toward current goal.
-      const arrowRows = [-1.45, -0.75, 0.95].map((cz) => {
-        const row = group(chevrons, 0, 0.026, cz)
-        for (const sign of [-1, 1]) {
-          box(row, '!#ffe866', sign * 0.16, 0, 0, 0.1, 0.02, 0.36).rotation.y = sign * 0.72
-        }
-        return row
-      })
-
-      // Flashing construction beacons at the active goal corners.
-      box(goal, col, 0, 0.052, 0, 1.42, 0.05, 1.42)
-      const beacons = [-0.72, 0.72].map((bx) => {
-        box(goal, '#262438', bx, 0.18, -0.72, 0.18, 0.24, 0.18)
-        const dome = ball(goal, '!#ffe84a', bx, 0.34, -0.72, 0.22, 0.22, 0.22)
-        return dome
-      })
-
-      // Modular toy building block pushed by the player.
-      soft(load, col, 0, 0.42, 0, 1, 0.83, 1)
-      box(load, '#faf4da', 0, 0.84, 0, 1.05, 0.08, 1.05)
-      box(load, col, 0, 0.92, 0, 0.6, 0.1, 0.6)
-      for (const z of [-0.51, 0.51])
-        for (const x of [-0.29, 0, 0.29]) box(load, '!#86feff', x, 0.53, z, 0.18, 0.24, 0.04)
-
-      // Stackable delivered building floors rising behind each lane as points grow.
-      const floors = Array.from({ length: 8 }, (_, f) => {
-        const unit = group(tower, 0, f * 0.54, 0)
-        soft(unit, col, 0, 0.25, 0, 1.08, 0.48, 0.9)
-        box(unit, '#faf4da', 0, 0.51, 0, 1.14, 0.06, 0.96)
-        for (const x of [-0.3, 0, 0.3]) box(unit, '!#86feff', x, 0.27, 0.46, 0.18, 0.22, 0.04)
+    // Pre-built colorful low-rise houses per plot slot (toggled cleanly via visibility).
+    const builtSlots = HOUSE_SLOTS.map((slot, plotIdx) => {
+      const holder = group(g, slot.x, 0.12, slot.z)
+      holder.rotation.y = slot.rot
+      const variants = palette.map((col) => {
+        const unit = buildMiniatureHouse(holder, kit, col, plotIdx >= 3)
         unit.visible = false
         return unit
       })
-
-      return { lane, load, goal, chevrons, arrowRows, boostPad, boostStrips, beacons, floors }
+      holder.visible = false
+      return { holder, variants }
     })
 
-    return { hook, lanes }
+    // Per-player wheeled house-module cart and active target plot beacon.
+    const rigs = palette.map((col) => {
+      const root = group(g)
+      root.visible = false
+
+      const cart = group(root)
+      // Flatbed chassis + 4 neat round wheels
+      box(cart, '#24293d', 0, 0.15, 0, 0.68, 0.1, 0.78)
+      for (const wx of [-0.36, 0.36]) {
+        for (const wz of [-0.24, 0.24]) {
+          const wheel = shape(
+            cart,
+            new T.CylinderGeometry(0.12, 0.12, 0.09, 12),
+            '#171a26',
+            wx,
+            0.12,
+            wz,
+          )
+          wheel.rotation.z = Math.PI / 2
+        }
+      }
+      // Strapped prefab house module on cart
+      soft(cart, col, 0, 0.42, 0, 0.62, 0.44, 0.64)
+      box(cart, '#faf4e6', 0, 0.65, 0, 0.68, 0.06, 0.7)
+      shape(cart, new T.ConeGeometry(0.42, 0.28, 4), col, 0, 0.82, 0).rotation.y = Math.PI / 4
+      box(cart, '!#8ef8ff', 0, 0.46, 0.33, 0.26, 0.18, 0.04)
+      box(cart, '!#8ef8ff', 0, 0.46, -0.33, 0.26, 0.18, 0.04)
+      const boostBurst = shape(cart, new T.RingGeometry(0.24, 0.38, 18), '!#49f6ff', 0, 0.18, -0.52)
+      boostBurst.rotation.x = -Math.PI / 2
+      boostBurst.visible = false
+
+      // Active target plot glowing foundation + corner pylons + floating bobbing arrow.
+      const beacon = group(g)
+      beacon.visible = false
+      const padFrame = group(beacon)
+      for (const s of [-1, 1]) {
+        box(padFrame, '!' + col, s * 0.66, 0.025, 0, 0.11, 0.04, 1.42)
+        box(padFrame, '!' + col, 0, 0.025, s * 0.66, 1.42, 0.04, 0.11)
+      }
+      const pylons = [
+        [-0.68, -0.68],
+        [0.68, -0.68],
+        [-0.68, 0.68],
+        [0.68, 0.68],
+      ].map(([px, pz]) => {
+        box(beacon, '#25293b', px, 0.16, pz, 0.14, 0.28, 0.14)
+        return shape(beacon, new T.OctahedronGeometry(0.11), '!' + col, px, 0.38, pz)
+      })
+      const arrow = group(beacon, 0, 1.9, 0)
+      const cone = shape(arrow, new T.ConeGeometry(0.3, 0.62, 4), '!' + col, 0, 0, 0)
+      cone.rotation.x = Math.PI
+      const collar = shape(arrow, new T.TorusGeometry(0.22, 0.04, 6, 16), '!#fff8b8', 0, 0.34, 0)
+      collar.rotation.x = Math.PI / 2
+
+      return { root, cart, boostBurst, beacon, padFrame, pylons, arrow }
+    })
+
+    return { hook, builtSlots, rigs }
   },
   update(model, s, t) {
-    model.hook.rotation.z = Math.sin(t * 1.15) * 0.14
+    model.hook.rotation.z = Math.sin(t * 1.1) * 0.1
     model.hook.rotation.x = Math.cos(t * 0.85) * 0.05
 
-    const entries = Object.entries(s.arena.loads || {})
-    model.lanes.forEach(({ lane, load, goal, chevrons, arrowRows, boostPad, beacons, floors }, i) => {
+    const a = s.arena
+    const built = a.built || []
+    model.builtSlots.forEach(({ holder, variants }, plotIdx) => {
+      const record = built.find((h) => h.plot === plotIdx)
+      holder.visible = !!record
+      if (!record) return
+      variants.forEach((unit, ci) => {
+        unit.visible = ci === record.color
+      })
+      const age = Math.max(0, (a.elapsed || 0) - (record.at || 0))
+      const pop = age < 0.38 ? 0.18 + Math.sin((age / 0.38) * Math.PI * 0.68) * 0.94 : 1
+      holder.scale.setScalar(Math.min(1.12, pop))
+    })
+
+    const entries = Object.entries(a.loads || {})
+    const plotCounts = new Map()
+    model.rigs.forEach(({ root, cart, boostBurst, beacon, padFrame, pylons, arrow }, i) => {
       const entry = entries.find(([, q]) => q.color === i)
-      lane.visible = !!entry
+      root.visible = !!entry
+      beacon.visible = !!entry
       if (!entry) return
-      const [ownerId, item] = entry
-      lane.position.x = item.x
-      goal.position.z = item.goal
-      goal.rotation.y = item.goal > 0 ? Math.PI : 0
-      chevrons.rotation.y = item.goal > 0 ? Math.PI : 0
+      const [, item] = entry
+      cart.position.set(item.x, 0, item.z)
+      cart.rotation.y = Math.atan2(item.fx || 0, item.fz ?? 1)
+      const shoved = item.shoveAt != null && a.elapsed - item.shoveAt < 0.28
+      cart.scale.set(shoved ? 0.9 : 1, shoved ? 1.08 : 1, shoved ? 1.2 : 1)
+      boostBurst.visible = shoved
 
-      arrowRows.forEach((row, idx) => {
-        const pulse = Math.sin(t * 6.5 - idx * 1.4)
-        row.visible = pulse > -0.35
-        row.scale.setScalar(0.95 + Math.max(0, pulse) * 0.18)
+      const stackIdx = plotCounts.get(item.plot) || 0
+      plotCounts.set(item.plot, stackIdx + 1)
+      beacon.position.set(item.goalX, 0, item.goalZ)
+      padFrame.scale.setScalar(1 + stackIdx * 0.12)
+      const pulse = Math.sin(t * 7 + i) > -0.2
+      pylons.forEach((cap) => {
+        cap.visible = pulse
       })
-
-      const boosted = item.boostAt != null && s.arena.elapsed - item.boostAt < 0.35
-      boostPad.scale.set(boosted ? 1.12 : 1, 1, boosted ? 1.18 : 1)
-
-      const shoved = item.shoveAt != null && s.arena.elapsed - item.shoveAt < 0.25
-      load.position.z = item.z
-      load.scale.set(shoved ? 0.94 : 1, shoved ? 1.08 : 1, shoved ? 1.14 : 1)
-
-      const blink = Math.floor(t * 4.5 + i) % 2
-      beacons.forEach((dome, bi) => {
-        dome.visible = bi === blink
-      })
-
-      const delivered = scores(s, ownerId) || 0
-      floors.forEach((unit, f) => {
-        unit.visible = f < delivered
-      })
+      arrow.position.y = 1.85 + stackIdx * 0.66 + Math.sin(t * 4.5 + i) * 0.22
+      arrow.rotation.y = t * 2.2
     })
   },
   hud(s, id) {
-    return scores(s, id) == null ? 'Obra exprés' : 'Edificios entregados · ' + scores(s, id)
+    return scores(s, id) == null ? 'Obra exprés' : 'Entregas · ' + scores(s, id) + ' · Clic/E Turbo'
   },
 }
 
