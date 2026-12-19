@@ -1,9 +1,12 @@
 # Don't Fall! · Checkpoint 3
 
-**Binhao, Daniel and Marcos · 19 December 2026 · Fourteen-district build (`b7f7391`)**
+**Binhao, Daniel and Marcos · 19 December 2026 · Classroom MVP**
+
+[Final engineering report](Delivery/Dont-Fall-Capstone.pdf) · [Submission checklist and figures](Delivery/README.md)
+
 [Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
 
-This package covers the eight areas requested for the final pitch. The game now includes **14 playable districts (`0..13`)** — consolidating *Barrido municipal* into **Puerto Grúa** (`3`) alongside *Hora punta* (`4`) and the nine expansion districts (`5..13`) — a synced 6.2 s intro flyover with unanimous skip vote, a 3-slot 4.2 s suspense roulette, left-click primary action, and an illustrated **Probar minijuegos** catalog. On PR `#53`, 177 automated checks passed locally and Node 24 CI passed on both the PR ([run 50491118666](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491118666)) and `main` ([run 50491683296](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491683296)). [Local test results and limitations](Testing.md) are available. Team review, classroom validation and hosted deployment are outstanding.
+This package covers the eight areas requested for the final pitch. The game now includes **14 playable districts (`0..13`)** — consolidating *Barrido municipal* into **Puerto Grúa** (`3`) alongside *Hora punta* (`4`) and the nine expansion districts (`5..13`) — a synced 6.2 s intro flyover with unanimous skip vote, a 3-slot 4.2 s suspense roulette, left-click primary action, and an illustrated **Probar minijuegos** catalog. On PR `#53`, 177 automated checks passed locally and Node 24 CI passed on both the PR ([run 50491118666](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491118666)) and `main` ([run 50491683296](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491683296)). [Local test results and limitations](Testing.md) are available. Binhao confirmed successful LAN play and review of all 300 questions. The fallback uses localhost and bots. Public deployment is disabled.
 
 ## 1. Business case
 
@@ -40,7 +43,7 @@ See [the integration record](Integration.md) for the scope of the combined check
 | RF-01, RF-04, RF-05, RF-06, RF-16 | Nobody correct means no point. A sole correct player scores directly. Multiple qualifiers enter one randomly selected district from the 14 playable districts (`0..13`) via a 3-slot 4.2 s suspense roulette. Only tied leaders play sudden death. Only a sole winner scores. Two unresolved attempts (each up to 9 seconds after a 2.4-second countdown) end the round with no point. | U1, U3, U4, I3, I9, S7 |
 | RF-02, RF-08, RF-14, RF-17 | Join by code, enforce capacity, reserve colours, retain custom appearances and reset practice movement. Give host controls to the first connected human. Reserve an interrupted seat for 12 seconds. The match continues. Returning in the same tab restores confirmed answers and score. Explicit exit is immediate. | I1, I4, I7, S6 |
 | RF-03, RF-09, RF-12, RF-15, RF-19 | Show two to four avatar close-ups above private inputs. Close after ten seconds or when everyone locks in. Reveal names, answers, solution and robot comment together. Score labels stay visible with long aliases. The illustrated draw follows the server choice, even after skipped frames. | U2, U6, I2, I6, S3 |
-| RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Target 300 reviewed Spanish prompts in 12 subjects across eight formats. The automated comparison covers all draft IDs. Missing flag files are excluded before the draw. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
+| RF-10, RF-18, RF-22, RF-23 | Host controls topic and difficulty. Use 300 reviewed Spanish prompts in 12 subjects across eight formats. The automated comparison covers all question IDs. Missing flag files are excluded before the draw. Use 50/30/20 in mixed mode and exhaust the selected pool before recycling. | U5, U8, U9, I8, I10, S4 |
 | RF-11, RF-13 | Move, jump, collide, push, dive, throw, turbo, place bombs and fly/aim with the mouse where the district allows (left click as primary action). Spectators move as a translucent ghost, follow beside a player and react freely. Server-limited ghost nudges (4 s in Mercado with fixed overtime coin; 3 s unlimited elsewhere) can affect play without directly awarding points or changing deadlines. Shields protect rivals. | I5, S5 |
 | RF-07, RF-21 | End on the fifth point. Show a 3D podium alongside the results and awards. Equal scores have equal platform heights. Rematch clears scores and statistics. | U7, S1 |
 | RF-20, RF-24 | Use captions for the host, a low synthetic voice and distinct musical cues. The 6.2 s intro plays `entrada.wav` at `8/6.2` speed (stopped on skip). All 14 districts map via `DISTRICT_MUSIC` to `mercado`, `neon` or `paquetes` (Puerto Grúa uses `neon`), alongside overtime and victory cues. Allow muted play. | S8, A2 |
@@ -55,7 +58,7 @@ Save one final JSON per match. Run `node scripts/balance.js match1.json match2.j
 
 ## 3. Project plan
 
-The [work breakdown and acceptance checks](Technical-plan.md) start with a shared round. Then each student adds a feature, tests it and reviews a teammate's change. Assignments and available hours still need team agreement.
+The [work breakdown and acceptance checks](Technical-plan.md) start with a shared round. Then each student adds a feature, tests it and reviews a teammate's change. The table preserves the proposed sequence. Page 4 of the report records contributions and separates completed work from planned milestones.
 
 | December 2026 | Proposed work | Exit evidence |
 |---|---|---|
@@ -63,8 +66,8 @@ The [work breakdown and acceptance checks](Technical-plan.md) start with a share
 | 13–14 | All three build and understand the common client, server, quiz and Mercado a la fuga. | A recorded round with matching scores and the first automated rule test. |
 | 15–17 | Daniel handles filters and delivery, Binhao the broadcast and audio, Marcos Plaza Neón and spectators. Everyone authors and reviews content. | Four clients complete a match and rematch. Every available district runs. |
 | 18 | Freeze features. Test groups of two, three and four online and on LAN. | Test log, frame rate, participation and open defects. |
-| 19–20 | Fix blockers, rerun checks, finish the eight documents and slides, rehearse and record a backup. | Identified build and timed demonstration. |
-| 21–22 | Present the rehearsed revision. | Live demonstration or clearly labelled recording. |
+| 19–20 | Fix blockers, rerun checks, finish the eight documents and slides, rehearse and prepare local bots. | Identified build and timed demonstration. |
+| 21–22 | Present the rehearsed revision. | Live LAN demonstration or local play with bots. |
 
 A narrow filter may repeat prompts. Show the count and let the host widen it. If content review falls behind, report the actual reviewed count. If synchronization fails, postpone cosmetic additions. If classroom devices cannot communicate, use the rehearsed local fallback and disclose the environment.
 
@@ -125,11 +128,13 @@ Render aliases and submitted answers as plain text. Limit input length and react
 
 ## 6. Testing report
 
+The [release checks](Testing.md) supersede earlier open items. In particular, four local clients passed a fresh timed rehearsal, the team reported successful LAN play, and a dedicated survival finish test checked all podium seats.
+
 S2 uses the practice menu (`test/district-fps.js`) to sample all 14 districts with four contestants. This avoids random quiz failures and keeps the roulette draw independent of performance measurements. See [field checks](Field-check.md).
 
 S1 and I4 use complementary checks. Run `npm run group` for direct scoring and rematch with three then four browser contexts. Recovery tests use real local sockets. Neither measures classroom network performance.
 
-**Latest verified build (19 December 2026, `main` `b7f7391`, PR `#53`).** Local Windows Node `26.2.0` checks on `ee24c48` passed formatting (`npm run check`), `177/177` automated tests (`npm test`, adding `intro-audio`, `expansion`, `park`, `hazards` and `arcade` suites), `npm run build`, `npm run preflight` (21 assets), `npm run smoke`, `node test/studio.js` and `node test/expanded.js` (all 14 districts rendered with zero page errors). Node 24 CI passed on PR `#53` ([run 50491118666](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491118666)) and on `main` ([run 50491683296](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491683296)). Classroom laptop S2 across all 14 districts, physical offline LAN (S9), human playtests (A1/A2) and a fresh `node test/acceptance.js` run remain open.
+**Earlier verified build (19 December 2026, `main` `b7f7391`, PR `#53`).** Local Windows Node `26.2.0` checks on `ee24c48` passed formatting (`npm run check`), `177/177` automated tests (`npm test`, adding `intro-audio`, `expansion`, `park`, `hazards` and `arcade` suites), `npm run build`, `npm run preflight` (21 assets), `npm run smoke`, `node test/studio.js` and `node test/expanded.js` (all 14 districts rendered with zero page errors). Node 24 CI passed on PR `#53` ([run 50491118666](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491118666)) and on `main` ([run 50491683296](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491683296)). Classroom laptop S2 across all 14 districts, physical offline LAN (S9), human playtests (A1/A2) and a fresh `node test/acceptance.js` run remain open.
 
 **Historical four-district baseline (13 December 2026).** **84 automated checks passed locally in the combined four-district candidate** (incorporating the PR `#14` 53-check baseline, the `#29` integration checks, and the `#15–#27` + `#30` additions). [The testing report](Testing.md) distinguishes executable checks from the 30 planned cases, including socket integration coverage for `I1`, `I4`, `I6`, `I8` and `I10`, repeated tie simulations across all three earlier districts plus Barrido municipal departure checks, portable Node 22+ LAN launcher checks and before/after TDD logs ([red](../evidence/I4-I10-red.txt), [green](../evidence/I4-I10-green.txt)). A browser exercise played all four districts, verified live host-to-guest filter modal sync, reached five points on the 3D podium and rematched with round and score counters reset using accelerated fixtures. A separate practice run went through a complete round at normal speed. The following V-model links connect each design decision to a verification level.
 
@@ -176,4 +181,4 @@ A useful design finding was that a 5–4 game with only one correct answer each 
 
 During development Codex wrote the server rules, the browser client and automated tests. The U6 deadline test failed on a late answer. Checking the server receipt time fixed the error. The [before](../evidence/U6-red.txt) and [after](../evidence/U6-green.txt) logs show the change. Browser screenshots revealed an empty stage centre and a missing wide shot during falls. The implementation now shows a miniature city and cuts to the trapdoors. The [test report](Testing.md) describes the harness and remaining gaps.
 
-Codex used incremental implementation, 3D visual direction and scene architecture, image generation, Playwright and CI/CD guidance. The resulting evidence covers design, development and testing. Students still need to review the code, correct any misleading generated questions and record which changes they accepted. The [baseline CI run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49031285007) passed. There is no measured estimate of time saved.
+Codex used incremental implementation, 3D visual direction and scene architecture, image generation, Playwright and CI/CD guidance. The resulting evidence covers design, development and testing. The team confirmed the question review. The [AI log](../IA.md) distinguishes generated work from reported team decisions. The [baseline CI run](https://github.com/PaxuitoGIT/dont-fall/actions/runs/49031285007) passed. There is no measured estimate of time saved.
