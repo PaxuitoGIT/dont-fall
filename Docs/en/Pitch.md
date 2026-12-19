@@ -20,7 +20,7 @@ Use [recorded local evidence](Testing.md) and clearly identify the accelerated d
 
 - **0–30 seconds.** Start with two clients in the room. Join from the third. Show the host's topic selection and available question count.
 - **30–75 seconds.** Identify the prepared multiple-choice round. Use discreet keyboard selection on the projected screen. Daniel and Binhao answer correctly. Marcos misses. Let the audience see all three answers at once and watch the fall.
-- **75–135 seconds.** Follow the carousel and camera into the selected district. Marcos changes the spectator view and aims at the host. The qualifiers compete for the point.
+- **75–135 seconds.** Follow the carousel and camera into the selected district. Marcos changes the spectator view and reacts with emojis or uses a ghost nudge. The qualifiers compete for the point.
 - **135–180 seconds.** Verify matching scores and the return to the podiums. Show a short labelled recording of the fifth point and awards.
 
 Have the same revision ready on a classroom laptop. If the live network fails, switch to the recorded match and tell the audience which part was recorded. Finish on time.

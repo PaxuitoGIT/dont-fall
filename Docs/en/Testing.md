@@ -68,7 +68,7 @@ The 23 executable checks and the 30 planned acceptance cases have different gran
 | I8–I10 | Host-only settings over real sockets, shared counts, live guest filter modal sync, zero-pool start guard, pool exhaustion without widening, rematch filter persistence and one contested coin. | Validate overtime pickups and narrow-filter pacing with human groups. |
 | S1, S3, S6 | Two-browser match, rematch, settings, shared reveal and a four-portrait projection. | Complete a match on three and four real clients. Check wardrobe persistence and long aliases. |
 | S4, S5, S7, S8 | Partial evidence from rules, movement, tile symbols, audio cues and screenshots. | Exercise missing images, each action per seat, prolonged ties and audibility. |
-| S2, S9, A1, A2 | Pending. | Measure all four districts on classroom hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
+| S2, S9, A1, A2 | Pending. | Measure all 14 districts on classroom hardware. Run on two separate networks and an offline LAN. Collect consented feedback on waiting, fairness and voice fatigue. |
 
 ## Defect trace · U6
 
@@ -173,3 +173,28 @@ On `codex/lobby-host-polish` off `b232bd4`, pushing (`E`) near the lobby present
 ## 4-card district draw cap and fifth district "Hora punta" · 15 December 2026 (Marcos)
 
 On `codex/crossy-district` off `a1c524d`, [server/room.js](../../server/room.js) and [client/broadcast.js](../../client/broadcast.js) cap the roulette draw to four randomly selected distinct districts (`drawGames`, always including the server-selected `game`) so adding more minigames never crowds the screen. A fifth playable district (`game === 4`, **Hora punta**, `20 s` regulation / `9 s` overtime) was added across [server/arena.js](../../server/arena.js), [server/bot.js](../../server/bot.js), [client/studio.js](../../client/studio.js), [client/ui.js](../../client/ui.js), [client/app.js](../../client/app.js), [client/sound.js](../../client/sound.js) and [client/results.js](../../client/results.js): players hop cell-by-cell (`WASD`/arrows via discrete `hop` messages) across car/van/truck road lanes (~68%) and street-works pit lanes (~32%) crossed on moving overhead crane platforms, with safe sidewalks, custom procedural 3D models (vehicles, hazard curbs, cones, hanging crane platforms), individual per-player following cameras, progressive music tempo acceleration (`1.0x` → `1.5x` via `musicRate`), bot pathing, extended ghost bounds, and 5-district sandbox/FPS tracking. Visual inspection of `output/playwright/crossy.png` at `1280 × 720` verified clean 3D models, HUD, and 5-district `#sandbox-bar` layout. On Windows with Node 24.24.0, `npm run check`, `npm test` (111/111, including 5 new tests in [crossy.test.js](../../test/crossy.test.js)), `npm run build`, `node test/studio.js` and `npm run smoke` (covering 4-card draw, 5-district FPS reporting, and browser `Hora punta` sandbox hops with zero console errors) all passed. Manual multiplayer balance playtesting and teammate PR review remain pending.
+
+## Playtest polish & 14-district expansion · 19 December 2026 (PR #51 & PR #53)
+
+- **PR `#51` (`f0eedf3`, playtest polish)**: Merged intro skip vote, 3-slot `4.2 s` suspense roulette, illustrated **Probar minijuegos** catalog, tabletop city landmark fixes, `15` push strength, unlimited `3 s` ghost cooldown outside Mercado (`4 s` in Mercado with fixed overtime coin) and left-click primary action. Node 24 CI passed on PR `#51` ([run 50405953657](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50405953657)) and `main` ([run 50407845610](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50407845610)).
+- **PR `#53` (`b7f7391` / `ee24c48`, 14 districts, intro music sync & smoothness)**:
+  - Consolidated duplicate *Barrido municipal* into **Puerto Grúa** (`3`), giving 14 unique playable districts (`0..13`) in [server/districts.js](../../server/districts.js) with compact `#sandbox-switch` dropdown and expanded poster artwork ([poster-art.js](../../client/poster-art.js)).
+  - Synced `entrada.wav` (8.00 s at `8/6.2` speed with `unlockAudio()`, deferred `loadedmetadata` seek, cancellation guard and `DISTRICT_MUSIC` mapping for `0..13`), superseding draft PR `#52` (`codex/opening-theme`, closed).
+  - Delivered and iteratively polished districts `5..13` across [park.js](../../client/park.js), [hazards.js](../../client/hazards.js) and [arcade.js](../../client/arcade.js) (moving Lissajous ring in `5`, wider single-symbol dark-at-start pads in `6`, 3×3 street grid and turbo in `7`, smooth non-epileptic bombs and wild hazards in `8`, 7 staggered rooftops with sweep bar in `9`, tumbling outer-wave tiles in `10`, dark twilight 8 rigid scrolling strips with embedded `H` helipads in `11`, bouncy fountain/balloon kiosks/6-pip fuse in `12`, upright 3-story vertical facade with front camera, `z = 0.25` raycast, 1 truck per player and local-only water jet in `13`).
+  - Added native-FPS smoothness (`aimPointer`, `25 ms` aim send, `240 ms` local spray feedback, `dt`/`sinceSec` interpolation, missile extrapolation and static mesh `batch()`).
+- **CI runs (Node 24)**:
+  - PR `#53` `verify`: `SUCCESS` ([run 50491118666](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491118666)).
+  - `main` merge commit `b7f7391` `verify`: `SUCCESS` ([run 50491683296](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491683296)).
+- **Local verification on Windows, Node `26.2.0` (`ee24c48`)**:
+  - `npm.cmd run check`: PASS.
+  - `npm.cmd test`: PASS (`177/177`, `0` fail).
+  - `npm.cmd run build`: PASS.
+  - `npm.cmd run preflight`: PASS (`21 assets · two WebSocket clients · shared private quiz`).
+  - `npm.cmd run smoke`: PASS.
+  - `node test/studio.js`: PASS.
+  - `node test/expanded.js`: PASS (all 14 districts `0..13` rendered with zero page errors).
+- **Targeted headless Chrome checks (scratch scripts outside repo, not committed)**:
+  - Vertical facade click check on `ee24c48`: `(-5.3, -2.55)` → raycast `(-5.2985, -2.5493)`, extinguished `0 → 1`.
+  - Intro audio check on earlier commit `7acac2f`: `entrada.wav` played at `volume: 0.32`, `playbackRate: 1.29`, paused on `skipIntro`, `pregunta.wav` started with timer `10`.
+  - Post-change 3 s headless Chrome 1280 × 720 FPS sample on `ee24c48` (RTX 5070 D3D11, 4 players, simulated; no pre-change baseline): `11 · Vuelo rasante` `279.9 FPS` (`p95: 3.7 ms`), `13 · Alarma de incendios` `280.3 FPS` (`p95: 3.7 ms`).
+- **Remaining gaps**: Classroom laptop `S2` across all 14 districts, physical offline LAN (`S9`), human playtests (`A1`/`A2`), a timed 4-socket `node test/acceptance.js` rerun on `b7f7391`, and remaining human editorial reviews for the 300 draft questions.
