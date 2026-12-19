@@ -4,7 +4,7 @@
 
 [Final engineering report](Delivery/Dont-Fall-Capstone.pdf) · [Submission checklist and figures](Delivery/README.md)
 
-[Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Game design](../GDD.md)
+[Technical plan](Technical-plan.md) · [Pitch outline](Pitch.md) · [Spanish speaker script](../Guion.pdf) · [Game design](../GDD.md)
 
 This package covers the eight areas requested for the final pitch. The game now includes **14 playable districts (`0..13`)** — consolidating *Barrido municipal* into **Puerto Grúa** (`3`) alongside *Hora punta* (`4`) and the nine expansion districts (`5..13`) — a synced 6.2 s intro flyover with unanimous skip vote, a 3-slot 4.2 s suspense roulette, left-click primary action, and an illustrated **Probar minijuegos** catalog. On PR `#53`, 177 automated checks passed locally and Node 24 CI passed on both the PR ([run 50491118666](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491118666)) and `main` ([run 50491683296](https://github.com/PaxuitoGIT/dont-fall/actions/runs/50491683296)). [Local test results and limitations](Testing.md) are available. Binhao confirmed successful LAN play and review of all 300 questions. The fallback uses localhost and bots. Public deployment is disabled.
 

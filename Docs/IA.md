@@ -228,3 +228,7 @@ En otra iteración sobre `codex/playtest-fixes`, Binhao solicitó: (1) votación
 ## 2026-12-19 · Checkpoint 3 consolidation
 
 Binhao confirmed LAN play and review of all questions, selected a local bot fallback and deferred slides and script. Codex checked the assignment against the repository and prepared an English report, three architecture and flow figures, and fifteen browser captures. The screenshots use automated and staged sessions. The team report is separate from simulated tests. No classroom benchmark, formal survey or human approval of the final code is inferred. See Docs/en/Testing.md for the commands and outcomes.
+
+## 2026-12-19 · Final presentation
+
+Binhao confirmed that the team can speak Spanish while projecting English slides. Codex prepared ten English slides and proposed a Spanish script with 200 seconds per speaker. The two-minute demonstration uses a disclosed rehearsal question and a random district. A local practice run with bots is the contingency. The durations are allocations, not measurements of a human rehearsal. The editable deck is kept separately from this repository.
