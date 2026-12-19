@@ -1,4 +1,28 @@
-# Testing report · First playable build
+# Testing report · Classroom MVP
+
+## Release checks · 19 December 2026
+
+Windows, Node 24.22.3 and local Chrome. Source baseline `e13a5bb` with the editorial and podium changes later committed as `0d92883` and `538e871`. The latter two are separate topic branches. The automated observations below do not describe the team's own LAN session.
+
+| Command | Observed result |
+| --- | --- |
+| `npm run check`, `npm test`, `npm run build` | Formatting passed, 177/177 tests passed, bundle built. |
+| `node --test test/editorial.test.js test/bank.test.js` | Four focused checks passed. Included in the total above. |
+| `npm run preflight` | 21 local assets and two clients with a shared quiz. |
+| `npm run smoke` | Accelerated two-browser run passed with five played districts, 14 entries in the draw, victory and rematch. |
+| `node test/expanded.js` | All 14 practice districts opened without page errors. |
+| `node test/podium.js` | Two seats yielded only the winner's label before the fix. With the fix, the visible roster matched the room for 2, 3 and 4 seats. [Four-seat fixture](Delivery/Figures/podium-4.png). |
+| `npm run group` | Three and four browser contexts agreed on standings and rematch after five direct points. |
+| `node test/acceptance.js` | Four local clients passed a real question deadline, five direct points and rematch in 50.054 seconds. |
+| `node test/studio.js` | Four portraits, hidden selection, reveal, spectator follow and floating reaction passed. |
+| `npm run practice` | A normal-clock bot round in Rey del parque scored at 39.993 seconds and returned to the quiz. |
+
+Binhao reported a successful team LAN game and completion of the 300-question review. The LAN observation preceded the podium fix. S9 remains partial because internet isolation and separate networks were not recorded. No classroom S2 measurement, timed A1 group comparison or A2 audio survey is claimed. Use localhost with bots if the LAN fails.
+
+## Historical evidence
+
+Earlier limitations below refer to their dated revisions.
+
 
 **12 December 2026 · Game revision `31904fa` · Local verification by Codex**\
 [Capstone](Capstone.md) · [Original acceptance matrix](../Pruebas.md) · [Source tests](../../test)

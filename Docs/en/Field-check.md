@@ -1,6 +1,6 @@
 # Field checks for the classroom build
 
-Status on 19 December 2026 (14-district `main` `b7f7391`; original protocol drafted 13 December 2026) — awaiting student observations. Use one copy per session. Never use an automated session as acceptance evidence.
+Binhao confirmed a successful team LAN match on 19 December 2026. No controlled internet-disconnection record, laptop timing log or audio preference survey was supplied. The following protocol is available for further measurements. The classroom fallback is local play with bots.
 
 ## Before the session
 

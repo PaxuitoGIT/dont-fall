@@ -5,3 +5,4 @@
 *.yml text eol=lf
 *.wav binary
 *.png binary
+*.pdf binary

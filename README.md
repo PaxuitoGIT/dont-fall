@@ -1,5 +1,7 @@
 # Don't Fall!
 
+[Checkpoint 3 report](Docs/en/Delivery/Dont-Fall-Capstone.pdf) · [Figures and evidence](Docs/en/Delivery/README.md)
+
 A Spanish-language browser game show for two to four classmates. Answer privately, watch the reveal and compete in a toy city. First to five wins.
 
 **Equipo · Empieza aquí** → [Guía de forks y pull requests](CONTRIBUTING.md) · [Contexto para tu agente](AGENTS.md) · [Primeras tareas y pendientes](.claude/handoffs/2026-12-12-224110-first-playable.md)
@@ -23,7 +25,7 @@ The default server only accepts local connections. For a permitted classroom net
 | Command | Evidence |
 |---|---|
 | `npm run check` | Consistent formatting across JS, HTML and CSS |
-| `npm test` | Rules, all 300 draft keys, mixed pools, deadlines and isolated Socket.IO rooms |
+| `npm test` | Rules, all 300 question keys, mixed pools, deadlines and isolated Socket.IO rooms |
 | `npm run smoke` | Two isolated browser contexts, all playable districts, accelerated round ends, victory and rematch |
 | `node test/studio.js` | Projection and audience controls with one browser and three socket clients |
 | `npm run group` | Three then four Chrome contexts on one machine, accelerated direct scoring, standings and rematch |

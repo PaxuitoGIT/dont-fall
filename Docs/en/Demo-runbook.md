@@ -45,7 +45,7 @@ Deployment remains disabled (`ENABLE_DEPLOY` off). A future host needs WebSocket
 ## 5. Contingency
 
 - If Wi-Fi isolates participants, use an approved private hotspot or stop LAN mode with Ctrl+C and run `npm.cmd start` on loopback.
-- If the live demo fails, roll back to the last rehearsed commit, use two local windows on the host laptop, or play a labelled recording. Freeze deploys during the pitch.
+- If the LAN fails, start the prepared build with npm start, visit http://127.0.0.1:3173 and create a room with practice bots. Explain the change of environment.
 
 ## 6. Evidence Template (Pending)
 
