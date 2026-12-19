@@ -41,13 +41,27 @@ function tileLayer(g, { T }, w, h, y, depth) {
   }
 }
 
+const CLIMB_X = [-6.3, -4.2, -2.1, 0, 2.1, 4.2, 6.3]
+const CLIMB_BASE_Z = [0, -1.65, 1.55, -0.2, -1.7, 1.5, 0]
+const CLIMB_SPACING = 2.1
+const CLIMB_WIDTH = 1.56
+const CLIMB_DEPTH = 3.2
+const CLIMB_MOVING = {
+  1: { phase: 0, amp: 0.65, otAmp: 0.82, speed: 1.15, otSpeed: 1.8 },
+  2: { phase: 2.1, amp: 0.62, otAmp: 0.82, speed: 1.05, otSpeed: 1.72 },
+  4: { phase: 1.1, amp: 0.65, otAmp: 0.82, speed: 1.25, otSpeed: 1.9 },
+  5: { phase: 3.8, amp: 0.62, otAmp: 0.82, speed: 1.1, otSpeed: 1.78 },
+}
 function roofZ(roofs, i, elapsed, overtime) {
   const base = roofs[i]
-  if (i !== 1 && i !== 3) return base
-  const amp = overtime ? 1.35 : 1.05
-  const speed = overtime ? 1.9 : 1.15
-  const offset = Math.sin(elapsed * speed) * amp
-  return base + (i === 1 ? offset : -offset)
+  const spec = CLIMB_MOVING[i]
+  if (!spec) return base
+  const amp = overtime ? spec.otAmp : spec.amp
+  const speed = overtime ? spec.otSpeed : spec.speed
+  return base + Math.sin(elapsed * speed + spec.phase) * amp
+}
+function roofSweepZ(baseZ, elapsed, overtime) {
+  return baseZ + Math.sin(elapsed * (overtime ? 3.2 : 2.15)) * 1.25
 }
 
 function scaffold(g, { box, group, batch }, color) {
@@ -127,67 +141,104 @@ function buildGifts(g, kit) {
   }
   batch(border)
 
-  // Raised glowing warning strip overlay on threatened blast tiles.
-  const warnGeo = new T.BoxGeometry(15 / 9 - 0.12, 0.045, 9 / 5 - 0.12)
+  // Smooth warm warning slab overlay on threatened blast tiles.
+  const warnGeo = new T.BoxGeometry(15 / 9 - 0.14, 0.04, 9 / 5 - 0.14)
   const warnMat = new T.MeshBasicMaterial({
     color: '#ffffff',
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.42,
     depthWrite: false,
   })
   const warnMesh = new T.InstancedMesh(warnGeo, warnMat, 45)
   warnMesh.frustumCulled = false
   g.add(warnMesh)
 
-  // Glowing 3D explosion columns (one per cell, forming cross shapes along blast rays).
-  const colGeo = new T.CylinderGeometry(0.46, 0.64, 1, 8)
+  // Smooth golden-orange expanding blast beams.
+  const colGeo = new T.CylinderGeometry(0.42, 0.62, 1, 12)
   const colMat = new T.MeshBasicMaterial({
     color: '#ffffff',
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.72,
     depthWrite: false,
   })
   const burstCols = new T.InstancedMesh(colGeo, colMat, 45)
   burstCols.frustumCulled = false
   g.add(burstCols)
 
-  // Horizontal glowing cross-floor flare slabs for blasts.
-  const flareGeo = new T.BoxGeometry(15 / 9 + 0.08, 0.14, 9 / 5 + 0.08)
+  // Soft ground flare slabs easing out beneath blasts.
+  const flareGeo = new T.BoxGeometry(15 / 9 + 0.04, 0.1, 9 / 5 + 0.04)
   const flareMat = new T.MeshBasicMaterial({
     color: '#ffffff',
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.76,
     depthWrite: false,
   })
   const burstFlares = new T.InstancedMesh(flareGeo, flareMat, 45)
   burstFlares.frustumCulled = false
   g.add(burstFlares)
 
-  // Rising colorful confetti cubes (3 per cell = 135 in one draw call).
-  const confettiGeo = new T.BoxGeometry(0.22, 0.22, 0.08)
+  // Soft rising confetti cubes (3 per cell = 135 in one draw call).
+  const confettiGeo = new T.BoxGeometry(0.2, 0.2, 0.07)
   const confettiMat = new T.MeshBasicMaterial({ color: '#ffffff' })
   const confettiMesh = new T.InstancedMesh(confettiGeo, confettiMat, 45 * 3)
   confettiMesh.frustumCulled = false
   g.add(confettiMesh)
 
-  // Planted gift boxes with sizzling animated fuse flame & orbiting spark cubes.
-  const gifts = Array.from({ length: 4 }, () => {
+  // Pool of 16 glossy cartoon sphere-bombs (supports 4 player + 10 wild bombs).
+  const capGeo = new T.CylinderGeometry(0.14, 0.17, 0.16, 12)
+  const collarGeo = new T.CylinderGeometry(0.18, 0.2, 0.05, 12)
+  const bandGeo = new T.CylinderGeometry(0.435, 0.435, 0.14, 18)
+  const capMat = new T.MeshStandardMaterial({ color: '#91a2c8', roughness: 0.28, metalness: 0.68 })
+  const collarMat = new T.MeshStandardMaterial({ color: '#1b1f42', roughness: 0.4, metalness: 0.4 })
+  const sheenMat = new T.MeshBasicMaterial({ color: '#a8c2ff', transparent: true, opacity: 0.42 })
+  const gifts = Array.from({ length: 16 }, () => {
     const wrap = group(g)
-    const body = soft(wrap, '#eb276d', 0, 0.38, 0, 0.84, 0.71, 0.84)
-    body.material = body.material.clone()
-    box(wrap, gold, 0, 0.38, 0, 0.15, 0.79, 0.87)
-    box(wrap, gold, 0, 0.38, 0, 0.87, 0.79, 0.15)
-    for (const sign of [-1, 1])
-      ball(wrap, gold, sign * 0.15, 0.83, 0, 0.37, 0.22, 0.21).rotation.z = sign * 0.5
+    const bodyMat = new T.MeshStandardMaterial({ color: '#212654', roughness: 0.22, metalness: 0.22 })
+    const body = ball(wrap, '#212654', 0, 0.42, 0, 0.84, 0.84, 0.84)
+    body.material = bodyMat
+    const sheen = ball(wrap, '!#a8c2ff', -0.16, 0.61, 0.26, 0.17, 0.11, 0.11)
+    sheen.material = sheenMat
+    sheen.rotation.z = 0.45
+
+    // Waist band tinted by player color (or bright amber/coral stripes for wild bombs).
+    const band = new T.Mesh(bandGeo, new T.MeshStandardMaterial({ color: '#ff962e', roughness: 0.35 }))
+    band.position.y = 0.42
+    wrap.add(band)
+    const wildStripes = group(wrap, 0, 0.42, 0)
+    for (let s = 0; s < 6; s++) {
+      const ang = (s * Math.PI * 2) / 6
+      const stripe = box(
+        wildStripes,
+        s % 2 ? '!#ffe04a' : '!#ff4066',
+        Math.sin(ang) * 0.432,
+        0,
+        Math.cos(ang) * 0.432,
+        0.16,
+        0.15,
+        0.04,
+      )
+      stripe.rotation.y = ang
+    }
+    wildStripes.visible = false
+
+    // Metallic collar & fuse cap.
+    const collar = new T.Mesh(collarGeo, collarMat)
+    collar.position.y = 0.78
+    wrap.add(collar)
+    const cap = new T.Mesh(capGeo, capMat)
+    cap.position.y = 0.85
+    wrap.add(cap)
+
+    // Curved twine fuse wick leading cleanly out to a smooth glowing ember.
     const fuse = group(wrap, 0, 0.92, 0)
-    box(fuse, '#2a1e38', 0, 0.11, 0, 0.075, 0.26, 0.075).rotation.z = 0.22
-    const flameOuter = ball(fuse, '!#ff5d2a', -0.03, 0.28, 0, 0.22, 0.32, 0.22)
-    const flameCore = ball(fuse, '!#fff8a6', -0.03, 0.25, 0, 0.13, 0.2, 0.13)
-    const sparks = Array.from({ length: 4 }, (_, s) => {
-      const sp = box(fuse, s % 2 ? '!#fff699' : '!#ff4f8b', 0, 0.3, 0, 0.07, 0.07, 0.07)
-      return sp
-    })
-    return { wrap, body, flameOuter, flameCore, sparks }
+    box(fuse, '#ccb38e', 0.02, 0.07, 0, 0.06, 0.16, 0.06).rotation.z = -0.35
+    box(fuse, '#ccb38e', 0.11, 0.145, 0, 0.06, 0.14, 0.06).rotation.z = -1.1
+    box(fuse, '#ccb38e', 0.21, 0.14, 0, 0.06, 0.12, 0.06).rotation.z = -1.85
+    const emberOuter = ball(fuse, '!#ff8a36', 0.27, 0.12, 0, 0.2, 0.2, 0.2)
+    emberOuter.material = emberOuter.material.clone()
+    const emberCore = ball(fuse, '!#ffe994', 0.27, 0.12, 0, 0.11, 0.11, 0.11)
+    emberCore.material = emberCore.material.clone()
+    return { wrap, body, band, wildStripes, emberOuter, emberCore }
   })
 
   return {
@@ -200,18 +251,50 @@ function buildGifts(g, kit) {
     confettiMesh,
     tmp: new T.Object3D(),
     tint: new T.Color(),
+    colors: {
+      tileEven: new T.Color('#5057ad'),
+      tileOdd: new T.Color('#3f4188'),
+      warnAmber: new T.Color('#f2a83b'),
+      warnCoral: new T.Color('#ee4d72'),
+      slabLow: new T.Color('#ffad42'),
+      slabHigh: new T.Color('#ff5a7d'),
+      burstGold: new T.Color('#ffdc73'),
+      burstOrange: new T.Color('#ff8438'),
+      wild: new T.Color('#ff8b33'),
+      bombDark: new T.Color('#212654'),
+      bombWarm: new T.Color('#4a2e68'),
+      wildWarm: new T.Color('#5a2b3d'),
+      emberLow: new T.Color('#ff8a36'),
+      emberHigh: new T.Color('#ffe88f'),
+      mix: new T.Color(),
+      out: new T.Color(),
+    },
     cells: Array.from({ length: 45 }, (_, i) => center(i, 9, 5)),
   }
 }
 
 function updateGifts(m, s, t, { palette }) {
-  const { layer, gifts, pillarTops, warnMesh, burstCols, burstFlares, confettiMesh, tmp, tint, cells } =
-    m
+  const {
+    layer,
+    gifts,
+    pillarTops,
+    warnMesh,
+    burstCols,
+    burstFlares,
+    confettiMesh,
+    tmp,
+    tint,
+    colors,
+    cells,
+  } = m
   const a = s.arena
   const warnUrgency = new Map()
   for (const gift of a.presents) {
-    const total = Math.max(0.5, gift.due - (gift.born ?? gift.due - (a.overtime ? 1.65 : 2.4)))
-    const urg = clamp(1 - (gift.due - a.elapsed) / total, 0, 1)
+    const fuse = Math.max(
+      0.5,
+      gift.fuse ?? gift.due - (gift.born ?? gift.due - (a.overtime ? 1.65 : 2.4)),
+    )
+    const urg = clamp(1 - (gift.due - a.elapsed) / fuse, 0, 1)
     for (const c of gift.line) {
       if (!warnUrgency.has(c) || urg > warnUrgency.get(c)) warnUrgency.set(c, urg)
     }
@@ -219,72 +302,90 @@ function updateGifts(m, s, t, { palette }) {
   const burstMap = new Map()
   for (const f of a.bursts) burstMap.set(f.cell, f)
 
-  const confettiPalette = ['#ff4081', '#ffdc55', '#4df4ff', '#36f5b0', '#ff7b3b', '#c66bff']
+  const confettiPalette = ['#ff5f8a', '#ffdc64', '#63efff', '#36f5b0', '#ff8c42', '#c68aff']
   for (let i = 0; i < 45; i++) {
     const [x, z] = cells[i]
     const burst = burstMap.get(i)
     const urg = warnUrgency.get(i)
-    const flash = Math.sin(t * 14 + i) > 0
+    const base = i % 2 ? colors.tileOdd : colors.tileEven
+    const breath = Math.sin(t * 4.5 + i * 0.18) * 0.12
+
     if (burst) {
-      layer(i, flash ? '#fffce6' : '#ffb300', { dy: 0.14 })
+      const born = burst.born ?? burst.until - 0.45
+      const frac = clamp((a.elapsed - born) / 0.45, 0, 1)
+      const fade = Math.max(0, 1 - frac * frac)
+      colors.mix.copy(colors.burstGold).lerp(colors.burstOrange, Math.min(1, frac * 1.15))
+      colors.out.copy(base).lerp(colors.mix, fade)
+      layer(i, colors.out, { dy: 0.09 * fade })
     } else if (urg !== undefined) {
-      const pulseSpeed = 10 + urg * 22
-      const hot = Math.sin(t * pulseSpeed) > 0
-      layer(i, hot ? (urg > 0.65 ? '#ff79a8' : '#ff477a') : '#c91255', { dy: 0.03 + urg * 0.03 })
+      const k = clamp(urg + breath, 0, 1)
+      colors.mix.copy(colors.warnAmber).lerp(colors.warnCoral, k)
+      colors.out.copy(base).lerp(colors.mix, clamp(0.48 + urg * 0.5 + breath * 0.3, 0.35, 1))
+      layer(i, colors.out, { dy: 0.02 + urg * 0.032 })
     } else {
-      layer(i, i % 2 ? '#3f4188' : '#5057ad')
+      layer(i, base)
     }
 
-    // Directional glowing warning overlay slab on threatened tiles.
+    // Smoothly breathing warning slab on threatened tiles (no binary flashing).
     if (urg !== undefined && !burst) {
-      const pulse = 0.55 + 0.45 * Math.sin(t * (12 + urg * 24) + (i % 9) * 0.35)
-      tmp.position.set(x, 0.035 + urg * 0.03, z)
+      const k = clamp(urg + breath, 0, 1)
+      const sXZ = 0.93 + Math.sin(t * 4.5 + i * 0.18) * 0.025
+      tmp.position.set(x, 0.032 + urg * 0.026, z)
       tmp.rotation.set(0, 0, 0)
-      tmp.scale.set(0.92 + pulse * 0.08, 0.6 + urg * 0.8 + pulse * 0.5, 0.92 + pulse * 0.08)
+      tmp.scale.set(sXZ, 0.65 + urg * 0.45, sXZ)
       tmp.updateMatrix()
       warnMesh.setMatrixAt(i, tmp.matrix)
-      warnMesh.setColorAt(i, tint.set(urg > 0.68 && pulse > 0.55 ? '#fff3f8' : '#ff2e7a'))
+      warnMesh.setColorAt(i, tint.copy(colors.slabLow).lerp(colors.slabHigh, k))
     } else {
       tmp.scale.setScalar(0)
       tmp.updateMatrix()
       warnMesh.setMatrixAt(i, tmp.matrix)
-      warnMesh.setColorAt(i, tint.set('#ff2e7a'))
+      warnMesh.setColorAt(i, tint.copy(colors.slabLow))
     }
 
-    // 3D cross-shaped glowing explosion columns + flare slabs + rising confetti cubes.
+    // Smooth golden-orange expanding blast beams + soft flare slabs + rising confetti.
     if (burst) {
       const born = burst.born ?? burst.until - 0.45
       const frac = clamp((a.elapsed - born) / 0.45, 0, 1)
-      const colH = 3.8 * (1 - frac * 0.72) * Math.min(1, frac * 6 + 0.25)
-      const radius = 1.05 * (1 - frac * 0.55)
-      tmp.position.set(x, colH / 2 + 0.05, z)
-      tmp.rotation.set(0, t * 5 + i, 0)
-      tmp.scale.set(radius, Math.max(0.05, colH), radius)
+      const ease = 1 - (1 - frac) * (1 - frac)
+      const bloom = Math.sin(frac * Math.PI)
+      const fade = Math.max(0, 1 - frac * frac)
+      const beamH = 0.25 + 2.8 * bloom
+      const radius = 0.54 + ease * 0.48
+      tmp.position.set(x, beamH / 2 + 0.04, z)
+      tmp.rotation.set(0, i * 0.5 + frac * 1.1, 0)
+      tmp.scale.set(
+        radius * Math.max(0.2, 1 - frac * 0.55),
+        beamH,
+        radius * Math.max(0.2, 1 - frac * 0.55),
+      )
       tmp.updateMatrix()
       burstCols.setMatrixAt(i, tmp.matrix)
-      burstCols.setColorAt(
-        i,
-        tint.set(
-          frac < 0.25 ? '#fffef0' : frac < 0.6 ? '#ffe052' : palette[burst.color ?? 0] || '#ff477a',
-        ),
-      )
+      const targetColor =
+        burst.color != null && burst.color >= 0 && palette[burst.color]
+          ? colors.mix.set(palette[burst.color])
+          : colors.wild
+      tint.copy(colors.burstGold).lerp(colors.burstOrange, clamp(frac * 1.3, 0, 1))
+      if (frac > 0.45) tint.lerp(targetColor, ((frac - 0.45) / 0.55) * 0.45)
+      burstCols.setColorAt(i, tint)
 
-      tmp.position.set(x, 0.09, z)
+      tmp.position.set(x, 0.075, z)
       tmp.rotation.set(0, 0, 0)
-      tmp.scale.set(1.04 - frac * 0.3, 1.0 - frac * 0.7, 1.04 - frac * 0.3)
+      const flareScale = 0.72 + ease * 0.36
+      tmp.scale.set(flareScale, Math.max(0.04, fade), flareScale)
       tmp.updateMatrix()
       burstFlares.setMatrixAt(i, tmp.matrix)
-      burstFlares.setColorAt(i, tint.set(frac < 0.4 ? '#fff6b8' : '#ff6999'))
+      burstFlares.setColorAt(i, tint.copy(colors.burstGold).lerp(colors.burstOrange, ease))
 
       for (let k = 0; k < 3; k++) {
         const ci = i * 3 + k
         const angle = (i * 2.1 + k * 2.094) % (Math.PI * 2)
-        const spread = 0.22 + frac * (0.7 + k * 0.22)
-        const rise = 0.45 + frac * (2.6 + k * 0.75) - frac * frac * 0.85
+        const spread = 0.18 + ease * (0.72 + k * 0.2)
+        const rise = 0.35 + ease * (2.35 + k * 0.65) - frac * frac * 0.7
         tmp.position.set(x + Math.cos(angle) * spread, rise, z + Math.sin(angle) * spread)
-        tmp.rotation.set(t * 7 + ci, t * 5 + k, ci * 0.9)
-        const sc = (1 - frac * 0.6) * (0.9 + (k % 2) * 0.35)
-        tmp.scale.setScalar(Math.max(0, sc))
+        tmp.rotation.set(frac * 4 + ci, frac * 3 + k, ci * 0.7)
+        const sc = Math.max(0, (1 - frac * frac) * (0.85 + (k % 2) * 0.25))
+        tmp.scale.setScalar(sc)
         tmp.updateMatrix()
         confettiMesh.setMatrixAt(ci, tmp.matrix)
         confettiMesh.setColorAt(ci, tint.set(confettiPalette[(i + k) % confettiPalette.length]))
@@ -307,96 +408,87 @@ function updateGifts(m, s, t, { palette }) {
   if (confettiMesh.instanceColor) confettiMesh.instanceColor.needsUpdate = true
 
   pillarTops.forEach((orb) => {
-    orb.position.y = orb.userData.baseY + Math.sin(t * 3.1 + orb.userData.idx) * 0.14
-    orb.rotation.y = t * 1.9 + orb.userData.idx
+    orb.position.y = orb.userData.baseY + Math.sin(t * 2.2 + orb.userData.idx) * 0.12
+    orb.rotation.y = t * 1.1 + orb.userData.idx
   })
 
-  gifts.forEach(({ wrap, body, flameOuter, flameCore, sparks }, i) => {
+  gifts.forEach(({ wrap, body, band, wildStripes, emberOuter, emberCore }, i) => {
     const gift = a.presents[i]
     wrap.visible = !!gift
     if (!gift) return
     const [x, z] = center(gift.cell, 9, 5)
-    const total = Math.max(0.5, gift.due - (gift.born ?? gift.due - (a.overtime ? 1.65 : 2.4)))
-    const urg = clamp(1 - (gift.due - a.elapsed) / total, 0, 1)
-    const pulseRate = 12 + urg * 28
-    const sAmt = 0.08 + urg * 0.12
-    wrap.position.set(x, Math.abs(Math.sin(t * (6 + urg * 14))) * urg * 0.12, z)
-    wrap.scale.set(
-      1 + Math.sin(t * pulseRate) * sAmt,
-      1 - Math.sin(t * pulseRate) * (sAmt * 0.7),
-      1 + Math.sin(t * pulseRate) * sAmt,
+    const fuse = Math.max(
+      0.5,
+      gift.fuse ?? gift.due - (gift.born ?? gift.due - (a.overtime ? 1.65 : 2.4)),
     )
-    body.material.color.set(urg > 0.75 && Math.sin(t * 38) > 0 ? '#ffffff' : palette[gift.color])
+    const urg = clamp(1 - (gift.due - a.elapsed) / fuse, 0, 1)
+    const breath = Math.sin(t * 4.5 + i * 0.9) * 0.03
+    const swell = 1 + urg * 0.1 + breath
+    const isWild = !!gift.wild || gift.color < 0
 
-    const flicker = 0.8 + 0.45 * Math.sin(t * (28 + urg * 34) + i * 2)
-    flameOuter.scale.set(1 + urg * 0.55, flicker * (1 + urg * 0.8), 1 + urg * 0.55)
-    flameCore.scale.set(0.9 + urg * 0.4, flicker * (0.95 + urg * 0.55), 0.9 + urg * 0.4)
-    sparks.forEach((sp, sIdx) => {
-      const a0 = t * (9 + urg * 16) + sIdx * 1.57 + i
-      const r = 0.16 + ((t * (2.6 + urg * 4) + sIdx * 0.25) % 0.34)
-      sp.position.set(
-        Math.cos(a0) * r,
-        0.26 + ((t * (3 + urg * 4) + sIdx * 0.31) % 0.46),
-        Math.sin(a0) * r,
-      )
-      sp.rotation.set(a0, a0 * 1.3, 0)
-      sp.scale.setScalar(0.75 + Math.sin(a0 * 2) * 0.35)
-    })
+    wrap.position.set(x, 0.02 * (1 + Math.sin(t * 4.5 + i * 0.9)), z)
+    wrap.scale.set(swell, 1 + urg * 0.06 - breath * 0.6, swell)
+
+    // Smooth dark-indigo body warming gently as detonation approaches.
+    body.material.color
+      .copy(colors.bombDark)
+      .lerp(isWild ? colors.wildWarm : colors.bombWarm, urg * 0.45)
+    if (isWild) {
+      band.material.color.copy(colors.wild)
+      wildStripes.visible = true
+      wildStripes.rotation.y = t * 0.55 + i
+    } else {
+      band.material.color.set(palette[gift.color] || '#ff962e')
+      wildStripes.visible = false
+    }
+
+    const emberScale = 0.78 + urg * 0.85 + Math.sin(t * 4.5 + i * 1.2) * 0.09
+    emberOuter.scale.setScalar(emberScale)
+    emberCore.scale.setScalar(emberScale * 0.92)
+    emberOuter.material.color.copy(colors.emberLow).lerp(colors.emberHigh, urg * 0.65)
+    emberCore.material.color.copy(colors.emberHigh)
   })
 }
 
-function addWaterTower(parent, { box, shape, T }, x, z) {
-  // Add directly into parent so batch(staticPart) only sees meshes.
-  for (const sx of [-0.26, 0.26]) {
-    for (const sz of [-0.26, 0.26]) {
-      box(parent, '#5a3a29', x + sx, 0.48, z + sz, 0.08, 0.96, 0.08)
-    }
-  }
-  box(parent, '#40261b', x, 0.42, z, 0.58, 0.05, 0.58)
-  shape(parent, new T.CylinderGeometry(0.42, 0.42, 0.72, 10), '#a8643a', x, 1.32, z)
-  shape(parent, new T.CylinderGeometry(0.44, 0.44, 0.06, 10), '#2d243b', x, 1.12, z)
-  shape(parent, new T.CylinderGeometry(0.44, 0.44, 0.06, 10), '#2d243b', x, 1.5, z)
-  shape(parent, new T.ConeGeometry(0.48, 0.38, 10), '#4a4e6b', x, 1.87, z)
-}
-
 function addHvacFan(roof, { box, group, shape, T }, x, z) {
-  box(roof, '#7b8bb5', x, 0.22, z, 0.68, 0.44, 0.68)
-  box(roof, '#232c52', x, 0.45, z, 0.56, 0.04, 0.56)
-  const fan = group(roof, x, 0.49, z)
-  box(fan, '#dbe7ff', 0, 0, 0, 0.48, 0.04, 0.09)
-  box(fan, '#dbe7ff', 0, 0, 0, 0.09, 0.04, 0.48)
-  shape(fan, new T.CylinderGeometry(0.08, 0.08, 0.08, 8), '#ffbf3d', 0, 0.02, 0)
+  box(roof, '#6e7ea8', x, 0.17, z, 0.52, 0.34, 0.52)
+  box(roof, '#232c52', x, 0.35, z, 0.42, 0.03, 0.42)
+  const fan = group(roof, x, 0.38, z)
+  box(fan, '#dbe7ff', 0, 0, 0, 0.36, 0.035, 0.07)
+  box(fan, '#dbe7ff', 0, 0, 0, 0.07, 0.035, 0.36)
+  shape(fan, new T.CylinderGeometry(0.06, 0.06, 0.06, 8), '#ffbf3d', 0, 0.015, 0)
   return fan
 }
 
-function addAntenna(roof, { box, ball }, x, z) {
-  box(roof, '#cbd8ff', x, 0.9, z, 0.07, 1.8, 0.07)
-  box(roof, '#cbd8ff', x, 1.35, z, 0.34, 0.04, 0.04)
-  const beacon = ball(roof, '!#ff2952', x, 1.85, z, 0.2, 0.2, 0.2)
+function addRadioMast(roof, { box, ball }, x, z) {
+  box(roof, '#9fb0d6', x, 0.78, z, 0.04, 1.56, 0.04)
+  box(roof, '#7688b0', x, 1.08, z, 0.28, 0.03, 0.03)
+  box(roof, '#7688b0', x, 1.34, z, 0.18, 0.025, 0.025)
+  // Tiny red LED beacon (radius 0.06 -> diameter 0.12 for kit.ball SphereGeometry(0.5)).
+  const beacon = ball(roof, '!#ff3558', x, 1.6, z, 0.12, 0.12, 0.12)
   beacon.material = beacon.material.clone()
   return beacon
 }
 
 function addBillboard(roof, { box, group }, x, z, glowHex, accentHex) {
   const board = group(roof, x, 0, z)
-  for (const sx of [-0.55, 0.55]) box(board, ink, sx, 0.72, 0, 0.09, 1.44, 0.09)
-  box(board, '#192252', 0, 1.25, 0.04, 1.56, 0.74, 0.1)
-  const screen = box(board, '!' + glowHex, 0, 1.25, 0.1, 1.42, 0.58, 0.03)
+  for (const sx of [-0.38, 0.38]) box(board, ink, sx, 0.58, 0, 0.055, 1.16, 0.055)
+  box(board, '#192252', 0, 1.0, 0.03, 1.14, 0.56, 0.07)
+  const screen = box(board, '!' + glowHex, 0, 1.0, 0.075, 1.02, 0.42, 0.025)
   screen.material = screen.material.clone()
-  box(board, '!' + accentHex, -0.25, 1.33, 0.125, 0.62, 0.12, 0.02)
-  box(board, '!#ffffff', 0.22, 1.15, 0.125, 0.72, 0.1, 0.02)
+  box(board, '!' + accentHex, -0.18, 1.07, 0.092, 0.46, 0.09, 0.018)
+  box(board, '!#ffffff', 0.16, 0.93, 0.092, 0.52, 0.075, 0.018)
   return screen
 }
 
 function buildClimb(g, kit) {
-  const { T, group, box, batch, ball } = kit
-  const baseRoofs = [0, -1.25, 1.25, -1.25, 0]
+  const { T, group, box, batch } = kit
 
-  // Distant dark-blue skyline towers below deck level so vertigo & height feel dramatic.
+  // Distant dark-blue skyline towers below deck level for dramatic vertigo & altitude.
   const skyline = group(g)
   const towerSpecs = [
-    [-11.5, -6.5, 2.8, 12, '#0f183d'],
-    [-8.2, -8.5, 3.1, 14, '#13204f'],
+    [-11.8, -6.5, 2.8, 12, '#0f183d'],
+    [-8.4, -8.5, 3.1, 14, '#13204f'],
     [-4.2, -9.2, 2.6, 11.5, '#0e1738'],
     [0.1, -8.8, 3.4, 13.5, '#152458'],
     [4.4, -9.4, 2.7, 12.2, '#0f1a42'],
@@ -408,12 +500,12 @@ function buildClimb(g, kit) {
     [2.9, 8.1, 3.0, 9.6, '#0e183c'],
     [8.1, 7.2, 2.9, 10.2, '#132252'],
     [11.4, 1.6, 2.8, 10.8, '#0f193d'],
-    [-4.5, -2.5, 2.0, 8.5, '#0c1433'],
-    [4.5, 2.8, 2.1, 8.5, '#0e1738'],
-    [0, 3.8, 2.2, 8.2, '#10193c'],
+    [-5.2, -3.2, 2.0, 8.5, '#0c1433'],
+    [5.2, 3.2, 2.1, 8.5, '#0e1738'],
+    [0, 4.4, 2.2, 8.2, '#10193c'],
   ]
   for (const [tx, tz, tw, th, col] of towerSpecs) {
-    const topY = -4.2
+    const topY = -4.6
     box(skyline, col, tx, topY - th / 2, tz, tw, th, tw * 0.85)
     box(skyline, '#22356d', tx, topY, tz, tw + 0.14, 0.14, tw * 0.85 + 0.14)
     for (let wy = 0; wy < 4; wy++) {
@@ -441,81 +533,134 @@ function buildClimb(g, kit) {
   const beacons = []
   const billboards = []
   const bannerSegs = []
+  let sweepBar = null
+  const deckColors = ['#2d4ea8', '#344696', '#3d4594', '#2a569e', '#344696', '#3d4594', '#b84b44']
+  const trimColors = [ice, pink, pink, ice, pink, pink, gold]
+  const facadeColors = ['#182352', '#1d2250', '#162554', '#1a2758', '#1d2250', '#162554', '#2b1e48']
 
-  for (let i = 0; i < 5; i++) {
-    const x = i * 3 - 6
-    const z = baseRoofs[i]
+  for (let i = 0; i < 7; i++) {
+    const x = CLIMB_X[i]
+    const z = CLIMB_BASE_Z[i]
     const roof = group(g, x, 0, z)
     const staticPart = group(roof)
-    const top = i === 4 ? gold : i === 1 || i === 3 ? pink : ice
-    // Tall building shaft down into the deep skyline.
-    box(staticPart, ink, 0, -5.65, 0, 2.38, 11, 4.24)
-    box(staticPart, top, 0, -0.13, 0, 2.44, 0.14, 4.28)
-    box(
-      staticPart,
-      i === 4 ? '#d35443' : i === 1 || i === 3 ? '#3b4a9e' : '#355dc2',
-      0,
-      -0.05,
-      0,
-      2.34,
-      0.1,
-      4.17,
-    )
-    for (let j = 0; j < 7; j++)
-      for (const d of [-0.7, 0, 0.7]) {
-        const winCol = (j + i) % 2 ? ice : gold
-        box(staticPart, winCol, d, -0.65 - j, 2.13, 0.37, 0.42, 0.025)
-        box(staticPart, winCol, d, -0.65 - j, -2.13, 0.37, 0.42, 0.025)
-      }
+    const top = trimColors[i]
+
+    // Tall skyscraper shaft extending down into the skyline. All playable deck tops stay at y = 0.
+    box(staticPart, facadeColors[i], 0, -5.65, 0, CLIMB_WIDTH - 0.02, 11.0, CLIMB_DEPTH - 0.02)
+    box(staticPart, deckColors[i], 0, -0.075, 0, CLIMB_WIDTH, 0.15, CLIMB_DEPTH)
+
+    // Sleek glowing perimeter roof edge framing + facade accent bands.
     for (const side of [-1, 1]) {
-      box(staticPart, top, side * 1.1, 0.015, 0, 0.08, 0.035, 4.1)
+      box(staticPart, top, side * (CLIMB_WIDTH / 2 - 0.03), 0.004, 0, 0.06, 0.036, CLIMB_DEPTH + 0.02)
+      box(staticPart, top, 0, 0.004, side * (CLIMB_DEPTH / 2 - 0.03), CLIMB_WIDTH + 0.02, 0.036, 0.06)
+      // Corner metallic pilasters for sleek modern skyline silhouette.
+      for (const sz of [-1, 1]) {
+        box(
+          staticPart,
+          '#2e3f78',
+          side * (CLIMB_WIDTH / 2 - 0.03),
+          -5.5,
+          sz * (CLIMB_DEPTH / 2 - 0.03),
+          0.11,
+          10.8,
+          0.11,
+        )
+      }
+    }
+    for (const bandY of [-1.25 - (i % 3) * 0.35, -3.4 - (i % 2) * 0.45]) {
+      box(staticPart, top, 0, bandY, 0, CLIMB_WIDTH + 0.03, 0.06, CLIMB_DEPTH + 0.03)
+    }
+    for (let j = 0; j < 7; j++) {
+      for (const d of [-0.46, 0, 0.46]) {
+        const winCol = (j + i) % 2 ? ice : gold
+        box(staticPart, winCol, d, -0.68 - j * 0.95, CLIMB_DEPTH / 2 + 0.005, 0.28, 0.38, 0.02)
+        box(staticPart, winCol, d, -0.68 - j * 0.95, -CLIMB_DEPTH / 2 - 0.005, 0.28, 0.38, 0.02)
+      }
     }
 
-    // Rooftop storytelling props placed at back edge (z < -1.2) so running lanes stay open.
+    // Compact sleek rooftop props kept behind running lanes (z < -1.05).
     if (i === 0) {
-      addWaterTower(staticPart, kit, -0.58, -1.55)
-      fans.push(addHvacFan(roof, kit, 0.55, -1.55))
+      fans.push(addHvacFan(roof, kit, 0.36, -1.24))
+      beacons.push(addRadioMast(roof, kit, -0.52, -1.32))
     } else if (i === 1) {
-      billboards.push(addBillboard(roof, kit, -0.15, -1.68, '#ff4d94', '#ffdc55'))
-      fans.push(addHvacFan(roof, kit, 0.68, -1.45))
-      beacons.push(addAntenna(roof, kit, -0.92, -1.68))
+      billboards.push(addBillboard(roof, kit, 0.0, -1.44, '#ff4d94', '#ffdc55'))
+      beacons.push(addRadioMast(roof, kit, -0.6, -1.42))
     } else if (i === 2) {
-      addWaterTower(staticPart, kit, 0.45, -1.56)
-      beacons.push(addAntenna(roof, kit, -0.78, -1.68))
+      fans.push(addHvacFan(roof, kit, -0.34, -1.24))
+      beacons.push(addRadioMast(roof, kit, 0.52, -1.32))
     } else if (i === 3) {
-      billboards.push(addBillboard(roof, kit, 0.1, -1.68, '#38e8ff', '#ff57a8'))
-      fans.push(addHvacFan(roof, kit, -0.7, -1.48))
-      beacons.push(addAntenna(roof, kit, 0.92, -1.68))
+      // Central skyscraper hosts the sweeping yellow/red hazard barrier on side slide rails.
+      for (const sx of [-1, 1]) {
+        box(
+          staticPart,
+          '#2a335c',
+          sx * (CLIMB_WIDTH / 2 - 0.06),
+          0.03,
+          0,
+          0.09,
+          0.06,
+          CLIMB_DEPTH - 0.16,
+        )
+      }
+      beacons.push(addRadioMast(roof, kit, -0.6, -1.42))
+      sweepBar = group(roof, 0, 0.25, 0)
+      for (const sx of [-1, 1]) {
+        box(sweepBar, '#1b2244', sx * (CLIMB_WIDTH / 2 - 0.06), -0.11, 0, 0.13, 0.16, 0.26)
+      }
+      const segs = 7
+      const segW = (CLIMB_WIDTH - 0.12) / segs
+      for (let s = 0; s < segs; s++) {
+        box(
+          sweepBar,
+          s % 2 ? '!#ff2e4c' : '!#ffdc36',
+          -(CLIMB_WIDTH - 0.12) / 2 + (s + 0.5) * segW,
+          0,
+          0,
+          segW + 0.005,
+          0.26,
+          0.22,
+        )
+      }
+      box(sweepBar, '!#fff2a6', 0, 0.145, 0, CLIMB_WIDTH - 0.08, 0.035, 0.24)
     } else if (i === 4) {
-      // Checkered finish line + twin arch posts + fluttering banner.
-      for (let n = 0; n < 12; n++)
-        for (let m = 0; m < 2; m++)
+      billboards.push(addBillboard(roof, kit, 0.0, -1.44, '#38e8ff', '#ff57a8'))
+      fans.push(addHvacFan(roof, kit, 0.42, -1.2))
+    } else if (i === 5) {
+      fans.push(addHvacFan(roof, kit, -0.35, -1.24))
+      beacons.push(addRadioMast(roof, kit, 0.54, -1.32))
+    } else if (i === 6) {
+      // Checkered finish line + sleek arch posts + fluttering banner (no sphere caps).
+      for (let n = 0; n < 10; n++) {
+        for (let m = 0; m < 2; m++) {
           box(
             staticPart,
             (n + m) % 2 ? ink : '!#ffffff',
-            -0.75 + m * 0.33,
-            0.019,
-            -1.82 + n * 0.33,
-            0.33,
-            0.04,
-            0.33,
+            -0.5 + m * 0.29,
+            0.014,
+            -1.32 + n * 0.293,
+            0.29,
+            0.028,
+            0.293,
           )
-      for (const side of [-1, 1]) {
-        box(staticPart, '#f9fcff', 0.45, 1.05, side * 1.92, 0.12, 2.1, 0.12)
-        ball(staticPart, gold, 0.45, 2.2, side * 1.92, 0.28, 0.28, 0.28)
+        }
       }
-      box(staticPart, '#1b214d', 0.45, 2.02, 0, 0.16, 0.14, 3.96)
-      beacons.push(addAntenna(roof, kit, -0.9, -1.78))
-      for (let s = 0; s < 10; s++) {
+      for (const side of [-1, 1]) {
+        box(staticPart, '#e9f2ff', 0.36, 1.0, side * 1.44, 0.1, 2.0, 0.1)
+        box(staticPart, gold, 0.36, 2.06, side * 1.44, 0.18, 0.08, 0.18)
+      }
+      box(staticPart, '#1b214d', 0.36, 1.94, 0, 0.14, 0.12, 3.04)
+      box(staticPart, gold, 0.36, 2.02, 0, 0.16, 0.04, 3.06)
+      beacons.push(addRadioMast(roof, kit, -0.58, -1.4))
+      for (let s = 0; s < 8; s++) {
         const seg = box(
           roof,
           s % 2 ? '!#ffffff' : '!#ff365e',
-          0.45,
-          1.74,
-          -1.62 + s * 0.36,
-          0.06,
-          0.42,
-          0.35,
+          0.36,
+          1.68,
+          -1.225 + s * 0.35,
+          0.055,
+          0.4,
+          0.34,
         )
         seg.userData = { idx: s }
         bannerSegs.push(seg)
@@ -524,13 +669,13 @@ function buildClimb(g, kit) {
 
     batch(staticPart)
 
-    if (i < 4) {
-      const pad = group(roof, 0.25, 0.03, 0)
+    if (i < 6) {
+      const pad = group(roof, 0.08, 0.026, 0)
       const chevrons = []
       for (let c = 0; c < 2; c++) {
-        const chev = group(pad, -0.35 + c * 0.55, 0, 0)
+        const chev = group(pad, -0.26 + c * 0.44, 0, 0)
         for (const sign of [-1, 1]) {
-          const arm = box(chev, gold, 0, 0, sign * 0.25, 0.72, 0.055, 0.17)
+          const arm = box(chev, gold, 0, 0, sign * 0.2, 0.54, 0.048, 0.14)
           arm.rotation.y = sign * 0.72
           arm.material = arm.material.clone()
           chev.userData.arms = chev.userData.arms || []
@@ -543,45 +688,63 @@ function buildClimb(g, kit) {
     roofGroups.push(roof)
   }
 
-  return { roofGroups, pads, fans, beacons, billboards, bannerSegs, baseRoofs }
+  return {
+    roofGroups,
+    pads,
+    fans,
+    beacons,
+    billboards,
+    bannerSegs,
+    sweepBar,
+    baseRoofs: CLIMB_BASE_Z,
+    colors: {
+      chevLow: new T.Color('#f0be38'),
+      chevHigh: new T.Color('#fff5bf'),
+      ledOn: new T.Color('#ff3558'),
+      ledOff: new T.Color('#5a1a2b'),
+    },
+  }
 }
 
 function updateClimb(m, s, t) {
-  const { roofGroups, pads, fans, beacons, billboards, bannerSegs, baseRoofs } = m
+  const { roofGroups, pads, fans, beacons, billboards, bannerSegs, sweepBar, baseRoofs, colors } = m
   const a = s.arena
-  const live =
-    a.liveRoofs ||
-    (a.roofs || baseRoofs).map((_, i) => roofZ(a.roofs || baseRoofs, i, a.elapsed || 0, a.overtime))
+  const roofs = a.roofs || baseRoofs
+  const live = a.liveRoofs || roofs.map((_, i) => roofZ(roofs, i, a.elapsed || 0, a.overtime))
 
   roofGroups.forEach((roof, i) => {
     roof.position.z = live[i]
   })
+  if (sweepBar) {
+    const worldSweep = a.sweepZ ?? roofSweepZ(roofs[3] ?? CLIMB_BASE_Z[3], a.elapsed || 0, a.overtime)
+    sweepBar.position.z = worldSweep - live[3]
+  }
   pads.forEach(({ pad, chevrons, idx }) => {
-    pad.rotation.y = -Math.atan2(live[idx + 1] - live[idx], 3)
+    pad.rotation.y = -Math.atan2(live[idx + 1] - live[idx], CLIMB_SPACING)
     chevrons.forEach((chev, c) => {
-      const wave = 0.5 + 0.5 * Math.sin(t * 7 - c * 1.15 - idx * 0.6)
-      chev.position.y = 0.025 + wave * 0.055
+      const wave = 0.5 + 0.5 * Math.sin(t * 5.2 - c * 1.15 - idx * 0.6)
+      chev.position.y = 0.02 + wave * 0.045
       chev.userData.arms.forEach((arm) => {
-        arm.material.color.set(wave > 0.65 ? '#fffbe0' : '#ffdc55')
+        arm.material.color.copy(colors.chevLow).lerp(colors.chevHigh, wave)
       })
     })
   })
   fans.forEach((fan, i) => {
-    fan.rotation.y = t * (5.2 + i * 0.6)
+    fan.rotation.y = t * (4.8 + i * 0.6)
   })
   beacons.forEach((b, i) => {
-    const on = Math.sin(t * 6.5 + i * 1.7) > 0.1
-    b.material.color.set(on ? '#ff2952' : '#4a1222')
-    b.scale.setScalar(on ? 1.15 : 0.85)
+    const glow = 0.5 + 0.5 * Math.sin(t * 3.8 + i * 1.7)
+    b.material.color.copy(colors.ledOff).lerp(colors.ledOn, glow)
+    b.scale.setScalar(0.92 + glow * 0.16)
   })
   billboards.forEach((screen, i) => {
-    const glow = 0.85 + 0.15 * Math.sin(t * 4.5 + i * 2.1)
+    const glow = 0.85 + 0.15 * Math.sin(t * 3.4 + i * 2.1)
     screen.scale.setScalar(0.98 + glow * 0.02)
   })
   bannerSegs.forEach((seg) => {
     const idx = seg.userData.idx
-    seg.position.x = 0.45 + Math.sin(t * 6.8 + idx * 0.72) * 0.09
-    seg.rotation.z = Math.sin(t * 6.8 + idx * 0.72) * 0.24
+    seg.position.x = 0.36 + Math.sin(t * 5.6 + idx * 0.72) * 0.08
+    seg.rotation.z = Math.sin(t * 5.6 + idx * 0.72) * 0.22
   })
 }
 
@@ -683,19 +846,27 @@ function buildFloor(g, kit) {
     crackB,
     beacons,
     tmp: new T.Object3D(),
+    colors: {
+      beaconOn: new T.Color('#ffc933'),
+      beaconOff: new T.Color('#6b3a16'),
+      warnAmber: new T.Color('#e89f2e'),
+      warnHot: new T.Color('#ff7338'),
+      critRed: new T.Color('#e93652'),
+      out: new T.Color(),
+    },
     cells: Array.from({ length: 77 }, (_, i) => center(i, 11, 7)),
   }
 }
 
 function floorTick(m, s, t) {
-  const { layer, crackA, crackB, beacons, tmp, cells } = m
+  const { layer, crackA, crackB, beacons, tmp, colors, cells } = m
   const a = s.arena
   const starts = a.collapseStart || []
 
   beacons.forEach((b) => {
-    const on = Math.sin(t * 7 + b.userData.idx * 1.4) > 0
-    b.material.color.set(on ? '#ffc933' : '#5e3112')
-    b.scale.setScalar(on ? 1.15 : 0.85)
+    const glow = 0.5 + 0.5 * Math.sin(t * 3.8 + b.userData.idx * 1.4)
+    b.material.color.copy(colors.beaconOff).lerp(colors.beaconOn, glow)
+    b.scale.setScalar(0.92 + glow * 0.16)
   })
 
   a.collapse.forEach((when, i) => {
@@ -712,16 +883,13 @@ function floorTick(m, s, t) {
       const start = starts[i] || when - 0.85
       const frac = clamp((a.elapsed - start) / Math.max(0.05, when - start), 0, 1)
       const critical = frac >= 0.5
-      const shake = critical ? 0.068 * Math.sin(t * 56 + i * 2) : 0.024 * Math.sin(t * 28 + i)
-      const tilt = critical ? 0.08 * Math.sin(t * 48 + i) : 0.025 * Math.sin(t * 20 + i)
-      const hue = critical
-        ? Math.sin(t * 24 + i) > 0
-          ? '#ff294c'
-          : '#ff7838'
-        : Math.sin(t * 11 + i) > 0
-          ? '#ffbf3d'
-          : '#e8921e'
-      layer(i, hue, { dy: shake, rx: tilt, rz: -tilt * 0.8 })
+      const shake = critical ? 0.058 * Math.sin(t * 26 + i * 2) : 0.022 * Math.sin(t * 16 + i)
+      const tilt = critical ? 0.072 * Math.sin(t * 22 + i) : 0.022 * Math.sin(t * 14 + i)
+      const breath = 0.5 + 0.5 * Math.sin(t * 4.5 + i * 0.7)
+      const heat = clamp(frac + breath * 0.16, 0, 1)
+      if (heat < 0.55) colors.out.copy(colors.warnAmber).lerp(colors.warnHot, heat / 0.55)
+      else colors.out.copy(colors.warnHot).lerp(colors.critRed, (heat - 0.55) / 0.45)
+      layer(i, colors.out, { dy: shake, rx: tilt, rz: -tilt * 0.8 })
       tmp.position.set(x, 0.022 + shake, z)
       tmp.scale.set(0.95 + frac * 0.15, 1, 0.8 + frac * 0.8)
       tmp.rotation.set(tilt, 0.58, -tilt * 0.8)
@@ -839,14 +1007,19 @@ export const hazards = {
       const gift = s.arena.presents.find((g) => g.id === id)
       return gift
         ? '¡Busca cobertura! ' + Math.max(0, gift.due - s.arena.elapsed).toFixed(1) + ' s'
-        : 'Clic izq. · Deja un regalo y esquiva las franjas rosas'
+        : 'Clic izq. · Deja una bomba y esquiva las zonas naranjas'
     },
     art: chainArt,
   },
   9: {
     build: buildClimb,
     update: updateClimb,
-    hud: (s, id) => 'Espacio + dirección · Azoteas ' + (s.arena.climb[id]?.step ?? 0) + '/4 →',
+    hud: (s, id) =>
+      'Espacio + dirección · Azoteas ' +
+      (s.arena.climb[id]?.step ?? 0) +
+      '/' +
+      (s.arena.finishStep ?? 6) +
+      ' →',
     art: climbArt,
   },
   10: {

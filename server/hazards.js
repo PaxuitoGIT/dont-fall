@@ -39,20 +39,67 @@ function lanes(cell, range) {
 function chainRange(a) {
   return a.overtime || a.elapsed >= 18 ? 5 : a.elapsed >= 10 ? 4 : 3
 }
+function wildInterval(a) {
+  if (a.overtime) return 1.0
+  const progress = Math.min(1, Math.max(0, (a.elapsed - 4.5) / 18))
+  return 3.2 - progress * (3.2 - 1.15)
+}
+function spawnWildBomb(r, all) {
+  const a = r.arena
+  if (a.presents.filter((g) => g.wild).length >= 10) {
+    a.nextWildBomb = a.elapsed + 0.5
+    return false
+  }
+  const occupied = new Set(a.presents.map((g) => g.cell))
+  const underPlayers = new Set(all.map((p) => gridCell(p, 9, 5)))
+  const open = []
+  const preferred = []
+  for (let cell = 0; cell < 45; cell++) {
+    if (walls.includes(cell) || occupied.has(cell)) continue
+    open.push(cell)
+    if (!underPlayers.has(cell)) preferred.push(cell)
+  }
+  const pool = preferred.length ? preferred : open
+  if (!pool.length) {
+    a.nextWildBomb = a.elapsed + 0.5
+    return false
+  }
+  const rand = r.random ?? Math.random
+  const cell = pool[Math.floor(rand() * pool.length) % pool.length]
+  const range = chainRange(a)
+  const fuse = a.overtime ? 1.6 : 2.3
+  a.blastRange = range
+  a.presents.push({
+    id: null,
+    color: -1,
+    wild: true,
+    cell,
+    born: a.elapsed,
+    fuse,
+    range,
+    due: a.elapsed + fuse,
+    line: lanes(cell, range),
+  })
+  a.nextWildBomb = a.elapsed + wildInterval(a)
+  return true
+}
 function plant(r, p, m) {
   const a = r.arena
   if (m.kind !== 'use' || !p.active || p.stun > 0 || r.phase !== 'play') return false
   const cell = gridCell(p, 9, 5)
   if (walls.includes(cell) || a.presents.some((g) => g.id === p.id || g.cell === cell)) return false
   const range = chainRange(a)
+  const fuse = a.overtime ? 1.65 : 2.4
   a.blastRange = range
   a.presents.push({
     id: p.id,
     color: p.color,
+    wild: false,
     cell,
     born: a.elapsed,
+    fuse,
     range,
-    due: a.elapsed + (a.overtime ? 1.65 : 2.4),
+    due: a.elapsed + fuse,
     line: lanes(cell, range),
   })
   return true
@@ -60,6 +107,7 @@ function plant(r, p, m) {
 function chainTick(r, all) {
   const a = r.arena
   a.blastRange = chainRange(a)
+  if (a.nextWildBomb == null) a.nextWildBomb = a.overtime ? 1.8 : 4.5
   for (const p of all) {
     // Separate on the nearest box face instead of teleporting to a cell centre.
     for (const block of walls) {
@@ -75,37 +123,43 @@ function chainTick(r, all) {
   a.bursts = a.bursts.filter((f) => f.until > a.elapsed)
   // Resolve the complete transitive chain before eliminating anyone.
   const triggered = new Set(a.presents.filter((g) => g.due <= a.elapsed))
-  if (!triggered.size) return
-  const hits = new Set()
-  const hitColors = new Map()
-  for (const g of triggered) {
-    for (const tile of g.line) {
-      hits.add(tile)
-      if (!hitColors.has(tile)) hitColors.set(tile, g.color)
+  if (triggered.size) {
+    const hits = new Set()
+    const hitColors = new Map()
+    for (const g of triggered) {
+      for (const tile of g.line) {
+        hits.add(tile)
+        if (!hitColors.has(tile)) hitColors.set(tile, g.color)
+      }
+      for (const q of a.presents) if (hits.has(q.cell)) triggered.add(q)
     }
-    for (const q of a.presents) if (hits.has(q.cell)) triggered.add(q)
+    a.presents = a.presents.filter((g) => !triggered.has(g))
+    for (const cell of hits)
+      a.bursts.push({ cell, born: a.elapsed, until: a.elapsed + 0.45, color: hitColors.get(cell) ?? -1 })
+    for (const p of all) if (hits.has(gridCell(p, 9, 5))) p.active = false
   }
-  a.presents = a.presents.filter((g) => !triggered.has(g))
-  for (const cell of hits)
-    a.bursts.push({ cell, born: a.elapsed, until: a.elapsed + 0.45, color: hitColors.get(cell) ?? 0 })
-  for (const p of all) if (hits.has(gridCell(p, 9, 5))) p.active = false
+  // Spawn wild bombs after detonations so new bombs always grant a full fuse warning.
+  if (a.elapsed >= a.nextWildBomb) spawnWildBomb(r, all)
   return outcome(r, all)
 }
 function chainBot(r, p, dt, action) {
   const a = r.arena,
     here = gridCell(p, 9, 5)
+  const danger = new Set(a.presents.flatMap((g) => g.line))
   const strategy = (a.routes[p.id] ??= { next: 0, dest: here })
-  if (strategy.next > a.elapsed) {
+  if (strategy.next > a.elapsed && !danger.has(here) && !danger.has(strategy.dest)) {
     steer(p, ...center(strategy.dest, 9, 5))
     return
   }
   const targets = r.players.filter((q) => q !== p && q.active)
   if (
+    !danger.has(here) &&
     targets.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 4.4) &&
     !a.presents.some((g) => g.id === p.id)
-  )
+  ) {
     action(r, p, 'use')
-  const danger = new Set(a.presents.flatMap((g) => g.line))
+    for (const g of a.presents) for (const c of g.line) danger.add(c)
+  }
   const seen = new Set([here]),
     queue = [{ at: here, first: null }]
   let best = Infinity,
@@ -113,7 +167,10 @@ function chainBot(r, p, dt, action) {
   for (const { at, first } of queue) {
     if (!danger.has(at)) {
       const [x, z] = center(at, 9, 5)
-      const score = danger.has(here) ? 0 : Math.min(...targets.map((q) => Math.hypot(q.x - x, q.z - z)))
+      const score =
+        danger.has(here) || !targets.length
+          ? 0
+          : Math.min(...targets.map((q) => Math.hypot(q.x - x, q.z - z)))
       if (score < best) {
         best = score
         dest = first ?? at
@@ -139,6 +196,7 @@ const chain = {
       bursts: [],
       routes: {},
       blastRange: chainRange(r.arena),
+      nextWildBomb: r.arena.overtime ? 1.8 : 4.5,
     })
     all.forEach((p, i) => {
       ;[p.x, p.z] = center(corners[i], 9, 5)
@@ -150,18 +208,35 @@ const chain = {
   leaders: (_, all) => all,
 }
 
+const ROOF_X = [-6.3, -4.2, -2.1, 0, 2.1, 4.2, 6.3]
+const ROOF_BASE_Z = [0, -1.65, 1.55, -0.2, -1.7, 1.5, 0]
+const ROOF_COUNT = 7
+const ROOF_FINISH = 6
+const ROOF_HALF_W = 0.86
+const ROOF_HALF_D = 1.66
+const MOVING_ROOFS = {
+  1: { phase: 0, amp: 0.65, otAmp: 0.82, speed: 1.15, otSpeed: 1.8 },
+  2: { phase: 2.1, amp: 0.62, otAmp: 0.82, speed: 1.05, otSpeed: 1.72 },
+  4: { phase: 1.1, amp: 0.65, otAmp: 0.82, speed: 1.25, otSpeed: 1.9 },
+  5: { phase: 3.8, amp: 0.62, otAmp: 0.82, speed: 1.1, otSpeed: 1.78 },
+}
+const roofX = (i) => ROOF_X[i]
+const clampZ = (z) => Math.max(-3.9, Math.min(3.9, z))
 function roofZ(roofs, i, elapsed, overtime) {
   const base = roofs[i]
-  if (i !== 1 && i !== 3) return base
-  const amp = overtime ? 1.35 : 1.05
-  const speed = overtime ? 1.9 : 1.15
-  const offset = Math.sin(elapsed * speed) * amp
-  return base + (i === 1 ? offset : -offset)
+  const spec = MOVING_ROOFS[i]
+  if (!spec) return base
+  const amp = overtime ? spec.otAmp : spec.amp
+  const speed = overtime ? spec.otSpeed : spec.speed
+  return base + Math.sin(elapsed * speed + spec.phase) * amp
+}
+function roofSweepZ(baseZ, elapsed, overtime) {
+  return baseZ + Math.sin(elapsed * (overtime ? 3.2 : 2.15)) * 1.25
 }
 function syncRoofs(a) {
   const prev = a.liveRoofs || a.roofs
-  const next = a.roofs.map((_, i) => roofZ(a.roofs, i, a.elapsed, a.overtime))
-  a.liveRoofs = next
+  a.liveRoofs = a.roofs.map((_, i) => roofZ(a.roofs, i, a.elapsed, a.overtime))
+  a.sweepZ = roofSweepZ(a.roofs[3], a.elapsed, a.overtime)
   return prev
 }
 function raceLeaders(r, all) {
@@ -171,18 +246,20 @@ function raceLeaders(r, all) {
 const climb = {
   setup(r, all) {
     const a = r.arena
-    a.roofs = [0, -1.25, 1.25, -1.25, 0]
+    a.roofs = [...ROOF_BASE_Z]
+    a.finishStep = ROOF_FINISH
     a.liveRoofs = a.roofs.map((_, i) => roofZ(a.roofs, i, a.elapsed, a.overtime))
+    a.sweepZ = roofSweepZ(a.roofs[3], a.elapsed, a.overtime)
     a.climb = Object.fromEntries(
       all.map((p, i) => {
         const lane = i - (all.length - 1) / 2
-        p.x = -6
-        p.z = lane
+        p.x = roofX(0)
+        p.z = lane * 0.52
         p.dx = 1
         p.dz = 0
         return [
           p.id,
-          { lane, step: 0, air: false, ready: p.bot ? 0.65 + (r.botRandom ?? r.random)() * 0.8 : 0 },
+          { lane, step: 0, air: false, ready: p.bot ? 0.55 + (r.botRandom ?? r.random)() * 0.65 : 0 },
         ]
       }),
     )
@@ -190,15 +267,30 @@ const climb = {
   bot(r, p, dt, action) {
     const a = r.arena,
       runner = a.climb[p.id]
-    if (!runner.air && !p.y && a.elapsed < runner.ready) {
-      p.input = {}
-      return
+    const current = runner.step
+    const next = Math.min(ROOF_FINISH, current + 1)
+    if (!runner.air && !p.y) {
+      if (current === 3 && Math.abs(p.z - a.sweepZ) < 0.78) {
+        action(r, p, 'jump')
+      } else {
+        const aimZ = clampZ(roofZ(a.roofs, next, a.elapsed + 0.38, a.overtime) + runner.lane * 0.42)
+        const reach = Math.hypot(roofX(next) - p.x, aimZ - p.z)
+        if (reach > 3.3) {
+          const deckZ = a.liveRoofs[current]
+          steer(p, roofX(current) + 0.42, Math.max(deckZ - 1.15, Math.min(deckZ + 1.15, aimZ)))
+          return
+        }
+        if (a.elapsed < runner.ready) {
+          p.input = {}
+          return
+        }
+        action(r, p, 'jump')
+        steer(p, roofX(next), aimZ)
+        return
+      }
     }
-    if (!runner.air && !p.y) action(r, p, 'jump')
-    const next = Math.min(4, runner.step + 1)
-    // Steer toward the predicted roof position (~mid-air) so bots land cleanly on moving roofs.
-    const aimZ = roofZ(a.roofs, next, a.elapsed + 0.35, a.overtime)
-    steer(p, next * 3 - 6, aimZ + runner.lane * 0.58)
+    const aimZ = clampZ(roofZ(a.roofs, next, a.elapsed + 0.24, a.overtime) + runner.lane * 0.4)
+    steer(p, roofX(next), aimZ)
   },
   tick(r, all) {
     const a = r.arena
@@ -218,6 +310,20 @@ const climb = {
         }
       }
     }
+    // Sweeping hazard barrier across the central rooftop (index 3).
+    for (const p of all) {
+      if (
+        (p.y || 0) < 0.45 &&
+        Math.abs(p.x) < 0.85 &&
+        Math.abs(p.z - a.sweepZ) < 0.36 &&
+        (p.shield || 0) <= 0
+      ) {
+        p.vx = -4.8
+        p.vz = 0
+        p.stun = 0.35
+        p.shield = 1.0
+      }
+    }
     for (const p of all) {
       const runner = a.climb[p.id]
       if (p.y > 0 || p.vy > 0) {
@@ -226,32 +332,38 @@ const climb = {
       }
       const current = runner.step,
         next = current + 1
-      if (!runner.air && (current === 1 || current === 3)) {
+      if (!runner.air && MOVING_ROOFS[current]) {
         p.z += a.liveRoofs[current] - prevRoofs[current]
       }
       const onRoof = (i) =>
-        i >= 0 && i < 5 && Math.abs(p.x - (i * 3 - 6)) <= 1.17 && Math.abs(p.z - a.liveRoofs[i]) <= 2.1
+        i >= 0 &&
+        i < ROOF_COUNT &&
+        Math.abs(p.x - roofX(i)) <= ROOF_HALF_W &&
+        Math.abs(p.z - a.liveRoofs[i]) <= ROOF_HALF_D
       if (runner.air && onRoof(next)) {
         runner.step++
-        runner.ready = a.elapsed + (p.bot ? 0.42 + (r.botRandom ?? r.random)() * 0.7 : 0)
+        runner.ready = a.elapsed + (p.bot ? 0.32 + (r.botRandom ?? r.random)() * 0.55 : 0)
       } else if (!onRoof(current)) {
         // A miss returns to the last completed landing, synced to its live oscillating Z.
         Object.assign(p, {
-          x: current * 3 - 6,
-          z: a.liveRoofs[current] + runner.lane * 0.58,
+          x: roofX(current),
+          z: a.liveRoofs[current] + runner.lane * 0.52,
           vx: 0,
           vz: 0,
           stun: 0.22,
+          shield: Math.max(p.shield || 0, 0.8),
         })
         runner.ready = a.elapsed + 0.45
       }
       runner.air = false
     }
-    const finish = all.filter((p) => a.climb[p.id].step === 4)
+    const finish = all.filter((p) => a.climb[p.id].step === ROOF_FINISH)
     if (finish.length) return finish
   },
   leaders(r, all) {
-    return r.sandbox?.solo ? all.filter((p) => r.arena.climb[p.id].step === 4) : raceLeaders(r, all)
+    return r.sandbox?.solo
+      ? all.filter((p) => r.arena.climb[p.id].step === ROOF_FINISH)
+      : raceLeaders(r, all)
   },
   input: () => false,
 }
