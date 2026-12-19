@@ -1,301 +1,301 @@
-﻿id,topic,difficulty,format,authorProposal,reviewerProposal,status,prompt,options,answer,variants,asset,source
-Q001,Cultura general,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Cuál es la capital de Australia?,Perth | Sídney | Canberra | Melbourne,Canberra,,,
-Q002,Cultura general,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Instrumento cuya aguja señala el norte magnético,,BRÚJULA,,L A U Ú B J R,
-Q003,Cultura general,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Cuántos días tiene una semana?,9 | 7 | 8 | 6,7,,,
-Q004,Cultura general,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Quién escribió La metamorfosis?,Cervantes | Kafka | Borges | Hugo,Kafka,,,
-Q005,Cultura general,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,El alfil se mueve solo en línea horizontal o vertical.,Verdadero | Falso,Falso,,,
-Q006,Cultura general,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Dónde está este monumento?,Londres | Roma | Lisboa | Nueva York,Nueva York,,🗽,
-Q007,Cultura general,Media,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Libro que define palabras,,DICCIONARIO,,D _ C C _ O N _ R I _,
-Q008,Cultura general,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,Un haiku clásico japonés se distribuye en tres versos.,Verdadero | Falso,Verdadero,,,
-Q009,Cultura general,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Satélite natural de la Tierra,,LUNA,,L _ N A,
-Q010,Cultura general,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,Un lustro equivale a diez años.,Verdadero | Falso,Falso,,,
-Q011,Cultura general,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Cuántas caras tiene un dodecaedro?,10 | 14 | 12 | 20,12,,,
-Q012,Cultura general,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Lugar con butacas y gran pantalla,,CINE,,C _ N E,
-Q013,Cultura general,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué autor creó a Hercule Poirot?,Agatha Christie | Poe | Arthur Conan Doyle | Dickens,Agatha Christie,,,
-Q014,Cultura general,Difícil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Cómo se llama este emblema?,Rosetón | Trisquel | Flor de lis | Caduceo,Flor de lis,,⚜️,
-Q015,Cultura general,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué animal relincha?,Pato | Gato | Caballo | Perro,Caballo,,,
-Q016,Cultura general,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué color resulta de mezclar pintura azul y amarilla?,Verde | Rojo | Naranja | Morado,Verde,,,
-Q017,Cultura general,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Animal de cuello muy largo,,JIRAFA,,A A I R F J,
-Q018,Cultura general,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué pieza de ajedrez salta en L?,Caballo | Torre | Peón | Reina,Caballo,,,
-Q019,Cultura general,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,Un año bisiesto tiene 366 días.,Verdadero | Falso,Verdadero,,,
-Q020,Cultura general,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué arte representan estas máscaras?,Pintura | Escultura | Teatro | Danza,Teatro,,🎭,
-Q021,Cultura general,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Objeto con agujas que marca la hora,,RELOJ,,R _ L O _,
-Q022,Cultura general,Difícil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Palabra que se lee igual en ambos sentidos,,PALÍNDROMO,,P _ L Í _ D R _ M O,
-Q023,Cultura general,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Recipiente con asa para tomar café,,TAZA,,A Z T A,
-Q024,Cultura general,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Quién pintó la Mona Lisa?,Dalí | Goya | Picasso | Leonardo da Vinci,Leonardo da Vinci,,,
-Q025,Cultura general,Media,Reto visual,Binhao,Daniel,Borrador IA · pendiente de revisión,"Si se repite el patrón, ¿qué figura sigue?",◆ | ○ | △ | □,○,,◆ ○ ○ ◆ ○ ○ ◆ ?,
-Q026,Videojuegos,Difícil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,VSync incrementa siempre los fotogramas por segundo.,Verdadero | Falso,Falso,,,
-Q027,Videojuegos,Media,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué suele indicar en un juego de carreras?,Meta | Pausa | Salida falsa | Taller,Meta,,🏁,
-Q028,Videojuegos,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,En un juego cooperativo se puede colaborar.,Verdadero | Falso,Verdadero,,,
-Q029,Videojuegos,Media,Reto visual,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué porcentaje de vida queda?,50 % | 40 % | 20 % | 60 %,40 %,,♥ ♥ ♡ ♡ ♡,
-Q030,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué tecla se suele usar para saltar en PC?,Esc | Espacio | Tab | F1,Espacio,,,
-Q031,Videojuegos,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Personaje que te representa en pantalla,,AVATAR,,A V A A R T,
-Q032,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué guarda tu avance en una partida?,Sombra | Textura | Inventario | Punto de control,Punto de control,,,
-Q033,Videojuegos,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Rival al final de una fase,,JEFE,,J F E E,
-Q034,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué objeto suele mostrar tu salud?,Moneda | Corazón | Llave | Reloj,Corazón,,,
-Q035,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué control se usa para apuntar en muchos juegos de PC?,Cámara | Ratón | Micrófono | Altavoz,Ratón,,,
-Q036,Videojuegos,Media,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Jugador que emite su partida en directo,,STREAMER,,S _ R E _ M E _,
-Q037,Videojuegos,Difícil,Reto visual,Binhao,Daniel,Borrador IA · pendiente de revisión,Cada giro vale 90°. ¿Hacia dónde acabas mirando?,↑ | ↓ | ← | →,↓,,↑ ↻ ↻ ↺ ↻,
-Q038,Videojuegos,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué técnica reutiliza objetos ya reservados en memoria?,VSync | Object pooling | Ray tracing | Bloom,Object pooling,,,
-Q039,Videojuegos,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Dispositivo con botones para jugar en consola,,MANDO,,M _ N D _,
-Q040,Videojuegos,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,El speedrun busca completar un objetivo en el menor tiempo posible.,Verdadero | Falso,Verdadero,,,
-Q041,Videojuegos,Difícil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Caja invisible que detecta impactos,,HITBOX,,H _ T B _ X,
-Q042,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,"En Tetris clásico, ¿qué desaparece al llenar una línea horizontal?",El marcador | La fila | El mando | El tablero,La fila,,,
-Q043,Videojuegos,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,Una partida local siempre requiere internet.,Verdadero | Falso,Falso,,,
-Q044,Videojuegos,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Reconocimiento que desbloqueas al cumplir un reto,,LOGRO,,G R O O L,
-Q045,Videojuegos,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué género suele incluir misiones y niveles de personaje?,Carreras | Deportes | RPG | Baile,RPG,,,
-Q046,Videojuegos,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué control ves?,Volante | Joystick | Teclado | Ratón,Joystick,,🕹️,
-Q047,Videojuegos,Difícil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,"En un juego de dardos, ¿cuánto vale el centro interior estándar?",25 | 50 | 60 | 100,50,,🎯,
-Q048,Videojuegos,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué significa NPC en español?,Número de puntos | Nueva partida corta | Nivel por completar | Personaje no jugador,Personaje no jugador,,,
-Q049,Videojuegos,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué mide el ping de red?,Brillo | Resolución | Latencia | Volumen,Latencia,,,
-Q050,Videojuegos,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Representación del escenario visto desde arriba,,MAPA,,M _ P A,
-Q051,Geografía,Fácil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Portugal | Italia | Grecia | España,España,,flag/es,flag-icons 7.8.0 (MIT)
-Q052,Geografía,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué ciudad japonesa da nombre a esta torre roja y blanca?,Kioto | Osaka | Tokio | Nara,Tokio,,🗼,
-Q053,Geografía,Fácil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,China | Corea del Sur | India | Japón,Japón,,flag/jp,flag-icons 7.8.0 (MIT)
-Q054,Geografía,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿En qué continente está Egipto en su mayor parte?,América | África | Europa | Oceanía,África,,,
-Q055,Geografía,Difícil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Kenia | Sudáfrica | Ghana | Nigeria,Sudáfrica,,flag/za,flag-icons 7.8.0 (MIT)
-Q056,Geografía,Fácil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Alemania | Bélgica | Polonia | Francia,Francia,,flag/fr,flag-icons 7.8.0 (MIT)
-Q057,Geografía,Fácil,Reto visual,Binhao,Daniel,Borrador IA · pendiente de revisión,Completa el giro de la brújula.,S | E | O | N,O,,🧭 N → E → S → ?,
-Q058,Geografía,Fácil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Hungría | Canadá | Irlanda | Italia,Italia,,flag/it,flag-icons 7.8.0 (MIT)
-Q059,Geografía,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué accidente geográfico está en erupción?,Delta | Volcán | Glaciar | Acantilado,Volcán,,🌋,
-Q060,Geografía,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué río atraviesa París?,Támesis | Sena | Danubio | Rin,Sena,,,
-Q061,Geografía,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué país ocupa el extremo oeste de la península ibérica?,Grecia | Francia | Italia | Portugal,Portugal,,,
-Q062,Geografía,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,El ecuador divide la Tierra en dos hemisferios.,Verdadero | Falso,Verdadero,,,
-Q063,Geografía,Media,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Austria | Perú | Dinamarca | Canadá,Canadá,,flag/ca,flag-icons 7.8.0 (MIT)
-Q064,Geografía,Difícil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Estonia | Letonia | Finlandia | Lituania,Estonia,,flag/ee,flag-icons 7.8.0 (MIT)
-Q065,Geografía,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,Brasil pertenece a Europa.,Verdadero | Falso,Falso,,,
-Q066,Geografía,Media,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Camboya | Tailandia | Corea del Sur | Nepal,Corea del Sur,,flag/kr,flag-icons 7.8.0 (MIT)
-Q067,Geografía,Difícil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Malasia | Bután | Nepal | Sri Lanka,Nepal,,flag/np,flag-icons 7.8.0 (MIT)
-Q068,Geografía,Difícil,Anagrama,Binhao,Daniel,En revisión (Daniel) · variante propuesta · pendiente de Binhao,Capital de Estonia,,TALLIN,TALLINN,I T L A N L,RAE / DPD (exónimo Tallin) · variante internacional Tallinn
-Q069,Geografía,Media,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Cordillera entre Francia y España,,PIRINEOS,,P _ R I _ E O _,
-Q070,Geografía,Difícil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Bolivia | Paraguay | Uruguay | Chile,Uruguay,,flag/uy,flag-icons 7.8.0 (MIT)
-Q071,Geografía,Fácil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Capital de Italia,,ROMA,,R _ M A,
-Q072,Geografía,Media,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,Uruguay | Ecuador | Argentina | Colombia,Argentina,,flag/ar,flag-icons 7.8.0 (MIT)
-Q073,Geografía,Fácil,Bandera,Binhao,Daniel,Borrador IA · pendiente de revisión,¿A qué país pertenece esta bandera?,México | Argentina | Chile | Brasil,Brasil,,flag/br,flag-icons 7.8.0 (MIT)
-Q074,Geografía,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿En qué océano están las Maldivas?,Pacífico | Ártico | Índico | Atlántico,Índico,,,
-Q075,Geografía,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Capital de Perú,,LIMA,,M A L I,
-Q076,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué civilización construyó las pirámides de Guiza?,Vikinga | Egipcia | Romana | Inca,Egipcia,,,
-Q077,Historia,Difícil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Ciudad italiana gobernada por los Médici,,FLORENCIA,,F C I O A E R N L,
-Q078,Historia,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué siglo incluye el año 1812?,XX | XIX | XVII | XVIII,XIX,,,
-Q079,Historia,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué tratado de paz firmó Alemania con los Aliados en 1919?,Tordesillas | París de 1783 | Versalles | Utrecht,Versalles,,,
-Q080,Historia,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La Revolución industrial comenzó en Japón.,Verdadero | Falso,Falso,,,
-Q081,Historia,Media,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La caída de Constantinopla ocurrió en 1453.,Verdadero | Falso,Verdadero,,,
-Q082,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Dónde luchaban los gladiadores de Roma?,Coliseo | Alhambra | Louvre | Big Ben,Coliseo,,,
-Q083,Historia,Media,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Ciudad griega asociada a la democracia antigua,,ATENAS,,A _ E N _ S,
-Q084,Historia,Difícil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Ciudad que fue capital del Imperio bizantino,,CONSTANTINOPLA,,C _ N S _ A N _ I N _ P L _,
-Q085,Historia,Fácil,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Residencia fortificada medieval,,CASTILLO,,I L L O C T S A,
-Q086,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿En qué año llegó Colón a América?,1812 | 1914 | 1066 | 1492,1492,,,
-Q087,Historia,Difícil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué emperador romano sucedió a Augusto?,Trajano | Nerón | Tiberio | Claudio,Tiberio,,,
-Q088,Historia,Difícil,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Emperador francés derrotado en Waterloo,,NAPOLEÓN,,N _ P O _ E Ó _,
-Q089,Historia,Media,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué pueblo fundó Tenochtitlan?,Fenicio | Mexica | Maya | Inca,Mexica,,,
-Q090,Historia,Fácil,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué recipiente antiguo ves?,Ánfora | Casco | Pergamino | Escudo,Ánfora,,🏺,
-Q091,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Quién fue el primer ser humano en pisar la Luna?,Buzz Aldrin | Neil Armstrong | John Glenn | Yuri Gagarin,Neil Armstrong,,,
-Q092,Historia,Media,Imagen,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué formación romana unía estos objetos como un techo?,Columna | Cuña | Fila | Testudo,Testudo,,🛡️,
-Q093,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué ciudad quedó sepultada por el Vesubio en el año 79?,Pompeya | París | Atenas | Milán,Pompeya,,,
-Q094,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La Edad Media precede a la Edad Moderna.,Verdadero | Falso,Verdadero,,,
-Q095,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿En qué país se tomó la Bastilla?,Polonia | Brasil | Francia | Canadá,Francia,,,
-Q096,Historia,Media,Completar palabra,Binhao,Daniel,Borrador IA · pendiente de revisión,Máquina de impresión con tipos móviles que perfeccionó Gutenberg en Europa,,IMPRENTA,,I _ P R _ N T _,
-Q097,Historia,Fácil,Test,Binhao,Daniel,Borrador IA · pendiente de revisión,¿Qué muro cayó en 1989?,Ávila | Lugo | Adriano | Berlín,Berlín,,,
-Q098,Historia,Media,Anagrama,Binhao,Daniel,Borrador IA · pendiente de revisión,Navegantes nórdicos medievales,,VIKINGOS,,O N G I V S I K,
-Q099,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La Primera Guerra Mundial comenzó en 1940.,Verdadero | Falso,Falso,,,
-Q100,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Borrador IA · pendiente de revisión,La escritura ya existía en el antiguo Egipto.,Verdadero | Falso,Verdadero,,,
-Q101,Ciencia,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Fuerza que nos atrae hacia la Tierra,,GRAVEDAD,,R A G D D V A E,Física clásica · Ley de gravitación universal (Newton)
-Q102,Ciencia,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué partícula tiene carga negativa?,Protón | Electrón | Neutrón | Fotón,Electrón,,,IUPAC Gold Book · Partículas subatómicas
-Q103,Ciencia,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué metal representa el símbolo Fe?,Plata | Flúor | Cobre | Hierro,Hierro,,,IUPAC · Tabla periódica de los elementos
-Q104,Ciencia,Media,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos átomos de hidrógeno hay en estas dos moléculas?,3 | 2 | 4 | 6,4,,H H O · H H O,IUPAC · Fórmula molecular del agua (H2O)
-Q105,Ciencia,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuál es la unidad del SI para la fuerza?,Newton | Vatio | Pascal | Julio,Newton,,,BIPM · Sistema Internacional de Unidades (SI)
-Q106,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué planeta se conoce como el planeta rojo?,Venus | Mercurio | Saturno | Marte,Marte,,,NASA · Solar System Exploration (Mars)
-Q107,Ciencia,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué instrumento ves?,Telescopio | Termómetro | Balanza | Microscopio,Microscopio,,🔬,RAE / DLE · Instrumentación óptica
-Q108,Ciencia,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué representa esta doble hélice?,ADN | Hierro | Agua | Sal,ADN,,🧬,NHGRI · Estructura de doble hélice del ADN
-Q109,Ciencia,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Ciencia que estudia la vida,,BIOLOGÍA,,A I O G L O B Í,RAE / DLE · Biología
-Q110,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Estrella de nuestro sistema planetario,,SOL,,S _ L,IAU / NASA · Sistema solar
-Q111,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué órgano bombea la sangre?,Hígado | Corazón | Riñón | Pulmón,Corazón,,,OMS / Anatomía humana · Sistema circulatorio
-Q112,Ciencia,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué aparece al seguir calentando el agua hasta hervir?,Vapor | Granizo | Nieve | Hielo,Vapor,,🧊 → 💧 → ?,Física · Cambios de estado del agua
-Q113,Ciencia,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos cromosomas tiene una célula somática humana típica?,23 | 46 | 44 | 48,46,,,NHGRI · Genoma humano (célula somática diploide)
-Q114,Ciencia,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué planeta destaca por sus anillos?,Marte | Mercurio | Venus | Saturno,Saturno,,🪐,NASA · Solar System Exploration (Saturn)
-Q115,Ciencia,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Los delfines son mamíferos.,Verdadero | Falso,Verdadero,,,Encyclopaedia Britannica · Cetacea (mamíferos marinos)
-Q116,Ciencia,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Animal que produce miel,,ABEJA,,B J A A E,RAE / DLE · Biología (Apis mellifera)
-Q117,Ciencia,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué fase principal viene después de la luna llena?,Luna llena | Cuarto creciente | Luna nueva | Cuarto menguante,Cuarto menguante,,🌑 🌓 🌕 ?,NASA · Fases lunares
-Q118,Ciencia,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El sonido se propaga por el vacío.,Verdadero | Falso,Falso,,,Física acústica · Ondas mecánicas
-Q119,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),A 25 °C el pH de una solución acuosa ácida es inferior a 7.,Verdadero | Falso,Verdadero,,,IUPAC Gold Book · Escala de pH a 25 °C
-Q120,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué gas necesitamos para respirar?,Neón | Helio | Argón | Oxígeno,Oxígeno,,,Fisiología respiratoria · Intercambio gaseoso (O2)
-Q121,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Parte de la planta que suele absorber agua del suelo,,RAÍZ,,R _ Í Z,Botánica · Anatomía vegetal
-Q122,Ciencia,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Proceso vegetal que usa luz para producir azúcares,,FOTOSÍNTESIS,,F _ T O _ Í N _ E S _ S,Biología vegetal · Fotosíntesis
-Q123,Ciencia,Difícil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Orgánulo celular que contiene las crestas internas,,MITOCONDRIA,,M _ T O _ O N _ R I _,Biología celular · Ultraestructura mitocondrial
-Q124,Ciencia,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué nombre recibe el agua en estado sólido?,Niebla | Hielo | Vapor | Rocío,Hielo,,,RAE / DLE · Estados de agregación del agua
-Q125,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un átomo neutro tiene más protones que electrones.,Verdadero | Falso,Falso,,,IUPAC Gold Book · Neutralidad eléctrica atómica
-Q126,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Texto escrito que guía un rodaje,,GUION,,G _ I O _,RAE / DLE · Lenguaje cinematográfico
-Q127,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una película muda puede tener música.,Verdadero | Falso,Verdadero,,,Historia del cine · Acompañamiento musical en cine mudo
-Q128,Cine y series,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Intérprete masculino en pantalla,,ACTOR,,R T A O C,RAE / DLE · Artes escénicas y cine
-Q129,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Los subtítulos solo pueden estar en inglés.,Verdadero | Falso,Falso,,,Norma UNE / Traducción audiovisual
-Q130,Cine y series,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué festival concede la Palma de Oro?,San Sebastián | Berlín | Venecia | Cannes,Cannes,,,Festival de Cannes · Reglamento oficial (Palme d'Or)
-Q131,Cine y series,Media,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué película de Spielberg sugieren estos símbolos?,Vértigo | Gladiator | Tiburón | Rocky,Tiburón,,🦈 🌊,IMDb / AFI · Jaws (1975)
-Q132,Cine y series,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cómo se llama el grupo que aparece de fondo en un rodaje?,Producción | Dirección | Montaje | Figuración,Figuración,,,RAE / DLE · Terminología audiovisual
-Q133,Cine y series,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Conjunto de actores de una película,,REPARTO,,E P T R O A R,RAE / DLE · Terminología audiovisual
-Q134,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué género busca provocar miedo?,Comedia | Musical | Romance | Terror,Terror,,,Teoría cinematográfica · Géneros de cine
-Q135,Cine y series,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Completa el patrón de la sala.,📺 | 🍿 | 🎞️ | 🎥,🍿,,🎥 🎥 🍿 🎥 🎥 ?,Razonamiento visual · Patrón de serie
-Q136,Cine y series,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Técnica que reemplaza las voces originales por otras,,DOBLAJE,,D _ B L _ J E,RAE / DLE · Traducción audiovisual
-Q137,Cine y series,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué término describe una toma continua y larga sin cortes?,Fundido | Contraplano | Montaje paralelo | Plano secuencia,Plano secuencia,,,Lenguaje cinematográfico · Plano secuencia
-Q138,Cine y series,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué thriller de 1991 evocan estos dibujos?,Seven | El silencio de los corderos | La ventana indiscreta | Psicosis,El silencio de los corderos,,🐑 🤫,IMDb / AFI · The Silence of the Lambs (1991)
-Q139,Cine y series,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una precuela cuenta hechos anteriores a la obra original aunque se estrene después.,Verdadero | Falso,Verdadero,,,RAE / DLE · Narrativa audiovisual (precuela)
-Q140,Cine y series,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"¿Quién dirigió Titanic, estrenada en 1997?",George Lucas | Peter Jackson | James Cameron | Ridley Scott,James Cameron,,,IMDb / AMPAS · Titanic (1997)
-Q141,Cine y series,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Lugar donde se filma una escena en estudio,,PLATÓ,,L T A P Ó,RAE / DLE · Producción audiovisual
-Q142,Cine y series,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El travelling exige mantener la cámara fija en el mismo sitio.,Verdadero | Falso,Falso,,,Lenguaje cinematográfico · Movimientos de cámara
-Q143,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué premio entrega la Academia de Hollywood?,Óscar | Pulitzer | Balón de Oro | Grammy,Óscar,,,Academy of Motion Picture Arts and Sciences (AMPAS)
-Q144,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué texto traduce los diálogos en pantalla?,Créditos | Subtítulos | Guion | Sinopsis,Subtítulos,,,RAE / DLE · Traducción audiovisual
-Q145,Cine y series,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué objeto se usa para marcar una toma?,Claqueta | Foco | Micrófono | Guion,Claqueta,,🎬,RAE / DLE · Producción audiovisual
-Q146,Cine y series,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Conjunto de episodios de un mismo ciclo en una serie,,TEMPORADA,,T _ M P _ R A _ A,RAE / DLE · Narrativa televisiva
-Q147,Cine y series,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Quién dirigió la película de estas pistas?,Steven Spielberg | Alfonso Cuarón | Tim Burton | Christopher Nolan,Steven Spielberg,,🚲 🌕 👽,IMDb / AFI · E.T. the Extra-Terrestrial (1982)
-Q148,Cine y series,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cómo se llama cada entrega de una serie?,Episodio | Viñeta | Párrafo | Verso,Episodio,,,RAE / DLE · Narrativa televisiva
-Q149,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Avance promocional de una película,,TRÁILER,,T _ Á I _ E R,RAE / DLE · Promoción cinematográfica
-Q150,Cine y series,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿En qué ciudad transcurre principalmente Friends?,Chicago | Nueva York | Boston | Seattle,Nueva York,,,IMDb / Warner Bros. · Friends (1994–2004)
-Q151,Música,Difícil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Sucesión de acordes que cierra una frase musical,,CADENCIA,,N A D C I A C E,Grove Music Online · Teoría de la armonía
-Q152,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántas cuerdas tiene una guitarra clásica estándar?,8 | 5 | 4 | 6,6,,,Organología · Guitarra clásica española
-Q153,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Con qué se suele tocar un violín además de los dedos?,Boquilla | Martillo | Arco | Baqueta,Arco,,,Organología · Familia de cuerda frotada
-Q154,Música,Difícil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Signo que eleva un semitono la nota natural,,SOSTENIDO,,S _ S T _ N I _ O,Teoría musical · Alteraciones (sostenido)
-Q155,Música,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Conjunto de personas que cantan juntas,,CORO,,R O C O,RAE / DLE · Agrupaciones vocales
-Q156,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué nota sigue a do al subir por la escala de do mayor?,La | Sol | Si | Re,Re,,,Teoría musical · Escala diatónica mayor
-Q157,Música,Fácil,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Completa la serie musical.,♩ | ♪ | ♭ | ♫,♫,,♪ ♫ ♪ ♫ ♪ ?,Razonamiento visual · Patrón de serie
-Q158,Música,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Cinco líneas donde se escriben notas,,PENTAGRAMA,,P _ N T _ G R _ M A,RAE / DLE · Notación musical occidental
-Q159,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cómo se llama un grupo de tres intérpretes?,Dúo | Cuarteto | Trío | Quinteto,Trío,,,RAE / DLE · Música de cámara
-Q160,Música,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Aumento gradual del volumen en música,,CRESCENDO,,C _ E S _ E N _ O,Teoría musical · Matices dinámicos
-Q161,Música,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una orquesta puede incluir instrumentos de cuerda.,Verdadero | Falso,Verdadero,,,Organología · Orquesta sinfónica
-Q162,Música,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos semitonos hay en una octava cromática occidental?,8 | 10 | 12 | 7,12,,,Teoría musical · Escala cromática temperada
-Q163,Música,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿A qué familia pertenece este instrumento?,Viento madera | Cuerda | Percusión | Viento metal,Percusión,,🥁,Clasificación Hornbostel-Sachs · Percusión
-Q164,Música,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué mide el tempo?,Color | Altura tonal | Volumen | Velocidad,Velocidad,,,Grove Music Online · Tempo musical
-Q165,Música,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Instrumento con teclas blancas y negras y martillos,,PIANO,,P _ A N _,Organología · Piano (cuerda percutida)
-Q166,Música,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué instrumento se toca soplando?,Flauta | Viola | Timbal | Piano,Flauta,,,Organología · Instrumentos de viento
-Q167,Música,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué banda británica grabó Abbey Road?,Oasis | Blur | Queen | The Beatles,The Beatles,,,Discografía oficial · Abbey Road (1969)
-Q168,Música,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Instrumento grande de cuerdas y marco triangular,,ARPA,,R A A P,Organología · Instrumentos de cuerda pulsada
-Q169,Música,Difícil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),En un compás de 3/4 caben cuatro negras sin modificar su duración.,Verdadero | Falso,Falso,,,Teoría musical · Compases simples (3/4)
-Q170,Música,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Una negra dura lo mismo que dos blancas.,Verdadero | Falso,Falso,,,Teoría musical · Figuras rítmicas (1 blanca = 2 negras)
-Q171,Música,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un metrónomo marca el pulso.,Verdadero | Falso,Verdadero,,,RAE / DLE · Metrónomo
-Q172,Música,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Quién compuso Las cuatro estaciones para violín?,Chopin | Vivaldi | Bach | Mozart,Vivaldi,,,Grove Music Online · Antonio Vivaldi (Op. 8)
-Q173,Música,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué instrumento aparece aquí?,Tuba | Saxofón | Fagot | Oboe,Saxofón,,🎷,Organología · Saxofón (viento madera)
-Q174,Música,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Persona que interpreta canciones con su voz,,CANTANTE,,C _ N T _ N T _,RAE / DLE · Música vocal
-Q175,Música,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos pistones suele tener la trompeta moderna estándar?,6 | 4 | 2 | 3,3,,🎺,Organología · Trompeta moderna de pistones
-Q176,Deportes,Media,Reto visual,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"Si cada balón vale un gol, ¿cuántos goles ves?",3 | 2 | 6 | 4,4,,⚽ ⚽ 🥅 ⚽ ⚽ 🥅,Razonamiento visual · Conteo de iconos
-Q177,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"En fútbol de campo, ¿cuántos titulares suma un equipo con el portero?",9 | 11 | 12 | 7,11,,,IFAB · Reglas de Juego del Fútbol (Regla 3)
-Q178,Deportes,Difícil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿En qué deporte se desliza esta piedra?,Patinaje | Hockey | Biatlón | Curling,Curling,,🥌,World Curling Federation · Reglamento de curling
-Q179,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos puntos vale un tiro libre en baloncesto?,4 | 3 | 1 | 2,1,,,FIBA · Reglas Oficiales de Baloncesto (Art. 16)
-Q180,Deportes,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Objeto que se golpea con la raqueta de tenis,,PELOTA,,P _ L O _ A,ITF · Reglas del Tenis
-Q181,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El balonmano se juega con las manos.,Verdadero | Falso,Verdadero,,,IHF · Reglas de Juego de Balonmano
-Q182,Deportes,Difícil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Prueba de atletismo que combina diez disciplinas,,DECATLÓN,,D _ C A _ L Ó _,World Athletics · Pruebas combinadas (decatlón)
-Q183,Deportes,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos aros tiene el símbolo olímpico?,7 | 4 | 5 | 6,5,,,COI · Carta Olímpica (Regla 8)
-Q184,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un partido de tenis siempre termina empatado.,Verdadero | Falso,Falso,,,ITF · Reglas del Tenis (sets y juegos)
-Q185,Deportes,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos jugadores por equipo hay en pista en voleibol de sala?,6 | 7 | 4 | 5,6,,,FIVB · Reglas Oficiales de Voleibol
-Q186,Deportes,Fácil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Premio metálico que cuelga del cuello,,MEDALLA,,A A E M D L L,RAE / DLE · Distinciones deportivas
-Q187,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),La natación puede disputarse por relevos.,Verdadero | Falso,Verdadero,,,World Aquatics · Reglamento de natación
-Q188,Deportes,Fácil,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué deporte representa el volante?,Pádel | Tenis | Bádminton | Squash,Bádminton,,🏸,BWF · Reglas del Bádminton
-Q189,Deportes,Media,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Especialista en proteger la portería,,PORTERO,,P _ R T _ R O,RAE / DLE · Terminología deportiva
-Q190,Deportes,Media,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿En qué deporte se disputa el Tour de Francia?,Natación | Esquí | Ciclismo | Automovilismo,Ciclismo,,,UCI / ASO · Tour de Francia
-Q191,Deportes,Media,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Un triple de baloncesto vale tres puntos.,Verdadero | Falso,Verdadero,,,FIBA · Reglas Oficiales de Baloncesto (Art. 16)
-Q192,Deportes,Fácil,Completar palabra,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Persona que aplica las reglas de un partido,,ÁRBITRO,,Á _ B I _ R O,RAE / DLE · Reglamento deportivo
-Q193,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Qué deporte se juega en Wimbledon?,Béisbol | Rugby | Tenis | Golf,Tenis,,,All England Lawn Tennis Club / ITF · Wimbledon
-Q194,Deportes,Fácil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Dónde se practica normalmente el surf?,Pista cubierta | Pista de hielo | Tatami | Mar,Mar,,,ISA · International Surfing Association
-Q195,Deportes,Media,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),Modalidad de natación que comparte nombre con un insecto,,MARIPOSA,,A A I R P M S O,World Aquatics · Estilos de natación
-Q196,Deportes,Difícil,Anagrama,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),"Deporte que combina esgrima, natación, carrera y otras pruebas",,PENTATLÓN,,P T A T N N E Ó L,UIPM / COI · Pentatlón moderno
-Q197,Deportes,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos kilómetros mide un maratón oficial?,"40 | 45 | 41,5 | 42,195","42,195",,,World Athletics · Distancia oficial de maratón
-Q198,Deportes,Difícil,Test,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántos puntos vale un ensayo en rugby union?,7 | 3 | 6 | 5,5,,,World Rugby · Leyes del Juego (Ley 8)
-Q199,Deportes,Media,Imagen,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),¿Cuántas personas disputan un partido de dobles de este deporte?,2 | 4 | 6 | 8,4,,🎾,ITF · Reglas del Tenis (modalidad dobles)
-Q200,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Revisado por Daniel · pendiente de segunda lectura (Marcos),El tenis de mesa se juega con un balón de fútbol.,Verdadero | Falso,Falso,,,ITTF · Reglas del Tenis de Mesa
-Q201,Tecnología,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Dispositivo de mano para mover el puntero,,RATÓN,,Ó T R A N,
-Q202,Tecnología,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué periférico permite escribir en un ordenador?,Pantalla | Cámara | Altavoz | Teclado,Teclado,,,
-Q203,Tecnología,Media,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuál es la siguiente barra?,▃ | ▁ | ▄ | ▂,▃,,▁ ▂ ▃ ▄ ▁ ▂ ?,
-Q204,Tecnología,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué dispositivo captura vídeo en una videollamada?,Módem | Webcam | Ratón | Impresora,Webcam,,,
-Q205,Tecnología,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué unidad se usa para la frecuencia de refresco de un monitor?,Hz | kg | W | mAh,Hz,,,
-Q206,Tecnología,Fácil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Una pantalla táctil sirve como entrada.,Verdadero | Falso,Verdadero,,,
-Q207,Tecnología,Fácil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Componente recargable que alimenta el móvil,,BATERÍA,,B _ T E _ Í A,
-Q208,Tecnología,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué conexión permite usar auriculares sin cable a corta distancia?,USB-A | HDMI | VGA | Bluetooth,Bluetooth,,,
-Q209,Tecnología,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué componente suele realizar el renderizado gráfico?,Ventilador | GPU | Fuente | Micrófono,GPU,,,
-Q210,Tecnología,Media,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué forma tiene esta antena?,Parabólica | Cúbica | Cilíndrica | Piramidal,Parabólica,,📡,
-Q211,Tecnología,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Un disco SSD puede conservar archivos sin alimentación.,Verdadero | Falso,Verdadero,,,
-Q212,Tecnología,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué magnitud expresa el vatio?,Potencia | Resistencia | Carga | Energía,Potencia,,,
-Q213,Tecnología,Media,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Unidad mínima de una imagen digital de mapa de bits,,PÍXEL,,P _ X E _,
-Q214,Tecnología,Fácil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Superficie donde ves las imágenes del televisor,,PANTALLA,,P _ N T _ L L _,
-Q215,Tecnología,Difícil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Aparato que digitaliza documentos en papel,,ESCÁNER,,E N C Á R E S,
-Q216,Tecnología,Difícil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Dispositivo que convierte sonido en señal eléctrica,,MICRÓFONO,,M _ C R _ F O _ O,
-Q217,Tecnología,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué modo desactiva inicialmente la red móvil al viajar?,Modo lectura | Modo oscuro | Modo retrato | Modo avión,Modo avión,,,
-Q218,Tecnología,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué consumible usa su variante láser?,Resina líquida | Tóner | Grafito | Cinta VHS,Tóner,,🖨️,
-Q219,Tecnología,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Dispositivo para escuchar audio junto al oído,,AURICULAR,,C L U A R R A I U,
-Q220,Tecnología,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué sistema permite ubicarse mediante satélites?,LCD | LED | GPS | USB,GPS,,,
-Q221,Tecnología,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,"Cada cuadro lleno representa un cuarto de la batería. ¿Qué carga queda?",75 % | 25 % | 50 % | 100 %,75 %,,■■■□,
-Q222,Tecnología,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué aparato convierte un archivo en páginas de papel?,Escáner | Proyector | Impresora | Router,Impresora,,,
-Q223,Tecnología,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Los decibelios son una unidad de resolución de pantalla.,Verdadero | Falso,Falso,,,
-Q224,Tecnología,Fácil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Un cable HDMI solo transporta sonido.,Verdadero | Falso,Falso,,,
-Q225,Tecnología,Fácil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué soporte ves?,Tarjeta SD | Blu-ray | Casete | Disquete,Disquete,,💾,
-Q226,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 7 × 6 − 8?,,34,,,Cálculo aritmético
-Q227,Matemáticas,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué número sigue al sumar dos?,10 | 9 | 12 | 11,10,,2 4 6 8 ?,
-Q228,Matemáticas,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuál es el único número primo par?,6 | 4 | 2 | 8,2,,,
-Q229,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 9 + 12?,,21,,,Cálculo aritmético
-Q230,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 30 ÷ 5?,,6,,,Cálculo aritmético
-Q231,Matemáticas,Media,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,Suma los dos anteriores para continuar.,10 | 9 | 8 | 7,8,,1 1 2 3 5 ?,
-Q232,Matemáticas,Media,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 2³ + 5²?,,33,,,Cálculo aritmético
-Q233,Matemáticas,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos lados tiene un hexágono?,5 | 6 | 8 | 7,6,,,
-Q234,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 18 − 7?,,11,,,Cálculo aritmético
-Q235,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 4 × 8?,,32,,,Cálculo aritmético
-Q236,Matemáticas,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Todo cuadrado es un rectángulo.,Verdadero | Falso,Verdadero,,,
-Q237,Matemáticas,Media,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 15 % de 200?,,30,,,Cálculo aritmético
-Q238,Matemáticas,Media,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es (16 − 4) × 3?,,36,,,Cálculo aritmético
-Q239,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es (7 + 5)² ÷ 8?,,18,,,Cálculo aritmético
-Q240,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 2⁵ − 3³?,,5,,,Cálculo aritmético
-Q241,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es √169 + 4²?,,29,,,Cálculo aritmético
-Q242,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 5 + 6 × 2?,,17,,,Cálculo aritmético
-Q243,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es (25 % de 84) + 12?,,33,,,Cálculo aritmético
-Q244,Matemáticas,Media,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 144 ÷ 12 + 7?,,19,,,Cálculo aritmético
-Q245,Matemáticas,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,El cero es un número primo.,Verdadero | Falso,Falso,,,
-Q246,Matemáticas,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos lados suman estos triángulos separados?,3 | 9 | 6 | 12,9,,▲ ▲ ▲,
-Q247,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 100 − 35?,,65,,,Cálculo aritmético
-Q248,Matemáticas,Media,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 6² − 5 × 4?,,16,,,Cálculo aritmético
-Q249,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 81 ÷ 9?,,9,,,Cálculo aritmético
-Q250,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánto es 3 × 7 + 4?,,25,,,Cálculo aritmético
-Q251,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si el primer índice es 0, ¿qué hay en el índice 1?",1 | 7 | 9 | 4,4,,"[7, 4, 9]",
-Q252,Informática y programación,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué lenguaje usa etiquetas para estructurar una página?,Python | C | HTML | SQL,HTML,,,
-Q253,Informática y programación,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué estructura sigue el orden FIFO?,Cola | Pila | Conjunto | Árbol,Cola,,,
-Q254,Informática y programación,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué dígitos usa el sistema binario?,0 y 9 | 0 y 1 | 1 y 2 | 2 y 3,0 y 1,,,
-Q255,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,Completa el patrón de bits.,2 | 1 | 3 | 0,1,,0 1 0 1 0 ?,
-Q256,Informática y programación,Media,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Espacio con nombre que permite almacenar un valor y cambiarlo,,VARIABLE,,V _ R I _ B L _,
-Q257,Informática y programación,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué herramienta se utiliza para versionar código?,Excel | Paint | VLC | Git,Git,,,
-Q258,Informática y programación,Fácil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Conjunto ordenado de pasos para resolver un problema,,ALGORITMO,,A _ G O _ I T _ O,
-Q259,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué resultado devuelve x + 1?,3 | 4 | 2 | 1,3,,x = 2 → x + 1,
-Q260,Informática y programación,Fácil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Un byte contiene ocho bits.,Verdadero | Falso,Verdadero,,,
-Q261,Informática y programación,Media,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Equipo que ofrece recursos a otros en una red,,SERVIDOR,,O E R R D I S V,
-Q262,Informática y programación,Fácil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,El valor booleano false significa verdadero.,Verdadero | Falso,Falso,,,
-Q263,Informática y programación,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,"En JavaScript, 2 === ""2"" da false.",Verdadero | Falso,Verdadero,,,
-Q264,Informática y programación,Fácil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Bloque que se repite al programar,,BUCLE,,B _ C L _,
-Q265,Informática y programación,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,En una pila LIFO sale primero el elemento más antiguo.,Verdadero | Falso,Falso,,,
-Q266,Informática y programación,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué palabra inglesa significa un fallo de software?,Loop | Bug | Build | File,Bug,,,
-Q267,Informática y programación,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué lenguaje define los estilos de una web?,CSS | Bash | HTML | SQL,CSS,,,
-Q268,Informática y programación,Media,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué lenguaje comparte su nombre en inglés con un tipo de serpiente?,Java | Swift | Python | Rust,Python,,🐍,
-Q269,Informática y programación,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,"En una estructura así, ¿cómo se llama un nodo sin hijos?",Hoja | Rama interna | Arista | Raíz obligatoria,Hoja,,🌳,
-Q270,Informática y programación,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué protocolo se usa para servir páginas web cifradas?,FTP | HTTPS | SMTP | HTTP,HTTPS,,,
-Q271,Informática y programación,Difícil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Programa que traduce código fuente antes de ejecutarlo,,COMPILADOR,,C A D R O O M P I L,
-Q272,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos fallos se han eliminado?,1 | 2 | 3 | 0,2,,🐛 🐛 🐛 → 🐛,
-Q273,Informática y programación,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Orden de tiempo de la búsqueda binaria en un array ordenado en el peor caso?,O(n) | O(1) | O(log n) | O(n²),O(log n),,,
-Q274,Informática y programación,Difícil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Técnica por la que una función se llama a sí misma,,RECURSIÓN,,R _ C U _ S I _ N,
-Q275,Informática y programación,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué valor devuelve typeof null en JavaScript?,number | object | undefined | null,object,,,
-Q276,Preguntas absurdas con respuesta real,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Al invertir el orden de las letras de reconocer se obtiene reconocer.,Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja
-Q277,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuánta tierra contiene un agujero de un metro cúbico?,Media tonelada | Ninguna | Un kilo | Un metro cúbico,Ninguna,,,Razonamiento sobre el enunciado · verificar en pareja
-Q278,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos meses tienen al menos 28 días?,11 | 12 | 1 | 2,12,,,Razonamiento sobre el enunciado · verificar en pareja
-Q279,Preguntas absurdas con respuesta real,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si ayer fue domingo, pasado mañana será miércoles.",Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja
-Q280,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,No tienes fruta y coges 3 de mis 5 manzanas. ¿Cuántas tienes?,3 | 8 | 2 | 5,3,,,Razonamiento sobre el enunciado · verificar en pareja
-Q281,Preguntas absurdas con respuesta real,Fácil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,La palabra cinco tiene cinco letras.,Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja
-Q282,Preguntas absurdas con respuesta real,Media,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Se moja al secarte después de la ducha,,TOALLA,,T _ A L _ A,Razonamiento sobre el enunciado · verificar en pareja
-Q283,Preguntas absurdas con respuesta real,Media,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,Un triángulo puede tener cuatro esquinas.,Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja
-Q284,Preguntas absurdas con respuesta real,Fácil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Tiene dientes y arregla el pelo sin morder,,PEINE,,P _ I N _,Razonamiento sobre el enunciado · verificar en pareja
-Q285,Preguntas absurdas con respuesta real,Media,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Tiene cuello y tapón pero no cabeza,,BOTELLA,,B _ T E _ L A,Razonamiento sobre el enunciado · verificar en pareja
-Q286,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos grados mide el menor ángulo entre las agujas?,180 | 90 | 45 | 0,0,,🕛,Razonamiento sobre el enunciado · verificar en pareja
-Q287,Preguntas absurdas con respuesta real,Difícil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si tres gatos cazan tres ratones en total, cada gato tuvo que cazar uno.",Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja
-Q288,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Borrador IA · pendiente de revisión,Cada pulpo suma 8 y cada cangrejo 10. ¿Cuánto suman?,28 | 18 | 24 | 26,26,,🐙 🐙 🦀,Razonamiento sobre el enunciado · verificar en pareja
-Q289,Preguntas absurdas con respuesta real,Difícil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Máximo de trozos con 4 cortes rectos sin mover la pizza plana?,11 | 16 | 10 | 8,11,,,Razonamiento sobre el enunciado · verificar en pareja
-Q290,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si adelantas al segundo en una carrera, ¿en qué puesto estás?",Segundo | Tercero | Primero | Último,Segundo,,,Razonamiento sobre el enunciado · verificar en pareja
-Q291,Preguntas absurdas con respuesta real,Media,Reto visual,Marcos,Binhao,Borrador IA · pendiente de revisión,"Si solo cuentas patas de gallinas, ¿cuántas hay?",5 | 4 | 10 | 6,4,,🐔 🥚 🥚 🐔 🥚,Razonamiento sobre el enunciado · verificar en pareja
-Q292,Preguntas absurdas con respuesta real,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Fruta cuyo nombre también es un color,,NARANJA,,A A J A R N N,Razonamiento sobre el enunciado · verificar en pareja
-Q293,Preguntas absurdas con respuesta real,Fácil,Anagrama,Marcos,Binhao,Borrador IA · pendiente de revisión,Objeto que sube y baja personas sin cambiar de edificio,,ASCENSOR,,N A S O S R C E,Razonamiento sobre el enunciado · verificar en pareja
-Q294,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,"¿Qué pesa más, un kilo de plumas o un kilo de hierro?",Depende del color | Las plumas | Pesan igual | El hierro,Pesan igual,,,Razonamiento sobre el enunciado · verificar en pareja
-Q295,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿De qué color son las mangas de un chaleco?,Del mismo color | Blancas | No tiene | Transparentes,No tiene,,,Razonamiento sobre el enunciado · verificar en pareja
-Q296,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántos huevos enteros pone un gallo en una semana?,14 | 0 | 7 | 1,0,,,Razonamiento sobre el enunciado · verificar en pareja
-Q297,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Cuántas veces puedes restar 1 a 10 antes de dejar de tener 10?,Nueve | Diez | Cero | Una,Una,,,Razonamiento sobre el enunciado · verificar en pareja
-Q298,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Borrador IA · pendiente de revisión,¿Qué palabra de estas está escrita literalmente al revés de AMOR?,ROMA | ARMO | RAMO | MORA,ROMA,,,Razonamiento sobre el enunciado · verificar en pareja
-Q299,Preguntas absurdas con respuesta real,Fácil,Completar palabra,Marcos,Binhao,Borrador IA · pendiente de revisión,Tiene cuatro patas y una tabla pero no camina,,MESA,,M _ S A,Razonamiento sobre el enunciado · verificar en pareja
-Q300,Preguntas absurdas con respuesta real,Fácil,Verdadero o falso,Marcos,Binhao,Borrador IA · pendiente de revisión,La palabra amarillo tiene una letra z.,Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja
+id,topic,difficulty,format,authorProposal,reviewerProposal,status,prompt,options,answer,variants,asset,source
+Q001,Cultura general,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Cuál es la capital de Australia?,Perth | Sídney | Canberra | Melbourne,Canberra,,,Canberra es la capital federal
+Q002,Cultura general,Media,Anagrama,Binhao,Daniel,Verificada por Codex,Instrumento cuya aguja señala el norte magnético,,BRÚJULA,,L A U Ú B J R,La aguja imantada orienta hacia el norte magnético
+Q003,Cultura general,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Cuántos días tiene una semana?,9 | 7 | 8 | 6,7,,,Una semana tiene siete días
+Q004,Cultura general,Difícil,Test,Binhao,Daniel,Verificada por Codex,¿Quién escribió La metamorfosis?,Cervantes | Kafka | Borges | Hugo,Kafka,,,Franz Kafka es el autor de La metamorfosis
+Q005,Cultura general,Media,Verdadero o falso,Binhao,Daniel,Verificada por Codex,El alfil se mueve solo en línea horizontal o vertical.,Verdadero | Falso,Falso,,,El alfil se mueve en diagonal
+Q006,Cultura general,Fácil,Imagen,Binhao,Daniel,Verificada por Codex,¿Dónde está este monumento?,Londres | Roma | Lisboa | Nueva York,Nueva York,,🗽,El monumento es la Estatua de la Libertad de Nueva York
+Q007,Cultura general,Media,Completar palabra,Binhao,Daniel,Verificada por Codex,Libro que define palabras,,DICCIONARIO,,D _ C C _ O N _ R I _,Un diccionario recoge y define palabras
+Q008,Cultura general,Media,Verdadero o falso,Binhao,Daniel,Verificada por Codex,"Fuera de Japón, un haiku suele escribirse en tres versos.",Verdadero | Falso,Verdadero,,,The Haiku Foundation · https://thehaikufoundation.org/contemporary-haiku/
+Q009,Cultura general,Fácil,Completar palabra,Binhao,Daniel,Verificada por Codex,Satélite natural de la Tierra,,LUNA,,L _ N A,La Luna es el satélite natural de la Tierra
+Q010,Cultura general,Media,Verdadero o falso,Binhao,Daniel,Verificada por Codex,Un lustro equivale a diez años.,Verdadero | Falso,Falso,,,Un lustro son cinco años
+Q011,Cultura general,Difícil,Test,Binhao,Daniel,Verificada por Codex,¿Cuántas caras tiene un dodecaedro?,10 | 14 | 12 | 20,12,,,Dodecaedro significa poliedro de doce caras
+Q012,Cultura general,Fácil,Completar palabra,Binhao,Daniel,Verificada por Codex,Lugar con butacas y gran pantalla,,CINE,,C _ N E,El cine exhibe películas en una pantalla
+Q013,Cultura general,Difícil,Test,Binhao,Daniel,Verificada por Codex,¿Qué autor creó a Hercule Poirot?,Agatha Christie | Poe | Arthur Conan Doyle | Dickens,Agatha Christie,,,Agatha Christie creó al detective Poirot
+Q014,Cultura general,Difícil,Imagen,Binhao,Daniel,Verificada por Codex,¿Cómo se llama este emblema?,Rosetón | Trisquel | Flor de lis | Caduceo,Flor de lis,,⚜️,El símbolo ⚜ representa una flor de lis
+Q015,Cultura general,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué animal relincha?,Pato | Gato | Caballo | Perro,Caballo,,,El relincho es propio del caballo
+Q016,Cultura general,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué color suele resultar al mezclar pintura azul y amarilla?,Verde | Rojo | Naranja | Morado,Verde,,,En la mezcla escolar de pigmentos azul y amarillo se obtiene verde
+Q017,Cultura general,Fácil,Anagrama,Binhao,Daniel,Verificada por Codex,Animal de cuello muy largo,,JIRAFA,,A A I R F J,El anagrama y el cuello largo identifican la jirafa
+Q018,Cultura general,Media,Test,Binhao,Daniel,Verificada por Codex,¿Qué pieza de ajedrez salta en L?,Caballo | Torre | Peón | Reina,Caballo,,,El caballo puede saltar en forma de L
+Q019,Cultura general,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,Un año bisiesto tiene 366 días.,Verdadero | Falso,Verdadero,,,Un año bisiesto añade un día a febrero
+Q020,Cultura general,Fácil,Imagen,Binhao,Daniel,Verificada por Codex,¿Qué arte representan estas máscaras?,Pintura | Escultura | Teatro | Danza,Teatro,,🎭,Las máscaras de comedia y tragedia simbolizan el teatro
+Q021,Cultura general,Fácil,Completar palabra,Binhao,Daniel,Verificada por Codex,Objeto con agujas que marca la hora,,RELOJ,,R _ L O _,El reloj analógico marca la hora mediante agujas
+Q022,Cultura general,Difícil,Completar palabra,Binhao,Daniel,Verificada por Codex,Palabra que se lee igual en ambos sentidos,,PALÍNDROMO,,P _ L Í _ D R _ M O,Un palíndromo se lee igual en ambos sentidos
+Q023,Cultura general,Fácil,Anagrama,Binhao,Daniel,Verificada por Codex,Recipiente con asa para tomar café,,TAZA,,A Z T A,La taza suele tener asa para beber
+Q024,Cultura general,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Quién pintó la Mona Lisa?,Dalí | Goya | Picasso | Leonardo da Vinci,Leonardo da Vinci,,,La Gioconda es obra de Leonardo da Vinci
+Q025,Cultura general,Media,Reto visual,Binhao,Daniel,Verificada por Codex,"Si se repite el patrón, ¿qué figura sigue?",◆ | ○ | △ | □,○,,◆ ○ ○ ◆ ○ ○ ◆ ?,El bloque repetido es ◆ ○ ○
+Q026,Videojuegos,Difícil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,VSync incrementa siempre los fotogramas por segundo.,Verdadero | Falso,Falso,,,VSync sincroniza fotogramas con el refresco y puede limitar FPS
+Q027,Videojuegos,Media,Imagen,Binhao,Daniel,Verificada por Codex,¿Qué suele indicar en un juego de carreras?,Meta | Pausa | Salida falsa | Taller,Meta,,🏁,La bandera a cuadros señala habitualmente la llegada
+Q028,Videojuegos,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,En un juego cooperativo se puede colaborar.,Verdadero | Falso,Verdadero,,,Cooperativo implica que los jugadores pueden colaborar
+Q029,Videojuegos,Media,Reto visual,Binhao,Daniel,Verificada por Codex,¿Qué porcentaje de vida queda?,50 % | 40 % | 20 % | 60 %,40 %,,♥ ♥ ♡ ♡ ♡,2 de 5 corazones = 40 %
+Q030,Videojuegos,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué tecla se suele usar para saltar en PC?,Esc | Espacio | Tab | F1,Espacio,,,La barra espaciadora es habitual para saltar
+Q031,Videojuegos,Media,Anagrama,Binhao,Daniel,Verificada por Codex,Personaje que te representa en pantalla,,AVATAR,,A V A A R T,Avatar es la representación del jugador
+Q032,Videojuegos,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué elemento permite retomar la partida desde una etapa alcanzada?,Sombra | Textura | Inventario | Punto de control,Punto de control,,,Un punto de control permite retomar desde una etapa alcanzada
+Q033,Videojuegos,Fácil,Anagrama,Binhao,Daniel,Verificada por Codex,Rival al final de una fase,,JEFE,,J F E E,El jefe es un enemigo destacado al final de una fase
+Q034,Videojuegos,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué objeto suele mostrar tu salud?,Moneda | Corazón | Llave | Reloj,Corazón,,,El corazón representa salud en interfaces de juego
+Q035,Videojuegos,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué control se usa para apuntar en muchos juegos de PC?,Cámara | Ratón | Micrófono | Altavoz,Ratón,,,El ratón permite orientar la mira
+Q036,Videojuegos,Media,Completar palabra,Binhao,Daniel,Verificada por Codex,Jugador que emite su partida en directo,,STREAMER,,S _ R E _ M E _,Un streamer realiza emisiones en directo
+Q037,Videojuegos,Difícil,Reto visual,Binhao,Daniel,Verificada por Codex,Cada giro vale 90°. ¿Hacia dónde acabas mirando?,↑ | ↓ | ← | →,↓,,↑ ↻ ↻ ↺ ↻,Tres giros horarios menos uno antihorario = 180°
+Q038,Videojuegos,Difícil,Test,Binhao,Daniel,Verificada por Codex,¿Qué técnica reutiliza objetos ya reservados en memoria?,VSync | Object pooling | Ray tracing | Bloom,Object pooling,,,Object pooling reutiliza objetos reservados
+Q039,Videojuegos,Fácil,Completar palabra,Binhao,Daniel,Verificada por Codex,Dispositivo con botones para jugar en consola,,MANDO,,M _ N D _,El mando es el controlador de consola
+Q040,Videojuegos,Media,Verdadero o falso,Binhao,Daniel,Verificada por Codex,El speedrun busca completar un objetivo en el menor tiempo posible.,Verdadero | Falso,Verdadero,,,Speedrun busca minimizar el tiempo de ejecución
+Q041,Videojuegos,Difícil,Completar palabra,Binhao,Daniel,Verificada por Codex,Caja invisible que detecta impactos,,HITBOX,,H _ T B _ X,Una hitbox delimita la región donde se detecta un impacto
+Q042,Videojuegos,Fácil,Test,Binhao,Daniel,Verificada por Codex,"En Tetris clásico, ¿qué desaparece al llenar una línea horizontal?",El marcador | La fila | El mando | El tablero,La fila,,,En Tetris se elimina la fila horizontal completa
+Q043,Videojuegos,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,Una partida local siempre requiere internet.,Verdadero | Falso,Falso,,,Una partida local puede ejecutarse sin acceso a internet
+Q044,Videojuegos,Media,Anagrama,Binhao,Daniel,Verificada por Codex,Reconocimiento que desbloqueas al cumplir un reto,,LOGRO,,G R O O L,Un logro recompensa una condición cumplida
+Q045,Videojuegos,Media,Test,Binhao,Daniel,Verificada por Codex,¿Qué género suele incluir misiones y niveles de personaje?,Carreras | Deportes | RPG | Baile,RPG,,,RPG es juego de rol con progresión de personajes
+Q046,Videojuegos,Fácil,Imagen,Binhao,Daniel,Verificada por Codex,¿Qué control ves?,Volante | Joystick | Teclado | Ratón,Joystick,,🕹️,El pictograma muestra una palanca con base
+Q047,Videojuegos,Difícil,Imagen,Binhao,Daniel,Verificada por Codex,"En un juego de dardos, ¿cuánto vale el centro interior estándar?",25 | 50 | 60 | 100,50,,🎯,Darts Canterbury · https://www.darts.org.nz/scoring.html
+Q048,Videojuegos,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué significa NPC en español?,Número de puntos | Nueva partida corta | Nivel por completar | Personaje no jugador,Personaje no jugador,,,NPC significa non-player character o personaje no jugador
+Q049,Videojuegos,Media,Test,Binhao,Daniel,Verificada por Codex,¿Qué mide el ping de red?,Brillo | Resolución | Latencia | Volumen,Latencia,,,El ping mide el tiempo de ida y vuelta de red
+Q050,Videojuegos,Fácil,Completar palabra,Binhao,Daniel,Verificada por Codex,Representación del escenario visto desde arriba,,MAPA,,M _ P A,El mapa representa la disposición espacial del escenario
+Q051,Geografía,Fácil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Portugal | Italia | Grecia | España,España,,flag/es,flag-icons 7.8.0 (MIT) · flag-icons · ES corresponde a España
+Q052,Geografía,Fácil,Imagen,Binhao,Daniel,Verificada por Codex,¿Qué ciudad japonesa da nombre a esta torre roja y blanca?,Kioto | Osaka | Tokio | Nara,Tokio,,🗼,Unicode · https://unicode.org/emoji/charts-16.0/emoji-list.html
+Q053,Geografía,Fácil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,China | Corea del Sur | India | Japón,Japón,,flag/jp,flag-icons 7.8.0 (MIT) · flag-icons · JP corresponde a Japón
+Q054,Geografía,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿En qué continente está Egipto en su mayor parte?,América | África | Europa | Oceanía,África,,,La mayor parte de Egipto está en África y el Sinaí está en Asia
+Q055,Geografía,Difícil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Kenia | Sudáfrica | Ghana | Nigeria,Sudáfrica,,flag/za,flag-icons 7.8.0 (MIT) · flag-icons · ZA corresponde a Sudáfrica
+Q056,Geografía,Fácil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Alemania | Bélgica | Polonia | Francia,Francia,,flag/fr,flag-icons 7.8.0 (MIT) · flag-icons · FR corresponde a Francia
+Q057,Geografía,Fácil,Reto visual,Binhao,Daniel,Verificada por Codex,Completa el giro de la brújula.,S | E | O | N,O,,🧭 N → E → S → ?,La secuencia cardinal horaria es N E S O
+Q058,Geografía,Fácil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Hungría | Canadá | Irlanda | Italia,Italia,,flag/it,flag-icons 7.8.0 (MIT) · flag-icons · IT corresponde a Italia
+Q059,Geografía,Fácil,Imagen,Binhao,Daniel,Verificada por Codex,¿Qué accidente geográfico está en erupción?,Delta | Volcán | Glaciar | Acantilado,Volcán,,🌋,El pictograma representa un volcán en erupción
+Q060,Geografía,Media,Test,Binhao,Daniel,Verificada por Codex,¿Qué río atraviesa París?,Támesis | Sena | Danubio | Rin,Sena,,,El Sena atraviesa París
+Q061,Geografía,Media,Test,Binhao,Daniel,Verificada por Codex,¿Qué país está al oeste de España en la península ibérica?,Grecia | Francia | Italia | Portugal,Portugal,,,Portugal limita al este con España
+Q062,Geografía,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,El ecuador divide la Tierra en dos hemisferios.,Verdadero | Falso,Verdadero,,,El ecuador es el paralelo de latitud cero que separa norte y sur
+Q063,Geografía,Media,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Austria | Perú | Dinamarca | Canadá,Canadá,,flag/ca,flag-icons 7.8.0 (MIT) · flag-icons · CA corresponde a Canadá
+Q064,Geografía,Difícil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Estonia | Letonia | Finlandia | Lituania,Estonia,,flag/ee,flag-icons 7.8.0 (MIT) · flag-icons · EE corresponde a Estonia
+Q065,Geografía,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,Brasil pertenece a Europa.,Verdadero | Falso,Falso,,,Brasil se encuentra en América del Sur
+Q066,Geografía,Media,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Camboya | Tailandia | Corea del Sur | Nepal,Corea del Sur,,flag/kr,flag-icons 7.8.0 (MIT) · flag-icons · KR corresponde a Corea del Sur
+Q067,Geografía,Difícil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Malasia | Bután | Nepal | Sri Lanka,Nepal,,flag/np,flag-icons 7.8.0 (MIT) · flag-icons · NP corresponde a Nepal
+Q068,Geografía,Difícil,Anagrama,Binhao,Daniel,Verificada por Codex · variante propuesta por Daniel,Capital de Estonia,,TALLIN,TALLINN,I T L A N L,RAE / DPD (exónimo Tallin) · variante internacional Tallinn · FundéuRAE · https://www.fundeu.es/recomendacion/tallin-2/ · Endónimo aceptado para el juego: https://icg.tallinn.ee/en/city
+Q069,Geografía,Media,Completar palabra,Binhao,Daniel,Verificada por Codex,Cordillera entre Francia y España,,PIRINEOS,,P _ R I _ E O _,Los Pirineos forman parte de la frontera franco-española
+Q070,Geografía,Difícil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Bolivia | Paraguay | Uruguay | Chile,Uruguay,,flag/uy,flag-icons 7.8.0 (MIT) · flag-icons · UY corresponde a Uruguay
+Q071,Geografía,Fácil,Completar palabra,Binhao,Daniel,Verificada por Codex,Capital de Italia,,ROMA,,R _ M A,Roma es la capital italiana
+Q072,Geografía,Media,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,Uruguay | Ecuador | Argentina | Colombia,Argentina,,flag/ar,flag-icons 7.8.0 (MIT) · flag-icons · AR corresponde a Argentina
+Q073,Geografía,Fácil,Bandera,Binhao,Daniel,Verificada por Codex,¿A qué país pertenece esta bandera?,México | Argentina | Chile | Brasil,Brasil,,flag/br,flag-icons 7.8.0 (MIT) · flag-icons · BR corresponde a Brasil
+Q074,Geografía,Media,Test,Binhao,Daniel,Verificada por Codex,¿En qué océano están las Maldivas?,Pacífico | Ártico | Índico | Atlántico,Índico,,,Las Maldivas están en el océano Índico
+Q075,Geografía,Fácil,Anagrama,Binhao,Daniel,Verificada por Codex,Capital de Perú,,LIMA,,M A L I,Lima es la capital peruana
+Q076,Historia,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué civilización construyó las pirámides de Guiza?,Vikinga | Egipcia | Romana | Inca,Egipcia,,,Las pirámides de Guiza fueron construidas por el antiguo Egipto
+Q077,Historia,Difícil,Anagrama,Binhao,Daniel,Verificada por Codex,Ciudad italiana gobernada por los Médici,,FLORENCIA,,F C I O A E R N L,Los Médici gobernaron Florencia
+Q078,Historia,Media,Test,Binhao,Daniel,Verificada por Codex,¿Qué siglo incluye el año 1812?,XX | XIX | XVII | XVIII,XIX,,,1801–1900 corresponde al siglo XIX
+Q079,Historia,Difícil,Test,Binhao,Daniel,Verificada por Codex,¿Qué tratado de paz firmó Alemania con los Aliados en 1919?,Tordesillas | París de 1783 | Versalles | Utrecht,Versalles,,,El Tratado de Versalles se firmó en 1919
+Q080,Historia,Media,Verdadero o falso,Binhao,Daniel,Verificada por Codex,La Revolución industrial comenzó en Japón.,Verdadero | Falso,Falso,,,La Revolución Industrial comenzó en Gran Bretaña
+Q081,Historia,Media,Verdadero o falso,Binhao,Daniel,Verificada por Codex,La caída de Constantinopla ocurrió en 1453.,Verdadero | Falso,Verdadero,,,Constantinopla cayó ante los otomanos en 1453
+Q082,Historia,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Dónde luchaban los gladiadores de Roma?,Coliseo | Alhambra | Louvre | Big Ben,Coliseo,,,El Coliseo acogía combates de gladiadores
+Q083,Historia,Media,Completar palabra,Binhao,Daniel,Verificada por Codex,Ciudad griega asociada a la democracia antigua,,ATENAS,,A _ E N _ S,Atenas fue cuna de la democracia clásica
+Q084,Historia,Difícil,Completar palabra,Binhao,Daniel,Verificada por Codex,Ciudad que fue capital del Imperio bizantino,,CONSTANTINOPLA,,C _ N S _ A N _ I N _ P L _,Constantinopla fue capital bizantina
+Q085,Historia,Fácil,Anagrama,Binhao,Daniel,Verificada por Codex,Residencia fortificada medieval,,CASTILLO,,I L L O C T S A,Un castillo es una fortificación que podía servir como residencia
+Q086,Historia,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿En qué año llegó Colón a América?,1812 | 1914 | 1066 | 1492,1492,,,El primer viaje de Colón a América llegó en 1492
+Q087,Historia,Difícil,Test,Binhao,Daniel,Verificada por Codex,¿Qué emperador romano sucedió a Augusto?,Trajano | Nerón | Tiberio | Claudio,Tiberio,,,Tiberio sucedió a Augusto en el año 14
+Q088,Historia,Difícil,Completar palabra,Binhao,Daniel,Verificada por Codex,Emperador francés derrotado en Waterloo,,NAPOLEÓN,,N _ P O _ E Ó _,Napoleón fue derrotado en Waterloo en 1815
+Q089,Historia,Media,Test,Binhao,Daniel,Verificada por Codex,¿Qué pueblo fundó Tenochtitlan?,Fenicio | Mexica | Maya | Inca,Mexica,,,Los mexicas fundaron Tenochtitlan
+Q090,Historia,Fácil,Imagen,Binhao,Daniel,Verificada por Codex,¿Qué recipiente antiguo ves?,Ánfora | Casco | Pergamino | Escudo,Ánfora,,🏺,El pictograma muestra una vasija de dos asas
+Q091,Historia,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Quién fue el primer ser humano en pisar la Luna?,Buzz Aldrin | Neil Armstrong | John Glenn | Yuri Gagarin,Neil Armstrong,,,Neil Armstrong fue el primero en bajar al suelo lunar en 1969
+Q092,Historia,Media,Imagen,Binhao,Daniel,Verificada por Codex,¿Qué formación romana unía estos objetos como un techo?,Columna | Cuña | Fila | Testudo,Testudo,,🛡️,La formación testudo protegía la parte superior con escudos
+Q093,Historia,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué ciudad quedó sepultada por el Vesubio en el año 79?,Pompeya | París | Atenas | Milán,Pompeya,,,Pompeya fue sepultada durante la erupción del año 79
+Q094,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,La Edad Media precede a la Edad Moderna.,Verdadero | Falso,Verdadero,,,La Edad Media precede a la Moderna en la periodización europea
+Q095,Historia,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿En qué país se tomó la Bastilla?,Polonia | Brasil | Francia | Canadá,Francia,,,La Bastilla de París fue tomada en 1789
+Q096,Historia,Media,Completar palabra,Binhao,Daniel,Verificada por Codex,Máquina de impresión con tipos móviles que perfeccionó Gutenberg en Europa,,IMPRENTA,,I _ P R _ N T _,Gutenberg desarrolló la imprenta europea de tipos móviles
+Q097,Historia,Fácil,Test,Binhao,Daniel,Verificada por Codex,¿Qué muro cayó en 1989?,Ávila | Lugo | Adriano | Berlín,Berlín,,,El Muro de Berlín abrió sus pasos fronterizos en noviembre de 1989
+Q098,Historia,Media,Anagrama,Binhao,Daniel,Verificada por Codex,Navegantes nórdicos medievales,,VIKINGOS,,O N G I V S I K,Los vikingos navegaban desde Escandinavia
+Q099,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,La Primera Guerra Mundial comenzó en 1940.,Verdadero | Falso,Falso,,,La Primera Guerra Mundial comenzó en 1914
+Q100,Historia,Fácil,Verdadero o falso,Binhao,Daniel,Verificada por Codex,La escritura ya existía en el antiguo Egipto.,Verdadero | Falso,Verdadero,,,Egipto desarrolló sistemas de escritura jeroglífica
+Q101,Ciencia,Media,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Fuerza que nos atrae hacia la Tierra,,GRAVEDAD,,R A G D D V A E,Física clásica · Ley de gravitación universal (Newton)
+Q102,Ciencia,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué partícula tiene carga negativa?,Protón | Electrón | Neutrón | Fotón,Electrón,,,IUPAC Gold Book · Partículas subatómicas
+Q103,Ciencia,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué metal representa el símbolo Fe?,Plata | Flúor | Cobre | Hierro,Hierro,,,IUPAC · Tabla periódica de los elementos
+Q104,Ciencia,Media,Reto visual,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos átomos de hidrógeno hay en estas dos moléculas?,3 | 2 | 4 | 6,4,,H H O · H H O,IUPAC · Fórmula molecular del agua (H2O)
+Q105,Ciencia,Difícil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuál es la unidad del SI para la fuerza?,Newton | Vatio | Pascal | Julio,Newton,,,BIPM · Sistema Internacional de Unidades (SI)
+Q106,Ciencia,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué planeta se conoce como el planeta rojo?,Venus | Mercurio | Saturno | Marte,Marte,,,NASA · Solar System Exploration (Mars)
+Q107,Ciencia,Fácil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué instrumento ves?,Telescopio | Termómetro | Balanza | Microscopio,Microscopio,,🔬,RAE / DLE · Instrumentación óptica
+Q108,Ciencia,Fácil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué representa esta doble hélice?,ADN | Hierro | Agua | Sal,ADN,,🧬,NHGRI · Estructura de doble hélice del ADN
+Q109,Ciencia,Media,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Ciencia que estudia la vida,,BIOLOGÍA,,A I O G L O B Í,RAE / DLE · Biología
+Q110,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Estrella de nuestro sistema planetario,,SOL,,S _ L,IAU / NASA · Sistema solar
+Q111,Ciencia,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué órgano bombea la sangre?,Hígado | Corazón | Riñón | Pulmón,Corazón,,,OMS / Anatomía humana · Sistema circulatorio
+Q112,Ciencia,Fácil,Reto visual,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué aparece al seguir calentando el agua hasta hervir?,Vapor | Granizo | Nieve | Hielo,Vapor,,🧊 → 💧 → ?,Física · Cambios de estado del agua
+Q113,Ciencia,Difícil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos cromosomas tiene una célula somática humana típica?,23 | 46 | 44 | 48,46,,,NHGRI · Genoma humano (célula somática diploide)
+Q114,Ciencia,Fácil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué planeta destaca por sus anillos?,Marte | Mercurio | Venus | Saturno,Saturno,,🪐,NASA · Solar System Exploration (Saturn)
+Q115,Ciencia,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Los delfines son mamíferos.,Verdadero | Falso,Verdadero,,,Encyclopaedia Britannica · Cetacea (mamíferos marinos)
+Q116,Ciencia,Fácil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Animal que produce miel,,ABEJA,,B J A A E,RAE / DLE · Biología (Apis mellifera)
+Q117,Ciencia,Fácil,Reto visual,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué fase principal viene después de la luna llena?,Luna llena | Cuarto creciente | Luna nueva | Cuarto menguante,Cuarto menguante,,🌑 🌓 🌕 ?,NASA · Fases lunares
+Q118,Ciencia,Media,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,El sonido se propaga por el vacío.,Verdadero | Falso,Falso,,,Física acústica · Ondas mecánicas
+Q119,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,A 25 °C el pH de una solución acuosa ácida es inferior a 7.,Verdadero | Falso,Verdadero,,,IUPAC Gold Book · Escala de pH a 25 °C
+Q120,Ciencia,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué gas necesitamos para respirar?,Neón | Helio | Argón | Oxígeno,Oxígeno,,,Fisiología respiratoria · Intercambio gaseoso (O2)
+Q121,Ciencia,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Parte de la planta que suele absorber agua del suelo,,RAÍZ,,R _ Í Z,Botánica · Anatomía vegetal
+Q122,Ciencia,Media,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Proceso vegetal que usa luz para producir azúcares,,FOTOSÍNTESIS,,F _ T O _ Í N _ E S _ S,Biología vegetal · Fotosíntesis
+Q123,Ciencia,Difícil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Orgánulo celular que contiene las crestas internas,,MITOCONDRIA,,M _ T O _ O N _ R I _,Biología celular · Ultraestructura mitocondrial
+Q124,Ciencia,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué nombre recibe el agua en estado sólido?,Niebla | Hielo | Vapor | Rocío,Hielo,,,RAE / DLE · Estados de agregación del agua
+Q125,Ciencia,Difícil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Un átomo neutro tiene más protones que electrones.,Verdadero | Falso,Falso,,,IUPAC Gold Book · Neutralidad eléctrica atómica
+Q126,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Texto escrito que guía un rodaje,,GUION,,G _ I O _,RAE / DLE · Lenguaje cinematográfico
+Q127,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Una película muda puede tener música.,Verdadero | Falso,Verdadero,,,Historia del cine · Acompañamiento musical en cine mudo
+Q128,Cine y series,Fácil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Intérprete masculino en pantalla,,ACTOR,,R T A O C,RAE / DLE · Artes escénicas y cine
+Q129,Cine y series,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Los subtítulos solo pueden estar en inglés.,Verdadero | Falso,Falso,,,Norma UNE / Traducción audiovisual
+Q130,Cine y series,Difícil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué festival concede la Palma de Oro?,San Sebastián | Berlín | Venecia | Cannes,Cannes,,,Festival de Cannes · Reglamento oficial (Palme d'Or)
+Q131,Cine y series,Media,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué película de Spielberg sugieren estos símbolos?,Vértigo | Gladiator | Tiburón | Rocky,Tiburón,,🦈 🌊,IMDb / AFI · Jaws (1975)
+Q132,Cine y series,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cómo se llama el grupo que aparece de fondo en un rodaje?,Producción | Dirección | Montaje | Figuración,Figuración,,,RAE / DLE · Terminología audiovisual
+Q133,Cine y series,Media,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Conjunto de actores de una película,,REPARTO,,E P T R O A R,RAE / DLE · Terminología audiovisual
+Q134,Cine y series,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué género busca provocar miedo?,Comedia | Musical | Romance | Terror,Terror,,,Teoría cinematográfica · Géneros de cine
+Q135,Cine y series,Fácil,Reto visual,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Completa el patrón de la sala.,📺 | 🍿 | 🎞️ | 🎥,🍿,,🎥 🎥 🍿 🎥 🎥 ?,Razonamiento visual · Patrón de serie
+Q136,Cine y series,Media,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Técnica que reemplaza las voces originales por otras,,DOBLAJE,,D _ B L _ J E,RAE / DLE · Traducción audiovisual
+Q137,Cine y series,Difícil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué término describe una toma continua y larga sin cortes?,Fundido | Contraplano | Montaje paralelo | Plano secuencia,Plano secuencia,,,Lenguaje cinematográfico · Plano secuencia
+Q138,Cine y series,Difícil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué thriller de 1991 evocan estos dibujos?,Seven | El silencio de los corderos | La ventana indiscreta | Psicosis,El silencio de los corderos,,🐑 🤫,IMDb / AFI · The Silence of the Lambs (1991)
+Q139,Cine y series,Media,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Una precuela cuenta hechos anteriores a la obra original aunque se estrene después.,Verdadero | Falso,Verdadero,,,RAE / DLE · Narrativa audiovisual (precuela)
+Q140,Cine y series,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,"¿Quién dirigió Titanic, estrenada en 1997?",George Lucas | Peter Jackson | James Cameron | Ridley Scott,James Cameron,,,IMDb / AMPAS · Titanic (1997)
+Q141,Cine y series,Fácil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Lugar donde se filma una escena en estudio,,PLATÓ,,L T A P Ó,RAE / DLE · Producción audiovisual
+Q142,Cine y series,Difícil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,El travelling exige mantener la cámara fija en el mismo sitio.,Verdadero | Falso,Falso,,,Lenguaje cinematográfico · Movimientos de cámara
+Q143,Cine y series,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué premio entrega la Academia de Hollywood?,Óscar | Pulitzer | Balón de Oro | Grammy,Óscar,,,Academy of Motion Picture Arts and Sciences (AMPAS)
+Q144,Cine y series,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué texto traduce los diálogos en pantalla?,Créditos | Subtítulos | Guion | Sinopsis,Subtítulos,,,RAE / DLE · Traducción audiovisual
+Q145,Cine y series,Fácil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué objeto se usa para marcar una toma?,Claqueta | Foco | Micrófono | Guion,Claqueta,,🎬,RAE / DLE · Producción audiovisual
+Q146,Cine y series,Media,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Conjunto de episodios de un mismo ciclo en una serie,,TEMPORADA,,T _ M P _ R A _ A,RAE / DLE · Narrativa televisiva
+Q147,Cine y series,Difícil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Quién dirigió la película de estas pistas?,Steven Spielberg | Alfonso Cuarón | Tim Burton | Christopher Nolan,Steven Spielberg,,🚲 🌕 👽,IMDb / AFI · E.T. the Extra-Terrestrial (1982)
+Q148,Cine y series,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cómo se llama cada entrega de una serie?,Episodio | Viñeta | Párrafo | Verso,Episodio,,,RAE / DLE · Narrativa televisiva
+Q149,Cine y series,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Avance promocional de una película,,TRÁILER,,T _ Á I _ E R,RAE / DLE · Promoción cinematográfica
+Q150,Cine y series,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿En qué ciudad transcurre principalmente Friends?,Chicago | Nueva York | Boston | Seattle,Nueva York,,,IMDb / Warner Bros. · Friends (1994–2004)
+Q151,Música,Difícil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Sucesión de acordes que cierra una frase musical,,CADENCIA,,N A D C I A C E,Grove Music Online · Teoría de la armonía
+Q152,Música,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántas cuerdas tiene una guitarra clásica estándar?,8 | 5 | 4 | 6,6,,,Organología · Guitarra clásica española
+Q153,Música,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Con qué se suele tocar un violín además de los dedos?,Boquilla | Martillo | Arco | Baqueta,Arco,,,Organología · Familia de cuerda frotada
+Q154,Música,Difícil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Signo que eleva un semitono la nota natural,,SOSTENIDO,,S _ S T _ N I _ O,Teoría musical · Alteraciones (sostenido)
+Q155,Música,Fácil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Conjunto de personas que cantan juntas,,CORO,,R O C O,RAE / DLE · Agrupaciones vocales
+Q156,Música,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué nota sigue a do al subir por la escala de do mayor?,La | Sol | Si | Re,Re,,,Teoría musical · Escala diatónica mayor
+Q157,Música,Fácil,Reto visual,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Completa la serie musical.,♩ | ♪ | ♭ | ♫,♫,,♪ ♫ ♪ ♫ ♪ ?,Razonamiento visual · Patrón de serie
+Q158,Música,Media,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Cinco líneas donde se escriben notas,,PENTAGRAMA,,P _ N T _ G R _ M A,RAE / DLE · Notación musical occidental
+Q159,Música,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cómo se llama un grupo de tres intérpretes?,Dúo | Cuarteto | Trío | Quinteto,Trío,,,RAE / DLE · Música de cámara
+Q160,Música,Media,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Aumento gradual del volumen en música,,CRESCENDO,,C _ E S _ E N _ O,Teoría musical · Matices dinámicos
+Q161,Música,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Una orquesta puede incluir instrumentos de cuerda.,Verdadero | Falso,Verdadero,,,Organología · Orquesta sinfónica
+Q162,Música,Difícil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos semitonos hay en una octava cromática occidental?,8 | 10 | 12 | 7,12,,,Teoría musical · Escala cromática temperada
+Q163,Música,Fácil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿A qué familia pertenece este instrumento?,Viento madera | Cuerda | Percusión | Viento metal,Percusión,,🥁,Clasificación Hornbostel-Sachs · Percusión
+Q164,Música,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué mide el tempo?,Color | Altura tonal | Volumen | Velocidad,Velocidad,,,Grove Music Online · Tempo musical
+Q165,Música,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Instrumento con teclas blancas y negras y martillos,,PIANO,,P _ A N _,Organología · Piano (cuerda percutida)
+Q166,Música,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué instrumento se toca soplando?,Flauta | Viola | Timbal | Piano,Flauta,,,Organología · Instrumentos de viento
+Q167,Música,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué banda británica grabó Abbey Road?,Oasis | Blur | Queen | The Beatles,The Beatles,,,Discografía oficial · Abbey Road (1969)
+Q168,Música,Fácil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Instrumento grande de cuerdas y marco triangular,,ARPA,,R A A P,Organología · Instrumentos de cuerda pulsada
+Q169,Música,Difícil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,En un compás de 3/4 caben cuatro negras sin modificar su duración.,Verdadero | Falso,Falso,,,Teoría musical · Compases simples (3/4)
+Q170,Música,Media,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Una negra dura lo mismo que dos blancas.,Verdadero | Falso,Falso,,,Teoría musical · Figuras rítmicas (1 blanca = 2 negras)
+Q171,Música,Media,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Un metrónomo marca el pulso.,Verdadero | Falso,Verdadero,,,RAE / DLE · Metrónomo
+Q172,Música,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Quién compuso Las cuatro estaciones para violín?,Chopin | Vivaldi | Bach | Mozart,Vivaldi,,,Grove Music Online · Antonio Vivaldi (Op. 8)
+Q173,Música,Fácil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué instrumento aparece aquí?,Tuba | Saxofón | Fagot | Oboe,Saxofón,,🎷,Organología · Saxofón (viento madera)
+Q174,Música,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Persona que interpreta canciones con su voz,,CANTANTE,,C _ N T _ N T _,RAE / DLE · Música vocal
+Q175,Música,Difícil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos pistones suele tener la trompeta moderna estándar?,6 | 4 | 2 | 3,3,,🎺,Organología · Trompeta moderna de pistones
+Q176,Deportes,Media,Reto visual,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,"Si cada balón vale un gol, ¿cuántos goles ves?",3 | 2 | 6 | 4,4,,⚽ ⚽ 🥅 ⚽ ⚽ 🥅,Razonamiento visual · Conteo de iconos
+Q177,Deportes,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,"En fútbol de campo, ¿cuántos titulares suma un equipo con el portero?",9 | 11 | 12 | 7,11,,,IFAB · Reglas de Juego del Fútbol (Regla 3)
+Q178,Deportes,Difícil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿En qué deporte se desliza esta piedra?,Patinaje | Hockey | Biatlón | Curling,Curling,,🥌,World Curling Federation · Reglamento de curling
+Q179,Deportes,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos puntos vale un tiro libre en baloncesto?,4 | 3 | 1 | 2,1,,,FIBA · Reglas Oficiales de Baloncesto (Art. 16)
+Q180,Deportes,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Objeto que se golpea con la raqueta de tenis,,PELOTA,,P _ L O _ A,ITF · Reglas del Tenis
+Q181,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,El balonmano se juega con las manos.,Verdadero | Falso,Verdadero,,,IHF · Reglas de Juego de Balonmano
+Q182,Deportes,Difícil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Prueba de atletismo que combina diez disciplinas,,DECATLÓN,,D _ C A _ L Ó _,World Athletics · Pruebas combinadas (decatlón)
+Q183,Deportes,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos aros tiene el símbolo olímpico?,7 | 4 | 5 | 6,5,,,COI · Carta Olímpica (Regla 8)
+Q184,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Un partido de tenis siempre termina empatado.,Verdadero | Falso,Falso,,,ITF · Reglas del Tenis (sets y juegos)
+Q185,Deportes,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos jugadores por equipo hay en pista en voleibol de sala?,6 | 7 | 4 | 5,6,,,FIVB · Reglas Oficiales de Voleibol
+Q186,Deportes,Fácil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Premio metálico que cuelga del cuello,,MEDALLA,,A A E M D L L,RAE / DLE · Distinciones deportivas
+Q187,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,La natación puede disputarse por relevos.,Verdadero | Falso,Verdadero,,,World Aquatics · Reglamento de natación
+Q188,Deportes,Fácil,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué deporte representa el volante?,Pádel | Tenis | Bádminton | Squash,Bádminton,,🏸,BWF · Reglas del Bádminton
+Q189,Deportes,Media,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Especialista en proteger la portería,,PORTERO,,P _ R T _ R O,RAE / DLE · Terminología deportiva
+Q190,Deportes,Media,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿En qué deporte se disputa el Tour de Francia?,Natación | Esquí | Ciclismo | Automovilismo,Ciclismo,,,UCI / ASO · Tour de Francia
+Q191,Deportes,Media,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Un triple de baloncesto vale tres puntos.,Verdadero | Falso,Verdadero,,,FIBA · Reglas Oficiales de Baloncesto (Art. 16)
+Q192,Deportes,Fácil,Completar palabra,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Persona que aplica las reglas de un partido,,ÁRBITRO,,Á _ B I _ R O,RAE / DLE · Reglamento deportivo
+Q193,Deportes,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Qué deporte se juega en Wimbledon?,Béisbol | Rugby | Tenis | Golf,Tenis,,,All England Lawn Tennis Club / ITF · Wimbledon
+Q194,Deportes,Fácil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Dónde se practica normalmente el surf?,Pista cubierta | Pista de hielo | Tatami | Mar,Mar,,,ISA · International Surfing Association
+Q195,Deportes,Media,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,Modalidad de natación que comparte nombre con un insecto,,MARIPOSA,,A A I R P M S O,World Aquatics · Estilos de natación
+Q196,Deportes,Difícil,Anagrama,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,"Deporte que combina esgrima, natación, obstáculos, carrera y tiro",,PENTATLÓN,,P T A T N N E Ó L,UIPM / COI · Pentatlón moderno · UIPM · https://www.uipmworld.org/news/uipm-2026-congress-global-community-gathers-two-days-pentathlon-and-multisport-innovation
+Q197,Deportes,Difícil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos kilómetros mide un maratón oficial?,"40 | 45 | 41,5 | 42,195","42,195",,,World Athletics · Distancia oficial de maratón
+Q198,Deportes,Difícil,Test,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántos puntos vale un ensayo en rugby union?,7 | 3 | 6 | 5,5,,,World Rugby · Leyes del Juego (Ley 8)
+Q199,Deportes,Media,Imagen,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,¿Cuántas personas disputan un partido de dobles de este deporte?,2 | 4 | 6 | 8,4,,🎾,ITF · Reglas del Tenis (modalidad dobles)
+Q200,Deportes,Fácil,Verdadero o falso,Daniel,Marcos,Verificada por Codex · revisión previa de Daniel,El tenis de mesa se juega con un balón de fútbol.,Verdadero | Falso,Falso,,,ITTF · Reglas del Tenis de Mesa
+Q201,Tecnología,Fácil,Anagrama,Marcos,Binhao,Verificada por Codex,Dispositivo de mano para mover el puntero,,RATÓN,,Ó T R A N,El ratón permite desplazar el puntero
+Q202,Tecnología,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué periférico permite escribir en un ordenador?,Pantalla | Cámara | Altavoz | Teclado,Teclado,,,El teclado introduce texto
+Q203,Tecnología,Media,Reto visual,Marcos,Binhao,Verificada por Codex,¿Cuál es la siguiente barra?,▃ | ▁ | ▄ | ▂,▃,,▁ ▂ ▃ ▄ ▁ ▂ ?,Patrón repetido ▁ ▂ ▃ ▄
+Q204,Tecnología,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué dispositivo captura vídeo en una videollamada?,Módem | Webcam | Ratón | Impresora,Webcam,,,La webcam captura imágenes de vídeo
+Q205,Tecnología,Media,Test,Marcos,Binhao,Verificada por Codex,¿Qué unidad se usa para la frecuencia de refresco de un monitor?,Hz | kg | W | mAh,Hz,,,Hz expresa ciclos por segundo
+Q206,Tecnología,Fácil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Una pantalla táctil sirve como entrada.,Verdadero | Falso,Verdadero,,,La pantalla táctil detecta acciones del usuario
+Q207,Tecnología,Fácil,Completar palabra,Marcos,Binhao,Verificada por Codex,Componente recargable que alimenta el móvil,,BATERÍA,,B _ T E _ Í A,La batería almacena energía para alimentar el móvil
+Q208,Tecnología,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué conexión permite usar auriculares sin cable a corta distancia?,USB-A | HDMI | VGA | Bluetooth,Bluetooth,,,Bluetooth comunica dispositivos a corta distancia
+Q209,Tecnología,Media,Test,Marcos,Binhao,Verificada por Codex,¿Qué componente suele realizar el renderizado gráfico?,Ventilador | GPU | Fuente | Micrófono,GPU,,,GPU procesa gráficos
+Q210,Tecnología,Media,Imagen,Marcos,Binhao,Verificada por Codex,¿Qué forma tiene esta antena?,Parabólica | Cúbica | Cilíndrica | Piramidal,Parabólica,,📡,La antena mostrada es un reflector parabólico
+Q211,Tecnología,Media,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Un disco SSD puede conservar archivos sin alimentación.,Verdadero | Falso,Verdadero,,,La memoria flash del SSD es no volátil
+Q212,Tecnología,Difícil,Test,Marcos,Binhao,Verificada por Codex,¿Qué magnitud expresa el vatio?,Potencia | Resistencia | Carga | Energía,Potencia,,,Un vatio equivale a un julio por segundo
+Q213,Tecnología,Media,Completar palabra,Marcos,Binhao,Verificada por Codex,Unidad mínima de una imagen digital de mapa de bits,,PÍXEL,,P _ X E _,Un píxel es un elemento de imagen rasterizada
+Q214,Tecnología,Fácil,Completar palabra,Marcos,Binhao,Verificada por Codex,Superficie donde ves las imágenes del televisor,,PANTALLA,,P _ N T _ L L _,La pantalla es la superficie de visualización
+Q215,Tecnología,Difícil,Anagrama,Marcos,Binhao,Verificada por Codex,Aparato que digitaliza documentos en papel,,ESCÁNER,,E N C Á R E S,El escáner digitaliza documentos
+Q216,Tecnología,Difícil,Completar palabra,Marcos,Binhao,Verificada por Codex,Dispositivo que convierte sonido en señal eléctrica,,MICRÓFONO,,M _ C R _ F O _ O,El micrófono transforma sonido en una señal
+Q217,Tecnología,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué modo desactiva inicialmente la red móvil al viajar?,Modo lectura | Modo oscuro | Modo retrato | Modo avión,Modo avión,,,Modo avión deshabilita inicialmente la conectividad celular
+Q218,Tecnología,Difícil,Imagen,Marcos,Binhao,Verificada por Codex,¿Qué consumible usa su variante láser?,Resina líquida | Tóner | Grafito | Cinta VHS,Tóner,,🖨️,Una impresora láser usa tóner en polvo
+Q219,Tecnología,Fácil,Anagrama,Marcos,Binhao,Verificada por Codex,Dispositivo para escuchar audio junto al oído,,AURICULAR,,C L U A R R A I U,El auricular permite escuchar audio junto al oído
+Q220,Tecnología,Media,Test,Marcos,Binhao,Verificada por Codex,¿Qué sistema permite ubicarse mediante satélites?,LCD | LED | GPS | USB,GPS,,,GPS determina posición usando señales satelitales
+Q221,Tecnología,Fácil,Reto visual,Marcos,Binhao,Verificada por Codex,Cada cuadro lleno representa un cuarto de la batería. ¿Qué carga queda?,75 % | 25 % | 50 % | 100 %,75 %,,■■■□,3 de 4 cuadros = 75 %
+Q222,Tecnología,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué aparato convierte un archivo en páginas de papel?,Escáner | Proyector | Impresora | Router,Impresora,,,La impresora produce copias físicas
+Q223,Tecnología,Difícil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Los decibelios son una unidad de resolución de pantalla.,Verdadero | Falso,Falso,,,El decibelio expresa una relación logarítmica de niveles
+Q224,Tecnología,Fácil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Un cable HDMI solo transporta sonido.,Verdadero | Falso,Falso,,,HDMI transporta audio y vídeo digitales
+Q225,Tecnología,Fácil,Imagen,Marcos,Binhao,Verificada por Codex,¿Qué soporte ves?,Tarjeta SD | Blu-ray | Casete | Disquete,Disquete,,💾,El pictograma 💾 representa un disquete
+Q226,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 7 × 6 − 8?,,34,,,Cálculo aritmético · 7 × 6 − 8 = 42 − 8 = 34
+Q227,Matemáticas,Fácil,Reto visual,Marcos,Binhao,Verificada por Codex,¿Qué número sigue al sumar dos?,10 | 9 | 12 | 11,10,,2 4 6 8 ?,8 + 2 = 10
+Q228,Matemáticas,Media,Test,Marcos,Binhao,Verificada por Codex,¿Cuál es el único número primo par?,6 | 4 | 2 | 8,2,,,2 es divisible únicamente por 1 y 2
+Q229,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 9 + 12?,,21,,,Cálculo aritmético · 9 + 12 = 21
+Q230,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 30 ÷ 5?,,6,,,Cálculo aritmético · 30 ÷ 5 = 6
+Q231,Matemáticas,Media,Reto visual,Marcos,Binhao,Verificada por Codex,Suma los dos anteriores para continuar.,10 | 9 | 8 | 7,8,,1 1 2 3 5 ?,3 + 5 = 8
+Q232,Matemáticas,Media,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 2³ + 5²?,,33,,,Cálculo aritmético · 8 + 25 = 33
+Q233,Matemáticas,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Cuántos lados tiene un hexágono?,5 | 6 | 8 | 7,6,,,Hexágono significa polígono de seis lados
+Q234,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 18 − 7?,,11,,,Cálculo aritmético · 18 − 7 = 11
+Q235,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 4 × 8?,,32,,,Cálculo aritmético · 4 × 8 = 32
+Q236,Matemáticas,Media,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Todo cuadrado es un rectángulo.,Verdadero | Falso,Verdadero,,,Todo cuadrado tiene cuatro ángulos rectos y lados opuestos paralelos
+Q237,Matemáticas,Media,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 15 % de 200?,,30,,,"Cálculo aritmético · 0,15 × 200 = 30"
+Q238,Matemáticas,Media,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es (16 − 4) × 3?,,36,,,Cálculo aritmético · 12 × 3 = 36
+Q239,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es (7 + 5)² ÷ 8?,,18,,,Cálculo aritmético · 12² ÷ 8 = 144 ÷ 8 = 18
+Q240,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 2⁵ − 3³?,,5,,,Cálculo aritmético · 32 − 27 = 5
+Q241,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es √169 + 4²?,,29,,,Cálculo aritmético · 13 + 16 = 29
+Q242,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 5 + 6 × 2?,,17,,,Cálculo aritmético · 5 + 12 = 17
+Q243,Matemáticas,Difícil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es (25 % de 84) + 12?,,33,,,Cálculo aritmético · 21 + 12 = 33
+Q244,Matemáticas,Media,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 144 ÷ 12 + 7?,,19,,,Cálculo aritmético · 12 + 7 = 19
+Q245,Matemáticas,Difícil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,El cero es un número primo.,Verdadero | Falso,Falso,,,El cero no tiene exactamente dos divisores positivos
+Q246,Matemáticas,Fácil,Reto visual,Marcos,Binhao,Verificada por Codex,¿Cuántos lados suman estos triángulos separados?,3 | 9 | 6 | 12,9,,▲ ▲ ▲,3 × 3 = 9
+Q247,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 100 − 35?,,65,,,Cálculo aritmético · 100 − 35 = 65
+Q248,Matemáticas,Media,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 6² − 5 × 4?,,16,,,Cálculo aritmético · 36 − 20 = 16
+Q249,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 81 ÷ 9?,,9,,,Cálculo aritmético · 81 ÷ 9 = 9
+Q250,Matemáticas,Fácil,Operación matemática,Marcos,Binhao,Verificada por Codex,¿Cuánto es 3 × 7 + 4?,,25,,,Cálculo aritmético · 21 + 4 = 25
+Q251,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Verificada por Codex,"Si el primer índice es 0, ¿qué hay en el índice 1?",1 | 7 | 9 | 4,4,,"[7, 4, 9]",Índices 0→7 y 1→4
+Q252,Informática y programación,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué lenguaje usa etiquetas para estructurar una página?,Python | C | HTML | SQL,HTML,,,HTML estructura contenido mediante elementos y etiquetas
+Q253,Informática y programación,Media,Test,Marcos,Binhao,Verificada por Codex,¿Qué estructura sigue el orden FIFO?,Cola | Pila | Conjunto | Árbol,Cola,,,FIFO significa primero en entrar primero en salir
+Q254,Informática y programación,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué dígitos usa el sistema binario?,0 y 9 | 0 y 1 | 1 y 2 | 2 y 3,0 y 1,,,El sistema de base dos utiliza 0 y 1
+Q255,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Verificada por Codex,Completa el patrón de bits.,2 | 1 | 3 | 0,1,,0 1 0 1 0 ?,Alterna 0 y 1
+Q256,Informática y programación,Media,Completar palabra,Marcos,Binhao,Verificada por Codex,Espacio con nombre que permite almacenar un valor y cambiarlo,,VARIABLE,,V _ R I _ B L _,Una variable representa un valor que puede cambiar
+Q257,Informática y programación,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué herramienta se utiliza para versionar código?,Excel | Paint | VLC | Git,Git,,,Git es un sistema de control de versiones
+Q258,Informática y programación,Fácil,Completar palabra,Marcos,Binhao,Verificada por Codex,Conjunto ordenado de pasos para resolver un problema,,ALGORITMO,,A _ G O _ I T _ O,Un algoritmo es una secuencia ordenada de pasos
+Q259,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Verificada por Codex,¿Qué resultado devuelve x + 1?,3 | 4 | 2 | 1,3,,x = 2 → x + 1,2 + 1 = 3
+Q260,Informática y programación,Fácil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Un byte contiene ocho bits.,Verdadero | Falso,Verdadero,,,Un byte moderno se define como ocho bits
+Q261,Informática y programación,Media,Anagrama,Marcos,Binhao,Verificada por Codex,Equipo que ofrece recursos a otros en una red,,SERVIDOR,,O E R R D I S V,Un servidor proporciona recursos por red
+Q262,Informática y programación,Fácil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,El valor booleano false significa verdadero.,Verdadero | Falso,Falso,,,false representa el valor lógico falso
+Q263,Informática y programación,Media,Verdadero o falso,Marcos,Binhao,Verificada por Codex,"En JavaScript, 2 === ""2"" da false.",Verdadero | Falso,Verdadero,,,MDN · https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality
+Q264,Informática y programación,Fácil,Completar palabra,Marcos,Binhao,Verificada por Codex,Bloque que se repite al programar,,BUCLE,,B _ C L _,Un bucle repite instrucciones
+Q265,Informática y programación,Media,Verdadero o falso,Marcos,Binhao,Verificada por Codex,En una pila LIFO sale primero el elemento más antiguo.,Verdadero | Falso,Falso,,,LIFO extrae primero el último elemento insertado
+Q266,Informática y programación,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué palabra inglesa significa un fallo de software?,Loop | Bug | Build | File,Bug,,,Bug es un defecto del software
+Q267,Informática y programación,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué lenguaje define los estilos de una web?,CSS | Bash | HTML | SQL,CSS,,,CSS especifica la presentación de documentos
+Q268,Informática y programación,Media,Imagen,Marcos,Binhao,Verificada por Codex,¿Qué lenguaje comparte su nombre en inglés con un tipo de serpiente?,Java | Swift | Python | Rust,Python,,🐍,Python es el nombre inglés de la pitón
+Q269,Informática y programación,Difícil,Imagen,Marcos,Binhao,Verificada por Codex,"En un árbol de informática, ¿cómo se llama un nodo sin hijos?",Hoja | Rama interna | Arista | Raíz obligatoria,Hoja,,🌳,En teoría de árboles un nodo sin hijos es una hoja
+Q270,Informática y programación,Media,Test,Marcos,Binhao,Verificada por Codex,¿Qué protocolo se usa para servir páginas web cifradas?,FTP | HTTPS | SMTP | HTTP,HTTPS,,,HTTPS usa HTTP protegido por TLS
+Q271,Informática y programación,Difícil,Anagrama,Marcos,Binhao,Verificada por Codex,Programa que traduce código fuente a otro lenguaje o representación,,COMPILADOR,,C A D R O O M P I L,Un compilador traduce el código fuente a otro lenguaje o representación
+Q272,Informática y programación,Fácil,Reto visual,Marcos,Binhao,Verificada por Codex,¿Cuántos fallos se han eliminado?,1 | 2 | 3 | 0,2,,🐛 🐛 🐛 → 🐛,3 − 1 = 2
+Q273,Informática y programación,Difícil,Test,Marcos,Binhao,Verificada por Codex,¿Orden de tiempo de la búsqueda binaria en un array ordenado en el peor caso?,O(n) | O(1) | O(log n) | O(n²),O(log n),,,La búsqueda binaria descarta la mitad del intervalo por iteración
+Q274,Informática y programación,Difícil,Completar palabra,Marcos,Binhao,Verificada por Codex,Técnica por la que una función se llama a sí misma,,RECURSIÓN,,R _ C U _ S I _ N,Una función recursiva se invoca a sí misma
+Q275,Informática y programación,Difícil,Test,Marcos,Binhao,Verificada por Codex,¿Qué valor devuelve typeof null en JavaScript?,number | object | undefined | null,object,,,MDN · https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+Q276,Preguntas absurdas con respuesta real,Difícil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Al invertir el orden de las letras de reconocer se obtiene reconocer.,Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja · Reconocer se lee igual en los dos sentidos
+Q277,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Verificada por Codex,¿Cuánta tierra contiene un agujero de un metro cúbico?,Media tonelada | Ninguna | Un kilo | Un metro cúbico,Ninguna,,,Razonamiento sobre el enunciado · verificar en pareja · El volumen del agujero corresponde a espacio sin tierra
+Q278,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Cuántos meses tienen al menos 28 días?,11 | 12 | 1 | 2,12,,,Razonamiento sobre el enunciado · verificar en pareja · Incluso febrero tiene al menos 28 días
+Q279,Preguntas absurdas con respuesta real,Media,Verdadero o falso,Marcos,Binhao,Verificada por Codex,"Si ayer fue domingo, pasado mañana será miércoles.",Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja · Si hoy es lunes pasado mañana es miércoles
+Q280,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Verificada por Codex,No tienes fruta y coges 3 de mis 5 manzanas. ¿Cuántas tienes?,3 | 8 | 2 | 5,3,,,Razonamiento sobre el enunciado · verificar en pareja · Partes sin fruta y tomas tres manzanas
+Q281,Preguntas absurdas con respuesta real,Fácil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,La palabra cinco tiene cinco letras.,Verdadero | Falso,Verdadero,,,Razonamiento sobre el enunciado · verificar en pareja · c-i-n-c-o suma cinco letras
+Q282,Preguntas absurdas con respuesta real,Media,Completar palabra,Marcos,Binhao,Verificada por Codex,Se moja al secarte después de la ducha,,TOALLA,,T _ A L _ A,Razonamiento sobre el enunciado · verificar en pareja · Todo triángulo tiene tres vértices
+Q283,Preguntas absurdas con respuesta real,Media,Verdadero o falso,Marcos,Binhao,Verificada por Codex,Un triángulo puede tener cuatro esquinas.,Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja · La toalla absorbe la humedad al secar
+Q284,Preguntas absurdas con respuesta real,Fácil,Completar palabra,Marcos,Binhao,Verificada por Codex,Tiene dientes y arregla el pelo sin morder,,PEINE,,P _ I N _,Razonamiento sobre el enunciado · verificar en pareja · Los dientes del peine separan el cabello
+Q285,Preguntas absurdas con respuesta real,Media,Completar palabra,Marcos,Binhao,Verificada por Codex,Tiene cuello y tapón pero no cabeza,,BOTELLA,,B _ T E _ L A,Razonamiento sobre el enunciado · verificar en pareja · Una botella tiene cuello y puede llevar tapón
+Q286,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Verificada por Codex,¿Cuántos grados mide el menor ángulo entre las agujas?,180 | 90 | 45 | 0,0,,🕛,Razonamiento sobre el enunciado · verificar en pareja · A las doce ambas agujas coinciden: 0°
+Q287,Preguntas absurdas con respuesta real,Difícil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,"Si tres gatos cazan tres ratones en total, cada gato tuvo que cazar uno.",Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja · Tres ratones podrían haber sido cazados por un solo gato
+Q288,Preguntas absurdas con respuesta real,Difícil,Imagen,Marcos,Binhao,Verificada por Codex,Cada pulpo suma 8 y cada cangrejo 10. ¿Cuánto suman?,28 | 18 | 24 | 26,26,,🐙 🐙 🦀,Razonamiento sobre el enunciado · verificar en pareja · 8 + 8 + 10 = 26
+Q289,Preguntas absurdas con respuesta real,Difícil,Test,Marcos,Binhao,Verificada por Codex,¿Máximo de trozos con 4 cortes rectos sin mover la pizza plana?,11 | 16 | 10 | 8,11,,,Razonamiento sobre el enunciado · verificar en pareja · 1 + 1 + 2 + 3 + 4 = 11 trozos máximos
+Q290,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Verificada por Codex,"Si adelantas al segundo en una carrera, ¿en qué puesto estás?",Segundo | Tercero | Primero | Último,Segundo,,,Razonamiento sobre el enunciado · verificar en pareja · Ocuparías el puesto del segundo adelantado
+Q291,Preguntas absurdas con respuesta real,Media,Reto visual,Marcos,Binhao,Verificada por Codex,"Si solo cuentas patas de gallinas, ¿cuántas hay?",5 | 4 | 10 | 6,4,,🐔 🥚 🥚 🐔 🥚,Razonamiento sobre el enunciado · verificar en pareja · Dos gallinas por dos patas = 4
+Q292,Preguntas absurdas con respuesta real,Fácil,Anagrama,Marcos,Binhao,Verificada por Codex,Fruta cuyo nombre también es un color,,NARANJA,,A A J A R N N,Razonamiento sobre el enunciado · verificar en pareja · Naranja nombra una fruta y un color
+Q293,Preguntas absurdas con respuesta real,Fácil,Anagrama,Marcos,Binhao,Verificada por Codex,Objeto que sube y baja personas sin cambiar de edificio,,ASCENSOR,,N A S O S R C E,Razonamiento sobre el enunciado · verificar en pareja · El ascensor traslada personas verticalmente
+Q294,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Verificada por Codex,"¿Qué pesa más, un kilo de plumas o un kilo de hierro?",Depende del color | Las plumas | Pesan igual | El hierro,Pesan igual,,,Razonamiento sobre el enunciado · verificar en pareja · Ambos tienen la misma masa: un kilogramo
+Q295,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿De qué color son las mangas de un chaleco?,Del mismo color | Blancas | No tiene | Transparentes,No tiene,,,Razonamiento sobre el enunciado · verificar en pareja · Un chaleco se caracteriza por carecer de mangas
+Q296,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Cuántos huevos enteros pone un gallo en una semana?,14 | 0 | 7 | 1,0,,,Razonamiento sobre el enunciado · verificar en pareja · El gallo macho no pone huevos
+Q297,Preguntas absurdas con respuesta real,Media,Test,Marcos,Binhao,Verificada por Codex,¿Cuántas veces puedes restar 1 a 10 antes de dejar de tener 10?,Nueve | Diez | Cero | Una,Una,,,Razonamiento sobre el enunciado · verificar en pareja · 10 − 1 = 9 y ya no tienes 10
+Q298,Preguntas absurdas con respuesta real,Fácil,Test,Marcos,Binhao,Verificada por Codex,¿Qué palabra de estas está escrita literalmente al revés de AMOR?,ROMA | ARMO | RAMO | MORA,ROMA,,,Razonamiento sobre el enunciado · verificar en pareja · Invertir A M O R produce R O M A
+Q299,Preguntas absurdas con respuesta real,Fácil,Completar palabra,Marcos,Binhao,Verificada por Codex,Tiene cuatro patas y una tabla pero no camina,,MESA,,M _ S A,Razonamiento sobre el enunciado · verificar en pareja · Una mesa convencional tiene un tablero y cuatro patas
+Q300,Preguntas absurdas con respuesta real,Fácil,Verdadero o falso,Marcos,Binhao,Verificada por Codex,La palabra amarillo tiene una letra z.,Verdadero | Falso,Falso,,,Razonamiento sobre el enunciado · verificar en pareja · a-m-a-r-i-l-l-o no contiene z

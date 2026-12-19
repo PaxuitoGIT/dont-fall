@@ -1,5 +1,11 @@
 # Uso de agentes de IA y evaluación de su aportación
 
+## 2026-12-19 · Question bank review (RF-10)
+
+At the user's request, Codex reviewed all 300 pending entries, checked the solutions and distractors, documented sources or reasoning, and marked the worksheet as verified by Codex. Seven prompts were clarified in both the worksheet and runtime JSON (Q008, Q016, Q032, Q061, Q196, Q269 and Q271). Q068 retains the accepted international spelling TALLINN alongside the Spanish form TALLIN. The worksheet preserves Daniel's earlier recorded review. Binhao subsequently confirmed that the team completed its question review. Individual reviewer names were not inferred. Timed reading was not reported.
+
+Local verification on Node 26.2.0 passed `npm run check`, `npm test` (177/177), `npm run build`, `npm run preflight`, `node --test test/editorial.test.js test/bank.test.js` (4/4) and `npm run smoke` (accelerated two-browser rehearsal). All 300 entries have evidence and the difficulty distribution remains 150/90/60. Node 24 CI has not been run for this revision.
+
 ## 2026-12-18 · S2 / RF-06
 
 Binhao asked for a review of the current GitHub build. Codex found that the standalone FPS script still assumed four districts and perfect quiz answers. A first sandbox run reproduced overtime carrying into the next sample. The revised fixture goes through the lobby between districts. Classroom measurements and student review remain open.

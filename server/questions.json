@@ -104,7 +104,7 @@
     "topic": "Cultura general",
     "difficulty": "Media",
     "format": "Verdadero o falso",
-    "prompt": "Un haiku clásico japonés se distribuye en tres versos.",
+    "prompt": "Fuera de Japón, un haiku suele escribirse en tres versos.",
     "answer": "Verdadero",
     "variants": [],
     "options": [
@@ -218,7 +218,7 @@
     "topic": "Cultura general",
     "difficulty": "Fácil",
     "format": "Test",
-    "prompt": "¿Qué color resulta de mezclar pintura azul y amarilla?",
+    "prompt": "¿Qué color suele resultar al mezclar pintura azul y amarilla?",
     "answer": "Verde",
     "variants": [],
     "options": [
@@ -443,7 +443,7 @@
     "topic": "Videojuegos",
     "difficulty": "Fácil",
     "format": "Test",
-    "prompt": "¿Qué guarda tu avance en una partida?",
+    "prompt": "¿Qué elemento permite retomar la partida desde una etapa alcanzada?",
     "answer": "Punto de control",
     "variants": [],
     "options": [
@@ -873,7 +873,7 @@
     "topic": "Geografía",
     "difficulty": "Media",
     "format": "Test",
-    "prompt": "¿Qué país ocupa el extremo oeste de la península ibérica?",
+    "prompt": "¿Qué país está al oeste de España en la península ibérica?",
     "answer": "Portugal",
     "variants": [],
     "options": [
@@ -2794,7 +2794,7 @@
     "topic": "Deportes",
     "difficulty": "Difícil",
     "format": "Anagrama",
-    "prompt": "Deporte que combina esgrima, natación, carrera y otras pruebas",
+    "prompt": "Deporte que combina esgrima, natación, obstáculos, carrera y tiro",
     "answer": "PENTATLÓN",
     "variants": [],
     "options": [],
@@ -3790,7 +3790,7 @@
     "topic": "Informática y programación",
     "difficulty": "Difícil",
     "format": "Imagen",
-    "prompt": "En una estructura así, ¿cómo se llama un nodo sin hijos?",
+    "prompt": "En un árbol de informática, ¿cómo se llama un nodo sin hijos?",
     "answer": "Hoja",
     "variants": [],
     "options": [
@@ -3822,7 +3822,7 @@
     "topic": "Informática y programación",
     "difficulty": "Difícil",
     "format": "Anagrama",
-    "prompt": "Programa que traduce código fuente antes de ejecutarlo",
+    "prompt": "Programa que traduce código fuente a otro lenguaje o representación",
     "answer": "COMPILADOR",
     "variants": [],
     "options": [],

@@ -25,7 +25,7 @@ The academic MVP targets groups of two to four, 14 playable districts (`0..13`: 
 
 When the host presses Empezar, the server reserves 6.2 seconds for a shared studio flyover accompanied by `entrada.wav` (8.00 s played at `8/6.2` speed with pitch preservation and unlocked on user gestures) before opening the first 10-second question. The camera makes one full orbit, then returns to the stage framing. Human players can vote to skip the opening (unanimous among humans; one vote suffices when playing solo with bots), stopping the track as the first question opens. Direct sandbox launches and socket clients that omit the intro flag keep their existing timing.
 
-The draft bank received a wording pass on Q002, Q050, Q096, Q103, Q119, Q139, Q146, Q153, Q156, Q221, Q256 and Q268. The U5 consistency check does not certify factual accuracy. Keep editorial status pending until a student records the source or reasoning and review.
+The editorial worksheet records Codex's verification of all 300 questions against their solutions, options, clues and supporting sources or reasoning. It also retains Daniel's recorded review of Q101–Q200 and his proposed variant for Q068. Seven prompts were clarified during the final AI review. Binhao confirmed completion of the full question review. No timed reading study was reported. U5 checks consistency between the worksheet and the runtime bank.
 
 **Host story.** As a host, I want to choose the topics and difficulty and share a code so my group can enter the same contest. The host sees the eligible count, selects Start and receives a clear explanation if the room cannot begin.
 

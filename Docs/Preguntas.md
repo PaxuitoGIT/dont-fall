@@ -2,7 +2,7 @@
 
 [Volver al GDD](GDD.md) · 12/12/2026 · Versión 1.0
 
-**Objetivo aprobado.** 300 preguntas en castellano, 12 temáticas seleccionables y ocho formatos. Diez segundos para responder. Dificultad Fácil, Media, Difícil o Mixta. Las cantidades por tema son una propuesta editorial. Esta tabla sirve para preparar y revisar las preguntas. Los [300 borradores](Banco-editorial.csv) ya tienen enunciado y respuesta. El servidor lee el [JSON privado](../server/questions.json). Para corregir una pregunta hay que mantener el mismo identificador en ambos archivos.
+**Objetivo aprobado.** 300 preguntas en castellano, 12 temáticas seleccionables y ocho formatos. Diez segundos para responder. Dificultad Fácil, Media, Difícil o Mixta. Las cantidades por tema son una propuesta editorial. Esta tabla sirve para preparar y revisar las preguntas. Las [300 fichas](Banco-editorial.csv) incluyen el enunciado, la respuesta y la revisión editorial. El servidor lee el [JSON privado](../server/questions.json). Para corregir una pregunta hay que mantener el mismo identificador en ambos archivos.
 
 ## Cómo se prepara una partida
 
@@ -46,7 +46,7 @@ La sala muestra el número de preguntas distintas disponibles antes de iniciar. 
 
 El reparto por parejas es orientativo. Codex redactó los primeros 300 borradores. El equipo debe verificar sus respuestas, su tiempo de lectura y la dificultad asignada. La columna de autor propuesto identifica al responsable sugerido de revisión del lote. La de revisor propone una segunda lectura.
 
-Los doce recursos de bandera proceden de flag-icons. Las imágenes se representan mediante pictogramas. Los acertijos absurdos se pueden razonar a partir del enunciado. Falta documentar las fuentes externas de las preguntas de conocimiento y revisar ambigüedades. El servidor admite estas fichas para probar el prototipo. Evitar presentarlas como un banco validado.
+Los doce recursos de bandera proceden de flag-icons. Las imágenes se representan mediante pictogramas. Los acertijos absurdos se pueden razonar a partir del enunciado. Las 300 fichas cuentan con una verificación editorial de Codex y una fuente o justificación registrada. Binhao confirma la revisión de las 300 preguntas. No se ha registrado una medición de lectura por pregunta.
 
 ## Criterios de edición y revisión
 
