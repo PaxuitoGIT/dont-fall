@@ -8,15 +8,50 @@ const valid = (p, m) =>
   Math.abs(m.z) <= 4.2
 const live = (r, all) => all
 const skill = (r) => ({ easy: 0, normal: 1, hard: 2, 'very-hard': 3 })[r.config?.botDifficulty] ?? 1
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+const WARN_LEAD = 0.5
+const BOOST_DURATION = 1.1
+const BOOST_COOLDOWN = 2.4
+const BOOST_SPEED = 2.6
+const PUFF_DURATION = 0.75
+const BIG_FIRE_CHANCE = 0.25
+
+const BOOST_PADS = [
+  { x: -3.6, z: -2.0 },
+  { x: 3.6, z: -2.0 },
+  { x: -3.6, z: 2.0 },
+  { x: 3.6, z: 2.0 },
+]
 
 function headTo(p, goal) {
   const d = Math.max(1, distance(p, goal))
   p.input = { x: (goal.x - p.x) / d, z: (goal.z - p.z) / d }
 }
 
+function edgeHit(tx, tz, ux, uz, hx, hz) {
+  const txEdge = ux > 0 ? (-hx - tx) / ux : ux < 0 ? (hx - tx) / ux : -Infinity
+  const tzEdge = uz > 0 ? (-hz - tz) / uz : uz < 0 ? (hz - tz) / uz : -Infinity
+  const t = Math.max(txEdge, tzEdge)
+  return { x: tx + ux * t, z: tz + uz * t }
+}
+
+function queueShot(a, x, z, vx, vz, edgeX, edgeZ) {
+  a.warn.push({
+    x,
+    z,
+    vx,
+    vz,
+    edgeX,
+    edgeZ,
+    at: a.elapsed,
+    fireAt: a.elapsed + WARN_LEAD,
+  })
+}
+
 const flight = {
   setup(r) {
-    Object.assign(r.arena, { air: [], launchAt: 0.6, aim: [], wave: 0 })
+    Object.assign(r.arena, { air: [], warn: [], launchAt: 0.6, aim: [], wave: 0 })
   },
   input(r, p, m) {
     if (!valid(p, m)) return
@@ -31,36 +66,72 @@ const flight = {
     const horizon = 0.3 + 0.1 * skill(r)
     let x = -p.x * 0.22,
       z = -p.z * 0.22
-    for (const shot of a.air) {
-      const dx = p.x - shot.x - shot.vx * horizon,
-        dz = p.z - shot.z - shot.vz * horizon
+    const dodge = (shot, isWarn) => {
+      const speedSq = Math.max(0.01, shot.vx * shot.vx + shot.vz * shot.vz)
+      const relX = p.x - shot.x
+      const relZ = p.z - shot.z
+      const proj = (relX * shot.vx + relZ * shot.vz) / speedSq
+      if (proj < -0.25 || proj > (isWarn ? 2.4 : horizon + 0.75)) return
+      const cx = shot.x + shot.vx * Math.max(0, proj)
+      const cz = shot.z + shot.vz * Math.max(0, proj)
+      const dx = p.x - cx
+      const dz = p.z - cz
       const d = Math.hypot(dx, dz)
-      if (d < 2.35) {
-        x += (dx * 3) / Math.max(0.15, d * d)
-        z += (dz * 3) / Math.max(0.15, d * d)
+      const reach = isWarn ? 1.85 : 2.35
+      if (d < reach) {
+        const len = Math.sqrt(speedSq)
+        const nx = d < 0.08 ? -shot.vz / len : dx / d
+        const nz = d < 0.08 ? shot.vx / len : dz / d
+        const weight = isWarn ? 2.2 : 3.2
+        const push = weight / Math.max(0.18, d * d)
+        x += nx * push
+        z += nz * push
       }
     }
+    for (const shot of a.air) dodge(shot, false)
+    for (const shot of a.warn || []) dodge(shot, true)
     p.input = { x, z }
   },
   tick(r, all, dt) {
     const a = r.arena
+    if (!a.warn) a.warn = []
     if (a.elapsed >= a.launchAt && all.length) {
-      const vertical = ++a.wave % 3 === 0
+      const wave = ++a.wave
       const sign = r.random() < 0.5 ? 1 : -1
       const speed = (a.overtime ? 6.6 : 4.4) + Math.min(2, a.elapsed * 0.1)
       const target = pick(r, all)
-      const count = a.overtime ? 3 : 1 + Math.min(2, Math.floor(a.elapsed / 7))
-      for (let i = 0; i < count; i++) {
-        const offset = [0, 1.55, -1.55][i]
-        const axis = (vertical ? target.x : target.z) + offset
-        if (Math.abs(axis) > (vertical ? 7.13 : 4.14)) continue
-        a.air.push(
-          vertical
-            ? { x: axis, z: -6 * sign, vx: 0, vz: speed * sign }
-            : { x: -9 * sign, z: axis, vx: speed * sign, vz: 0 },
-        )
+      const diagonal = (a.overtime || a.elapsed >= 10) && wave % 4 === 0
+      if (diagonal) {
+        const dirs = [
+          [Math.SQRT1_2 * sign, Math.SQRT1_2],
+          [-Math.SQRT1_2 * sign, Math.SQRT1_2],
+        ]
+        if (a.overtime) dirs.push([Math.SQRT1_2 * sign, -Math.SQRT1_2])
+        for (const [ux, uz] of dirs) {
+          const spawn = edgeHit(target.x, target.z, ux, uz, 8.6, 5.6)
+          const edge = edgeHit(target.x, target.z, ux, uz, 7.4, 4.4)
+          queueShot(a, spawn.x, spawn.z, ux * speed, uz * speed, edge.x, edge.z)
+        }
+      } else {
+        const vertical = wave % 3 === 0
+        const count = a.overtime ? 3 : 1 + Math.min(2, Math.floor(a.elapsed / 7))
+        for (let i = 0; i < count; i++) {
+          const offset = [0, 1.55, -1.55][i]
+          const axis = (vertical ? target.x : target.z) + offset
+          if (Math.abs(axis) > (vertical ? 7.13 : 4.14)) continue
+          if (vertical) queueShot(a, axis, -5.8 * sign, 0, speed * sign, axis, -4.4 * sign)
+          else queueShot(a, -8.8 * sign, axis, speed * sign, 0, -7.4 * sign, axis)
+        }
       }
-      a.launchAt = a.elapsed + (a.overtime ? 0.41 : Math.max(0.46, 1 - a.elapsed * 0.032))
+      a.launchAt = a.elapsed + (a.overtime ? 0.48 : Math.max(0.55, 1.05 - a.elapsed * 0.032))
+    }
+    if (a.warn.length) {
+      const pending = []
+      for (const w of a.warn) {
+        if (a.elapsed >= w.fireAt) a.air.push({ x: w.x, z: w.z, vx: w.vx, vz: w.vz })
+        else pending.push(w)
+      }
+      a.warn = pending
     }
     for (const shot of a.air) {
       shot.x += shot.vx * dt
@@ -74,10 +145,18 @@ const flight = {
   leaders: live,
 }
 
+function fuseFor(count, overtime) {
+  if (overtime) return 2.75
+  if (count >= 4) return 6.7
+  if (count === 3) return 5.2
+  if (count === 2) return 4.0
+  return 6.7
+}
+
 function arm(r, all) {
   const a = r.arena
   a.carrier = pick(r, all).id
-  a.burstAt = a.elapsed + (a.overtime ? 2.75 : 6.7)
+  a.burstAt = a.elapsed + fuseFor(all.length, a.overtime)
   a.unlockAt = a.elapsed + 0.48
 }
 
@@ -88,12 +167,17 @@ function pass(r, p, q) {
   a.carrier = q.id
   a.unlockAt = a.elapsed + 1
   q.shield = Math.max(q.shield, 1)
+  a.pop = { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, at: a.elapsed, kind: 'pass' }
 }
 
 const bomb = {
   setup(r, all) {
+    const a = r.arena
+    a.boosts = BOOST_PADS.map((b) => ({ x: b.x, z: b.z, readyAt: 0 }))
+    a.boosted = {}
+    a.pop = null
     arm(r, all)
-    if (all.length === 1) r.arena.bin = { x: 4, z: 2 }
+    if (all.length === 1) a.bin = { x: 4, z: 2 }
   },
   pushed: pass,
   bot(r, p, dt, action) {
@@ -126,16 +210,34 @@ const bomb = {
       return
     }
     if (a.elapsed >= a.burstAt) {
+      a.pop = { x: owner.x, z: owner.z, at: a.elapsed, kind: 'boom' }
       owner.active = false
       const left = all.filter((p) => p !== owner)
       if (left.length <= 1) return left
       arm(r, left)
       return
     }
-    const { x = 0, z = 0 } = owner.input
-    const boost = (dt * 0.85) / Math.max(1, Math.hypot(x, z))
-    owner.x = Math.max(-7.13, Math.min(7.13, owner.x + x * boost))
-    owner.z = Math.max(-4.14, Math.min(4.14, owner.z + z * boost))
+    if (!a.boosts) a.boosts = BOOST_PADS.map((b) => ({ x: b.x, z: b.z, readyAt: 0 }))
+    if (!a.boosted) a.boosted = {}
+    for (const pad of a.boosts) {
+      if (a.elapsed < pad.readyAt) continue
+      const runner = all.find((p) => distance(p, pad) < 0.85)
+      if (runner) {
+        a.boosted[runner.id] = a.elapsed + BOOST_DURATION
+        pad.readyAt = a.elapsed + BOOST_COOLDOWN
+      }
+    }
+    for (const p of all) {
+      const { x = 0, z = 0 } = p.input || {}
+      const len = Math.hypot(x, z)
+      if (len <= 0) continue
+      const isOwner = p === owner
+      const extra = (isOwner ? 0.85 : 0) + (a.elapsed < (a.boosted[p.id] || 0) ? BOOST_SPEED : 0)
+      if (extra <= 0) continue
+      const step = (dt * extra) / Math.max(1, len)
+      p.x = clamp(p.x + x * step, -7.13, 7.13)
+      p.z = clamp(p.z + z * step, -4.14, 4.14)
+    }
     if (a.bin) {
       if (distance(owner, a.bin) < 1) return [owner]
       return
@@ -146,11 +248,15 @@ const bomb = {
   leaders: live,
 }
 
-function ignite(r) {
+function ignite(r, allowBig = true) {
   const a = r.arena
   const available = a.windows.filter((w) => !w.until)
-  if (available.length) pick(r, available).until = a.elapsed + (a.overtime ? 1.45 : 2.5)
+  if (!available.length) return
+  const w = pick(r, available)
+  w.until = a.elapsed + (a.overtime ? 1.45 : 2.5)
+  w.big = allowBig && r.random() < BIG_FIRE_CHANCE
 }
+
 function spray(r, p, m) {
   const a = r.arena
   if (!valid(p, m)) return
@@ -164,8 +270,12 @@ function spray(r, p, m) {
     (w) => w.until > a.elapsed && Math.abs(m.x - w.x) < 1.15 && Math.abs(m.z - w.z) < 1.05,
   )
   if (!w) return
+  const pts = w.big ? 2 : 1
   w.until = 0
-  cursor.points++
+  w.big = false
+  cursor.points += pts
+  if (!a.puffs) a.puffs = []
+  a.puffs.push({ x: w.x, z: w.z, until: a.elapsed + PUFF_DURATION })
 }
 
 const alarm = {
@@ -175,12 +285,14 @@ const alarm = {
       x: ((i % 5) - 2) * 2.65,
       z: (Math.floor(i / 5) - 1) * 2.55,
       until: 0,
+      big: false,
     }))
     a.aim = []
+    a.puffs = []
     for (const p of all)
       a.aim[p.color] = { x: p.x, z: p.z, next: 0, points: 0, think: 0.8 + p.color * 0.12 }
     a.nextFire = 0.55
-    for (let i = 0; i < 3; i++) ignite(r)
+    for (let i = 0; i < 3; i++) ignite(r, false)
   },
   input: spray,
   bot(r, p) {
@@ -193,9 +305,15 @@ const alarm = {
   },
   tick(r, all) {
     const a = r.arena
-    for (const w of a.windows) if (w.until <= a.elapsed) w.until = 0
+    for (const w of a.windows) {
+      if (w.until <= a.elapsed) {
+        w.until = 0
+        w.big = false
+      }
+    }
+    if (a.puffs?.length) a.puffs = a.puffs.filter((pf) => pf.until > a.elapsed)
     if (a.elapsed >= a.nextFire) {
-      ignite(r)
+      ignite(r, true)
       a.nextFire = a.elapsed + (a.overtime ? 0.32 : Math.max(0.36, 0.8 - all.length * 0.1))
     }
   },
