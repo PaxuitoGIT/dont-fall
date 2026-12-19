@@ -789,6 +789,14 @@ function buildCrossyStage(parent) {
 }
 
 const arenaKit = { T, box, ball, soft, group, shape, palette, batch, beep }
+const extraCtx = {
+  ...arenaKit,
+  myId: null,
+  dt: 0.016,
+  sinceSec: 0,
+  aimPointer: null,
+  aimSprayActive: false,
+}
 
 function harbor(fixed, root) {
   const steel = '#233254',
@@ -2216,7 +2224,12 @@ export function init(canvas) {
         const a = s.arena,
           d = arenas[s.game]
         if (extras[s.game]) {
-          extras[s.game].update(d.model, s, t, { ...arenaKit, myId: meta.myId })
+          extraCtx.myId = meta.myId
+          extraCtx.dt = dt
+          extraCtx.sinceSec = sinceSec
+          extraCtx.aimPointer = meta.aimPointer || null
+          extraCtx.aimSprayActive = Boolean(meta.aimSprayActive)
+          extras[s.game].update(d.model, s, t, extraCtx)
         } else if (s.game === 4) {
           const lanes = a.lanes || []
           const camRow = Math.max(0, Math.round(-crossyFocusZ / 2))

@@ -121,6 +121,8 @@ let state,
   pushFlashUntil = 0,
   ghostPointer = null,
   lastGhostSend = 0,
+  aimPointer = null,
+  aimSprayUntil = 0,
   pendingConfig = null,
   pendingConfigUntil = 0,
   pendingBotDifficulty = null,
@@ -221,6 +223,8 @@ function draw(s) {
     lastPushCd = ''
     pushFlashUntil = 0
     ghostPointer = null
+    aimPointer = null
+    aimSprayUntil = 0
     document.body.classList.remove('ghost-mode')
     modal.close()
     $('#toast').hidden = true
@@ -766,20 +770,21 @@ function isGhostTurn() {
 let lastAim = -Infinity
 function aim(e, kind) {
   const pos = pickArena(e.clientX, e.clientY)
-  if (pos) send('aim', { kind, x: pos.x, z: pos.z })
+  if (!pos) return
+  aimPointer = pos
+  send('aim', { kind, x: pos.x, z: pos.z })
 }
 window.addEventListener('pointermove', (e) => {
   if (!state || !['ready', 'play'].includes(state.phase) || modal.open) return
   if (e.target.closest?.('#audience,button,#tools')) return
   const self = me()
-  if (
-    self?.active &&
-    state.phase === 'play' &&
-    [11, 13].includes(state.game) &&
-    performance.now() - lastAim >= 40
-  ) {
-    lastAim = performance.now()
-    aim(e, 'move')
+  if (self?.active && [11, 13].includes(state.game)) {
+    const pos = pickArena(e.clientX, e.clientY)
+    if (pos) aimPointer = pos
+    if (state.phase === 'play' && pos && performance.now() - lastAim >= 25) {
+      lastAim = performance.now()
+      send('aim', { kind: 'move', x: pos.x, z: pos.z })
+    }
   }
   if (!self || self.active || self.bot) return
   if (self.ghost?.follow) return
@@ -820,7 +825,11 @@ window.addEventListener('pointerdown', (e) => {
     )
   )
     return
-  if (state.phase === 'play' && [11, 13].includes(state.game)) return aim(e, 'click')
+  if (state.phase === 'play' && [11, 13].includes(state.game)) {
+    const now = performance.now()
+    if (state.game === 13 && now >= aimSprayUntil - 40) aimSprayUntil = now + 240
+    return aim(e, 'click')
+  }
   send('action', { value: 'use' })
 })
 function simple(s) {
@@ -1092,6 +1101,8 @@ function frame(t) {
         myId: myId(),
         sinceState,
         ghostPointer,
+        aimPointer,
+        aimSprayActive: performance.now() < aimSprayUntil,
         hostRect: hostBox && hostBox.width > 0 && hostBox.height > 0 ? hostBox : null,
         facesRect: facesBox && facesBox.width > 0 && facesBox.height > 0 ? facesBox : null,
         asideRect: asideBox && asideBox.width > 0 && asideBox.height > 0 ? asideBox : null,

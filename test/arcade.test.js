@@ -356,7 +356,7 @@ test('flight uses dark twilight grid with 8 rigid scrolling strips, no static ve
   for (const cloud of model.clouds) {
     assert.ok(Math.abs(cloud.root.position.y + 0.35) < 0.05)
     for (const puff of cloud.root.children) {
-      assert.ok(puff.material instanceof T.MeshStandardMaterial)
+      assert.ok(puff.material instanceof T.MeshBasicMaterial)
       assert.equal(puff.material.transparent, true)
       assert.equal(puff.material.opacity, 0.24)
       assert.equal(puff.material.depthWrite, false)
@@ -516,6 +516,60 @@ test('alarm shows one color-coded truck per active player and sprays water only 
   assert.ok(rivalSight.arcDrops.every((d) => d.visible === true))
   assert.equal(rivalSight.arcDrops[0].position.x, -5.4)
   assert.ok(localSight.arcDrops.every((d) => d.visible === false))
+})
+
+test('flight extrapolates missiles and smoothly interpolates pilots between ticks', () => {
+  const { kit } = makeTestKit()
+  const { r, a, all } = setup(11, 2)
+  r.phase = 'play'
+  Object.assign(all[0], { x: 0, z: 0, vx: 4, vz: 0 })
+  a.air = [{ x: 1, z: -2, vx: 5, vz: 2 }]
+  const scene = new T.Group()
+  const model = visuals[11].build(scene, kit)
+  visuals[11].update(model, r, 0, { ...kit, dt: 0.016, sinceSec: 0 })
+  assert.equal(model.pilots[0].root.position.x, 0)
+  assert.equal(model.missiles[0].m.position.x, 1)
+  assert.equal(model.missiles[0].m.position.z, -2)
+
+  // Move server snapshot forward and verify smooth interpolation & missile extrapolation.
+  all[0].x = 2
+  visuals[11].update(model, r, 0.05, { ...kit, dt: 0.016, sinceSec: 0.05 })
+  assert.ok(
+    model.pilots[0].root.position.x > 0 && model.pilots[0].root.position.x < 2.2,
+    'helicopter should smooth exponentially instead of snapping',
+  )
+  assert.ok(Math.abs(model.missiles[0].m.position.x - 1.25) < 1e-6)
+  assert.ok(Math.abs(model.missiles[0].m.position.z - -1.9) < 1e-6)
+})
+
+test('alarm tracks local aimPointer immediately, smooths rivals and honors aimSprayActive', () => {
+  const { kit } = makeTestKit()
+  const { r, a } = setup(13, 2)
+  r.phase = 'play'
+  a.aim[0] = { x: 0, z: 0, next: 0, points: 0 }
+  a.aim[1] = { x: 0, z: 0, next: 0, points: 0 }
+  const scene = new T.Group()
+  const model = visuals[13].build(scene, kit)
+  visuals[13].update(model, r, 0, { ...kit, myId: 'p0', dt: 0.016, sinceSec: 0 })
+  assert.equal(model.sights[0].m.position.x, 0)
+  assert.equal(model.sights[1].m.position.x, 0)
+  assert.ok(model.sights[0].arcDrops.every((d) => d.visible === false))
+
+  // Rival snapshot jumps to x=4; local pointer moves immediately to x=-3, top floor z=-2.55.
+  a.aim[1].x = 4
+  visuals[13].update(model, r, 0.016, {
+    ...kit,
+    myId: 'p0',
+    dt: 0.016,
+    sinceSec: 0.016,
+    aimPointer: { x: -3, z: -2.55 },
+    aimSprayActive: true,
+  })
+  assert.equal(model.sights[0].m.position.x, -3)
+  assert.ok(Math.abs(model.sights[0].m.position.y - 6.35) < 1e-6)
+  assert.ok(model.sights[1].m.position.x > 0 && model.sights[1].m.position.x < 4)
+  assert.ok(model.sights[0].arcDrops.every((d) => d.visible === true))
+  assert.ok(model.sights[1].arcDrops.every((d) => d.visible === false))
 })
 
 test('all arcade illustrations and scenery build and update without browser state', () => {

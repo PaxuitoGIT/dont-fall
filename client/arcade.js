@@ -43,31 +43,46 @@ function deck(g, { box, soft }, color) {
   box(g, color, 0, -0.045, 0, 15.4, 0.09, 9.4)
 }
 
-function aircraft(g, { group, soft, box, ball, shape, T }, color) {
+function aircraft(g, { group, soft, box, ball, shape, T, batch }, color) {
   const root = group(g)
   const body = group(root)
-  soft(body, color, 0, 0.03, 0, 0.82, 0.59, 1.08)
-  ball(body, '#254686', 0, 0.1, 0.32, 0.79, 0.53, 0.73)
-  ball(body, cyan, 0.12, 0.24, 0.52, 0.33, 0.15, 0.25)
-  box(body, color, 0, 0.12, -0.75, 0.16, 0.13, 0.86)
-  box(body, color, 0, 0.24, -1.09, 0.1, 0.37, 0.22)
-  box(body, white, 0, 0.3, -1.09, 0.12, 0.07, 0.23)
+  const staticBody = group(body)
+  soft(staticBody, color, 0, 0.03, 0, 0.82, 0.59, 1.08)
+  ball(staticBody, '#254686', 0, 0.1, 0.32, 0.79, 0.53, 0.73)
+  ball(staticBody, cyan, 0.12, 0.24, 0.52, 0.33, 0.15, 0.25)
+  box(staticBody, color, 0, 0.12, -0.75, 0.16, 0.13, 0.86)
+  box(staticBody, color, 0, 0.24, -1.09, 0.1, 0.37, 0.22)
+  box(staticBody, white, 0, 0.3, -1.09, 0.12, 0.07, 0.23)
+  for (const x of [-0.29, 0.29]) {
+    box(staticBody, navy, x, -0.32, 0, 0.06, 0.22, 0.07)
+    box(staticBody, navy, x, -0.43, 0, 0.07, 0.07, 0.84)
+  }
+  box(staticBody, navy, 0, 0.35, 0, 0.09, 0.19, 0.09)
+  batch(staticBody)
   const tailBlades = group(body, 0.08, 0.29, -1.16)
   box(tailBlades, white, 0, 0, 0, 0.04, 0.42, 0.07)
   box(tailBlades, navy, 0, 0, 0, 0.045, 0.07, 0.42)
-  for (const x of [-0.29, 0.29]) {
-    box(body, navy, x, -0.32, 0, 0.06, 0.22, 0.07)
-    box(body, navy, x, -0.43, 0, 0.07, 0.07, 0.84)
-  }
+  batch(tailBlades)
   const blades = group(body, 0, 0.45, 0)
-  box(body, navy, 0, 0.35, 0, 0.09, 0.19, 0.09)
   box(blades, navy, 0, 0, 0, 1.85, 0.04, 0.1)
   box(blades, navy, 0, 0, 0, 0.1, 0.04, 1.85)
   for (const x of [-0.85, 0.85]) box(blades, white, x, 0, 0, 0.16, 0.05, 0.11)
   ball(blades, amber, 0, 0.03, 0, 0.18, 0.13, 0.18)
+  batch(blades)
   const halo = shape(body, new T.TorusGeometry(0.55, 0.032, 6, 20), '!' + color, 0, -0.38, 0)
   halo.rotation.x = Math.PI / 2
-  return { root, body, blades, tailBlades, bank: 0, pitch: 0, yaw: 0, lastX: null, lastZ: null }
+  return {
+    root,
+    body,
+    blades,
+    tailBlades,
+    bank: 0,
+    pitch: 0,
+    yaw: 0,
+    curX: 0,
+    curZ: 0,
+    placed: false,
+  }
 }
 
 const flight = {
@@ -165,9 +180,8 @@ const flight = {
     }
 
     // Subtle dimmer translucent clouds drifting between rooftops and helicopters
-    const cloudMat = new T.MeshStandardMaterial({
+    const cloudMat = new T.MeshBasicMaterial({
       color: '#7e99c7',
-      roughness: 0.92,
       transparent: true,
       opacity: 0.24,
       depthWrite: false,
@@ -197,6 +211,7 @@ const flight = {
         puff.scale.set(sx, sy, sz)
         root.add(puff)
       }
+      batch(root)
       root.scale.setScalar(scale)
       return { root, baseX: bx, baseZ: bz, speed, phase: i * 1.1 }
     })
@@ -232,7 +247,11 @@ const flight = {
 
     return { base, cityStrips, clouds, pilots, missiles, beacons }
   },
-  update({ cityStrips, clouds, pilots, missiles, beacons }, s, t) {
+  update({ cityStrips, clouds, pilots, missiles, beacons }, s, t, ctx) {
+    const dt = Math.min(0.05, Math.max(0.001, ctx?.dt ?? 0.016))
+    const sinceSec = s.phase === 'play' ? Math.min(0.09, Math.max(0, ctx?.sinceSec ?? 0)) : 0
+    const moveAlpha = 1 - Math.exp(-22 * dt)
+    const rotAlpha = 1 - Math.exp(-12 * dt)
     const scroll = s.arena.overtime ? 2.4 : 1.35
     for (const row of cityStrips) {
       const z = ((((row.baseZ + t * scroll + 12.0) % 24.0) + 24.0) % 24.0) - 12.0
@@ -243,35 +262,52 @@ const flight = {
       const x = ((((cloud.baseX + t * cloud.speed + 14.0) % 28.0) + 28.0) % 28.0) - 14.0
       cloud.root.position.set(x, -0.35 + 0.04 * Math.sin(t * 0.9 + cloud.phase), cloud.baseZ)
     }
-    for (const m of pilots) m.root.visible = false
+    const activeColors = new Set()
     for (const p of s.players.filter((p) => p.active)) {
       const m = pilots[p.color]
       if (!m) continue
+      activeColors.add(p.color)
       m.root.visible = true
-      m.root.position.set(p.x, 0.78 + 0.045 * Math.sin(t * 7 + p.color), p.z)
-      const vx = m.lastX == null ? 0 : p.x - m.lastX
-      const vz = m.lastZ == null ? 0 : p.z - m.lastZ
-      m.lastX = p.x
-      m.lastZ = p.z
+      const tx = Math.max(-7.13, Math.min(7.13, p.x + (p.vx || 0) * sinceSec))
+      const tz = Math.max(-4.14, Math.min(4.14, p.z + (p.vz || 0) * sinceSec))
+      const prevX = m.curX
+      const prevZ = m.curZ
+      if (!m.placed) {
+        m.curX = tx
+        m.curZ = tz
+        m.placed = true
+      } else {
+        m.curX += (tx - m.curX) * moveAlpha
+        m.curZ += (tz - m.curZ) * moveAlpha
+      }
+      m.root.position.set(m.curX, 0.78 + 0.045 * Math.sin(t * 7 + p.color), m.curZ)
+      const svx = (m.curX - prevX) / dt
+      const svz = (m.curZ - prevZ) / dt
       const targetYaw = Math.atan2(p.dx, p.dz)
-      const speed = Math.hypot(vx, vz)
-      const targetPitch = Math.min(0.32, (speed > 0.004 ? 0.24 : 0) + (p.moving ? 0.08 : 0))
-      const cross = p.dx * vz - p.dz * vx
-      const targetBank = Math.max(-0.42, Math.min(0.42, cross * 6))
+      const speed = Math.hypot(svx, svz)
+      const targetPitch = Math.min(0.32, speed * 0.055 + (p.moving ? 0.08 : 0))
+      const cross = p.dx * svz - p.dz * svx
+      const targetBank = Math.max(-0.42, Math.min(0.42, cross * 0.14))
       m.yaw = targetYaw
-      m.pitch += (targetPitch - m.pitch) * 0.25
-      m.bank += (targetBank - m.bank) * 0.22
+      m.pitch += (targetPitch - m.pitch) * rotAlpha
+      m.bank += (targetBank - m.bank) * rotAlpha
       m.body.rotation.y = m.yaw
       m.body.rotation.x = m.pitch
       m.body.rotation.z = m.bank
       m.blades.rotation.y = t * 29
       m.tailBlades.rotation.x = t * 38
     }
+    pilots.forEach((m, i) => {
+      if (!activeColors.has(i)) {
+        m.root.visible = false
+        m.placed = false
+      }
+    })
     missiles.forEach(({ m, exhaust }, i) => {
       const b = s.arena.air[i]
       m.visible = !!b
       if (!b) return
-      m.position.set(b.x, 0.78, b.z)
+      m.position.set(b.x + b.vx * sinceSec, 0.78, b.z + b.vz * sinceSec)
       m.rotation.y = Math.atan2(b.vx, b.vz)
       const flicker = 0.85 + 0.3 * Math.sin(t * 42 + i * 2.1)
       exhaust.scale.set(0.95, 0.95, flicker)
@@ -551,15 +587,18 @@ const bomb = {
     },
     s,
     t,
+    ctx,
   ) {
     const a = s.arena
+    const sinceSec = s.phase === 'play' ? Math.min(0.09, Math.max(0, ctx?.sinceSec ?? 0)) : 0
+    const liveElapsed = a.elapsed + sinceSec
     const activeCount = s.players.filter((q) => q.active).length
     const totalFuse = fuseFor(activeCount, a.overtime)
-    const frac = Math.max(0, Math.min(1, (a.burstAt - a.elapsed) / totalFuse))
+    const frac = Math.max(0, Math.min(1, (a.burstAt - liveElapsed) / totalFuse))
     const progress = 1 - frac
     if (progress < 0.5) pipColor.copy(pipGold).lerp(pipOrange, progress * 2)
     else pipColor.copy(pipOrange).lerp(pipRed, (progress - 0.5) * 2)
-    const urgent = a.burstAt - a.elapsed < 2
+    const urgent = a.burstAt - liveElapsed < 2
     const p = s.players.find((p) => p.id === a.carrier && p.active)
     const hasCarrier = Boolean(p)
     gift.visible = hasCarrier
@@ -614,7 +653,7 @@ const bomb = {
       pen.flag.rotation.z = 0.16 * Math.sin(t * 4.5 + pen.phase)
     }
     const pop = a.pop
-    const age = pop ? a.elapsed - pop.at : -1
+    const age = pop ? liveElapsed - pop.at : -1
     const showBurst = Boolean(pop && age >= 0 && age <= 0.85)
     const mult = pop?.kind === 'boom' ? 1.45 : 0.9
     confetti.forEach(({ m, vx, vy, vz }, i) => {
@@ -655,24 +694,26 @@ const bomb = {
 
 const facadeY = (sz) => 4.2 - sz * (2.15 / 2.55)
 
-function fireTruck(parent, { group, box, ball, soft, shape, T }, color) {
+function fireTruck(parent, { group, box, ball, soft, shape, T, batch }, color) {
   const truck = group(parent, 0, 0.45, 2.75)
   const chassis = group(truck)
+  const staticBody = group(chassis)
   // Classic red fire-engine silhouette with prominent player-colored stripe & roof trim
-  soft(chassis, '#d92838', -0.4, 0.22, 0, 1.38, 0.56, 0.74)
-  soft(chassis, '#ff354e', 0.5, 0.28, 0, 0.62, 0.68, 0.74)
-  box(chassis, color, 0.48, 0.635, 0, 0.56, 0.08, 0.76)
+  soft(staticBody, '#d92838', -0.4, 0.22, 0, 1.38, 0.56, 0.74)
+  soft(staticBody, '#ff354e', 0.5, 0.28, 0, 0.62, 0.68, 0.74)
+  box(staticBody, color, 0.48, 0.635, 0, 0.56, 0.08, 0.76)
   for (const sz of [-0.38, 0.38]) {
-    box(chassis, color, -0.05, 0.16, sz, 1.9, 0.15, 0.045)
-    box(chassis, white, -0.05, 0.06, sz, 1.9, 0.045, 0.04)
+    box(staticBody, color, -0.05, 0.16, sz, 1.9, 0.15, 0.045)
+    box(staticBody, white, -0.05, 0.06, sz, 1.9, 0.045, 0.04)
   }
-  box(chassis, cyan, 0.64, 0.38, 0, 0.38, 0.28, 0.76)
-  box(chassis, amber, 0.82, 0.12, 0.24, 0.06, 0.1, 0.12)
-  box(chassis, amber, 0.82, 0.12, -0.24, 0.06, 0.1, 0.12)
+  box(staticBody, cyan, 0.64, 0.38, 0, 0.38, 0.28, 0.76)
+  box(staticBody, amber, 0.82, 0.12, 0.24, 0.06, 0.1, 0.12)
+  box(staticBody, amber, 0.82, 0.12, -0.24, 0.06, 0.1, 0.12)
   // Round wheels resting squarely on the asphalt (world y = 0)
   for (const wx of [-0.84, 0.56]) {
-    for (const wz of [-0.36, 0.36]) ball(chassis, '#1a1a2e', wx, -0.2, wz, 0.5, 0.5, 0.18)
+    for (const wz of [-0.36, 0.36]) ball(staticBody, '#1a1a2e', wx, -0.2, wz, 0.5, 0.5, 0.18)
   }
+  batch(staticBody)
   // Flashing blue/red cab lightbars
   const redLight = ball(chassis, red, 0.5, 0.73, -0.15, 0.18, 0.16, 0.18)
   const blueLight = ball(chassis, blue, 0.5, 0.73, 0.15, 0.18, 0.16, 0.18)
@@ -681,6 +722,7 @@ function fireTruck(parent, { group, box, ball, soft, shape, T }, color) {
   ladder.rotation.x = -0.78
   for (const lx of [-0.15, 0.15]) box(ladder, color, lx, 1.55, 0, 0.065, 3.1, 0.065)
   for (let ly = 0.25; ly <= 2.95; ly += 0.32) box(ladder, '#e8eef8', 0, ly, 0, 0.3, 0.045, 0.05)
+  batch(ladder)
   // Roof water cannon turret & nozzle barrel swiveling toward player crosshair
   const turret = group(truck, 0, 0.62, -0.2)
   box(turret, '#394666', 0, 0, 0, 0.26, 0.18, 0.26)
@@ -868,12 +910,16 @@ const alarm = {
         d.visible = false
         return d
       })
-      return { m, arcDrops }
+      return { m, arcDrops, placed: false }
     })
     return { flames, sights, trucks, beaconSpin, puffs }
   },
   update({ flames, sights, trucks, beaconSpin, puffs }, s, t, ctx) {
     const a = s.arena
+    const dt = Math.min(0.05, Math.max(0.001, ctx?.dt ?? 0.016))
+    const sinceSec = s.phase === 'play' ? Math.min(0.09, Math.max(0, ctx?.sinceSec ?? 0)) : 0
+    const liveElapsed = a.elapsed + sinceSec
+    const rivalAlpha = 1 - Math.exp(-18 * dt)
     beaconSpin.rotation.y = t * 7.5
     const activePlayers = s.players.filter((p) => p.active).sort((u, v) => u.color - v.color)
     const layout = truckLayouts[Math.min(4, Math.max(1, activePlayers.length))] || []
@@ -885,29 +931,17 @@ const alarm = {
       ctx?.myId != null
         ? s.players.find((p) => p.id === ctx.myId)?.color
         : (activePlayers.find((p) => !p.bot) ?? activePlayers[0])?.color
-    trucks.forEach((tr, i) => {
-      const tx = truckXByColor.get(i)
-      const active = tx != null
-      tr.truck.visible = Boolean(active)
-      tr.halo.visible = Boolean(active && i === localColor)
-      if (!active) return
-      tr.truck.position.set(tx, 0.45, 2.75)
-      tr.chassis.rotation.y = tx > 0 ? Math.PI : 0
-      const flash = Math.sin(t * 22 + i * Math.PI) > 0
-      tr.redLight.visible = Boolean(flash)
-      tr.blueLight.visible = Boolean(!flash)
-      const c = a.aim[i]
-      if (c) {
-        const dx = c.x - tx
-        const dz = 0.32 - 2.55
-        const targetYaw = Math.max(-1.15, Math.min(1.15, Math.atan2(-dx, -dz)))
-        tr.turret.rotation.y = targetYaw
-        const horiz = Math.hypot(dx, dz)
-        tr.barrel.rotation.x = Math.atan2(facadeY(c.z) - 1.15, horiz)
-      } else {
-        tr.turret.rotation.y = 0
-        tr.barrel.rotation.x = 0.35
-      }
+    const activePuffs = a.puffs || []
+    puffs.forEach((p, i) => {
+      const pf = activePuffs[i]
+      const show = Boolean(pf && pf.until > liveElapsed)
+      p.visible = show
+      if (!show) return
+      const progress = Math.max(0, Math.min(1, 1 - (pf.until - liveElapsed) / 0.75))
+      p.position.set(pf.x, facadeY(pf.z) + progress * 1.45, 0.38 + progress * 0.16)
+      const sc =
+        progress < 0.3 ? 0.6 + progress * 2.2 : Math.max(0.15, 1.26 * (1 - (progress - 0.3) / 0.7))
+      p.scale.setScalar(sc)
     })
     flames.forEach(({ m, crown }, i) => {
       const w = a.windows[i]
@@ -920,29 +954,33 @@ const alarm = {
       const baseScale = isBig ? 1.24 : 0.91
       m.scale.setScalar(baseScale + (isBig ? 0.14 : 0.1) * Math.sin(t * 14 + i))
     })
-    const activePuffs = a.puffs || []
-    puffs.forEach((p, i) => {
-      const pf = activePuffs[i]
-      const show = Boolean(pf && pf.until > a.elapsed)
-      p.visible = show
-      if (!show) return
-      const progress = Math.max(0, Math.min(1, 1 - (pf.until - a.elapsed) / 0.75))
-      p.position.set(pf.x, facadeY(pf.z) + progress * 1.45, 0.38 + progress * 0.16)
-      const sc =
-        progress < 0.3 ? 0.6 + progress * 2.2 : Math.max(0.15, 1.26 * (1 - (progress - 0.3) / 0.7))
-      p.scale.setScalar(sc)
-    })
-    sights.forEach(({ m, arcDrops }, i) => {
+    sights.forEach((sight, i) => {
+      const { m, arcDrops } = sight
       const c = a.aim[i]
       const isLocal = i === localColor
-      const showSight = Boolean(c && truckXByColor.has(i))
+      const hasLocalAim = Boolean(isLocal && ctx?.aimPointer)
+      const showSight = Boolean((c || hasLocalAim) && truckXByColor.has(i))
       m.visible = showSight
-      const targetY = c ? facadeY(c.z) : 4.2
       if (showSight) {
-        m.position.set(c.x, targetY, 0.42)
+        const tx = hasLocalAim ? ctx.aimPointer.x : c.x
+        const ty = hasLocalAim ? facadeY(ctx.aimPointer.z) : facadeY(c.z)
+        if (hasLocalAim || !sight.placed) {
+          m.position.set(tx, ty, 0.42)
+          sight.placed = true
+        } else {
+          m.position.x += (tx - m.position.x) * rivalAlpha
+          m.position.y += (ty - m.position.y) * rivalAlpha
+          m.position.z = 0.42
+        }
         m.scale.setScalar(isLocal ? 1.1 : 0.72)
+      } else {
+        sight.placed = false
       }
-      const spraying = Boolean(showSight && isLocal && c.next > a.elapsed + 0.03)
+      const aimX = m.position.x
+      const aimY = m.position.y
+      const spraying = Boolean(
+        showSight && isLocal && ((c && c.next > liveElapsed + 0.02) || ctx?.aimSprayActive),
+      )
       const truckX = truckXByColor.get(i) ?? 0
       const originY = 1.15
       const originZ = 2.55
@@ -951,12 +989,36 @@ const alarm = {
         d.visible = spraying
         if (!spraying) return
         const u = (idx / arcDrops.length + t * 4.2) % 1
-        const px = truckX + (c.x - truckX) * u
+        const px = truckX + (aimX - truckX) * u
         const pz = originZ + (destZ - originZ) * u
-        const py = originY + (targetY - originY) * u + Math.sin(u * Math.PI) * 1.45
+        const py = originY + (aimY - originY) * u + Math.sin(u * Math.PI) * 1.45
         d.position.set(px, py, pz)
         d.scale.setScalar(0.78 + 0.55 * u)
       })
+    })
+    trucks.forEach((tr, i) => {
+      const tx = truckXByColor.get(i)
+      const active = tx != null
+      tr.truck.visible = Boolean(active)
+      tr.halo.visible = Boolean(active && i === localColor)
+      if (!active) return
+      tr.truck.position.set(tx, 0.45, 2.75)
+      tr.chassis.rotation.y = tx > 0 ? Math.PI : 0
+      const flash = Math.sin(t * 22 + i * Math.PI) > 0
+      tr.redLight.visible = Boolean(flash)
+      tr.blueLight.visible = Boolean(!flash)
+      const sight = sights[i]
+      if (sight?.m.visible) {
+        const dx = sight.m.position.x - tx
+        const dz = 0.32 - 2.55
+        const targetYaw = Math.max(-1.15, Math.min(1.15, Math.atan2(-dx, -dz)))
+        tr.turret.rotation.y = targetYaw
+        const horiz = Math.hypot(dx, dz)
+        tr.barrel.rotation.x = Math.atan2(sight.m.position.y - 1.15, horiz)
+      } else {
+        tr.turret.rotation.y = 0
+        tr.barrel.rotation.x = 0.35
+      }
     })
   },
   hud(s, id) {
