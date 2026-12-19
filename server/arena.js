@@ -1,5 +1,6 @@
 import { shuffled } from './quiz.js'
 import { resetBotPlay, stepBotPlay } from './bot.js'
+import { extras, isSweep } from './extras.js'
 
 const clamp = (v, b) => Math.max(-b, Math.min(v, b))
 const clampRange = (v, min, max) => Math.max(min, Math.min(max, v))
@@ -348,11 +349,11 @@ export function ghostAction(r, p, x, z) {
       }
       target.shield = 1.3
     }
-  } else if (r.game === 1 || r.game === 3) {
+  } else if (r.game === 1 || isSweep(r.game)) {
     const target = all
       .filter((q) => q.shield <= 0 && dist(g, q) < 2.5)
       .reduce((best, q) => (!best || dist(g, q) < dist(g, best) ? q : best), null)
-    if (target) nudge(target, r.game === 3 ? 5.2 : 5.8, 1.3)
+    if (target) nudge(target, isSweep(r.game) ? 5.2 : 5.8, 1.3)
   } else {
     for (const target of all) {
       if (target.shield <= 0 && dist(g, target) < 2.6) nudge(target, 5.4, 1.3)
@@ -420,6 +421,7 @@ export function arena(room, ids, overtime = false) {
       p.z = Math.sin(angle) * 3.5
     }
   }
+  if (extras[room.game]) return extras[room.game].setup(room, room.players.filter(live))
   if (room.game === 4) {
     initCrossy(a, room.random, overtime)
     const activePlayers = room.players.filter(live)
@@ -444,7 +446,7 @@ export function arena(room, ids, overtime = false) {
     })
     return
   }
-  if (room.game === 3) {
+  if (isSweep(room.game)) {
     a.angle = Math.PI / 2
     a.speed = 0
     let seat = 0
@@ -476,20 +478,22 @@ export function arena(room, ids, overtime = false) {
 export function action(r, p, type) {
   if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || (p.stun || 0) > 0) return
   const lobby = r.phase === 'lobby'
+  if (!lobby && [7, 8].includes(r.game) && type === 'use')
+    return extras[r.game].input(r, p, { kind: 'use' })
   if (type === 'use' && p.ball && !lobby) {
     r.arena.shots.push({ x: p.x, z: p.z, vx: p.dx * 14.5, vz: p.dz * 14.5, owner: p.id })
     p.cool = 0.5
     p.ball = false
   } else if (p.y > 0) return
-  else if (type === 'jump' && (lobby || r.game === 0 || r.game === 3)) {
+  else if (type === 'jump' && (lobby || [0, 9, 10].includes(r.game) || isSweep(r.game))) {
     p.vy = 6
     p.cool = 0.42
-  } else if (type === 'dive' && !lobby && (r.game === 1 || r.game === 2)) {
+  } else if (type === 'dive' && !lobby && [1, 2, 9].includes(r.game)) {
     p.vx = p.dx * 13
     p.vz = p.dz * 13
     p.cool = 1.15
-  } else if (type === 'use' && (lobby || r.game > 0)) {
-    if (r.game === 3) {
+  } else if (type === 'use' && (lobby || [1, 2, 3, 4, 5, 10, 12].includes(r.game))) {
+    if (isSweep(r.game)) {
       if (p.pushWait > 0) return
       p.pushWait = 2
       p.cool = 0.12
@@ -503,6 +507,7 @@ export function action(r, p, type) {
         other.vx = (15 * (other.x - p.x)) / d
         other.vz = (15 * (other.z - p.z)) / d
         other.shield = 1
+        if (!lobby) extras[r.game]?.pushed?.(r, p, other)
         if (!lobby) p.pushes++
       }
     if (lobby && r.lobbyHost && dist(p, { x: 0, z: -3.95 }) < 2.65 && r.lobbyHost.pushed <= 0) {
@@ -553,7 +558,10 @@ export function simulate(r, dt) {
   const all = r.players.filter(live),
     a = r.arena
   for (const p of all) {
-    if (p.bot && r.phase === 'play') stepBotPlay(r, p, all, grid, dt, action, hop)
+    if (r.phase === 'play') {
+      if (p.bot) stepBotPlay(r, p, all, grid, dt, action, hop)
+      extras[r.game]?.before?.(r, p)
+    }
     if (r.phase === 'play' && r.game === 4) {
       p.hopCool = Math.max(0, (p.hopCool || 0) - dt)
       p.shield = Math.max(0, (p.shield || 0) - dt)
@@ -634,6 +642,10 @@ export function simulate(r, dt) {
   if (a.ghostFx?.length) {
     for (const fx of a.ghostFx) fx.ttl -= dt
     a.ghostFx = a.ghostFx.filter((fx) => fx.ttl > 0)
+  }
+  if (extras[r.game]) {
+    a.elapsed += dt
+    return extras[r.game].tick(r, all, dt)
   }
   if (r.game === 0) {
     a.elapsed += dt
@@ -743,7 +755,7 @@ export function simulate(r, dt) {
       }
       a.finishIn = 480
     }
-  } else if (r.game === 3) {
+  } else if (isSweep(r.game)) {
     a.elapsed += dt
     if (a.outcome) {
       a.finishIn -= dt * 1000
@@ -751,7 +763,7 @@ export function simulate(r, dt) {
       return
     }
     const reverse = a.overtime ? 4.5 : 12
-    const pace = (a.overtime ? 1.65 : 1.04) + a.elapsed * 0.064
+    const pace = (a.overtime ? 1.65 : 1.04) + a.elapsed * 0.075
     a.speed = a.elapsed < 0.85 ? 0 : pace * Math.max(-1, Math.min(1, (reverse - a.elapsed) / 0.8))
     a.turning = Math.abs(reverse - a.elapsed) < 0.85
     a.warning = reverse - a.elapsed < 2.2 && reverse > a.elapsed
@@ -836,6 +848,7 @@ export function simulate(r, dt) {
 export function leaders(r) {
   const all = r.players.filter(live)
   if (!all.length) return []
+  if (extras[r.game]) return extras[r.game].leaders(r, all)
   if (r.game === 0) return all.filter((p) => p.coins === Math.max(...all.map((q) => q.coins)))
   if (r.game === 4) {
     const best = Math.max(...all.map((q) => q.progress || 0))

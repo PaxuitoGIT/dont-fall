@@ -1,4 +1,5 @@
 import { correct, lock } from './quiz.js'
+import { extras, isSweep } from './extras.js'
 
 export const BOT_DIFFICULTIES = ['easy', 'normal', 'hard', 'very-hard']
 export const DEFAULT_BOT_DIFFICULTY = 'normal'
@@ -285,7 +286,7 @@ function pickPackageGoal(p, arena, grid, profile, rand) {
 }
 
 function tryPush(room, p, all, profile, rand, actionFn, deterministic = false, extraCheck = () => true) {
-  if (profile.pushChance <= 0 || p.cool > 0 || (room.game === 3 && p.pushWait > 0)) return
+  if (profile.pushChance <= 0 || p.cool > 0 || (isSweep(room.game) && p.pushWait > 0)) return
   const target = all.find(
     (q) => q !== p && q.active && q.shield <= 0 && dist(p, q) < 1.95 && extraCheck(q),
   )
@@ -293,6 +294,7 @@ function tryPush(room, p, all, profile, rand, actionFn, deterministic = false, e
 }
 
 export function stepBotPlay(room, p, all, grid, dt, actionFn, hopFn) {
+  if (extras[room.game]) return extras[room.game].bot(room, p, dt, actionFn)
   const difficulty = normalizeBotDifficulty(room.config?.botDifficulty)
   const profile = botProfile(difficulty)
   const rand = room.botRandom || Math.random
@@ -440,7 +442,7 @@ export function stepBotPlay(room, p, all, grid, dt, actionFn, hopFn) {
     return
   }
 
-  // Game 3: Barrido municipal
+  // Both rotating-arm districts share a jump predictor.
   const radius = Math.hypot(p.x, p.z) || 1
   const targetGoal = { x: (profile.sweepRadius * p.x) / radius, z: (profile.sweepRadius * p.z) / radius }
   mem.wait -= dt

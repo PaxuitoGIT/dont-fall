@@ -1,4 +1,6 @@
 import { MatchReport } from './report.js'
+import { DISTRICTS } from './districts.js'
+import { extras, extraResult } from './extras.js'
 import { cycle, correct, eligible, levels, lock, publicQuestion } from './quiz.js'
 import {
   place,
@@ -17,14 +19,8 @@ const nameOf = (value) =>
   typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ').slice(0, 14) : ''
 const phases = ['draw', 'travel', 'ready', 'play']
 const botNames = ['Pixel · IA', 'Byte · IA', 'Chip · IA']
-const ALL_GAMES = [0, 1, 2, 3, 4]
-const DISTRICT_NAMES = [
-  'Mercado a la fuga',
-  'Plaza Neón',
-  'Lluvia de paquetes',
-  'Barrido municipal',
-  'Hora punta',
-]
+const ALL_GAMES = DISTRICTS.map((district) => district.id)
+const DISTRICT_NAMES = Object.fromEntries(DISTRICTS.map(({ id, name }) => [id, name]))
 function pickDrawGames(chosen, random) {
   const slots = [...ALL_GAMES]
   for (let i = slots.length - 1; i > 0; i--) {
@@ -213,6 +209,7 @@ export class Room {
     if (this.resolved === this.round) return
     this.resolved = this.round
     const districtName = DISTRICT_NAMES[this.game]
+    reason ||= extraResult(this.game, this.arena, winner, this.sandbox?.solo)
     if (this.sandbox) {
       if (this.sandbox.solo) {
         const soloPlayer = winner || this.players.find((p) => !p.offline)
@@ -403,6 +400,7 @@ export class Room {
       return
     }
     if (m.type === 'answer') lock(this, id, m.value, now)
+    if (this.phase === 'play' && (now >= this.end || this.arena?.outcome)) return
     if (
       m.type === 'reaction' &&
       !p.active &&
@@ -423,8 +421,23 @@ export class Room {
     if (m.type === 'ghostFollow') ghostFollow(this, p, m.target)
     if (m.type === 'ghostAct') ghostAction(this, p, m.x, m.z)
     if (!p.active || !['lobby', 'play'].includes(this.phase)) return
-    if (m.type === 'move' && [-1, 0, 1].includes(m.x) && [-1, 0, 1].includes(m.z))
+    if (
+      m.type === 'aim' &&
+      this.phase === 'play' &&
+      !p.offline &&
+      !p.bot &&
+      [11, 13].includes(this.game) &&
+      ['move', 'click'].includes(m.kind) &&
+      Number.isFinite(m.x) &&
+      Math.abs(m.x) <= 7.2 &&
+      Number.isFinite(m.z) &&
+      Math.abs(m.z) <= 4.2
+    )
+      return extras[this.game].input(this, p, m)
+    if (m.type === 'move' && this.game !== 13 && [-1, 0, 1].includes(m.x) && [-1, 0, 1].includes(m.z)) {
+      if (this.game === 11 && (m.x || m.z)) this.arena.aim[p.color] = null
       p.input = { x: m.x, z: m.z }
+    }
     if (m.type === 'hop') hop(this, p, m.x, m.z)
     if (m.type === 'action') action(this, p, m.value)
   }

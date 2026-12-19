@@ -21,7 +21,7 @@ function until(socket, check) {
   })
 }
 
-test('solo sandbox launches all five districts directly without scoring or instant exit', () => {
+test('solo sandbox launches the original five districts directly without scoring or instant exit', () => {
   for (const game of [0, 1, 2, 3, 4]) {
     const r = new Room('SBX' + game, sampleBank, () => 0.25)
     r.add('solo', 'Daniel')
@@ -67,7 +67,7 @@ test('solo sandbox launches all five districts directly without scoring or insta
       for (let t = 1310; t <= 2500 && r.phase === 'play'; t += 50) r.tick(t, 0.05)
       assert.equal(r.phase, 'result')
       assert.equal(r.winner, null)
-      assert.match(r.winReason, /Eliminado en Barrido municipal/)
+      assert.match(r.winReason, /Eliminado en Puerto Grúa/)
     } else {
       const works = r.arena.lanes.find((l) => l.type === 'works')
       r.players[0].row = works.row
@@ -81,6 +81,28 @@ test('solo sandbox launches all five districts directly without scoring or insta
     }
     assert.equal(r.players[0].score, 0)
     assert.equal(r.end, 0)
+  }
+})
+
+test('solo sandbox supports normal play and overtime in each expansion district', () => {
+  for (let game = 5; game < 14; game++) {
+    for (const overtime of [false, true]) {
+      const r = new Room('SBX' + game, sampleBank, () => 0.25)
+      r.add('solo', 'Daniel')
+      r.handle('solo', { type: 'sandboxStart', game, overtime }, 10)
+      assert.equal(r.phase, 'ready')
+      assert.equal(r.game, game)
+      assert.equal(r.sandbox.solo, true)
+      assert.equal(r.arena.overtime, overtime)
+      r.tick(1210, 0.05)
+      r.tick(1260, 0.05)
+      assert.equal(r.phase, 'play')
+      assert.equal(r.end - r.start, overtime ? 9000 : 24000)
+      r.handle('solo', { type: 'sandboxExit' }, 1310)
+      assert.equal(r.phase, 'lobby')
+      assert.equal(r.players[0].score, 0)
+      assert.equal(r.metrics, null)
+    }
   }
 })
 
@@ -140,7 +162,7 @@ test('sandbox enforces host authorization, ignores invalid games, blocks competi
   assert.equal(r.phase, 'lobby')
   assert.equal(r.sandbox, null)
 
-  r.handle('host', { type: 'sandboxStart', game: 9, overtime: false }, 20)
+  r.handle('host', { type: 'sandboxStart', game: 14, overtime: false }, 20)
   assert.equal(r.phase, 'lobby')
   assert.equal(r.sandbox, null)
 

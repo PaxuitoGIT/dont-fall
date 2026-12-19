@@ -1,3 +1,4 @@
+import { extras } from './extras.js'
 import { wheelPos, wheelStep, REEL_LAND } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
@@ -13,6 +14,7 @@ import {
   robotSad,
   audioSettings,
   volume,
+  unlockAudio,
 } from './sound.js'
 import {
   $,
@@ -119,6 +121,8 @@ let state,
   pushFlashUntil = 0,
   ghostPointer = null,
   lastGhostSend = 0,
+  aimPointer = null,
+  aimSprayUntil = 0,
   pendingConfig = null,
   pendingConfigUntil = 0,
   pendingBotDifficulty = null,
@@ -219,6 +223,8 @@ function draw(s) {
     lastPushCd = ''
     pushFlashUntil = 0
     ghostPointer = null
+    aimPointer = null
+    aimSprayUntil = 0
     document.body.classList.remove('ghost-mode')
     modal.close()
     $('#toast').hidden = true
@@ -236,7 +242,7 @@ function draw(s) {
       }
     }
     if (s.phase === 'draw' && fromPhase === 'reveal') triggerCurtain('curtain-draw')
-    sound(s.phase, s.game, s.arena?.overtime, !!s.winner)
+    sound(s.phase, s.game, s.arena?.overtime, !!s.winner, (s.now - s.start) / 1000)
   }
   document.body.className = s.phase + (s.sandbox ? ' sandbox' : '')
   ui.innerHTML =
@@ -526,6 +532,8 @@ document.addEventListener('input', (e) => {
   if (el.id === 'sandbox-search') filterSandbox()
 })
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'sandbox-switch')
+    return send('sandboxStart', { game: Number(e.target.value), overtime: !!state?.arena?.overtime })
   const el = e.target
   if (el.id === 'level' || el.id === 'rehearsal' || el.closest('.topics')) updateFilters()
 })
@@ -600,9 +608,6 @@ document.addEventListener('click', async (e) => {
       send('sandboxStart', { game, overtime })
       break
     }
-    case 'sandbox-switch':
-      send('sandboxStart', { game: +el.dataset.game, overtime: !!state?.arena?.overtime })
-      break
     case 'sandbox-overtime':
       send('sandboxStart', { game: state?.game ?? 0, overtime: !state?.arena?.overtime })
       break
@@ -667,6 +672,7 @@ document.addEventListener('click', async (e) => {
       break
     }
     case 'start':
+      unlockAudio()
       send('start', { intro: true })
       break
     case 'skip-intro':
@@ -696,6 +702,7 @@ function movement() {
   })
 }
 window.addEventListener('keydown', (e) => {
+  unlockAudio()
   if (modal.open || !state || e.target.tagName === 'INPUT') return
   if (state.phase === 'question') {
     if (e.key === 'Enter') {
@@ -730,7 +737,7 @@ window.addEventListener('keydown', (e) => {
     }
     return
   }
-  const cmd = { Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive' }[e.code]
+  const cmd = { KeyE: 'use', Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive' }[e.code]
   if (cmd) {
     e.preventDefault()
     send('action', { value: cmd })
@@ -760,10 +767,25 @@ function isGhostTurn() {
   const self = me()
   return !!(state?.phase === 'play' && self && !self.active && !self.bot && self.ghost && !modal.open)
 }
+let lastAim = -Infinity
+function aim(e, kind) {
+  const pos = pickArena(e.clientX, e.clientY)
+  if (!pos) return
+  aimPointer = pos
+  send('aim', { kind, x: pos.x, z: pos.z })
+}
 window.addEventListener('pointermove', (e) => {
   if (!state || !['ready', 'play'].includes(state.phase) || modal.open) return
   if (e.target.closest?.('#audience,button,#tools')) return
   const self = me()
+  if (self?.active && [11, 13].includes(state.game)) {
+    const pos = pickArena(e.clientX, e.clientY)
+    if (pos) aimPointer = pos
+    if (state.phase === 'play' && pos && performance.now() - lastAim >= 25) {
+      lastAim = performance.now()
+      send('aim', { kind: 'move', x: pos.x, z: pos.z })
+    }
+  }
   if (!self || self.active || self.bot) return
   if (self.ghost?.follow) return
   const pos = pickArena(e.clientX, e.clientY)
@@ -777,6 +799,7 @@ window.addEventListener('pointermove', (e) => {
   }
 })
 window.addEventListener('pointerdown', (e) => {
+  unlockAudio()
   if (e.button !== 0 || !state || modal.open) return
   if (isGhostTurn()) {
     if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
@@ -802,6 +825,11 @@ window.addEventListener('pointerdown', (e) => {
     )
   )
     return
+  if (state.phase === 'play' && [11, 13].includes(state.game)) {
+    const now = performance.now()
+    if (state.game === 13 && now >= aimSprayUntil - 40) aimSprayUntil = now + 240
+    return aim(e, 'click')
+  }
   send('action', { value: 'use' })
 })
 function simple(s) {
@@ -957,8 +985,9 @@ function frame(t) {
         }
       }
     }
-    const targetText =
-      s.game === 4
+    const targetText = extras[s.game]
+      ? extras[s.game].hud(s, myId())
+      : s.game === 4
         ? (a.overtime ? 'PRÓRROGA · ' : '') +
           (me()?.active
             ? '🏁 ' + (me().progress || 0) + ' m · ¡Esquiva coches y usa las grúas!'
@@ -1012,11 +1041,17 @@ function frame(t) {
     for (const p of s.players) {
       const el = document.getElementById('stat-' + p.id)
       const nextStat = p.active
-        ? s.game === 0
-          ? '🪙 ' + p.coins
-          : s.game === 4
-            ? '🏁 ' + (p.progress || 0) + ' m'
-            : ''
+        ? a.points?.[p.id] != null
+          ? s.game === 5
+            ? (a.points[p.id] / 1000).toFixed(1) + ' s'
+            : String(a.points[p.id])
+          : s.game === 13
+            ? String(a.aim[p.color]?.points ?? 0)
+            : s.game === 0
+              ? '🪙 ' + p.coins
+              : s.game === 4
+                ? '🏁 ' + (p.progress || 0) + ' m'
+                : ''
         : 'Grada'
       if (el && el.textContent !== nextStat) el.textContent = nextStat
     }
@@ -1066,6 +1101,8 @@ function frame(t) {
         myId: myId(),
         sinceState,
         ghostPointer,
+        aimPointer,
+        aimSprayActive: performance.now() < aimSprayUntil,
         hostRect: hostBox && hostBox.width > 0 && hostBox.height > 0 ? hostBox : null,
         facesRect: facesBox && facesBox.width > 0 && facesBox.height > 0 ? facesBox : null,
         asideRect: asideBox && asideBox.width > 0 && asideBox.height > 0 ? asideBox : null,

@@ -46,13 +46,7 @@ export const esc = (t) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 export const colors = ['#ff5266', '#469fff', '#16e19f', '#ffca21']
-export const games = [
-  'Mercado a la fuga',
-  'Plaza Neón',
-  'Lluvia de paquetes',
-  'Barrido municipal',
-  'Hora punta',
-]
+export const games = DISTRICTS.map((d) => d.name)
 export const symbols = ['● Círculo', '× Cruz', '◆ Rombo']
 export const botLevels = [
   { id: 'easy', label: 'Fácil', hint: 'Acierta pocas y comete fallos en pruebas', color: '#2fe5a1' },
@@ -96,7 +90,7 @@ export function entry(join) {
 export const instructions = `<h2>Cómo jugar</h2>
  <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA y ajusta su nivel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
- <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre todos los minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Barrido salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
+ <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre todos los minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Puerto Grúa salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
 export function mixer(mix) {
   return (
@@ -200,12 +194,7 @@ export function sandboxBar(s, id) {
   const host = id === s.host
   if (!host)
     return '<div id="sandbox-bar" class="guest"><span>PRUEBAS</span><small>Modo pruebas · Controla el anfitrión</small></div>'
-  return `<div id="sandbox-bar"><span>PRUEBAS</span><div class="sandbox-tabs">${DISTRICTS.map(
-    (d) =>
-      `<button type="button" data-act="sandbox-switch" data-game="${d.id}" class="${s.game === d.id ? 'active' : ''}">${d.short}</button>`,
-  ).join(
-    '',
-  )}</div><button type="button" data-act="sandbox">Catálogo</button><button type="button" data-act="sandbox-overtime" class="${s.arena?.overtime ? 'active' : ''}">Prórroga</button><button type="button" data-act="sandbox-restart">Reiniciar</button><button type="button" data-act="sandbox-exit" class="exit">Plató</button></div>`
+  return `<div id="sandbox-bar"><span>PRUEBAS</span><select id="sandbox-switch" aria-label="Cambiar minijuego">${DISTRICTS.map((d) => `<option value="${d.id}" ${d.id === s.game ? 'selected' : ''}>${d.name}</option>`).join('')}</select><button type="button" data-act="sandbox">Catálogo</button><button type="button" data-act="sandbox-overtime" class="${s.arena?.overtime ? 'active' : ''}">Prórroga</button><button type="button" data-act="sandbox-restart">Reiniciar</button><button type="button" data-act="sandbox-exit" class="exit">Plató</button></div>`
 }
 export function filters(s, id) {
   const host = s.host === id
@@ -444,11 +433,12 @@ export function competition(s, id) {
   }
   if (s.phase === 'draw') return drawCards(games, s.drawGames, s.game)
   if (s.phase === 'travel') return '<h1 class="district">' + games[s.game] + '</h1>'
-  const help =
-    s.game === 4
+  const help = DISTRICTS[s.game]?.keys
+    ? DISTRICTS[s.game].desc
+    : s.game === 4
       ? 'Cruza casilla a casilla esquivando coches y subiendo a las grúas en las obras'
       : s.game === 3
-        ? 'Salta la barra y evita que te empujen fuera del círculo'
+        ? 'Salta la barra giratoria del puerto y evita que te empujen fuera'
         : s.game === 1
           ? 'Alcanza el símbolo antes de que caiga el suelo'
           : s.game === 2
@@ -462,6 +452,6 @@ export function competition(s, id) {
  ${s.phase === 'ready' ? '<div class="center"><small>' + (a.overtime ? (a.attempt === 1 ? 'MUERTE SÚBITA · 1/2' : 'ÚLTIMO INTENTO · SI EMPATÁIS, NADIE PUNTÚA') : 'PREPÁRATE') + '</small><h1>' + games[s.game] + '</h1>' + help + '</div>' : ''}
  <div id="audience" hidden>${button('camera', 'Cambiar foco', 'sub')}${['👏', '👻'].map((v) => button('react', v, 'tool')).join('')}</div>
  <aside id="ghost-hud" hidden></aside>
- <div class="keys">${s.game === 4 ? 'WASD / Flechas · Saltar de casilla en casilla' : s.game === 3 ? '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : survival ? '<span>WASD · Mover</span><span>Mayús · Plancha</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd idle"><span class="push-fill"></span><b class="push-text">Clic izq. · Lanzar pelota</b></span>'}</div>`
+ <div class="keys">${DISTRICTS[s.game]?.keys ?? (s.game === 4 ? 'WASD / Flechas · Saltar de casilla en casilla' : s.game === 3 ? '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : survival ? '<span>WASD · Mover</span><span>Mayús · Plancha</span><span id="push-cd" class="push-cd ready"><span class="push-fill"></span><b class="push-text">Clic izq. · Empujar · Listo</b></span>' : '<span>WASD · Mover</span><span>Espacio · Saltar</span><span id="push-cd" class="push-cd idle"><span class="push-fill"></span><b class="push-text">Clic izq. · Lanzar pelota</b></span>')}</div>`
   )
 }

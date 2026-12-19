@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { pushReach } from '../client/push-pose.js'
 import { action, place, simulate } from '../server/arena.js'
 
-test('S5 a push extends then retracts in the lobby and during Barrido recovery', () => {
+test('S5 a push extends then retracts in the lobby and during Puerto Grúa recovery', () => {
   for (const game of [null, 1, 2, 3]) {
     const p = { active: true }
     place(p, 0)

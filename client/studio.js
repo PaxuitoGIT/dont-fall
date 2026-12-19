@@ -1,4 +1,6 @@
 import { pushReach } from './push-pose.js'
+import { extras } from './extras.js'
+import { beep } from './sound.js'
 import { podiumLayout } from './podium.js'
 import * as T from 'three'
 import { avenue, studioFlight } from './studio-paths.js'
@@ -509,7 +511,7 @@ function tableCity(parent) {
   box(fixed, '#ffb81e', 0.83, 0.36, 0.34, 0.055, 0.44, 0.055)
   box(fixed, '#ffb81e', 0.67, 0.56, 0.34, 0.36, 0.045, 0.045)
 
-  // NE Pier: Barrido municipal / Puerto Grúa circular deck.
+  // NE Pier: Puerto Grúa circular deck.
   ball(fixed, '#182458', 1.86, 0.14, -0.45, 0.54, 0.05, 0.54)
   ball(fixed, '!#4fffe0', 1.86, 0.152, -0.45, 0.5, 0.036, 0.5)
   ball(fixed, '#21448c', 1.86, 0.166, -0.45, 0.44, 0.028, 0.44)
@@ -553,7 +555,7 @@ function tableCity(parent) {
   box(rotor, '#e8f1ff', 0, 0, 0, 0.34, 0.01, 0.03)
   box(rotor, '#e8f1ff', 0, 0, 0, 0.03, 0.01, 0.34)
 
-  // Miniature rotating sweeper arm on the NE circular pier (Barrido municipal).
+  // Miniature rotating sweeper arm on the NE circular pier (Puerto Grúa).
   const miniArm = group(root, 1.86, 0.215, -0.45)
   box(miniArm, '#ff5a1f', 0, 0, 0, 0.42, 0.035, 0.05)
   for (const side of [-1, 1]) box(miniArm, '!#fff4bd', side * 0.12, 0, 0, 0.07, 0.038, 0.053)
@@ -786,8 +788,129 @@ function buildCrossyStage(parent) {
   return { g, crossyLanes }
 }
 
+const arenaKit = { T, box, ball, soft, group, shape, palette, batch, beep }
+const extraCtx = {
+  ...arenaKit,
+  myId: null,
+  dt: 0.016,
+  sinceSec: 0,
+  aimPointer: null,
+  aimSprayActive: false,
+}
+
+function harbor(fixed, root) {
+  const steel = '#233254',
+    safety = '#ffae21'
+  // Deep bay water and sunlit surface shimmer ribbons.
+  box(fixed, '#076d9a', 0, -1.04, 0, 44, 0.3, 30)
+  box(fixed, '#0b8bbf', 0, -0.89, -1.5, 42, 0.04, 24)
+  for (let i = 0; i < 96; i++) {
+    const x = ((i * 13.77) % 28) - 14
+    const z = ((i * 4.12) % 20) - 10
+    box(fixed, i % 4 ? '#20c2cf' : '!#a1f5ff', x, -0.86, z, 0.38 + (i % 5) * 0.14, 0.03, 0.085)
+  }
+  const container = (parent, x, y, z, color) => {
+    box(parent, color, x, y, z, 1.94, 0.88, 0.96)
+    for (let i = -4; i <= 4; i++) {
+      box(parent, color, x + i * 0.21, y, z, 0.07, 0.93, 1.03)
+    }
+    box(parent, white, x - 0.56, y + 0.15, z + 0.52, 0.41, 0.19, 0.025)
+  }
+  // Support pilings under the central circular pier deck.
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 + 0.25
+    shape(
+      fixed,
+      new T.CylinderGeometry(0.28, 0.32, 0.82, 10),
+      steel,
+      Math.cos(a) * 3.1,
+      -0.58,
+      Math.sin(a) * 3.1,
+    )
+    shape(
+      fixed,
+      new T.TorusGeometry(0.35, 0.03, 5, 16),
+      '!#7beeff',
+      Math.cos(a) * 3.1,
+      -0.85,
+      Math.sin(a) * 3.1,
+    ).rotation.x = Math.PI / 2
+  }
+  const beacons = []
+  for (const side of [-1, 1]) {
+    const x = side * 7
+    box(fixed, steel, x, -0.61, 0, 3.2, 0.64, 12.5)
+    box(fixed, '#667199', x, -0.25, 0, 3.25, 0.1, 12.5)
+    // Quay edge hazard stripes and mooring bollards.
+    for (let i = -7; i <= 7; i++) {
+      box(fixed, i % 2 ? safety : '#20264c', x - side * 1.44, -0.18, i * 0.81, 0.18, 0.04, 0.41)
+    }
+    for (const bz of [-4.6, -1.5, 1.6, 4.7]) {
+      const bx = x - side * 1.24
+      shape(fixed, new T.CylinderGeometry(0.11, 0.14, 0.26, 8), '#1c2440', bx, -0.07, bz)
+      box(fixed, safety, bx, 0.06, bz, 0.28, 0.06, 0.1)
+      box(fixed, '#8ca0c8', bx, 0.1, bz, 0.2, 0.03, 0.08)
+    }
+    for (const [i, color] of ['#ff474a', '#287aff', '#00baa1'].entries())
+      container(fixed, x, 0.24, 1.68 + i * 1.18, color)
+    container(fixed, x, 1.17, 4.04, safety)
+    // Lattice cranes, rigging cables and suspended cargo stay clear of the playable disc.
+    for (const dx of [-0.46, 0.46]) {
+      box(fixed, safety, x + dx, 1.36, -3, 0.18, 3.12, 0.32)
+      box(fixed, steel, x + dx, 0, -3, 0.44, 0.4, 0.64)
+    }
+    for (let i = 0; i < 3; i++)
+      box(fixed, safety, x, 0.61 + i * 0.9, -3, 1.24, 0.1, 0.14).rotation.z = i % 2 ? 0.78 : -0.78
+    box(fixed, safety, x - side * 0.96, 3, -3, 4.6, 0.28, 0.47)
+    box(fixed, steel, x + side * 0.85, 2.64, -3, 0.83, 0.53, 0.66)
+    soft(fixed, '!#80faff', x, 3.39, -3, 0.78, 0.53, 0.58)
+    box(fixed, safety, x, 3.69, -3, 0.9, 0.11, 0.66)
+    // Mast cap and diagonal crane stay cables.
+    box(fixed, steel, x, 3.92, -3, 0.12, 0.42, 0.12)
+    box(fixed, steel, x - side * 1.35, 3.55, -3, 2.8, 0.04, 0.04).rotation.z = side * 0.33
+    box(fixed, steel, x + side * 0.72, 3.34, -3, 1.65, 0.04, 0.04).rotation.z = side * -0.58
+    for (const dx of [-0.68, 0.68]) box(fixed, steel, side * 4.9 + dx, 2.12, -3, 0.05, 1.52, 0.05)
+    box(fixed, safety, side * 4.9, 1.4, -3, 1.5, 0.08, 0.18)
+    container(fixed, side * 4.9, 0.94, -3, side < 0 ? '#00baa1' : '#ff474a')
+    // Dynamic amber warning beacon atop each crane cab.
+    const beacon = ball(root, '!#ffbe2e', x, 4.18, -3, 0.24, 0.24, 0.24)
+    beacon.material = beacon.material.clone()
+    beacons.push(beacon)
+  }
+  // Rear floating cargo barge with stacked containers.
+  const barge = group(root, -0.6, -0.82, -7.8)
+  box(barge, '#223254', 0, 0.1, 0, 6.2, 0.5, 2.3)
+  box(barge, '#d94545', 0, -0.1, 0, 6.32, 0.18, 2.42)
+  box(barge, '#4a6085', 0, 0.37, 0, 5.9, 0.06, 2.04)
+  container(barge, -1.75, 0.84, 0, '#00baa1')
+  container(barge, 0.35, 0.84, 0, '#ffae21')
+  box(barge, '#e8f1ff', 2.25, 0.85, 0, 1.1, 0.95, 1.45)
+  box(barge, '!#7ff6ff', 2.25, 1.04, 0.74, 0.82, 0.28, 0.04)
+  ball(barge, '!#ffdd66', 2.25, 1.52, 0, 0.18, 0.18, 0.18)
+  // Bobbing maritime channel buoys around the bay.
+  const buoys = []
+  for (const [bx, bz, col] of [
+    [-4.6, 2.8, '#ff4558'],
+    [4.6, 2.6, '#1fd49b'],
+    [-4.9, -5.8, '#ffbe2e'],
+    [4.8, -5.6, '#ff4558'],
+  ]) {
+    const buoy = group(root, bx, -0.8, bz)
+    shape(buoy, new T.CylinderGeometry(0.18, 0.32, 0.44, 10), col, 0, 0.16, 0)
+    shape(buoy, new T.TorusGeometry(0.36, 0.03, 5, 14), '!#9bf6ff', 0, -0.04, 0).rotation.x = Math.PI / 2
+    box(buoy, white, 0, 0.32, 0, 0.32, 0.08, 0.32)
+    ball(buoy, '!#fff18c', 0, 0.56, 0, 0.16, 0.16, 0.16)
+    buoys.push(buoy)
+  }
+  return { barge, buoys, beacons }
+}
+
 function arenaStage(parent, game) {
   if (game === 4) return buildCrossyStage(parent)
+  if (extras[game]) {
+    const g = group(parent)
+    return { g, model: extras[game].build(g, arenaKit) }
+  }
   const g = group(parent, 0, 0, 0),
     fixed = group(g),
     tiles = [],
@@ -795,10 +918,11 @@ function arenaStage(parent, game) {
     balls = [],
     drops = []
   if (game === 3) {
+    const harborFx = harbor(fixed, g)
     const disc = (radius, y, color) =>
       shape(fixed, new T.CylinderGeometry(radius, radius, 0.16, 64), color, 0, y, 0)
-    disc(4.09, -0.28, '!#42f4cd')
-    disc(4, -0.14, '#243565')
+    disc(4.09, -0.28, '!#ffbb1b')
+    disc(4, -0.14, '#395072')
     for (const radius of [1.32, 2.55, 3.85]) {
       shape(fixed, new T.TorusGeometry(radius, 0.032, 5, 64), '!#5cecc9', 0, -0.04, 0).rotation.x =
         Math.PI / 2
@@ -824,7 +948,7 @@ function arenaStage(parent, game) {
     ball(arm, '!#fff695', 0, 0.54, 0, 0.44, 0.28, 0.44)
     for (const side of [-1, 1]) box(arm, '!#ff3056', side * 3.94, 0, 0, 0.17, 0.4, 0.44)
     batch(fixed)
-    return { g, arm }
+    return { g, arm, ...harborFx }
   }
   let beaconMat = null
   box(fixed, '#131042', 0, -0.72, 0, 16, 0.21, 10)
@@ -1382,6 +1506,7 @@ export function init(canvas) {
     point = new T.Vector3(),
     raycaster = new T.Raycaster(),
     groundPlane = new T.Plane(new T.Vector3(0, 1, 0), 0),
+    facadePlane = new T.Plane(new T.Vector3(0, 0, 1), -0.25),
     ndc = new T.Vector2(),
     pickHit = new T.Vector3(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
@@ -1468,11 +1593,14 @@ export function init(canvas) {
       if (winnerPlayer) lobby.resultRingMat.color.set(palette[winnerPlayer.color])
     }
     town.visible = !final && !inStudio
+    const pointerGame = town.visible && (s.game === 11 || s.game === 13)
+    const sweeper = s.game === 3
     if (town.visible) {
       lastGame = s.game
-      cityRing.g.visible = s.game !== 4
+      arenas[s.game] ??= arenaStage(town, s.game)
+      cityRing.g.visible = s.game !== 4 && s.game !== 3 && !pointerGame
       arenas.forEach((a, idx) => (a.g.visible = s.game === idx))
-      if (s.game !== 4) {
+      if (cityRing.g.visible) {
         cityRing.vehicles.forEach((car) => {
           car.position.x = ((((car.userData.base + car.userData.speed * t + 20) % 40) + 40) % 40) - 20
         })
@@ -1665,9 +1793,12 @@ export function init(canvas) {
       crossyFocusZ = fz
       targetPos.set(fx, 13.4 * zoom, fz + 10.6 * zoom)
       targetLook.set(fx, 0, fz - 3.6)
+    } else if (s.game === 13) {
+      targetPos.set(0, 4.4, 18.6 * zoom)
+      targetLook.set(0, 4.35, 0)
     } else {
       const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
-      if (followed) {
+      if (followed && !pointerGame) {
         targetPos.set(followed.x, 10 * zoom, followed.z + 7 * zoom)
         targetLook.set(followed.x, 0, followed.z)
       } else {
@@ -1828,7 +1959,7 @@ export function init(canvas) {
         m.body.position.y += Math.abs(Math.sin(t * (5.5 + i * 0.32))) * 0.28
       m.body.rotation.x =
         arenaDropped > 0
-          ? arenaDropped * (s.game === 1 || s.game === 3 ? 2.4 : -1.8)
+          ? arenaDropped * (s.game === 1 || sweeper ? 2.4 : -1.8)
           : p.action === 'dive' && p.cool > 0.72
             ? 1.08
             : expr === 'sad'
@@ -1879,11 +2010,12 @@ export function init(canvas) {
         if (root.parent !== world) world.add(root)
         const fallVisible =
           s.phase === 'play'
-            ? s.game === 1 || s.game === 3 || s.game === 4
+            ? s.game === 1 || sweeper || s.game === 4
               ? arenaDropped < 0.85
               : arenaDropped < 0.5
             : studioDropped < 0.92
         root.visible =
+          !pointerGame &&
           (inStudio || p.active || m.wasActive) &&
           fallVisible &&
           s.phase !== 'draw' &&
@@ -1937,7 +2069,7 @@ export function init(canvas) {
             root.position.y = Math.max(0, 3.2 * arenaDropped - 9 * arenaDropped * arenaDropped)
           } else {
             root.position.y =
-              s.game === 1 || s.game === 3 || s.game === 4
+              s.game === 1 || sweeper || s.game === 4
                 ? -12.5 * arenaDropped * arenaDropped
                 : Math.max(0, 1.5 * arenaDropped - 5.5 * arenaDropped * arenaDropped)
           }
@@ -1993,6 +2125,7 @@ export function init(canvas) {
       const isMine = p.id === meta.myId
       const reveal = gData?.reveal || 0
       const showGhost =
+        !pointerGame &&
         !portrait &&
         !inStudio &&
         !final &&
@@ -2071,7 +2204,10 @@ export function init(canvas) {
       gRig.groundRing.scale.setScalar(ringPulse)
     }
 
-    const activeFx = !portrait && !inStudio && !final && s.phase === 'play' ? s.arena?.ghostFx || [] : []
+    const activeFx =
+      !pointerGame && !portrait && !inStudio && !final && s.phase === 'play'
+        ? s.arena?.ghostFx || []
+        : []
     ghostFxPool.forEach(({ mesh, mat }, idx) => {
       const fx = activeFx[idx]
       mesh.visible = !!fx
@@ -2087,7 +2223,14 @@ export function init(canvas) {
       if (!final && town.visible && s.arena) {
         const a = s.arena,
           d = arenas[s.game]
-        if (s.game === 4) {
+        if (extras[s.game]) {
+          extraCtx.myId = meta.myId
+          extraCtx.dt = dt
+          extraCtx.sinceSec = sinceSec
+          extraCtx.aimPointer = meta.aimPointer || null
+          extraCtx.aimSprayActive = Boolean(meta.aimSprayActive)
+          extras[s.game].update(d.model, s, t, extraCtx)
+        } else if (s.game === 4) {
           const lanes = a.lanes || []
           const camRow = Math.max(0, Math.round(-crossyFocusZ / 2))
           const startRow = Math.max(0, camRow - 5)
@@ -2130,9 +2273,30 @@ export function init(canvas) {
               })
             }
           })
-        } else if (s.game === 3) {
+        } else if (sweeper) {
           d.arm.position.y += ((a.turning ? -0.6 : 0.26) - d.arm.position.y) * smoothAlpha
           d.arm.rotation.y = -(a.angle + (s.phase === 'play' ? a.speed * sinceSec : 0))
+          if (d.barge) {
+            d.barge.position.y = -0.82 + Math.sin(t * 1.1) * 0.055
+            d.barge.rotation.z = Math.sin(t * 0.85) * 0.022
+            d.barge.rotation.x = Math.cos(t * 0.7) * 0.015
+          }
+          if (d.buoys) {
+            d.buoys.forEach((b, idx) => {
+              b.position.y = -0.8 + Math.sin(t * 2.1 + idx * 1.7) * 0.06
+              b.rotation.z = Math.sin(t * 1.6 + idx * 1.3) * 0.09
+            })
+          }
+          if (d.beacons) {
+            const pulse = a.warning
+              ? Math.sin(t * 18) > 0
+                ? '#ff304d'
+                : '#ffbe2e'
+              : Math.sin(t * 3.2) > 0.25
+                ? '#ffdd55'
+                : '#c76818'
+            d.beacons.forEach((b) => b.material.color.set(pulse))
+          }
         } else if (s.game === 1) {
           d.beaconMat.color.set(s.phase === 'play' ? tileColors[a.target] : '#ff5fdc')
           const liveClosing = a.closing - sinceSec * 1000
@@ -2265,9 +2429,19 @@ export function init(canvas) {
     if (!rect.width || !rect.height) return null
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
+    if (lastGame === 13) {
+      if (!raycaster.ray.intersectPlane(facadePlane, pickHit)) return null
+      return {
+        x: clamp(pickHit.x, -7, 7),
+        z: clamp((4.2 - pickHit.y) * (2.55 / 2.15), -4, 4),
+      }
+    }
     if (!raycaster.ray.intersectPlane(groundPlane, pickHit)) return null
     if (lastGame === 4) {
       return { x: clamp(pickHit.x, -8, 8), z: clamp(pickHit.z, -96, 4) }
+    }
+    if (lastGame === 11) {
+      return { x: clamp(pickHit.x, -7, 7), z: clamp(pickHit.z, -4, 4) }
     }
     return { x: clamp(pickHit.x, -7.13, 7.13), z: clamp(pickHit.z, -4.14, 4.14) }
   }
