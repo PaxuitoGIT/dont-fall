@@ -1498,6 +1498,7 @@ export function init(canvas) {
     point = new T.Vector3(),
     raycaster = new T.Raycaster(),
     groundPlane = new T.Plane(new T.Vector3(0, 1, 0), 0),
+    facadePlane = new T.Plane(new T.Vector3(0, 0, 1), -0.25),
     ndc = new T.Vector2(),
     pickHit = new T.Vector3(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
@@ -1784,6 +1785,9 @@ export function init(canvas) {
       crossyFocusZ = fz
       targetPos.set(fx, 13.4 * zoom, fz + 10.6 * zoom)
       targetLook.set(fx, 0, fz - 3.6)
+    } else if (s.game === 13) {
+      targetPos.set(0, 4.1, 14.8 * zoom)
+      targetLook.set(0, 3.85, 0)
     } else {
       const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
       if (followed && !pointerGame) {
@@ -2412,11 +2416,18 @@ export function init(canvas) {
     if (!rect.width || !rect.height) return null
     ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(ndc, camera)
+    if (lastGame === 13) {
+      if (!raycaster.ray.intersectPlane(facadePlane, pickHit)) return null
+      return {
+        x: clamp(pickHit.x, -7, 7),
+        z: clamp((4.2 - pickHit.y) * (2.55 / 2.15), -4, 4),
+      }
+    }
     if (!raycaster.ray.intersectPlane(groundPlane, pickHit)) return null
     if (lastGame === 4) {
       return { x: clamp(pickHit.x, -8, 8), z: clamp(pickHit.z, -96, 4) }
     }
-    if (lastGame === 11 || lastGame === 13) {
+    if (lastGame === 11) {
       return { x: clamp(pickHit.x, -7, 7), z: clamp(pickHit.z, -4, 4) }
     }
     return { x: clamp(pickHit.x, -7.13, 7.13), z: clamp(pickHit.z, -4.14, 4.14) }

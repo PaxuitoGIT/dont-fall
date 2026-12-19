@@ -45,7 +45,7 @@ export const DISTRICTS = [
     short: 'Parque',
     category: 'Control',
     duration: '24 s',
-    desc: 'Mantén el centro más tiempo que tus rivales',
+    desc: 'Persigue el círculo dorado en movimiento más tiempo que tus rivales',
     keys: 'WASD · Mover   Clic izq. · Empujar',
   },
   {
@@ -63,8 +63,8 @@ export const DISTRICTS = [
     short: 'Obra',
     category: 'Carrera',
     duration: '24 s',
-    desc: 'Empuja tu bloque hasta la zona de tu color',
-    keys: 'WASD · Mover   Clic izq. · Empujón',
+    desc: 'Serpentea por la ciudad llevando casas a sus parcelas',
+    keys: 'WASD · Conducir   Clic izq. · Turbo',
   },
   {
     id: 8,
@@ -81,7 +81,7 @@ export const DISTRICTS = [
     short: 'Azoteas',
     category: 'Carrera',
     duration: '24 s',
-    desc: 'Salta de azotea en azotea hasta la meta',
+    desc: 'Supera las azoteas móviles y obstáculos hasta la meta',
     keys: 'WASD · Mover   Espacio · Saltar   Mayús · Plancha',
   },
   {

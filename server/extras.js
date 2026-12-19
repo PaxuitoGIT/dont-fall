@@ -18,7 +18,7 @@ export function extraResult(game, arena, winner, solo) {
     case 7:
       return arena.points[winner.id] + ' entregas completadas'
     case 9:
-      return arena.climb[winner.id].step + ' de 4 tramos superados'
+      return arena.climb[winner.id].step + ' de ' + (arena.finishStep ?? 6) + ' tramos superados'
     case 12:
       if (solo) return '¡Bomba desactivada!'
       break
