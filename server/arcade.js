@@ -17,12 +17,50 @@ const BOOST_SPEED = 2.6
 const PUFF_DURATION = 0.75
 const BIG_FIRE_CHANCE = 0.25
 
-const BOOST_PADS = [
-  { x: -3.6, z: -2.0 },
-  { x: 3.6, z: -2.0 },
-  { x: -3.6, z: 2.0 },
-  { x: 3.6, z: 2.0 },
+const FOUNTAIN_RADIUS = 1.05
+const FOUNTAIN_BOUNCE = 8.5
+const FOUNTAIN_COOLDOWN = 0.35
+const KIOSK_HALF = 0.68
+const KIOSKS = [
+  { x: -3.3, z: -1.85 },
+  { x: 3.3, z: -1.85 },
+  { x: -3.3, z: 1.85 },
+  { x: 3.3, z: 1.85 },
 ]
+
+const BOOST_PADS = [
+  { x: -5.35, z: 0 },
+  { x: 5.35, z: 0 },
+  { x: 0, z: -2.95 },
+  { x: 0, z: 2.95 },
+]
+
+function separateBombObstacles(a, p, applyBounce) {
+  const d = Math.hypot(p.x, p.z)
+  if (d < FOUNTAIN_RADIUS) {
+    const nx = d > 1e-6 ? p.x / d : 1
+    const nz = d > 1e-6 ? p.z / d : 0
+    p.x = nx * FOUNTAIN_RADIUS
+    p.z = nz * FOUNTAIN_RADIUS
+    if (applyBounce && a.elapsed >= (a.bounceCool[p.id] || 0)) {
+      p.vx = nx * FOUNTAIN_BOUNCE
+      p.vz = nz * FOUNTAIN_BOUNCE
+      a.bounceCool[p.id] = a.elapsed + FOUNTAIN_COOLDOWN
+    }
+  }
+  for (const k of KIOSKS) {
+    const dx = p.x - k.x
+    const dz = p.z - k.z
+    const ox = KIOSK_HALF - Math.abs(dx)
+    const oz = KIOSK_HALF - Math.abs(dz)
+    if (ox > 0 && oz > 0) {
+      if (ox <= oz) p.x = k.x + (dx < 0 ? -KIOSK_HALF : KIOSK_HALF)
+      else p.z = k.z + (dz < 0 ? -KIOSK_HALF : KIOSK_HALF)
+    }
+  }
+  p.x = clamp(p.x, -7.13, 7.13)
+  p.z = clamp(p.z, -4.14, 4.14)
+}
 
 function headTo(p, goal) {
   const d = Math.max(1, distance(p, goal))
@@ -175,9 +213,11 @@ const bomb = {
     const a = r.arena
     a.boosts = BOOST_PADS.map((b) => ({ x: b.x, z: b.z, readyAt: 0 }))
     a.boosted = {}
+    a.bounceCool = {}
     a.pop = null
+    for (const p of all) separateBombObstacles(a, p, false)
     arm(r, all)
-    if (all.length === 1) a.bin = { x: 4, z: 2 }
+    if (all.length === 1) a.bin = { x: 5.2, z: 2.7 }
   },
   pushed: pass,
   bot(r, p, dt, action) {
@@ -188,17 +228,65 @@ const bomb = {
       ? opponents.sort((u, v) => distance(u, p) - distance(v, p))[0]
       : opponents.find((q) => q.id === a.carrier)
     if (!target) return
+    let ix, iz
     if (chasing) {
-      headTo(p, target)
+      const td = Math.max(1, distance(p, target))
+      ix = (target.x - p.x) / td
+      iz = (target.z - p.z) / td
       if (distance(p, target) < 2 && a.elapsed >= a.unlockAt) action(r, p, 'use')
     } else {
       const dx = p.x - target.x,
         dz = p.z - target.z
-      p.input = {
-        x: Math.sign(dx) - p.x * 0.14 + Math.sin(a.elapsed * 2),
-        z: Math.sign(dz) - p.z * 0.24 + Math.cos(a.elapsed * 2),
+      ix = Math.sign(dx) - p.x * 0.14 + Math.sin(a.elapsed * 2)
+      iz = Math.sign(dz) - p.z * 0.24 + Math.cos(a.elapsed * 2)
+    }
+    const isBoosted = a.elapsed < (a.boosted?.[p.id] || 0)
+    if (!isBoosted && a.boosts?.length) {
+      const botToTarget = distance(p, target)
+      let bestPad = null
+      let bestDist = chasing ? 3.2 : 3.6
+      for (const pad of a.boosts) {
+        if (a.elapsed < pad.readyAt) continue
+        const pd = distance(p, pad)
+        if (pd >= bestDist) continue
+        if (chasing) {
+          const toPad = Math.max(0.01, pd)
+          const align = (ix * (pad.x - p.x) + iz * (pad.z - p.z)) / toPad
+          if (align > 0.15 || pd < botToTarget * 0.8) {
+            bestDist = pd
+            bestPad = pad
+          }
+        } else if (distance(pad, target) > botToTarget * 0.85) {
+          bestDist = pd
+          bestPad = pad
+        }
+      }
+      if (bestPad) {
+        const pd = Math.max(0.01, bestDist)
+        ix += ((bestPad.x - p.x) / pd) * 1.35
+        iz += ((bestPad.z - p.z) / pd) * 1.35
       }
     }
+    // Steer smoothly around the central fountain and 4 kiosk pillars.
+    const steerAway = (ox, oz, clearDist, weight) => {
+      const dx = p.x - ox
+      const dz = p.z - oz
+      const d = Math.hypot(dx, dz)
+      if (d >= clearDist) return
+      const nx = d > 1e-4 ? dx / d : 1
+      const nz = d > 1e-4 ? dz / d : 0
+      const strength = weight * (1 - d / clearDist)
+      const side = ix * -nz + iz * nx >= 0 ? 1 : -1
+      ix += (nx + -nz * side * 0.7) * strength
+      iz += (nz + nx * side * 0.7) * strength
+    }
+    steerAway(0, 0, FOUNTAIN_RADIUS + 0.95, 2.8)
+    for (const k of KIOSKS) {
+      const cx = clamp(p.x, k.x - KIOSK_HALF, k.x + KIOSK_HALF)
+      const cz = clamp(p.z, k.z - KIOSK_HALF, k.z + KIOSK_HALF)
+      steerAway(cx, cz, 0.9, 2.4)
+    }
+    p.input = { x: ix, z: iz }
   },
   tick(r, all, dt) {
     const a = r.arena
@@ -219,6 +307,7 @@ const bomb = {
     }
     if (!a.boosts) a.boosts = BOOST_PADS.map((b) => ({ x: b.x, z: b.z, readyAt: 0 }))
     if (!a.boosted) a.boosted = {}
+    if (!a.bounceCool) a.bounceCool = {}
     for (const pad of a.boosts) {
       if (a.elapsed < pad.readyAt) continue
       const runner = all.find((p) => distance(p, pad) < 0.85)
@@ -227,17 +316,21 @@ const bomb = {
         pad.readyAt = a.elapsed + BOOST_COOLDOWN
       }
     }
+    const urgent = a.burstAt - a.elapsed < 2
     for (const p of all) {
       const { x = 0, z = 0 } = p.input || {}
       const len = Math.hypot(x, z)
       if (len <= 0) continue
       const isOwner = p === owner
-      const extra = (isOwner ? 0.85 : 0) + (a.elapsed < (a.boosted[p.id] || 0) ? BOOST_SPEED : 0)
+      const extra =
+        (isOwner ? 0.85 + (urgent ? 0.65 : 0) : 0) +
+        (a.elapsed < (a.boosted[p.id] || 0) ? BOOST_SPEED : 0)
       if (extra <= 0) continue
       const step = (dt * extra) / Math.max(1, len)
       p.x = clamp(p.x + x * step, -7.13, 7.13)
       p.z = clamp(p.z + z * step, -4.14, 4.14)
     }
+    for (const p of all) separateBombObstacles(a, p, true)
     if (a.bin) {
       if (distance(owner, a.bin) < 1) return [owner]
       return

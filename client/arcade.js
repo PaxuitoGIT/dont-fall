@@ -5,11 +5,37 @@ const red = '!#ff2d4f'
 const blue = '!#38a3ff'
 const navy = '#1b2053'
 const roadDark = '#243154'
+const nightRoad = '#141d34'
+const nightFloor = '#0b1124'
+const dimAmber = '#8f7a38'
 const treeGreen = '#31b36b'
 const parkGreen = '#2f8f5b'
-const toyPalette = ['#ff6b6b', '#4ecdc4', '#ffd166', '#5aa9e6', '#b388eb', '#ffe5d9']
+const nightPark = '#143d32'
+const nightTree = '#1c5744'
+const nightPalette = ['#151f38', '#1b2746', '#202c4d', '#17243d', '#23294a', '#192e46']
 const confettiColors = ['!#ff3556', '!#ffe86c', '!#80faff', '!#00e29a', '!#ff6ec7', '!#ffbb1b']
 const pennantColors = ['#ff595e', '#ffca3a', '#00e29a', '#4ea8de', '#ff6ec7']
+const kioskPositions = [
+  [-3.3, -1.85],
+  [3.3, -1.85],
+  [-3.3, 1.85],
+  [3.3, 1.85],
+]
+const kioskAccents = ['#ff477e', '#2ec4b6', '#ff9f1c', '#9b5de5']
+const truckLayouts = {
+  1: [0],
+  2: [-3.8, 3.8],
+  3: [-4.8, 0, 4.8],
+  4: [-5.4, -1.8, 1.8, 5.4],
+}
+
+function fuseFor(count, overtime) {
+  if (overtime) return 2.75
+  if (count >= 4) return 6.7
+  if (count === 3) return 5.2
+  if (count === 2) return 4.0
+  return 6.7
+}
 
 function deck(g, { box, soft }, color) {
   soft(g, navy, 0, -0.35, 0, 15.7, 0.55, 9.7)
@@ -48,98 +74,102 @@ const flight = {
   build(g, kit) {
     const { group, box, ball, shape, T, batch, palette } = kit
     const base = group(g)
-    // Wide twilight city base plane far below helicopter altitude
-    box(base, '#121a36', 0, -1.75, 0, 46, 0.14, 34)
-    // Vertical avenues running beneath the scrolling city blocks
-    for (const rx of [-8.625, -5.175, -1.725, 1.725, 5.175, 8.625]) {
-      box(base, '#1c2747', rx, -1.67, 0, 0.68, 0.02, 34)
-      for (let dz = -14; dz <= 14; dz += 2.6) box(base, amber, rx, -1.655, dz, 0.06, 0.012, 0.62)
-    }
+    // Deep twilight base plane below the scrolling city grid (no static roads)
+    box(base, nightFloor, 0, -1.75, 0, 46, 0.14, 34)
     // Crisp glowing flight perimeter rail & slender corner guide posts
     for (const z of [-4.72, 4.72]) box(base, cyan, 0, 0.02, z, 15.6, 0.06, 0.08)
     for (const x of [-7.75, 7.75]) box(base, cyan, x, 0.02, 0, 0.08, 0.06, 9.52)
     for (const sx of [-7.75, 7.75])
       for (const sz of [-4.72, 4.72]) {
-        box(base, '#2c4178', sx, -0.82, sz, 0.11, 1.72, 0.11)
+        box(base, '#1e2d52', sx, -0.82, sz, 0.11, 1.72, 0.11)
         ball(base, cyan, sx, 0.06, sz, 0.2, 0.16, 0.2)
       }
     batch(base)
 
-    // Scrolling miniature toy city strips at y = -1.65 with embedded rooftop H helipads
+    // 8 rigid scrolling twilight city strips at y = -1.65 (period 24.0 over [-12, +12))
     const cols = [-10.35, -6.9, -3.45, 0, 3.45, 6.9, 10.35]
+    const avenues = [-12.075, -8.625, -5.175, -1.725, 1.725, 5.175, 8.625, 12.075]
     const helipadSpots = new Set(['0:3', '2:2', '4:4'])
     const padRingGeo = new T.TorusGeometry(0.56, 0.045, 6, 24)
     const cityStrips = []
-    for (let row = 0; row < 6; row++) {
-      const strip = group(g, 0, -1.65, (row - 2.5) * 3.0)
+    for (let row = 0; row < 8; row++) {
+      const baseZ = (row - 3.5) * 3.0
+      const strip = group(g, 0, -1.65, baseZ)
       let hasHelipad = false
-      // Horizontal avenue & lane dashes across the full viewport width
-      box(strip, '#1c2642', 0, 0, 0, 36, 0.04, 0.68)
-      for (let d = -15.4; d <= 15.4; d += 2.2) box(strip, amber, d, 0.026, 0, 0.58, 0.015, 0.06)
+      // Horizontal avenue & block-aligned dim amber dashes spanning full width
+      box(strip, nightRoad, 0, 0, 0, 36, 0.04, 0.68)
+      for (const cx of cols) {
+        for (const dx of [-0.72, 0, 0.72]) box(strip, dimAmber, cx + dx, 0.026, 0, 0.36, 0.015, 0.06)
+      }
+      // Vertical avenue segments stopping strictly at z = -2.66 and z = -0.34
+      for (const rx of avenues) {
+        box(strip, nightRoad, rx, 0, -1.5, 0.68, 0.04, 2.32)
+        for (const dz of [-2.18, -1.5, -0.82]) box(strip, dimAmber, rx, 0.026, dz, 0.06, 0.015, 0.38)
+      }
       cols.forEach((cx, col) => {
         if (helipadSpots.has(row + ':' + col)) {
           hasHelipad = true
           const h = 0.88 + (row % 3) * 0.06
           const topY = 0.02 + h
-          const towerColor = ['#364d82', '#2c5885', '#474a7d'][Math.floor(row / 2) % 3]
+          const towerColor = ['#192746', '#162b47', '#212545'][Math.floor(row / 2) % 3]
           box(strip, towerColor, cx, 0.02 + h / 2, -1.5, 2.08, h, 1.88)
-          box(strip, '#5874ad', cx, topY - 0.08, -1.5, 2.16, 0.07, 1.96)
-          // Lit skyscraper window rows on north and south facades
+          box(strip, '#2c3e68', cx, topY - 0.08, -1.5, 2.16, 0.07, 1.96)
+          // Small warm glowing window spots on north and south facades
           for (let wy = 0.24; wy < h - 0.14; wy += 0.22) {
             for (const ox of [-0.62, -0.21, 0.21, 0.62]) {
-              const winCol = (row + Math.round(wy * 10) + col) % 3 === 0 ? amber : '!#8ee9ff'
-              box(strip, winCol, cx + ox, wy, -0.555, 0.24, 0.11, 0.02)
-              box(strip, winCol, cx + ox, wy, -2.445, 0.24, 0.11, 0.02)
+              const winCol = (row + Math.round(wy * 10) + col) % 3 === 0 ? '!#f4c96b' : '!#69bedb'
+              box(strip, winCol, cx + ox, wy, -0.555, 0.2, 0.09, 0.02)
+              box(strip, winCol, cx + ox, wy, -2.445, 0.2, 0.09, 0.02)
             }
           }
-          // Embedded rooftop H helipad moving with this skyscraper
-          box(strip, '#274d80', cx, topY + 0.022, -1.5, 1.82, 0.045, 1.62)
+          // Embedded rooftop H helipad moving rigidly with this skyscraper
+          box(strip, '#172b4d', cx, topY + 0.022, -1.5, 1.82, 0.045, 1.62)
           shape(strip, padRingGeo, cyan, cx, topY + 0.052, -1.5).rotation.x = Math.PI / 2
           for (const hx of [-0.22, 0.22]) box(strip, white, cx + hx, topY + 0.056, -1.5, 0.1, 0.02, 0.56)
           box(strip, white, cx, topY + 0.056, -1.5, 0.44, 0.02, 0.1)
           for (const lx of [-0.78, 0.78])
             for (const lz of [-0.68, 0.68])
-              ball(strip, amber, cx + lx, topY + 0.06, -1.5 + lz, 0.12, 0.08, 0.12)
+              ball(strip, '!#d9ab48', cx + lx, topY + 0.06, -1.5 + lz, 0.11, 0.08, 0.11)
           return
         }
         if ((row + col) % 5 === 2) {
-          // Miniature green park block with toy trees
-          box(strip, parkGreen, cx, 0.02, -1.5, 2.35, 0.05, 1.88)
+          // Dim night park block with darker trees
+          box(strip, nightPark, cx, 0.02, -1.5, 2.35, 0.05, 1.88)
           for (const [tx, tz] of [
             [-0.68, -0.35],
             [0.12, 0.32],
             [0.72, -0.25],
             [-0.25, -0.52],
           ]) {
-            box(strip, '#6e472b', cx + tx, 0.12, -1.5 + tz, 0.1, 0.18, 0.1)
-            ball(strip, treeGreen, cx + tx, 0.28, -1.5 + tz, 0.44, 0.34, 0.44)
+            box(strip, '#362820', cx + tx, 0.12, -1.5 + tz, 0.1, 0.18, 0.1)
+            ball(strip, nightTree, cx + tx, 0.28, -1.5 + tz, 0.44, 0.34, 0.44)
           }
           return
         }
         const seed = row * 11 + col * 5
-        const c1 = toyPalette[seed % toyPalette.length]
-        const c2 = toyPalette[(seed + 2) % toyPalette.length]
+        const c1 = nightPalette[seed % nightPalette.length]
+        const c2 = nightPalette[(seed + 2) % nightPalette.length]
         const h1 = 0.3 + ((seed * 13) % 5) * 0.085
         const h2 = 0.24 + ((seed * 19) % 4) * 0.08
         box(strip, c1, cx - 0.56, 0.02 + h1 / 2, -1.52, 0.98, h1, 1.42)
-        box(strip, white, cx - 0.56, 0.02 + h1 + 0.025, -1.52, 0.48, 0.05, 0.52)
+        box(strip, '#28375c', cx - 0.56, 0.02 + h1 + 0.025, -1.52, 0.48, 0.05, 0.52)
         box(strip, c2, cx + 0.56, 0.02 + h2 / 2, -1.48, 0.94, h2, 1.28)
-        box(strip, '#dbe9ff', cx + 0.56, 0.02 + h2 + 0.025, -1.48, 0.38, 0.05, 0.42)
+        box(strip, '#2f3f66', cx + 0.56, 0.02 + h2 + 0.025, -1.48, 0.38, 0.05, 0.42)
         for (const ox of [-0.82, -0.3])
-          box(strip, '!#ffe997', cx + ox, 0.02 + h1 * 0.58, -0.8, 0.16, 0.1, 0.02)
+          box(strip, '!#e8bd62', cx + ox, 0.02 + h1 * 0.58, -0.8, 0.14, 0.09, 0.02)
         for (const ox of [0.34, 0.78])
-          box(strip, '!#9beeff', cx + ox, 0.02 + h2 * 0.62, -0.83, 0.16, 0.1, 0.02)
+          box(strip, '!#5db3d1', cx + ox, 0.02 + h2 * 0.62, -0.83, 0.14, 0.09, 0.02)
       })
       batch(strip)
-      cityStrips.push({ strip, baseZ: (row - 2.5) * 3.0, hasHelipad })
+      cityStrips.push({ strip, baseZ, hasHelipad })
     }
 
-    // Soft translucent low-poly clouds drifting between rooftops and helicopters
+    // Subtle dimmer translucent clouds drifting between rooftops and helicopters
     const cloudMat = new T.MeshStandardMaterial({
-      color: '#f2f8ff',
+      color: '#7e99c7',
       roughness: 0.92,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.24,
       depthWrite: false,
     })
     const cloudGeo = new T.IcosahedronGeometry(0.5, 1)
@@ -205,9 +235,9 @@ const flight = {
   update({ cityStrips, clouds, pilots, missiles, beacons }, s, t) {
     const scroll = s.arena.overtime ? 2.4 : 1.35
     for (const row of cityStrips) {
-      const z = ((((row.baseZ + t * scroll + 9.0) % 18.0) + 18.0) % 18.0) - 9.0
+      const z = ((((row.baseZ + t * scroll + 12.0) % 24.0) + 24.0) % 24.0) - 12.0
       row.strip.position.set(0, -1.65, z)
-      row.strip.scale.z = Math.max(0.05, Math.min(1, (9.0 - Math.abs(z)) / 1.1))
+      row.strip.scale.z = 1
     }
     for (const cloud of clouds) {
       const x = ((((cloud.baseX + t * cloud.speed + 14.0) % 28.0) + 28.0) % 28.0) - 14.0
@@ -292,14 +322,11 @@ const bomb = {
     for (let x = -7; x <= 7; x++)
       for (let z = -4; z <= 4; z++)
         box(floor, (x + z) % 2 ? '#8f52b0' : '#7b419b', x, 0.014, z, 0.96, 0.02, 0.96)
-    // Central decorative festive plaza mosaic
+    // Central decorative festive plaza mosaic framing the bouncy fountain
     const outerRing = shape(floor, new T.TorusGeometry(2.85, 0.11, 6, 32), amber, 0, 0.04, 0)
     outerRing.rotation.x = Math.PI / 2
     const innerRing = shape(floor, new T.TorusGeometry(1.72, 0.09, 6, 28), cyan, 0, 0.045, 0)
     innerRing.rotation.x = Math.PI / 2
-    box(floor, '#fff0c2', 0, 0.032, 0, 1.85, 0.022, 1.85).rotation.y = Math.PI / 4
-    box(floor, '#ff5c8a', 0, 0.04, 0, 1.25, 0.025, 1.25)
-    box(floor, amber, 0, 0.046, 0, 0.65, 0.026, 0.65).rotation.y = Math.PI / 4
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4
       box(
@@ -325,7 +352,79 @@ const bomb = {
         ball(floor, '#ff6ec7', ax, 1.58, az - sz * 1.0, 0.32, 0.4, 0.32)
       }
     }
+    // Tiered central stone/neon fountain base
+    shape(floor, new T.CylinderGeometry(1.02, 1.08, 0.28, 24), '#2c3766', 0, 0.14, 0)
+    shape(floor, new T.CylinderGeometry(0.95, 0.99, 0.08, 24), '#d8e4ff', 0, 0.28, 0)
+    shape(floor, new T.CylinderGeometry(0.86, 0.86, 0.18, 24), '!#27c9ff', 0, 0.21, 0)
+    shape(floor, new T.CylinderGeometry(0.28, 0.36, 0.44, 12), '#eef4ff', 0, 0.44, 0)
+    shape(floor, new T.CylinderGeometry(0.52, 0.24, 0.2, 16), '#d4e4ff', 0, 0.66, 0)
+    shape(floor, new T.CylinderGeometry(0.42, 0.42, 0.08, 16), '!#78f7ff', 0, 0.74, 0)
+    shape(floor, new T.CylinderGeometry(0.11, 0.16, 0.38, 10), '#fff4d6', 0, 0.88, 0)
+    ball(floor, cyan, 0, 1.09, 0, 0.22, 0.16, 0.22)
     batch(floor)
+
+    // Animated central bounce bumper ring & water-confetti fountain droplets
+    const fountain = group(g)
+    const bumperRing = shape(fountain, new T.TorusGeometry(1.05, 0.085, 8, 28), cyan, 0, 0.24, 0)
+    bumperRing.rotation.x = Math.PI / 2
+    const fountainDrops = Array.from({ length: 16 }, (_, i) => {
+      const m = ball(fountain, i % 2 ? cyan : amber, 0, 1.08, 0, 0.14, 0.14, 0.14)
+      return { m, angle: (i * Math.PI * 2) / 16, phase: (i % 4) * 0.25 }
+    })
+
+    // 4 festive kiosk pillars with striped awnings, warm lanterns & bobbing balloons
+    const kiosksStatic = group(g)
+    const balloons = []
+    const lanternColors = ['!#ffe694', '!#ffb86b']
+    kioskPositions.forEach(([kx, kz], kIdx) => {
+      const accent = kioskAccents[kIdx % kioskAccents.length]
+      // Counter plinth & cream top matching KIOSK_HALF = 0.68
+      soft(kiosksStatic, '#3d2b63', kx, 0.39, kz, 1.12, 0.78, 1.12)
+      box(kiosksStatic, '#fff0cc', kx, 0.81, kz, 1.22, 0.09, 1.22)
+      // Corner support posts & warm lanterns
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          box(kiosksStatic, '#f4dfb8', kx + sx * 0.48, 1.13, kz + sz * 0.48, 0.09, 0.62, 0.09)
+          ball(
+            kiosksStatic,
+            lanternColors[(sx + sz + 2) % 2],
+            kx + sx * 0.56,
+            1.31,
+            kz + sz * 0.56,
+            0.18,
+            0.22,
+            0.18,
+          )
+        }
+      }
+      // Striped festive awning canopy & roof cap
+      for (let s = 0; s < 5; s++) {
+        box(kiosksStatic, s % 2 ? white : accent, kx - 0.52 + s * 0.26, 1.48, kz, 0.265, 0.14, 1.32)
+      }
+      box(kiosksStatic, accent, kx, 1.6, kz, 0.96, 0.14, 0.96)
+      ball(kiosksStatic, amber, kx, 1.72, kz, 0.22, 0.18, 0.22)
+      // Overhead helium balloons gently bobbing in update
+      for (let b = 0; b < 3; b++) {
+        const ang = (b * Math.PI * 2) / 3 + kIdx * 0.7
+        const ox = Math.cos(ang) * 0.36
+        const oz = Math.sin(ang) * 0.36
+        const baseY = 2.28 + (b % 2) * 0.24
+        const holder = group(g, kx + ox, baseY, kz + oz)
+        box(holder, '#e6eefc', 0, -0.32, 0, 0.02, 0.58, 0.02)
+        ball(
+          holder,
+          confettiColors[(kIdx * 2 + b) % confettiColors.length],
+          0,
+          0.02,
+          0,
+          0.36,
+          0.42,
+          0.36,
+        )
+        balloons.push({ holder, baseX: kx + ox, baseY, baseZ: kz + oz, phase: kIdx * 1.4 + b * 2.1 })
+      }
+    })
+    batch(kiosksStatic)
 
     // Fluttering perimeter pennant garlands
     const pennants = []
@@ -379,11 +478,27 @@ const bomb = {
     const bin = shape(g, new T.TorusGeometry(0.92, 0.12, 6, 24), cyan, 0, 0.12, 0)
     bin.rotation.x = Math.PI / 2
     const marker = group(g)
-    const amberHalo = shape(marker, bin.geometry, amber, 0, 0, 0, 0.78, 0.78, 0.78)
-    amberHalo.rotation.x = Math.PI / 2
-    const redHalo = shape(marker, bin.geometry, red, 0, 0, 0, 0.92, 0.92, 0.92)
-    redHalo.rotation.x = Math.PI / 2
-    redHalo.visible = false
+    const haloMat = new T.MeshBasicMaterial({ color: '#ffe86c' })
+    const haloMesh = new T.Mesh(bin.geometry, haloMat)
+    haloMesh.scale.setScalar(0.84)
+    haloMesh.rotation.x = Math.PI / 2
+    marker.add(haloMesh)
+
+    // 6 dedicated-material countdown fuse pips ringing the bomb carrier
+    const pipGold = new T.Color('#ffe86c')
+    const pipOrange = new T.Color('#ff7b1c')
+    const pipRed = new T.Color('#ff2d4f')
+    const pipColor = new T.Color()
+    const pipGeo = new T.SphereGeometry(0.11, 10, 8)
+    const pipsGroup = group(g)
+    const pips = Array.from({ length: 6 }, (_, i) => {
+      const ang = (i * Math.PI * 2) / 6
+      const mat = new T.MeshBasicMaterial({ color: '#ffe86c' })
+      const mesh = new T.Mesh(pipGeo, mat)
+      mesh.position.set(Math.cos(ang) * 0.78, 0.25, Math.sin(ang) * 0.78)
+      pipsGroup.add(mesh)
+      return mesh
+    })
 
     // 3D exploding confetti-cube burst pool
     const confetti = Array.from({ length: 24 }, (_, i) => {
@@ -394,34 +509,105 @@ const bomb = {
       return { m, vx: Math.cos(ang) * spd, vy: 3.4 + (i % 4) * 1.05, vz: Math.sin(ang) * spd }
     })
 
-    return { gift, spark, bin, marker, amberHalo, redHalo, boostPads, pennants, confetti }
+    return {
+      gift,
+      spark,
+      bin,
+      marker,
+      haloMat,
+      pipsGroup,
+      pips,
+      pipGold,
+      pipOrange,
+      pipRed,
+      pipColor,
+      bumperRing,
+      fountainDrops,
+      balloons,
+      boostPads,
+      pennants,
+      confetti,
+    }
   },
-  update({ gift, spark, bin, marker, amberHalo, redHalo, boostPads, pennants, confetti }, s, t) {
+  update(
+    {
+      gift,
+      spark,
+      bin,
+      marker,
+      haloMat,
+      pipsGroup,
+      pips,
+      pipGold,
+      pipOrange,
+      pipRed,
+      pipColor,
+      bumperRing,
+      fountainDrops,
+      balloons,
+      boostPads,
+      pennants,
+      confetti,
+    },
+    s,
+    t,
+  ) {
     const a = s.arena
+    const activeCount = s.players.filter((q) => q.active).length
+    const totalFuse = fuseFor(activeCount, a.overtime)
+    const frac = Math.max(0, Math.min(1, (a.burstAt - a.elapsed) / totalFuse))
+    const progress = 1 - frac
+    if (progress < 0.5) pipColor.copy(pipGold).lerp(pipOrange, progress * 2)
+    else pipColor.copy(pipOrange).lerp(pipRed, (progress - 0.5) * 2)
     const urgent = a.burstAt - a.elapsed < 2
     const p = s.players.find((p) => p.id === a.carrier && p.active)
-    gift.visible = marker.visible = !!p
-    if (p) {
+    const hasCarrier = Boolean(p)
+    gift.visible = hasCarrier
+    marker.visible = hasCarrier
+    pipsGroup.visible = hasCarrier
+    if (hasCarrier) {
       gift.position.set(p.x, 2.38 + p.y + 0.1 * Math.sin(t * (urgent ? 18 : 7)), p.z)
       marker.position.set(p.x, 0.12, p.z)
+      pipsGroup.position.set(p.x, p.y, p.z)
       gift.rotation.y = t * (urgent ? 6.5 : 2)
-      const pulse = 1 + (urgent ? 0.22 : 0.08) * Math.sin(t * (urgent ? 28 : 10))
+      const pulse = 1 + (urgent ? 0.14 : 0.06) * Math.sin(t * (urgent ? 16 : 8))
       marker.scale.setScalar(pulse)
-      const flashRed = urgent && Math.sin(t * 32) > 0
-      amberHalo.visible = !flashRed
-      redHalo.visible = flashRed
-      spark.scale.setScalar(0.32 + 0.18 * Math.sin(t * (urgent ? 36 : 14)))
+      haloMat.color.copy(pipColor)
+      const litCount = Math.ceil(frac * pips.length)
+      pips.forEach((pip, i) => {
+        pip.visible = Boolean(i < litCount)
+        pip.material.color.copy(pipColor)
+      })
+      spark.scale.setScalar(0.32 + 0.18 * Math.sin(t * (urgent ? 24 : 12)))
+    } else {
+      for (const pip of pips) pip.visible = false
     }
-    bin.visible = !!a.bin
+    bumperRing.scale.setScalar(1 + 0.025 * Math.sin(t * 7))
+    fountainDrops.forEach(({ m, angle, phase }) => {
+      const u = (t * 0.95 + phase) % 1
+      const r = 0.06 + u * 0.72
+      const y = 1.06 + 0.58 * u - 1.38 * u * u
+      m.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r)
+      m.scale.setScalar(0.75 + 0.45 * Math.sin(u * Math.PI))
+    })
+    for (const b of balloons) {
+      b.holder.position.set(
+        b.baseX + 0.06 * Math.sin(t * 1.8 + b.phase),
+        b.baseY + 0.1 * Math.sin(t * 2.4 + b.phase),
+        b.baseZ,
+      )
+      b.holder.rotation.z = 0.09 * Math.sin(t * 1.9 + b.phase)
+    }
+    bin.visible = Boolean(a.bin)
     if (a.bin) bin.position.set(a.bin.x, 0.12, a.bin.z)
     const pads = a.boosts || []
     boostPads.forEach(({ root, chevrons }, i) => {
       const pad = pads[i]
-      root.visible = !!pad
+      root.visible = Boolean(pad)
       if (!pad) return
       root.position.set(pad.x, 0, pad.z)
       const ready = a.elapsed >= pad.readyAt
-      chevrons.visible = ready
+      chevrons.visible = Boolean(ready)
       chevrons.position.y = ready ? 0.04 + 0.05 * Math.sin(t * 8 + i) : 0
     })
     for (const pen of pennants) {
@@ -429,10 +615,10 @@ const bomb = {
     }
     const pop = a.pop
     const age = pop ? a.elapsed - pop.at : -1
-    const showBurst = pop && age >= 0 && age <= 0.85
+    const showBurst = Boolean(pop && age >= 0 && age <= 0.85)
     const mult = pop?.kind === 'boom' ? 1.45 : 0.9
     confetti.forEach(({ m, vx, vy, vz }, i) => {
-      m.visible = !!showBurst
+      m.visible = showBurst
       if (!showBurst) return
       const y = 0.65 + vy * mult * age - 4.8 * age * age
       m.position.set(pop.x + vx * mult * age, Math.max(0.08, y), pop.z + vz * mult * age)
@@ -469,31 +655,44 @@ const bomb = {
 
 const facadeY = (sz) => 4.2 - sz * (2.15 / 2.55)
 
-function fireTruck(parent, { group, box, ball, soft }, x, z, facing = 1) {
-  const truck = group(parent, x, 0.45, z)
-  // Chassis & cab oriented symmetrically toward the street center
-  soft(truck, '#d92838', facing * -0.45, 0.22, 0, 1.56, 0.56, 0.74)
-  soft(truck, '#ff354e', facing * 0.55, 0.28, 0, 0.68, 0.68, 0.74)
-  box(truck, white, facing * -0.1, 0.14, 0.38, 2.08, 0.1, 0.04)
-  box(truck, cyan, facing * 0.7, 0.38, 0, 0.42, 0.28, 0.76)
-  box(truck, amber, facing * 0.9, 0.12, 0.24, 0.06, 0.1, 0.12)
-  box(truck, amber, facing * 0.9, 0.12, -0.24, 0.06, 0.1, 0.12)
-  // Round wheels resting squarely on the asphalt (world y = 0)
-  for (const wx of [-0.95, 0.62]) {
-    for (const wz of [-0.36, 0.36]) ball(truck, '#1a1a2e', facing * wx, -0.2, wz, 0.5, 0.5, 0.18)
+function fireTruck(parent, { group, box, ball, soft, shape, T }, color) {
+  const truck = group(parent, 0, 0.45, 2.75)
+  const chassis = group(truck)
+  // Classic red fire-engine silhouette with prominent player-colored stripe & roof trim
+  soft(chassis, '#d92838', -0.4, 0.22, 0, 1.38, 0.56, 0.74)
+  soft(chassis, '#ff354e', 0.5, 0.28, 0, 0.62, 0.68, 0.74)
+  box(chassis, color, 0.48, 0.635, 0, 0.56, 0.08, 0.76)
+  for (const sz of [-0.38, 0.38]) {
+    box(chassis, color, -0.05, 0.16, sz, 1.9, 0.15, 0.045)
+    box(chassis, white, -0.05, 0.06, sz, 1.9, 0.045, 0.04)
   }
-  // Roof water monitor nozzle matching water-jet origin (x, 1.15, 2.55)
-  box(truck, '#394666', 0, 0.6, -0.2, 0.24, 0.18, 0.24)
-  box(truck, '#98b4e6', 0, 0.7, -0.2, 0.12, 0.12, 0.22)
-  // Extended white/grey rescue ladder angled upward toward the building (-Z)
-  const ladder = group(truck, facing * -0.28, 0.58, -0.1)
-  ladder.rotation.x = -0.78
-  for (const lx of [-0.15, 0.15]) box(ladder, '#e8eef8', lx, 1.675, 0, 0.06, 3.35, 0.06)
-  for (let ly = 0.25; ly <= 3.1; ly += 0.32) box(ladder, '#c9d6ea', 0, ly, 0, 0.3, 0.045, 0.05)
+  box(chassis, cyan, 0.64, 0.38, 0, 0.38, 0.28, 0.76)
+  box(chassis, amber, 0.82, 0.12, 0.24, 0.06, 0.1, 0.12)
+  box(chassis, amber, 0.82, 0.12, -0.24, 0.06, 0.1, 0.12)
+  // Round wheels resting squarely on the asphalt (world y = 0)
+  for (const wx of [-0.84, 0.56]) {
+    for (const wz of [-0.36, 0.36]) ball(chassis, '#1a1a2e', wx, -0.2, wz, 0.5, 0.5, 0.18)
+  }
   // Flashing blue/red cab lightbars
-  const redLight = ball(truck, red, facing * 0.56, 0.7, -0.14, 0.2, 0.18, 0.2)
-  const blueLight = ball(truck, blue, facing * 0.56, 0.7, 0.14, 0.2, 0.18, 0.2)
-  return { truck, redLight, blueLight }
+  const redLight = ball(chassis, red, 0.5, 0.73, -0.15, 0.18, 0.16, 0.18)
+  const blueLight = ball(chassis, blue, 0.5, 0.73, 0.15, 0.18, 0.16, 0.18)
+  // Rescue ladder angled upward toward the building (-Z) with player-colored rails
+  const ladder = group(truck, 0, 0.56, 0.06)
+  ladder.rotation.x = -0.78
+  for (const lx of [-0.15, 0.15]) box(ladder, color, lx, 1.55, 0, 0.065, 3.1, 0.065)
+  for (let ly = 0.25; ly <= 2.95; ly += 0.32) box(ladder, '#e8eef8', 0, ly, 0, 0.3, 0.045, 0.05)
+  // Roof water cannon turret & nozzle barrel swiveling toward player crosshair
+  const turret = group(truck, 0, 0.62, -0.2)
+  box(turret, '#394666', 0, 0, 0, 0.26, 0.18, 0.26)
+  const barrel = group(turret, 0, 0.08, 0)
+  box(barrel, '#98b4e6', 0, 0, -0.12, 0.12, 0.12, 0.28)
+  box(barrel, color, 0, 0, -0.24, 0.16, 0.16, 0.08)
+  // Glowing player-colored ground halo ring visible only on local player's truck
+  const halo = shape(truck, new T.TorusGeometry(1.38, 0.08, 6, 28), '!' + color, 0, -0.4, 0)
+  halo.rotation.x = Math.PI / 2
+  halo.visible = false
+  truck.visible = false
+  return { truck, chassis, turret, barrel, halo, redLight, blueLight }
 }
 
 const alarm = {
@@ -617,8 +816,8 @@ const alarm = {
     ball(beaconSpin, red, -0.22, 0, 0, 0.28, 0.24, 0.28)
     ball(beaconSpin, amber, 0.22, 0, 0, 0.28, 0.24, 0.28)
 
-    // Two upright 3D red fire trucks parked symmetrically on the street
-    const trucks = [fireTruck(g, kit, -4.2, 2.75, 1), fireTruck(g, kit, 4.2, 2.75, -1)]
+    // One color-coded fire truck per player slot (palette[0..3])
+    const trucks = palette.map((color) => fireTruck(g, kit, color))
 
     // Upright 3D flickering flame cones roaring upward (+Y) out of lit windows
     const cone = new T.ConeGeometry(0.46, 1.42, 8)
@@ -673,19 +872,49 @@ const alarm = {
     })
     return { flames, sights, trucks, beaconSpin, puffs }
   },
-  update({ flames, sights, trucks, beaconSpin, puffs }, s, t) {
+  update({ flames, sights, trucks, beaconSpin, puffs }, s, t, ctx) {
     const a = s.arena
     beaconSpin.rotation.y = t * 7.5
+    const activePlayers = s.players.filter((p) => p.active).sort((u, v) => u.color - v.color)
+    const layout = truckLayouts[Math.min(4, Math.max(1, activePlayers.length))] || []
+    const truckXByColor = new Map()
+    activePlayers.forEach((p, slot) => {
+      if (layout[slot] != null) truckXByColor.set(p.color, layout[slot])
+    })
+    const localColor =
+      ctx?.myId != null
+        ? s.players.find((p) => p.id === ctx.myId)?.color
+        : (activePlayers.find((p) => !p.bot) ?? activePlayers[0])?.color
     trucks.forEach((tr, i) => {
+      const tx = truckXByColor.get(i)
+      const active = tx != null
+      tr.truck.visible = Boolean(active)
+      tr.halo.visible = Boolean(active && i === localColor)
+      if (!active) return
+      tr.truck.position.set(tx, 0.45, 2.75)
+      tr.chassis.rotation.y = tx > 0 ? Math.PI : 0
       const flash = Math.sin(t * 22 + i * Math.PI) > 0
-      tr.redLight.visible = flash
-      tr.blueLight.visible = !flash
+      tr.redLight.visible = Boolean(flash)
+      tr.blueLight.visible = Boolean(!flash)
+      const c = a.aim[i]
+      if (c) {
+        const dx = c.x - tx
+        const dz = 0.32 - 2.55
+        const targetYaw = Math.max(-1.15, Math.min(1.15, Math.atan2(-dx, -dz)))
+        tr.turret.rotation.y = targetYaw
+        const horiz = Math.hypot(dx, dz)
+        tr.barrel.rotation.x = Math.atan2(facadeY(c.z) - 1.15, horiz)
+      } else {
+        tr.turret.rotation.y = 0
+        tr.barrel.rotation.x = 0.35
+      }
     })
     flames.forEach(({ m, crown }, i) => {
       const w = a.windows[i]
-      m.visible = w.until > a.elapsed
-      if (!m.visible) return
-      const isBig = !!w.big
+      const lit = Boolean(w && w.until > a.elapsed)
+      m.visible = lit
+      if (!lit) return
+      const isBig = Boolean(w.big)
       crown.visible = isBig
       m.position.set(w.x, facadeY(w.z) - 0.15, 0.28)
       const baseScale = isBig ? 1.24 : 0.91
@@ -694,8 +923,8 @@ const alarm = {
     const activePuffs = a.puffs || []
     puffs.forEach((p, i) => {
       const pf = activePuffs[i]
-      const show = pf && pf.until > a.elapsed
-      p.visible = !!show
+      const show = Boolean(pf && pf.until > a.elapsed)
+      p.visible = show
       if (!show) return
       const progress = Math.max(0, Math.min(1, 1 - (pf.until - a.elapsed) / 0.75))
       p.position.set(pf.x, facadeY(pf.z) + progress * 1.45, 0.38 + progress * 0.16)
@@ -705,11 +934,16 @@ const alarm = {
     })
     sights.forEach(({ m, arcDrops }, i) => {
       const c = a.aim[i]
-      m.visible = !!c && s.players.some((p) => p.active && p.color === i)
-      const spraying = m.visible && c.next > a.elapsed + 0.03
+      const isLocal = i === localColor
+      const showSight = Boolean(c && truckXByColor.has(i))
+      m.visible = showSight
       const targetY = c ? facadeY(c.z) : 4.2
-      if (m.visible) m.position.set(c.x, targetY, 0.42)
-      const truckX = c && Math.abs(c.x + 4.2) <= Math.abs(c.x - 4.2) ? -4.2 : 4.2
+      if (showSight) {
+        m.position.set(c.x, targetY, 0.42)
+        m.scale.setScalar(isLocal ? 1.1 : 0.72)
+      }
+      const spraying = Boolean(showSight && isLocal && c.next > a.elapsed + 0.03)
+      const truckX = truckXByColor.get(i) ?? 0
       const originY = 1.15
       const originZ = 2.55
       const destZ = 0.32

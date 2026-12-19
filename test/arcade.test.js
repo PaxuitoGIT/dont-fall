@@ -96,9 +96,17 @@ test('confetti passes on contact and push, protects the receiver, tracks pop and
   assert.equal(a.pop?.kind, 'boom')
 })
 
-test('confetti escalates fuse duration as players drop and boosts runners on plaza pads', () => {
+test('confetti escalates fuse duration as players drop, boosts on open-lane pads and lunges in final two seconds', () => {
   const { r, a, all } = setup(12, 4)
-  assert.equal(a.boosts.length, 4)
+  assert.deepEqual(
+    a.boosts.map(({ x, z }) => ({ x, z })),
+    [
+      { x: -5.35, z: 0 },
+      { x: 5.35, z: 0 },
+      { x: 0, z: -2.95 },
+      { x: 0, z: 2.95 },
+    ],
+  )
   assert.equal(a.burstAt, 6.7)
   // Step onto first boost pad and verify speed boost + pad cooldown
   const pad = a.boosts[0]
@@ -109,6 +117,18 @@ test('confetti escalates fuse duration as players drop and boosts runners on pla
   assert.ok(a.boosted[runner.id] > a.elapsed)
   assert.ok(pad.readyAt > a.elapsed)
   assert.ok(runner.x > startX + 0.2)
+  // Carrier final-2s adrenaline adds +0.65 speed over standard carrier bonus
+  const owner = all.find((p) => p.id === a.carrier)
+  Object.assign(owner, { x: 0, z: -2.0, input: { x: 1, z: 0 } })
+  a.elapsed = 1.0
+  a.burstAt = 6.7
+  arcade[12].tick(r, all, 0.1)
+  const normalStep = owner.x
+  owner.x = 0
+  a.elapsed = 5.0
+  arcade[12].tick(r, all, 0.1)
+  const urgentStep = owner.x
+  assert.ok(urgentStep - normalStep > 0.06)
   // Detonate down to 3, then 2 players and verify escalating fuses
   a.elapsed = a.burstAt
   arcade[12].tick(
@@ -125,6 +145,49 @@ test('confetti escalates fuse duration as players drop and boosts runners on pla
   )
   assert.ok(Math.abs(a.burstAt - a.elapsed - 4.0) < 1e-6)
   assert.match(visuals[12].hud(r, a.carrier), /clic izq\./)
+})
+
+test('confetti fountain bounces with cooldown, separates all 4 kiosks and keeps solo bin clear', () => {
+  const { r, a, all } = setup(12, 2)
+  const [p, q] = all
+  // Fountain separates outward to r = 1.05 and applies outward bounce impulse once per 0.35s
+  Object.assign(p, { x: 0.3, z: 0.4, vx: 0, vz: 0 })
+  a.elapsed = 0.5
+  arcade[12].tick(r, all, 0.03)
+  assert.ok(Math.abs(Math.hypot(p.x, p.z) - 1.05) < 1e-6)
+  assert.ok(Math.abs(Math.hypot(p.vx, p.vz) - 8.5) < 1e-6)
+  assert.ok(p.vx > 0 && p.vz > 0)
+  p.x = 0.5
+  p.z = 0
+  p.vx = 0
+  p.vz = 0
+  a.elapsed = 0.65
+  arcade[12].tick(r, all, 0.03)
+  assert.ok(Math.abs(p.x - 1.05) < 1e-6)
+  assert.equal(p.vx, 0)
+  p.x = 0.5
+  a.elapsed = 0.9
+  arcade[12].tick(r, all, 0.03)
+  assert.equal(p.vx, 8.5)
+  // All 4 kiosks push overlapping players out of their AABB (half-size 0.68)
+  for (const [kx, kz] of [
+    [-3.3, -1.85],
+    [3.3, -1.85],
+    [-3.3, 1.85],
+    [3.3, 1.85],
+  ]) {
+    Object.assign(q, { x: kx + 0.45, z: kz + 0.1, input: {} })
+    arcade[12].tick(r, all, 0.03)
+    assert.ok(Math.abs(q.x - kx) >= 0.68 - 1e-6 || Math.abs(q.z - kz) >= 0.68 - 1e-6)
+  }
+  // Bot steering stays finite near fountain & ready pads
+  Object.assign(q, { x: -1.3, z: 0.1, input: {} })
+  arcade[12].bot(r, q, 0.03, () => {})
+  assert.ok(Number.isFinite(q.input.x) && Number.isFinite(q.input.z))
+  // Solo objective bin sits clear of kiosk (3.3, 1.85)
+  const solo = setup(12, 1)
+  assert.deepEqual(solo.a.bin, { x: 5.2, z: 2.7 })
+  assert.ok(Math.hypot(solo.a.bin.x - 3.3, solo.a.bin.z - 1.85) > 1.5)
 })
 
 test('confetti resolves four-player overtime before nine seconds and offers a solo objective', () => {
@@ -235,7 +298,13 @@ function makeTestKit() {
   }
 }
 
-test('flight scrolls rooftop helipads inside city strips with clouds and sleek under-skid halos', () => {
+function assertBooleanVisible(root) {
+  root.traverse((obj) => {
+    assert.equal(typeof obj.visible, 'boolean', `non-boolean visible on ${obj.type}`)
+  })
+}
+
+test('flight uses dark twilight grid with 8 rigid scrolling strips, no static vertical roads and dim clouds', () => {
   const { kit, colors } = makeTestKit()
   const { r, a } = setup(11, 4)
   a.warn = [{ x: -8.6, z: 0, vx: 5, vz: 0, edgeX: -7.4, edgeZ: 0, at: 0, fireAt: 0.5 }]
@@ -243,32 +312,55 @@ test('flight scrolls rooftop helipads inside city strips with clouds and sleek u
   const scene = new T.Group()
   const model = visuals[11].build(scene, kit)
   visuals[11].update(model, r, 0, kit)
+  assertBooleanVisible(scene)
 
   assert.ok(colors.every((c) => /^!?#[0-9a-f]{6}$/i.test(c) || /^!?#[0-9a-f]{3}$/i.test(c)))
-  // Static base has a wide twilight city floor at y = -1.75 and no static centered H helipad ring
+  // Bright pastel toy palette removed in favor of dark twilight slate & indigo
+  for (const pastel of ['#ff6b6b', '#4ecdc4', '#ffd166', '#5aa9e6', '#b388eb', '#ffe5d9']) {
+    assert.ok(!colors.includes(pastel), `unexpected pastel color ${pastel}`)
+  }
+  assert.ok(colors.includes('#0b1124'))
+  assert.ok(colors.includes('#141d34'))
+  assert.ok(colors.includes('#8f7a38'))
+
+  // Static base has floor at y = -1.75 and NO static vertical roads or dashes
   assert.ok(model.base.children.every((m) => !(m.geometry instanceof T.TorusGeometry)))
+  assert.ok(model.base.children.every((m) => Math.abs(m.position.y + 1.67) > 1e-3))
+  assert.ok(model.base.children.every((m) => Math.abs(m.position.y + 1.655) > 1e-3))
   const cityBase = model.base.children.find(
     (m) => Math.abs(m.position.y + 1.75) < 1e-6 && m.scale.x >= 40,
   )
   assert.ok(cityBase)
 
-  // Scrolling strips carry 3 embedded rooftop H helipads at y = -1.65
+  // 8 rigid scrolling strips with scale.z === 1 and vertical roads clear of horizontal band
+  assert.equal(model.cityStrips.length, 8)
   assert.equal(model.cityStrips.filter((row) => row.hasHelipad).length, 3)
   for (const row of model.cityStrips) {
     assert.equal(row.strip.position.y, -1.65)
+    assert.equal(row.strip.scale.z, 1)
+    assert.ok(row.strip.position.z >= -12 && row.strip.position.z < 12)
+    const vertRoads = row.strip.children.filter(
+      (m) =>
+        Math.abs(m.position.z + 1.5) < 1e-6 &&
+        Math.abs(m.scale.x - 0.68) < 1e-6 &&
+        Math.abs(m.scale.z - 2.32) < 1e-6,
+    )
+    assert.equal(vertRoads.length, 8)
     const rings = row.strip.children.filter((m) => m.geometry instanceof T.TorusGeometry)
     assert.equal(rings.length, row.hasHelipad ? 1 : 0)
   }
   const z0 = model.cityStrips[0].strip.position.z
 
-  // Drifting translucent clouds between rooftops and helicopters
+  // Subtle dimmer translucent clouds between rooftops and helicopters
   assert.ok(model.clouds.length >= 6 && model.clouds.length <= 8)
   for (const cloud of model.clouds) {
     assert.ok(Math.abs(cloud.root.position.y + 0.35) < 0.05)
     for (const puff of cloud.root.children) {
       assert.ok(puff.material instanceof T.MeshStandardMaterial)
       assert.equal(puff.material.transparent, true)
-      assert.equal(puff.material.opacity, 0.55)
+      assert.equal(puff.material.opacity, 0.24)
+      assert.equal(puff.material.depthWrite, false)
+      assert.equal(puff.material.color.getHexString(), '7e99c7')
     }
   }
   const cloudX0 = model.clouds[0].root.position.x
@@ -282,13 +374,77 @@ test('flight scrolls rooftop helipads inside city strips with clouds and sleek u
   assert.equal(halo.geometry.parameters.radius, 0.55)
   assert.equal(halo.geometry.parameters.tube, 0.032)
 
-  visuals[11].update(model, r, 1, kit)
+  for (const time of [1, 7.3]) {
+    visuals[11].update(model, r, time, kit)
+    for (const row of model.cityStrips) {
+      assert.equal(row.strip.scale.z, 1)
+      assert.ok(row.strip.position.z >= -12 && row.strip.position.z < 12)
+    }
+  }
   assert.notEqual(model.cityStrips[0].strip.position.z, z0)
   assert.notEqual(model.clouds[0].root.position.x, cloudX0)
 })
 
-test('alarm maps windows, flames, rising puffs, sights and water jets onto the upright vertical facade', () => {
+test('bomb builds fountain, kiosks with balloons and 6 smooth color-lerping countdown fuse pips', () => {
   const { kit, colors } = makeTestKit()
+  const { r, a } = setup(12, 4)
+  const scene = new T.Group()
+  const model = visuals[12].build(scene, kit)
+  visuals[12].update(model, r, 0.5, { ...kit, myId: 'p0' })
+  assertBooleanVisible(scene)
+  assert.ok(colors.every((c) => /^!?#[0-9a-f]{6}$/i.test(c) || /^!?#[0-9a-f]{3}$/i.test(c)))
+
+  // Fountain bumper ring & animated droplets
+  assert.equal(model.bumperRing.geometry.parameters.radius, 1.05)
+  assert.equal(model.fountainDrops.length, 16)
+  // 4 kiosks x 3 bobbing balloons = 12 balloons
+  assert.equal(model.balloons.length, 12)
+  const bY0 = model.balloons[0].holder.position.y
+  visuals[12].update(model, r, 1.2, { ...kit, myId: 'p0' })
+  assert.notEqual(model.balloons[0].holder.position.y, bY0)
+
+  // 6 countdown pips start lit and gold, drain one by one and shift smoothly toward red
+  assert.equal(model.pips.length, 6)
+  assert.equal(new Set(model.pips.map((p) => p.material)).size, 6)
+  assert.ok(model.pips.every((p) => p.visible))
+  const startR = model.pips[0].material.color.r
+  const startG = model.pips[0].material.color.g
+  assert.ok(startR > 0.9 && startG > 0.8)
+  a.elapsed = a.burstAt * 0.5
+  visuals[12].update(model, r, 1.5, { ...kit, myId: 'p0' })
+  assert.equal(model.pips.filter((p) => p.visible).length, 3)
+  assert.ok(model.pips[0].material.color.g < startG)
+  a.elapsed = a.burstAt - 0.1
+  visuals[12].update(model, r, 1.9, { ...kit, myId: 'p0' })
+  assert.equal(model.pips.filter((p) => p.visible).length, 1)
+  assert.ok(model.pips[0].material.color.g < 0.3)
+  assertBooleanVisible(scene)
+})
+
+test('alarm shows one color-coded truck per active player and sprays water only from ctx.myId truck', () => {
+  const { kit, colors } = makeTestKit()
+  const expectedLayouts = {
+    1: [0],
+    2: [-3.8, 3.8],
+    3: [-4.8, 0, 4.8],
+    4: [-5.4, -1.8, 1.8, 5.4],
+  }
+  for (const count of [1, 2, 3, 4]) {
+    const { r } = setup(13, count)
+    const scene = new T.Group()
+    const model = visuals[13].build(scene, kit)
+    visuals[13].update(model, r, 0, { ...kit, myId: 'p0' })
+    assertBooleanVisible(scene)
+    const visibleTrucks = model.trucks.filter((tr) => tr.truck.visible)
+    assert.equal(visibleTrucks.length, count)
+    assert.deepEqual(
+      visibleTrucks.map((tr) => tr.truck.position.x),
+      expectedLayouts[count],
+    )
+    assert.equal(model.trucks[0].halo.visible, true)
+    for (let i = 1; i < 4; i++) assert.equal(model.trucks[i].halo.visible, false)
+  }
+
   const { r, a } = setup(13, 4)
   // Light top (i=2, z=-2.55), middle (i=7, z=0), and bottom (i=12, z=2.55) windows
   for (const w of a.windows) w.until = 0
@@ -306,7 +462,8 @@ test('alarm maps windows, flames, rising puffs, sights and water jets onto the u
 
   const scene = new T.Group()
   const model = visuals[13].build(scene, kit)
-  visuals[13].update(model, r, 0, kit)
+  visuals[13].update(model, r, 0, { ...kit, myId: 'p1' })
+  assertBooleanVisible(scene)
 
   assert.ok(colors.every((c) => /^!?#[0-9a-f]{6}$/i.test(c) || /^!?#[0-9a-f]{3}$/i.test(c)))
   // Flames stand upright on the vertical facade at z = 0.28
@@ -322,32 +479,43 @@ test('alarm maps windows, flames, rising puffs, sights and water jets onto the u
   assert.ok(Math.abs(model.puffs[2].position.y - 2.05) < 1e-6)
   assert.equal(model.puffs[0].position.z, 0.38)
   a.elapsed = 0.375
-  visuals[13].update(model, r, 0.1, kit)
+  visuals[13].update(model, r, 0.1, { ...kit, myId: 'p1' })
   assert.ok(model.puffs[0].position.y > 6.35 + 0.6)
   assert.ok(model.puffs[1].position.y > 4.2 + 0.6)
   assert.ok(model.puffs[2].position.y > 2.05 + 0.6)
 
-  // Camera-facing vertical sights (rotation.x === 0) sit at (cx, facadeY(cz), 0.42)
-  const leftSight = model.sights[0]
-  const rightSight = model.sights[1]
-  assert.ok(Math.abs(leftSight.m.position.y - 2.05) < 1e-6)
-  assert.equal(leftSight.m.position.z, 0.42)
-  assert.ok(Math.abs(rightSight.m.position.y - 6.35) < 1e-6)
-  assert.equal(rightSight.m.position.z, 0.42)
-  const ring = leftSight.m.children.find((m) => m.geometry instanceof T.TorusGeometry)
+  // Local crosshair p1 is prominent (1.1), rival crosshair p0 is subtler (0.72)
+  const rivalSight = model.sights[0]
+  const localSight = model.sights[1]
+  assert.ok(Math.abs(rivalSight.m.position.y - 2.05) < 1e-6)
+  assert.equal(rivalSight.m.position.z, 0.42)
+  assert.equal(rivalSight.m.scale.x, 0.72)
+  assert.ok(Math.abs(localSight.m.position.y - 6.35) < 1e-6)
+  assert.equal(localSight.m.position.z, 0.42)
+  assert.equal(localSight.m.scale.x, 1.1)
+  const ring = rivalSight.m.children.find((m) => m.geometry instanceof T.TorusGeometry)
   assert.equal(ring.rotation.x, 0)
 
-  // Water jets launch from nearest fire truck nozzle (±4.2, 1.15, 2.55) to target (cx, facadeY(cz), 0.32)
+  // Water droplets visible ONLY for ctx.myId ('p1', truck X = -1.8), NEVER for rival 'p0'
   a.elapsed = 0
-  visuals[13].update(model, r, 0, kit)
-  assert.equal(leftSight.arcDrops[0].position.x, -4.2)
-  assert.equal(leftSight.arcDrops[0].position.y, 1.15)
-  assert.equal(leftSight.arcDrops[0].position.z, 2.55)
-  assert.equal(rightSight.arcDrops[0].position.x, 4.2)
-  assert.equal(rightSight.arcDrops[0].position.y, 1.15)
-  assert.equal(rightSight.arcDrops[0].position.z, 2.55)
-  const midDrop = leftSight.arcDrops[Math.floor(leftSight.arcDrops.length / 2)]
+  visuals[13].update(model, r, 0, { ...kit, myId: 'p1' })
+  assert.equal(model.trucks[1].halo.visible, true)
+  assert.equal(model.trucks[0].halo.visible, false)
+  assert.ok(rivalSight.arcDrops.every((d) => d.visible === false))
+  assert.ok(localSight.arcDrops.every((d) => d.visible === true))
+  assert.equal(localSight.arcDrops[0].position.x, -1.8)
+  assert.equal(localSight.arcDrops[0].position.y, 1.15)
+  assert.equal(localSight.arcDrops[0].position.z, 2.55)
+  const midDrop = localSight.arcDrops[Math.floor(localSight.arcDrops.length / 2)]
   assert.ok(midDrop.position.y > 1.15 && midDrop.position.z < 2.55 && midDrop.position.z > 0.32)
+
+  // Turret swivels toward player's crosshair
+  assert.ok(model.trucks[1].turret.rotation.y < 0)
+  // Fallback without ctx.myId selects first active non-bot player ('p0')
+  visuals[13].update(model, r, 0, kit)
+  assert.ok(rivalSight.arcDrops.every((d) => d.visible === true))
+  assert.equal(rivalSight.arcDrops[0].position.x, -5.4)
+  assert.ok(localSight.arcDrops.every((d) => d.visible === false))
 })
 
 test('all arcade illustrations and scenery build and update without browser state', () => {
