@@ -1,3 +1,4 @@
+import { DISTRICTS } from '../server/districts.js'
 export function awards(players, rows) {
   const result = []
   function prize(label, score, direction = 1) {
@@ -17,13 +18,7 @@ export function awards(players, rows) {
 }
 export function frameCounter() {
   let last = null
-  const districts = [
-    { frames: 0, ms: 0 },
-    { frames: 0, ms: 0 },
-    { frames: 0, ms: 0 },
-    { frames: 0, ms: 0 },
-    { frames: 0, ms: 0 },
-  ]
+  const districts = DISTRICTS.map(() => ({ frames: 0, ms: 0 }))
   return {
     sample(time, game) {
       if (game == null) {

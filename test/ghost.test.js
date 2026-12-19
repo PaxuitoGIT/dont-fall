@@ -189,8 +189,9 @@ test('Barrido municipal ghost gives unlimited mild pushes on a 3-second cooldown
   assert.ok(human.ghost.reveal > 0)
 })
 
-test('I5 shields and cooldowns limit ghost actions across five districts', () => {
-  for (const [game, cooldown] of [4, 3, 3, 3, 3].entries()) {
+test('I5 shields and cooldowns limit ghost actions across 15 districts', () => {
+  for (let game = 0; game < 15; game++) {
+    const cooldown = game === 0 ? 4 : 3
     for (const overtime of [false, true]) {
       const r = setupGhostMatch(game)
       arena(r, ['p1', 'p2'], overtime)

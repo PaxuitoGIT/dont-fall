@@ -1,3 +1,4 @@
+import { extras } from './extras.js'
 import { wheelPos, wheelStep, REEL_LAND } from './broadcast.js'
 import { io } from 'socket.io-client'
 import {
@@ -269,7 +270,7 @@ socket.on('state', (s) => {
     if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
       bonk()
     if (
-      (s.game === 1 || s.game === 3 || s.game === 4) &&
+      (s.game === 1 || s.game === 3 || s.game === 14 || s.game === 4) &&
       s.players.some((p) => !p.active && state.players.find((q) => q.id === p.id)?.active)
     )
       fallWhistle()
@@ -526,6 +527,8 @@ document.addEventListener('input', (e) => {
   if (el.id === 'sandbox-search') filterSandbox()
 })
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'sandbox-switch')
+    return send('sandboxStart', { game: Number(e.target.value), overtime: !!state?.arena?.overtime })
   const el = e.target
   if (el.id === 'level' || el.id === 'rehearsal' || el.closest('.topics')) updateFilters()
 })
@@ -600,9 +603,6 @@ document.addEventListener('click', async (e) => {
       send('sandboxStart', { game, overtime })
       break
     }
-    case 'sandbox-switch':
-      send('sandboxStart', { game: +el.dataset.game, overtime: !!state?.arena?.overtime })
-      break
     case 'sandbox-overtime':
       send('sandboxStart', { game: state?.game ?? 0, overtime: !state?.arena?.overtime })
       break
@@ -730,7 +730,7 @@ window.addEventListener('keydown', (e) => {
     }
     return
   }
-  const cmd = { Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive' }[e.code]
+  const cmd = { KeyE: 'use', Space: 'jump', ShiftLeft: 'dive', ShiftRight: 'dive' }[e.code]
   if (cmd) {
     e.preventDefault()
     send('action', { value: cmd })
@@ -760,10 +760,24 @@ function isGhostTurn() {
   const self = me()
   return !!(state?.phase === 'play' && self && !self.active && !self.bot && self.ghost && !modal.open)
 }
+let lastAim = -Infinity
+function aim(e, kind) {
+  const pos = pickArena(e.clientX, e.clientY)
+  if (pos) send('aim', { kind, x: pos.x, z: pos.z })
+}
 window.addEventListener('pointermove', (e) => {
   if (!state || !['ready', 'play'].includes(state.phase) || modal.open) return
   if (e.target.closest?.('#audience,button,#tools')) return
   const self = me()
+  if (
+    self?.active &&
+    state.phase === 'play' &&
+    [11, 13].includes(state.game) &&
+    performance.now() - lastAim >= 40
+  ) {
+    lastAim = performance.now()
+    aim(e, 'move')
+  }
   if (!self || self.active || self.bot) return
   if (self.ghost?.follow) return
   const pos = pickArena(e.clientX, e.clientY)
@@ -802,6 +816,7 @@ window.addEventListener('pointerdown', (e) => {
     )
   )
     return
+  if (state.phase === 'play' && [11, 13].includes(state.game)) return aim(e, 'click')
   send('action', { value: 'use' })
 })
 function simple(s) {
@@ -845,7 +860,7 @@ function simple(s) {
   }
   scene.innerHTML = s.question
     ? ''
-    : s.game === 3
+    : s.game === 3 || s.game === 14
       ? `<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="-7.5 -4.5 15 9" preserveAspectRatio="none"><circle r="4" fill="#20325e" stroke="#55ffcd" stroke-width=".08"/><path d="M-4 0H4" stroke="#ff592a" stroke-width=".28" transform="rotate(${((a?.angle ?? 0) * 180) / Math.PI})"/></svg>`
       : s.game === 2
         ? Array.from({ length: 15 }, (_, i) => {
@@ -957,13 +972,14 @@ function frame(t) {
         }
       }
     }
-    const targetText =
-      s.game === 4
+    const targetText = extras[s.game]
+      ? extras[s.game].hud(s, myId())
+      : s.game === 4
         ? (a.overtime ? 'PRÓRROGA · ' : '') +
           (me()?.active
             ? '🏁 ' + (me().progress || 0) + ' m · ¡Esquiva coches y usa las grúas!'
             : '🏁 Carrera · Máx. ' + Math.max(0, ...s.players.map((p) => p.progress || 0)) + ' m')
-        : s.game === 3
+        : s.game === 3 || s.game === 14
           ? (a.overtime ? 'PRÓRROGA · ' : '') +
             (a.turning
               ? 'Barra desactivada · Cambio de giro'
@@ -1012,11 +1028,17 @@ function frame(t) {
     for (const p of s.players) {
       const el = document.getElementById('stat-' + p.id)
       const nextStat = p.active
-        ? s.game === 0
-          ? '🪙 ' + p.coins
-          : s.game === 4
-            ? '🏁 ' + (p.progress || 0) + ' m'
-            : ''
+        ? a.points?.[p.id] != null
+          ? s.game === 5
+            ? (a.points[p.id] / 1000).toFixed(1) + ' s'
+            : String(a.points[p.id])
+          : s.game === 13
+            ? String(a.aim[p.color]?.points ?? 0)
+            : s.game === 0
+              ? '🪙 ' + p.coins
+              : s.game === 4
+                ? '🏁 ' + (p.progress || 0) + ' m'
+                : ''
         : 'Grada'
       if (el && el.textContent !== nextStat) el.textContent = nextStat
     }

@@ -21,7 +21,7 @@ function until(socket, check) {
   })
 }
 
-test('solo sandbox launches all five districts directly without scoring or instant exit', () => {
+test('solo sandbox launches the original five districts directly without scoring or instant exit', () => {
   for (const game of [0, 1, 2, 3, 4]) {
     const r = new Room('SBX' + game, sampleBank, () => 0.25)
     r.add('solo', 'Daniel')
@@ -84,6 +84,28 @@ test('solo sandbox launches all five districts directly without scoring or insta
   }
 })
 
+test('solo sandbox supports normal play and overtime in each expansion district', () => {
+  for (let game = 5; game < 15; game++) {
+    for (const overtime of [false, true]) {
+      const r = new Room('SBX' + game, sampleBank, () => 0.25)
+      r.add('solo', 'Daniel')
+      r.handle('solo', { type: 'sandboxStart', game, overtime }, 10)
+      assert.equal(r.phase, 'ready')
+      assert.equal(r.game, game)
+      assert.equal(r.sandbox.solo, true)
+      assert.equal(r.arena.overtime, overtime)
+      r.tick(1210, 0.05)
+      r.tick(1260, 0.05)
+      assert.equal(r.phase, 'play')
+      assert.equal(r.end - r.start, overtime ? 9000 : 24000)
+      r.handle('solo', { type: 'sandboxExit' }, 1310)
+      assert.equal(r.phase, 'lobby')
+      assert.equal(r.players[0].score, 0)
+      assert.equal(r.metrics, null)
+    }
+  }
+})
+
 test('solo Mercado overtime without a coin ends without a winner and can be retried', () => {
   const r = new Room('OT02', sampleBank, () => 0.25)
   r.add('solo', 'Ana')
@@ -140,7 +162,7 @@ test('sandbox enforces host authorization, ignores invalid games, blocks competi
   assert.equal(r.phase, 'lobby')
   assert.equal(r.sandbox, null)
 
-  r.handle('host', { type: 'sandboxStart', game: 9, overtime: false }, 20)
+  r.handle('host', { type: 'sandboxStart', game: 15, overtime: false }, 20)
   assert.equal(r.phase, 'lobby')
   assert.equal(r.sandbox, null)
 

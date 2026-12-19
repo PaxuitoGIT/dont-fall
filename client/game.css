@@ -2279,7 +2279,7 @@ dialog[data-kind='sandbox'][open] {
 .sandbox-art {
   position: relative;
   flex: 0 0 auto;
-  padding: 0.35rem 0.48rem 0.28rem;
+  overflow: hidden;
   background: linear-gradient(150deg, #2c55bb, #151664);
   border-bottom: 2px solid #5c7aff55;
 }
@@ -2298,10 +2298,7 @@ dialog[data-kind='sandbox'][open] {
 .sandbox-art svg {
   display: block;
   width: 100%;
-  max-height: 6.9rem;
   height: auto;
-  margin: 0 auto;
-  object-fit: contain;
 }
 .sandbox-badge {
   position: absolute;
@@ -2366,17 +2363,14 @@ dialog[data-kind='sandbox'][open] {
     0 0 0.9rem #3ce8ff33;
   max-width: calc(100vw - 22vw);
 }
-.sandbox-tabs {
-  display: flex;
-  align-items: center;
-  gap: 0.26rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  min-width: 0;
-  max-width: 34vw;
-}
-.sandbox-tabs::-webkit-scrollbar {
-  display: none;
+#sandbox-switch {
+  width: 13rem;
+  max-width: 24vw;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem;
+  color: #14133f;
+  background: var(--yellow);
+  border-radius: 999px;
 }
 #sandbox-bar span {
   font-size: 0.68rem;

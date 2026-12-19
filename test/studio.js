@@ -46,7 +46,7 @@ try {
   const originalRandom = r.random
   r.random = () => {
     r.random = originalRandom
-    return 0.1
+    return 0.5 / 15
   }
   const choices = r.publicQ.options
   await page.keyboard.press(String(1 + choices.indexOf('Sídney')))

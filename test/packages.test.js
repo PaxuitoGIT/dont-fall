@@ -122,32 +122,35 @@ test('S5 dive and push work in Lluvia de paquetes while jump is disabled and Pix
   assert.ok(Math.hypot(rBot.players[1].input.x || 0, rBot.players[1].input.z || 0) > 0)
 })
 
-test('U3 Room 5-district draw rotates all 5 unique districts and avoids 3 identical draws in a row', () => {
+test('U3 Room draws all 15 unique districts and avoids 3 identical draws in a row', () => {
   const seen = new Set()
-  for (const roll of [0.05, 0.25, 0.45, 0.65, 0.9]) {
+  const ids = Array.from({ length: 15 }, (_, id) => id)
+  for (const id of ids) {
     const r = new Room('ABCDE', [{ id: 'x', topic: 'T', difficulty: 'Fácil', options: [], answer: 'A' }])
-    r.random = () => roll
+    r.random = () => (id + 0.5) / ids.length
     for (let i = 0; i < 3; i++) r.add(String(i), 'Ada' + i)
     r.handle('0', { type: 'start' }, 0)
     for (const p of r.players) r.answers.set(p.id, 'A')
     r.reveal(0)
     r.tick(r.end, 0.05)
     seen.add(r.game)
-    assert.equal(r.drawGames.length, 5)
-    assert.equal(new Set(r.drawGames).size, 5)
+    assert.equal(r.game, id)
+    assert.equal(r.drawGames.length, ids.length)
+    assert.deepEqual(new Set(r.drawGames), new Set(ids))
     assert.ok(r.drawGames.includes(r.game))
   }
-  assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4])
+  assert.deepEqual([...seen], ids)
 
   const r2 = new Room('ABCDE', [{ id: 'x', topic: 'T', difficulty: 'Fácil', options: [], answer: 'A' }])
   r2.random = () => 0.99
   for (let i = 0; i < 3; i++) r2.add(String(i), 'Ada' + i)
   r2.handle('0', { type: 'start' }, 0)
-  r2.history = [4, 4]
+  r2.history = [14, 14]
   for (const p of r2.players) r2.answers.set(p.id, 'A')
   r2.reveal(0)
   r2.tick(r2.end, 0.05)
-  assert.notEqual(r2.game, 4)
-  assert.equal(r2.drawGames.length, 5)
+  assert.notEqual(r2.game, 14)
+  assert.equal(r2.drawGames.length, ids.length)
+  assert.deepEqual(new Set(r2.drawGames), new Set(ids))
   assert.ok(r2.drawGames.includes(r2.game))
 })
