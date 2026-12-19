@@ -36,22 +36,30 @@ function lanes(cell, range) {
   }
   return result
 }
+function chainRange(a) {
+  return a.overtime || a.elapsed >= 18 ? 5 : a.elapsed >= 10 ? 4 : 3
+}
 function plant(r, p, m) {
   const a = r.arena
   if (m.kind !== 'use' || !p.active || p.stun > 0 || r.phase !== 'play') return false
   const cell = gridCell(p, 9, 5)
   if (walls.includes(cell) || a.presents.some((g) => g.id === p.id || g.cell === cell)) return false
+  const range = chainRange(a)
+  a.blastRange = range
   a.presents.push({
     id: p.id,
     color: p.color,
     cell,
+    born: a.elapsed,
+    range,
     due: a.elapsed + (a.overtime ? 1.65 : 2.4),
-    line: lanes(cell, a.overtime ? 5 : 3),
+    line: lanes(cell, range),
   })
   return true
 }
 function chainTick(r, all) {
   const a = r.arena
+  a.blastRange = chainRange(a)
   for (const p of all) {
     // Separate on the nearest box face instead of teleporting to a cell centre.
     for (const block of walls) {
@@ -69,12 +77,17 @@ function chainTick(r, all) {
   const triggered = new Set(a.presents.filter((g) => g.due <= a.elapsed))
   if (!triggered.size) return
   const hits = new Set()
+  const hitColors = new Map()
   for (const g of triggered) {
-    for (const tile of g.line) hits.add(tile)
+    for (const tile of g.line) {
+      hits.add(tile)
+      if (!hitColors.has(tile)) hitColors.set(tile, g.color)
+    }
     for (const q of a.presents) if (hits.has(q.cell)) triggered.add(q)
   }
   a.presents = a.presents.filter((g) => !triggered.has(g))
-  for (const cell of hits) a.bursts.push({ cell, until: a.elapsed + 0.45 })
+  for (const cell of hits)
+    a.bursts.push({ cell, born: a.elapsed, until: a.elapsed + 0.45, color: hitColors.get(cell) ?? 0 })
   for (const p of all) if (hits.has(gridCell(p, 9, 5))) p.active = false
   return outcome(r, all)
 }
@@ -120,7 +133,13 @@ function chainBot(r, p, dt, action) {
 }
 const chain = {
   setup(r, all) {
-    Object.assign(r.arena, { walls, presents: [], bursts: [], routes: {} })
+    Object.assign(r.arena, {
+      walls,
+      presents: [],
+      bursts: [],
+      routes: {},
+      blastRange: chainRange(r.arena),
+    })
     all.forEach((p, i) => {
       ;[p.x, p.z] = center(corners[i], 9, 5)
     })
@@ -131,6 +150,20 @@ const chain = {
   leaders: (_, all) => all,
 }
 
+function roofZ(roofs, i, elapsed, overtime) {
+  const base = roofs[i]
+  if (i !== 1 && i !== 3) return base
+  const amp = overtime ? 1.35 : 1.05
+  const speed = overtime ? 1.9 : 1.15
+  const offset = Math.sin(elapsed * speed) * amp
+  return base + (i === 1 ? offset : -offset)
+}
+function syncRoofs(a) {
+  const prev = a.liveRoofs || a.roofs
+  const next = a.roofs.map((_, i) => roofZ(a.roofs, i, a.elapsed, a.overtime))
+  a.liveRoofs = next
+  return prev
+}
 function raceLeaders(r, all) {
   const top = Math.max(...all.map((p) => r.arena.climb[p.id].step))
   return all.filter((p) => r.arena.climb[p.id].step === top)
@@ -139,6 +172,7 @@ const climb = {
   setup(r, all) {
     const a = r.arena
     a.roofs = [0, -1.25, 1.25, -1.25, 0]
+    a.liveRoofs = a.roofs.map((_, i) => roofZ(a.roofs, i, a.elapsed, a.overtime))
     a.climb = Object.fromEntries(
       all.map((p, i) => {
         const lane = i - (all.length - 1) / 2
@@ -162,10 +196,28 @@ const climb = {
     }
     if (!runner.air && !p.y) action(r, p, 'jump')
     const next = Math.min(4, runner.step + 1)
-    steer(p, next * 3 - 6, a.roofs[next] + runner.lane * 0.58)
+    // Steer toward the predicted roof position (~mid-air) so bots land cleanly on moving roofs.
+    const aimZ = roofZ(a.roofs, next, a.elapsed + 0.35, a.overtime)
+    steer(p, next * 3 - 6, aimZ + runner.lane * 0.58)
   },
   tick(r, all) {
     const a = r.arena
+    const prevRoofs = syncRoofs(a)
+    // Dive-shove knockback lets players bump rivals on rooftops.
+    for (const p of all) {
+      if (p.action !== 'dive') continue
+      for (const q of all) {
+        if (q === p || !q.active || (q.shield || 0) > 0) continue
+        const d = Math.hypot(q.x - p.x, q.z - p.z)
+        if (d < 1.35 && Math.abs((p.y || 0) - (q.y || 0)) < 0.85) {
+          const nx = d > 0.01 ? (q.x - p.x) / d : p.dx || 1
+          const nz = d > 0.01 ? (q.z - p.z) / d : p.dz || 0
+          q.vx = (q.vx || 0) + nx * 8.5
+          q.vz = (q.vz || 0) + nz * 8.5
+          q.shield = 0.9
+        }
+      }
+    }
     for (const p of all) {
       const runner = a.climb[p.id]
       if (p.y > 0 || p.vy > 0) {
@@ -174,15 +226,19 @@ const climb = {
       }
       const current = runner.step,
         next = current + 1
-      const onRoof = (i) => Math.abs(p.x - (i * 3 - 6)) <= 1.17 && Math.abs(p.z - a.roofs[i]) <= 2.1
+      if (!runner.air && (current === 1 || current === 3)) {
+        p.z += a.liveRoofs[current] - prevRoofs[current]
+      }
+      const onRoof = (i) =>
+        i >= 0 && i < 5 && Math.abs(p.x - (i * 3 - 6)) <= 1.17 && Math.abs(p.z - a.liveRoofs[i]) <= 2.1
       if (runner.air && onRoof(next)) {
         runner.step++
         runner.ready = a.elapsed + (p.bot ? 0.42 + (r.botRandom ?? r.random)() * 0.7 : 0)
       } else if (!onRoof(current)) {
-        // A miss returns to the last completed landing, not to the start.
+        // A miss returns to the last completed landing, synced to its live oscillating Z.
         Object.assign(p, {
           x: current * 3 - 6,
-          z: a.roofs[current] + runner.lane * 0.58,
+          z: a.liveRoofs[current] + runner.lane * 0.58,
           vx: 0,
           vz: 0,
           stun: 0.22,
@@ -199,10 +255,33 @@ const climb = {
   },
   input: () => false,
 }
+// Outer perimeter cells ordered around the border starting from corners inward.
+const outerRing = (() => {
+  const w = 11,
+    h = 7,
+    top = [],
+    right = [],
+    bottom = [],
+    left = []
+  for (let x = 0; x < w; x++) top.push(x)
+  for (let y = 1; y < h - 1; y++) right.push(y * w + (w - 1))
+  for (let x = w - 1; x >= 0; x--) bottom.push((h - 1) * w + x)
+  for (let y = h - 2; y >= 1; y--) left.push(y * w)
+  const order = []
+  for (let i = 0; i < Math.max(top.length, right.length, bottom.length, left.length); i++) {
+    for (const side of [top, bottom, left, right]) {
+      if (i < side.length) order.push(side[i])
+    }
+  }
+  return order
+})()
 const crumble = {
   setup(r, all) {
     const a = r.arena
     a.collapse = Array(77).fill(0)
+    a.collapseStart = Array(77).fill(0)
+    a.nextRing = a.overtime ? 5 : 15
+    a.ringStep = 0
     a.targets = {}
     all.forEach((p, i) => {
       ;[p.x, p.z] = center([12, 64, 20, 56][i], 11, 7)
@@ -210,12 +289,22 @@ const crumble = {
   },
   tick(r, all) {
     const a = r.arena
+    // Subtle outer-ring collapse wave prevents corner camping after 15 s (5 s in overtime).
+    while (a.ringStep < outerRing.length && a.elapsed >= a.nextRing) {
+      const idx = outerRing[a.ringStep++]
+      if (!a.collapse[idx]) {
+        a.collapseStart[idx] = a.elapsed
+        a.collapse[idx] = a.elapsed + (a.overtime ? 0.9 : 1.15)
+        a.nextRing += a.overtime ? 0.45 : 0.72
+      }
+    }
     for (const p of all) {
       if (p.y > 0) continue
       const here = gridCell(p, 11, 7)
-      if (!a.collapse[here])
+      if (!a.collapse[here]) {
+        a.collapseStart[here] = a.elapsed
         a.collapse[here] = a.elapsed + (a.overtime ? 0.42 : Math.max(0.49, 0.85 - a.elapsed * 0.025))
-      else if (a.collapse[here] <= a.elapsed) p.active = false
+      } else if (a.collapse[here] <= a.elapsed) p.active = false
     }
     return outcome(r, all)
   },
