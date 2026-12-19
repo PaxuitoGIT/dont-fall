@@ -64,7 +64,7 @@ export const DISTRICTS = [
     category: 'Carrera',
     duration: '24 s',
     desc: 'Empuja tu bloque hasta la zona de tu color',
-    keys: 'WASD · Empujar el bloque caminando',
+    keys: 'WASD · Mover   Clic izq. · Empujón',
   },
   {
     id: 8,

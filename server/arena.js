@@ -478,7 +478,8 @@ export function arena(room, ids, overtime = false) {
 export function action(r, p, type) {
   if (!['play', 'lobby'].includes(r.phase) || !p.active || p.cool > 0 || (p.stun || 0) > 0) return
   const lobby = r.phase === 'lobby'
-  if (!lobby && r.game === 8 && type === 'use') return extras[8].input(r, p, { kind: 'use' })
+  if (!lobby && [7, 8].includes(r.game) && type === 'use')
+    return extras[r.game].input(r, p, { kind: 'use' })
   if (type === 'use' && p.ball && !lobby) {
     r.arena.shots.push({ x: p.x, z: p.z, vx: p.dx * 14.5, vz: p.dz * 14.5, owner: p.id })
     p.cool = 0.5
