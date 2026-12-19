@@ -44,19 +44,19 @@ export function volume(key, value) {
   refresh()
   if (current?.paused && mix.music) current.play().catch(() => {})
 }
-function music(name, loop = false) {
+function music(name, loop = false, rate = 1, elapsed = 0) {
   current?.pause()
   current = name ? clip(name) : null
   if (!current) return
-  current.currentTime = 0
+  current.currentTime = elapsed * rate
   current.loop = loop
-  current.playbackRate = 1
+  current.playbackRate = rate
   if ('preservesPitch' in current) current.preservesPitch = true
   refresh()
   current.play().catch(() => {})
 }
 export function musicRate(rate = 1) {
-  if (!current || !Number.isFinite(rate)) return
+  if (!current || current === tracks.entrada || !Number.isFinite(rate)) return
   const clamped = Math.max(0.5, Math.min(2, Number(rate.toFixed(3))))
   if (Math.abs((current.playbackRate || 1) - clamped) >= 0.008) current.playbackRate = clamped
 }
@@ -243,11 +243,15 @@ export function robotSad() {
     o.stop(at + dur + 0.04)
   })
 }
-export function sound(phase, game, overtime, hasWinner = false) {
+export function sound(phase, game, overtime, hasWinner = false, elapsed = 0) {
   voice?.pause()
   if (phase === 'lobby') {
+    clip('entrada').preload = 'auto'
     music('sala', true)
     speak('saludo')
+  } else if (phase === 'intro') {
+    // Fit the local eight-second fanfare to the shared camera clock.
+    music('entrada', false, 8 / 6.2, Math.max(0, Math.min(6.2, elapsed)))
   } else if (phase === 'question') music('pregunta')
   else if (phase === 'reveal') {
     music('trampilla')

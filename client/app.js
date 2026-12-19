@@ -236,7 +236,7 @@ function draw(s) {
       }
     }
     if (s.phase === 'draw' && fromPhase === 'reveal') triggerCurtain('curtain-draw')
-    sound(s.phase, s.game, s.arena?.overtime, !!s.winner)
+    sound(s.phase, s.game, s.arena?.overtime, !!s.winner, (s.now - s.start) / 1000)
   }
   document.body.className = s.phase + (s.sandbox ? ' sandbox' : '')
   ui.innerHTML =

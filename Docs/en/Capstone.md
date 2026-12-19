@@ -142,6 +142,8 @@ For each case in the [test matrix](../Pruebas.md), record date, commit, tester, 
 
 ## 7. User guide
 
+Empezar plays the local entrance theme during the camera orbit. The music slider controls it. Skipping the opening stops the track as the first question appears.
+
 In Hora punta, tap W to hop forward, avoid vehicles and ride crane platforms across gaps. Distance decides the winner at timeout.
 
 Set the presenter slider to zero to keep the music at its chosen volume throughout speech cues. If the browser blocks audio preference storage, changes apply to the current session.

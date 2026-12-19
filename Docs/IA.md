@@ -108,6 +108,10 @@ Gemini 4 Neon identificó la falta de avisos de salida y el reinicio de controle
 
 Binhao asked to continue work on the latest build. Codex used the new three-bot lobby to extend S2 coverage beyond the previous short lobby sample. A fixed prompt and district sequence make the route repeatable. Player physics, timings and winners remain live. Automated observations do not count as student validation.
 
+## 2026-12-19 · RF-24 / Opening music
+
+Binhao reported a silent camera flyover. Codex reused the existing eight-second entrance music with pitch preservation at 8/6.2 speed. A Node test covered mute, resume and skip. Chrome confirmed playback at the expected rate and a paused track after the skip vote.
+
 ## 2026-12-13 · S2
 
 Binhao approved performance work. Gemini Neon identified redundant parenting and per-frame allocations. Codex selected a bounded render-loop change and added a local sampling harness. Before and after, 24 local lobby intervals gave medians of 64.2 and 64.3 ms respectively with SwiftShader requested. There was no measurable speedup in this sample. Hardware S2 remains pending.
