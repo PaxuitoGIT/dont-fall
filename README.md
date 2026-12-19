@@ -12,7 +12,7 @@ A Spanish-language browser game show for two to four classmates. Answer privatel
 
 Use Node.js 24 to match CI. From the project root, run `npm ci`, `npm run build` and `npm start`. On Windows PowerShell, use `npm.cmd` if script execution is restricted. Open [the local game](http://127.0.0.1:3173) in a desktop browser. Run the build again after changing client code. Use Ctrl+C to stop a foreground server.
 
-Choose **Crear sala**, enter a name and share the five-character code. A second window can join with **Unirse a sala**. For solo practice select **Añadir rival de práctica**. Add up to three practice opponents (Pixel, Byte and Chip). They know the answer, so two bots guarantee a duel even when every human misses. Avoid including practice matches in balance measurements.
+Choose **Crear sala**, enter a name and share the five-character code. A second window can join with **Unirse a sala**. For solo practice select **Añadir rival de práctica** to add up to three bots (Pixel, Byte and Chip) and adjust the **Dificultad de la IA** slider from **Fácil** to **Muy difícil**. Bots know the answer in rehearsal-style practice, though lower AI profiles introduce misses across formats; two or more bots guarantee a duel even when every human misses. Hosts can also open **Probar minijuegos** to launch any of the 14 playable districts directly without affecting scores. Avoid including practice matches in balance measurements.
 
 For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia** in the question settings. Enable the monitor icon before projecting. Use 1–4 or click once to submit an option. Enter submits a typed answer. The answer order changes. For a live duel at least two people must select Canberra.
 
@@ -27,7 +27,8 @@ The default server only accepts local connections. For a permitted classroom net
 | `npm run smoke` | Two isolated browser contexts, all playable districts, accelerated round ends, victory and rematch |
 | `node test/studio.js` | Projection and audience controls with one browser and three socket clients |
 | `npm run group` | Three then four Chrome contexts on one machine, accelerated direct scoring, standings and rematch |
-| `npm run fps` | Measure five 1280 × 720 district rounds with three bots. Use `npm run fps -- --headed` on the classroom laptop. See [field checks](Docs/en/Field-check.md). |
+| `npm run fps` | Measure all 14 playable 1280 × 720 district rounds with three bots. Use `npm run fps -- --headed` on the classroom laptop. See [field checks](Docs/en/Field-check.md). |
+| `node test/expanded.js` | Open all 14 playable districts in Chrome and verify zero page errors |
 | `npm run practice` | One round against Pixel at normal speed with a fixed prompt |
 
 Build first for browser tests. Tests use installed Chrome on Windows. On Linux, run `npx playwright install --with-deps chromium` first. Screenshots appear under `output/playwright`. Test clocks and controlled positions exist only in the local test harness.

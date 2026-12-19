@@ -20,7 +20,7 @@ En un concurso televisivo para 2 a 4 amigos, cada participante ocupa una esquina
 | Sala | El anfitrión comparte el código, elige la dificultad y las temáticas e inicia con 2 a 4 personas. Los demás pueden personalizarse y jugar en el plató. | Hasta empezar |
 | Pregunta | El plano general da paso a una pantalla dividida con los rostros de los avatares. Abajo aparecen el enunciado y la zona de respuesta privada. | Hasta 10 s |
 | Revelación | Se muestran la solución y las respuestas individuales. El robot comenta la jugada. Corte al plano general para ver caer a quienes fallan. | 4 s |
-| Ruleta | En la pantalla del plató pasan las tarjetas de todas las pruebas disponibles. Al frenar, se ilumina el distrito ganador. | 2 s |
+| Ruleta | En pantalla aparece una ruleta horizontal de tres cuadrantes (`4,2 s`) que recorre los 14 distritos y desacelera con suspense hasta iluminar el distrito ganador. | 4,2 s |
 | Viaje | La cámara cruza el borde de la maqueta y encuadra la zona. Se ven las miniaturas de los clasificados y una instrucción. | 2 s |
 | Salida | Los avatares esperan en posiciones equivalentes hasta una señal común. | 2 s |
 | Minijuego | Cada distrito tiene su cámara. En la introducción se muestran solo los controles disponibles en esa prueba. | Hasta 24 s |
@@ -129,20 +129,23 @@ En ambos distritos el contacto separa suavemente a los muñecos. Probar un empuj
 
 ### Qué hacen los que caen
 
-**Participación confirmada.** Quien cae pasa a la grada, puede cambiar libremente la cámara entre participantes, aplaudir, abuchear y lanzar tomates de goma a una diana junto al presentador. Un acierto cambia la cara del robot y provoca una frase en el siguiente descanso. Las reacciones quedan fuera de la zona jugable, tienen un límite de frecuencia y no puntúan. Si nadie cae, la prueba funciona igual.
+**Participación confirmada (actualización en la versión jugable).** Quien cae pasa a ser un fantasma translúcido controlado con el ratón (visible solo para sí mismo salvo al actuar o reaccionar) con barra compacta (`Cambiar foco`, `👏` y `👻`). Puede colocarse a un lado de un rival y realizar acciones limitadas por el servidor: en Mercado a la fuga aparta monedas o empuja cada `4 s` (la moneda de desempate está protegida); en el resto de distritos dispone de acciones ilimitadas con recarga de `3 s` (empuje cercano o ráfaga radial en Lluvia de paquetes). Los escudos protegen a los rivales y los fantasmas nunca conceden puntos ni cambian el reloj directamente. El lanzamiento de tomates de goma descrito en el borrador inicial se retiró de la interfaz actual.
 
 **Sin eventos aleatorios en esta versión.** La ruleta únicamente sortea la prueba. Se conservan las reglas anunciadas de cada distrito, incluido el aumento de dificultad durante la muerte súbita. Los espectadores no cambian las reglas.
 
-### Más posibilidades para la miniciudad
+### Expansión implementada en la miniciudad (14 distritos jugables)
 
-Las referencias a puzles de piezas y a juegos de laberintos sirven para explorar otras habilidades. En **Obra exprés** se empujan pequeños módulos de edificios hasta su parcela. En **Estallido en cadena** se activan regalos de confeti y se busca cobertura tras las cajas. Ambas son propuestas. El [catálogo visual](arte/Guia-visual.md) ordena las candidatas por complejidad estimada. Puerto Grúa conserva sus referencias gráficas para una ampliación.
+Además de **Mercado a la fuga** (`0`), **Plaza Neón** (`1`) y **Lluvia de paquetes** (`2`), la versión actual (`main` `b7f7391`) consolida **Puerto Grúa** (`3`, sustituyendo el duplicado *Barrido municipal*), **Hora punta** (`4`) y los nueve distritos que antes figuraban como propuestas:
 
-Además, a partir de la nueva maqueta del plató se incorporan cuatro propuestas futuras adicionales:
-
-- **Vuelo rasante** *(helipuerto de la torre oeste).* Cada jugador pilota un helicóptero de juguete con el ratón sobre la ciudad y debe esquivar oleadas crecientes de proyectiles. Gana el último helicóptero en pie (o quien resista más tiempo en prórroga).
-- **Suelo en obras** *(andamio / azotea en construcción, estilo TNT Run).* Cada baldosa por la que pasas parpadea y desaparece a los pocos décimas de segundo. Gana el último concursante en pie sin caer al sótano.
-- **Bomba de confeti** *(plaza central, estilo patata caliente).* Un paquete chispeante pasa de mano en mano mediante choque o empujón; al agotarse su mecha elimina a quien lo lleve y vuelve a asignarse entre los supervivientes hasta quedar uno solo.
-- **Alarma de incendios** *(parque de bomberos y fachada de apartamentos, estilo matatopos).* Se encienden ventanas aleatorias con llamas; cada participante apunta con el ratón y dispara chorros de agua para apagarlas. Gana quien apague más incendios antes de que termine el reloj.
+- **Rey del parque** (`5`): círculo dorado en movimiento continuo (trayectoria de Lissajous) en un parque remodelado con setos, bancos, jardineras y corona low-poly.
+- **Memoria musical** (`6`): cuatro baldosas arcade amplias y espaciadas (`○`, `△`, `◆`, `♫`) con bombillas de progreso y respuesta visual/sonora; oscuras al iniciar la fase.
+- **Obra exprés** (`7`): red de calles en miniatura 3×3 con parcelas, carritos y turbo con clic izquierdo (`1,8 s`).
+- **Estallido en cadena** (`8`): bombas esféricas brillantes con transiciones suaves (`Color.lerp`) sin parpadeos bruscos y bombas aleatorias crecientes.
+- **Salto de altura** (`9`): siete azoteas escalonadas más estrechas con plataformas móviles y barra giratoria.
+- **Suelo en obras** (`10`): andamios y baldosas agrietadas que caen con oleada exterior y transición suave.
+- **Vuelo rasante** (`11`): helicóptero controlado con ratón o WASD sobre una ciudad nocturna en 8 tiras rígidas con helipuertos integrados y proyectiles.
+- **Bomba de confeti** (`12`): patata caliente con fuente central elástica, quioscos de globos, paneles de impulso y seis puntos de mecha suaves.
+- **Alarma de incendios** (`13`): fachada vertical real de tres plantas con cámara frontal, un camión por jugador activo y chorro de agua visible solo desde el camión propio.
 
 ## 5. Preguntas, controles y ritmo
 
@@ -165,7 +168,7 @@ Además, a partir de la nueva maqueta del plató se incorporan cuatro propuestas
 
 Los ejemplos de Australia son alternativas para ilustrar la interfaz. Evitar que una pregunta revele otra en la misma partida. Ignorar diferencias de mayúsculas y tildes conservando la distinción entre N y Ñ. Usar imágenes propias o con licencia compatible, registrar su procedencia y precargarlas antes de abrir la pregunta. Si la imagen no carga para alguien, sustituir la pregunta para todos sin consumir tiempo ni marcar fallos.
 
-**Controles propuestos para ordenador.** Clic o teclas 1 a 4 para elegir, teclado para escribir, Intro para confirmar, WASD o flechas para moverse y espacio para saltar, Mayús para la plancha y E para empujar o lanzar si se lleva una pelota. El monitor permite corregir hasta confirmar. Durante una pregunta, escribir nunca mueve el avatar.
+**Controles actuales para ordenador.** Clic o teclas `1` a `4` para elegir, teclado para escribir, `Intro` para confirmar, `WASD` o flechas para moverse, `Espacio` para saltar, `Mayús` para la plancha y **clic izquierdo del ratón** como acción principal (empujar, lanzar pelota, turbo, colocar bomba o disparar agua según el distrito). En **Vuelo rasante** se pilota con ratón o `WASD`, y en **Alarma de incendios** se apunta y hace clic sobre las ventanas de la fachada vertical. Durante una pregunta, escribir nunca mueve el avatar.
 
 **Qué significa 40/60.** Proponemos medir el tiempo activo del concurso en preguntas y pruebas, excluyendo presentaciones, viajes y resultados. No altera el valor del punto. Medir aparte el tiempo que cada jugador pasa como espectador.
 
@@ -206,3 +209,4 @@ Para el primer ensayo quedan la fatiga del locutor B, el ajuste del aviso de rep
 | 0.5 · 12/12/2026 | Arte aprobado, sala libre, prioridad por facilidad de implementación, reloj de 10 s, dificultad por sala, balbuceo electrónico y gala de premios. |
 | 0.6 · 12/12/2026 | Banco previsto de 100 preguntas, 12 temas seleccionables, Mixta 50/30/20, grada interactiva, música, registro grave del robot y acceso por internet y LAN. |
 | 1.0 · 12/12/2026 | Banco objetivo de 300 preguntas, aviso y reciclado filtrado, locutor B y primera maqueta de concurso. |
+| 1.1 · 19/12/2026 | Versión integrada con 14 distritos jugables (`Puerto Grúa` consolida `Barrido municipal`), música de entrada sincronizada con voto para saltar, ruleta horizontal de 3 cuadrantes (`4,2 s`), fantasma translúcido, clic izquierdo como acción principal y suavizado a FPS nativos. |
