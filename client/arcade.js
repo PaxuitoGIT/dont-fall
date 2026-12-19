@@ -39,62 +39,137 @@ function aircraft(g, { group, soft, box, ball, shape, T }, color) {
   box(blades, navy, 0, 0, 0, 0.1, 0.04, 1.85)
   for (const x of [-0.85, 0.85]) box(blades, white, x, 0, 0, 0.16, 0.05, 0.11)
   ball(blades, amber, 0, 0.03, 0, 0.18, 0.13, 0.18)
-  const halo = shape(body, new T.TorusGeometry(0.95, 0.04, 6, 22), '!' + color, 0, 0.44, 0)
+  const halo = shape(body, new T.TorusGeometry(0.55, 0.032, 6, 20), '!' + color, 0, -0.38, 0)
   halo.rotation.x = Math.PI / 2
   return { root, body, blades, tailBlades, bank: 0, pitch: 0, yaw: 0, lastX: null, lastZ: null }
 }
 
 const flight = {
   build(g, kit) {
-    const { group, box, ball, soft, shape, T, batch, palette } = kit
+    const { group, box, ball, shape, T, batch, palette } = kit
     const base = group(g)
-    // Deep twilight-city stage tray & crisp glowing flight perimeter rail
-    soft(base, navy, 0, -0.68, 0, 15.9, 0.42, 9.9)
-    box(base, roadDark, 0, -0.45, 0, 15.4, 0.08, 9.4)
-    for (const z of [-4.72, 4.72]) box(base, cyan, 0, -0.06, z, 15.6, 0.08, 0.1)
-    for (const x of [-7.75, 7.75]) box(base, cyan, x, -0.06, 0, 0.1, 0.08, 9.54)
-    // Vertical roads underneath the city grid
-    for (const rx of [-5.2, -1.7, 1.7, 5.2]) box(base, '#1c2642', rx, -0.4, 0, 0.72, 0.03, 9.2)
-    // Central helipad with glowing H circle ring
-    const padRing = shape(base, new T.TorusGeometry(1.18, 0.08, 6, 28), cyan, 0, 0.01, 0)
-    padRing.rotation.x = Math.PI / 2
-    box(base, '#274d80', 0, -0.02, 0, 2.35, 0.04, 2.35)
-    for (const x of [-0.36, 0.36]) box(base, white, x, 0.02, 0, 0.16, 0.02, 0.92)
-    box(base, white, 0, 0.02, 0, 0.72, 0.02, 0.16)
+    // Wide twilight city base plane far below helicopter altitude
+    box(base, '#121a36', 0, -1.75, 0, 46, 0.14, 34)
+    // Vertical avenues running beneath the scrolling city blocks
+    for (const rx of [-8.625, -5.175, -1.725, 1.725, 5.175, 8.625]) {
+      box(base, '#1c2747', rx, -1.67, 0, 0.68, 0.02, 34)
+      for (let dz = -14; dz <= 14; dz += 2.6) box(base, amber, rx, -1.655, dz, 0.06, 0.012, 0.62)
+    }
+    // Crisp glowing flight perimeter rail & slender corner guide posts
+    for (const z of [-4.72, 4.72]) box(base, cyan, 0, 0.02, z, 15.6, 0.06, 0.08)
+    for (const x of [-7.75, 7.75]) box(base, cyan, x, 0.02, 0, 0.08, 0.06, 9.52)
+    for (const sx of [-7.75, 7.75])
+      for (const sz of [-4.72, 4.72]) {
+        box(base, '#2c4178', sx, -0.82, sz, 0.11, 1.72, 0.11)
+        ball(base, cyan, sx, 0.06, sz, 0.2, 0.16, 0.2)
+      }
     batch(base)
 
-    // Scrolling miniature toy city strips below flight altitude
+    // Scrolling miniature toy city strips at y = -1.65 with embedded rooftop H helipads
+    const cols = [-10.35, -6.9, -3.45, 0, 3.45, 6.9, 10.35]
+    const helipadSpots = new Set(['0:3', '2:2', '4:4'])
+    const padRingGeo = new T.TorusGeometry(0.56, 0.045, 6, 24)
     const cityStrips = []
-    for (let row = 0; row < 4; row++) {
-      const strip = group(g)
-      // Horizontal street & lane dashes across strip
-      box(strip, '#1c2642', 0, -0.39, 0, 15.2, 0.03, 0.62)
-      for (let d = -6.5; d <= 6.5; d += 2.2) box(strip, amber, d, -0.37, 0, 0.55, 0.015, 0.06)
-      // City blocks & miniature parks between vertical roads
-      const cols = [-6.6, -3.45, 0, 3.45, 6.6]
+    for (let row = 0; row < 6; row++) {
+      const strip = group(g, 0, -1.65, (row - 2.5) * 3.0)
+      let hasHelipad = false
+      // Horizontal avenue & lane dashes across the full viewport width
+      box(strip, '#1c2642', 0, 0, 0, 36, 0.04, 0.68)
+      for (let d = -15.4; d <= 15.4; d += 2.2) box(strip, amber, d, 0.026, 0, 0.58, 0.015, 0.06)
       cols.forEach((cx, col) => {
-        if (col === 2 && row % 2 === 1) {
+        if (helipadSpots.has(row + ':' + col)) {
+          hasHelipad = true
+          const h = 0.88 + (row % 3) * 0.06
+          const topY = 0.02 + h
+          const towerColor = ['#364d82', '#2c5885', '#474a7d'][Math.floor(row / 2) % 3]
+          box(strip, towerColor, cx, 0.02 + h / 2, -1.5, 2.08, h, 1.88)
+          box(strip, '#5874ad', cx, topY - 0.08, -1.5, 2.16, 0.07, 1.96)
+          // Lit skyscraper window rows on north and south facades
+          for (let wy = 0.24; wy < h - 0.14; wy += 0.22) {
+            for (const ox of [-0.62, -0.21, 0.21, 0.62]) {
+              const winCol = (row + Math.round(wy * 10) + col) % 3 === 0 ? amber : '!#8ee9ff'
+              box(strip, winCol, cx + ox, wy, -0.555, 0.24, 0.11, 0.02)
+              box(strip, winCol, cx + ox, wy, -2.445, 0.24, 0.11, 0.02)
+            }
+          }
+          // Embedded rooftop H helipad moving with this skyscraper
+          box(strip, '#274d80', cx, topY + 0.022, -1.5, 1.82, 0.045, 1.62)
+          shape(strip, padRingGeo, cyan, cx, topY + 0.052, -1.5).rotation.x = Math.PI / 2
+          for (const hx of [-0.22, 0.22]) box(strip, white, cx + hx, topY + 0.056, -1.5, 0.1, 0.02, 0.56)
+          box(strip, white, cx, topY + 0.056, -1.5, 0.44, 0.02, 0.1)
+          for (const lx of [-0.78, 0.78])
+            for (const lz of [-0.68, 0.68])
+              ball(strip, amber, cx + lx, topY + 0.06, -1.5 + lz, 0.12, 0.08, 0.12)
+          return
+        }
+        if ((row + col) % 5 === 2) {
           // Miniature green park block with toy trees
-          box(strip, parkGreen, cx, -0.37, -0.95, 2.2, 0.04, 1.15)
-          for (const tx of [-0.65, 0.05, 0.68]) {
-            box(strip, '#6e472b', cx + tx, -0.28, -0.95 + (tx > 0 ? 0.2 : -0.15), 0.1, 0.14, 0.1)
-            ball(strip, treeGreen, cx + tx, -0.16, -0.95 + (tx > 0 ? 0.2 : -0.15), 0.38, 0.28, 0.38)
+          box(strip, parkGreen, cx, 0.02, -1.5, 2.35, 0.05, 1.88)
+          for (const [tx, tz] of [
+            [-0.68, -0.35],
+            [0.12, 0.32],
+            [0.72, -0.25],
+            [-0.25, -0.52],
+          ]) {
+            box(strip, '#6e472b', cx + tx, 0.12, -1.5 + tz, 0.1, 0.18, 0.1)
+            ball(strip, treeGreen, cx + tx, 0.28, -1.5 + tz, 0.44, 0.34, 0.44)
           }
           return
         }
-        const seed = row * 7 + col * 3
+        const seed = row * 11 + col * 5
         const c1 = toyPalette[seed % toyPalette.length]
         const c2 = toyPalette[(seed + 2) % toyPalette.length]
-        const h1 = 0.18 + ((seed * 13) % 5) * 0.07
-        const h2 = 0.14 + ((seed * 19) % 4) * 0.065
-        box(strip, c1, cx - 0.52, -0.39 + h1 / 2, -0.95, 0.92, h1, 0.98)
-        box(strip, white, cx - 0.52, -0.39 + h1 + 0.02, -0.95, 0.42, 0.04, 0.42)
-        box(strip, c2, cx + 0.52, -0.39 + h2 / 2, -0.95, 0.88, h2, 0.88)
-        box(strip, '#dbe9ff', cx + 0.52, -0.39 + h2 + 0.02, -0.95, 0.34, 0.04, 0.34)
+        const h1 = 0.3 + ((seed * 13) % 5) * 0.085
+        const h2 = 0.24 + ((seed * 19) % 4) * 0.08
+        box(strip, c1, cx - 0.56, 0.02 + h1 / 2, -1.52, 0.98, h1, 1.42)
+        box(strip, white, cx - 0.56, 0.02 + h1 + 0.025, -1.52, 0.48, 0.05, 0.52)
+        box(strip, c2, cx + 0.56, 0.02 + h2 / 2, -1.48, 0.94, h2, 1.28)
+        box(strip, '#dbe9ff', cx + 0.56, 0.02 + h2 + 0.025, -1.48, 0.38, 0.05, 0.42)
+        for (const ox of [-0.82, -0.3])
+          box(strip, '!#ffe997', cx + ox, 0.02 + h1 * 0.58, -0.8, 0.16, 0.1, 0.02)
+        for (const ox of [0.34, 0.78])
+          box(strip, '!#9beeff', cx + ox, 0.02 + h2 * 0.62, -0.83, 0.16, 0.1, 0.02)
       })
       batch(strip)
-      cityStrips.push({ strip, baseZ: (row - 1.5) * 2.3 })
+      cityStrips.push({ strip, baseZ: (row - 2.5) * 3.0, hasHelipad })
     }
+
+    // Soft translucent low-poly clouds drifting between rooftops and helicopters
+    const cloudMat = new T.MeshStandardMaterial({
+      color: '#f2f8ff',
+      roughness: 0.92,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    })
+    const cloudGeo = new T.IcosahedronGeometry(0.5, 1)
+    const cloudSpecs = [
+      [-10.2, -4.1, 1.25, 0.58],
+      [-5.6, 1.4, 1.05, 0.72],
+      [-2.1, -2.5, 1.15, 0.46],
+      [1.8, 3.6, 0.95, 0.84],
+      [4.6, -4.8, 1.3, 0.52],
+      [7.4, 0.2, 1.1, 0.64],
+      [-8.4, 4.3, 0.9, 0.76],
+      [10.8, -1.6, 1.2, 0.48],
+    ]
+    const puffOffsets = [
+      [0, 0, 0, 1.45, 0.76, 1.05],
+      [-0.58, -0.08, 0.06, 0.98, 0.62, 0.84],
+      [0.58, -0.06, -0.08, 1.06, 0.64, 0.88],
+      [0.18, 0.2, -0.05, 0.92, 0.58, 0.78],
+    ]
+    const clouds = cloudSpecs.map(([bx, bz, scale, speed], i) => {
+      const root = group(g, bx, -0.35, bz)
+      for (const [ox, oy, oz, sx, sy, sz] of puffOffsets) {
+        const puff = new T.Mesh(cloudGeo, cloudMat)
+        puff.position.set(ox, oy, oz)
+        puff.scale.set(sx, sy, sz)
+        root.add(puff)
+      }
+      root.scale.setScalar(scale)
+      return { root, baseX: bx, baseZ: bz, speed, phase: i * 1.1 }
+    })
 
     const pilots = palette.map((color) => aircraft(g, kit, color))
     const flameCone = new T.ConeGeometry(0.19, 0.52, 7)
@@ -125,21 +200,25 @@ const flight = {
       return { root, rGlow, aGlow }
     })
 
-    return { cityStrips, pilots, missiles, beacons }
+    return { base, cityStrips, clouds, pilots, missiles, beacons }
   },
-  update({ cityStrips, pilots, missiles, beacons }, s, t) {
+  update({ cityStrips, clouds, pilots, missiles, beacons }, s, t) {
     const scroll = s.arena.overtime ? 2.4 : 1.35
     for (const row of cityStrips) {
-      const z = ((((row.baseZ + t * scroll + 4.6) % 9.2) + 9.2) % 9.2) - 4.6
-      row.strip.position.set(0, 0, z)
-      row.strip.scale.z = Math.max(0.05, Math.min(1, (4.6 - Math.abs(z)) / 1.1))
+      const z = ((((row.baseZ + t * scroll + 9.0) % 18.0) + 18.0) % 18.0) - 9.0
+      row.strip.position.set(0, -1.65, z)
+      row.strip.scale.z = Math.max(0.05, Math.min(1, (9.0 - Math.abs(z)) / 1.1))
+    }
+    for (const cloud of clouds) {
+      const x = ((((cloud.baseX + t * cloud.speed + 14.0) % 28.0) + 28.0) % 28.0) - 14.0
+      cloud.root.position.set(x, -0.35 + 0.04 * Math.sin(t * 0.9 + cloud.phase), cloud.baseZ)
     }
     for (const m of pilots) m.root.visible = false
     for (const p of s.players.filter((p) => p.active)) {
       const m = pilots[p.color]
       if (!m) continue
       m.root.visible = true
-      m.root.position.set(p.x, 0.61 + 0.045 * Math.sin(t * 7 + p.color), p.z)
+      m.root.position.set(p.x, 0.78 + 0.045 * Math.sin(t * 7 + p.color), p.z)
       const vx = m.lastX == null ? 0 : p.x - m.lastX
       const vz = m.lastZ == null ? 0 : p.z - m.lastZ
       m.lastX = p.x
@@ -162,7 +241,7 @@ const flight = {
       const b = s.arena.air[i]
       m.visible = !!b
       if (!b) return
-      m.position.set(b.x, 0.65, b.z)
+      m.position.set(b.x, 0.78, b.z)
       m.rotation.y = Math.atan2(b.vx, b.vz)
       const flicker = 0.85 + 0.3 * Math.sin(t * 42 + i * 2.1)
       exhaust.scale.set(0.95, 0.95, flicker)
@@ -172,7 +251,7 @@ const flight = {
       const w = warns[i]
       root.visible = !!w
       if (!w) return
-      root.position.set(w.edgeX ?? w.x, 0.56, w.edgeZ ?? w.z)
+      root.position.set(w.edgeX ?? w.x, 0.74, w.edgeZ ?? w.z)
       root.rotation.y = Math.atan2(w.vx, w.vz)
       const flash = Math.sin(t * 28 + i * 1.7) > 0
       rGlow.visible = flash
@@ -388,128 +467,204 @@ const bomb = {
   },
 }
 
-function fireTruck(parent, { group, box, ball, soft }, x, z) {
-  const truck = group(parent, x, 0.25, z)
-  // Chassis & body
-  soft(truck, '#e62e3d', -0.45, 0.24, 0, 1.55, 0.56, 0.72)
-  soft(truck, '#ff354e', 0.55, 0.28, 0, 0.68, 0.66, 0.72)
-  box(truck, white, -0.1, 0.16, 0.37, 2.08, 0.1, 0.04)
-  box(truck, cyan, 0.7, 0.36, 0, 0.42, 0.28, 0.62)
-  // Wheels
+const facadeY = (sz) => 4.2 - sz * (2.15 / 2.55)
+
+function fireTruck(parent, { group, box, ball, soft }, x, z, facing = 1) {
+  const truck = group(parent, x, 0.45, z)
+  // Chassis & cab oriented symmetrically toward the street center
+  soft(truck, '#d92838', facing * -0.45, 0.22, 0, 1.56, 0.56, 0.74)
+  soft(truck, '#ff354e', facing * 0.55, 0.28, 0, 0.68, 0.68, 0.74)
+  box(truck, white, facing * -0.1, 0.14, 0.38, 2.08, 0.1, 0.04)
+  box(truck, cyan, facing * 0.7, 0.38, 0, 0.42, 0.28, 0.76)
+  box(truck, amber, facing * 0.9, 0.12, 0.24, 0.06, 0.1, 0.12)
+  box(truck, amber, facing * 0.9, 0.12, -0.24, 0.06, 0.1, 0.12)
+  // Round wheels resting squarely on the asphalt (world y = 0)
   for (const wx of [-0.95, 0.62]) {
-    for (const wz of [-0.34, 0.34]) ball(truck, '#1a1a2e', wx, -0.05, wz, 0.28, 0.28, 0.14)
+    for (const wz of [-0.36, 0.36]) ball(truck, '#1a1a2e', facing * wx, -0.2, wz, 0.5, 0.5, 0.18)
   }
-  // Silver roof extension ladder
-  for (const lz of [-0.14, 0.14]) box(truck, '#d7e3fc', -0.35, 0.58, lz, 1.65, 0.06, 0.06)
-  for (let lx = -1.05; lx <= 0.35; lx += 0.28) box(truck, '#d7e3fc', lx, 0.58, 0, 0.05, 0.05, 0.3)
-  // Emergency cab light bar
-  const redLight = ball(truck, red, 0.56, 0.72, -0.14, 0.2, 0.18, 0.2)
-  const blueLight = ball(truck, blue, 0.56, 0.72, 0.14, 0.2, 0.18, 0.2)
+  // Roof water monitor nozzle matching water-jet origin (x, 1.15, 2.55)
+  box(truck, '#394666', 0, 0.6, -0.2, 0.24, 0.18, 0.24)
+  box(truck, '#98b4e6', 0, 0.7, -0.2, 0.12, 0.12, 0.22)
+  // Extended white/grey rescue ladder angled upward toward the building (-Z)
+  const ladder = group(truck, facing * -0.28, 0.58, -0.1)
+  ladder.rotation.x = -0.78
+  for (const lx of [-0.15, 0.15]) box(ladder, '#e8eef8', lx, 1.675, 0, 0.06, 3.35, 0.06)
+  for (let ly = 0.25; ly <= 3.1; ly += 0.32) box(ladder, '#c9d6ea', 0, ly, 0, 0.3, 0.045, 0.05)
+  // Flashing blue/red cab lightbars
+  const redLight = ball(truck, red, facing * 0.56, 0.7, -0.14, 0.2, 0.18, 0.2)
+  const blueLight = ball(truck, blue, facing * 0.56, 0.7, 0.14, 0.2, 0.18, 0.2)
   return { truck, redLight, blueLight }
 }
 
 const alarm = {
   build(g, kit) {
-    const { group, box, soft, ball, T, shape, palette, batch } = kit
+    const { group, box, ball, T, shape, palette, batch } = kit
     const wall = group(g)
-    deck(wall, kit, '#ad4259')
-    // Rooftop cornice along top edge
-    box(wall, '#f5d7a8', 0, 0.34, -4.35, 15.6, 0.32, 0.46)
-    box(wall, '#fff6d6', 0, 0.52, -4.38, 15.8, 0.16, 0.58)
-    // Rooftop water tank along top-right
-    const tankGeo = new T.CylinderGeometry(0.55, 0.55, 0.88, 12)
-    const capGeo = new T.ConeGeometry(0.64, 0.36, 12)
-    for (const sx of [-0.32, 0.32])
-      for (const sz of [-0.28, 0.28]) box(wall, '#6c4936', 5.8 + sx, 0.72, -4.15 + sz, 0.1, 0.65, 0.1)
-    shape(wall, tankGeo, '#c99363', 5.8, 1.32, -4.15)
-    shape(wall, capGeo, '#5c6b82', 5.8, 1.92, -4.15)
-    // Street curb along bottom edge
-    box(wall, '#2a3048', 0, 0.04, 4.95, 16.0, 0.18, 1.45)
-    box(wall, '#d6dbe8', 0, 0.13, 4.24, 15.8, 0.09, 0.18)
 
+    // Wide city street ground, asphalt road (z = 0.8..6.2), and raised sidewalk curb (z = 0..1.35)
+    box(wall, '#26314a', 0, -0.14, 1.5, 36, 0.2, 22)
+    box(wall, roadDark, 0, -0.06, 3.5, 26, 0.12, 5.4)
+    for (let dx = -11.5; dx <= 11.5; dx += 2.1) box(wall, amber, dx, 0.008, 3.5, 0.95, 0.015, 0.14)
+    box(wall, '#9aa4b8', 0, 0.07, 0.675, 26, 0.14, 1.35)
+    box(wall, '#d6dbe8', 0, 0.09, 1.32, 26, 0.12, 0.1)
+
+    // Flanking side alley grass, trees, and lower neighboring city buildings
+    for (const side of [-1, 1]) {
+      box(wall, parkGreen, side * 8.85, 0.02, -0.8, 2.9, 0.1, 1.6)
+      box(wall, '#6e472b', side * 8.6, 0.55, -0.75, 0.18, 1.0, 0.18)
+      ball(wall, treeGreen, side * 8.6, 1.35, -0.75, 1.15, 1.1, 1.15)
+      const neighborH = side < 0 ? 6.2 : 5.4
+      box(wall, side < 0 ? '#44598c' : '#5e4c78', side * 10.6, neighborH / 2, -0.95, 3.2, neighborH, 2.1)
+      box(wall, '#cbd7f0', side * 10.6, neighborH + 0.1, -0.95, 3.4, 0.2, 2.25)
+      for (let ny = 1.4; ny < neighborH - 0.6; ny += 1.65) {
+        for (const ox of [-0.65, 0.65])
+          box(wall, '!#ffe6a0', side * 10.6 + ox, ny, 0.12, 0.58, 0.72, 0.03)
+      }
+      // Red fire hydrant resting on sidewalk
+      const hx = side * 6.8
+      box(wall, '#2a3048', hx, 0.17, 1.04, 0.34, 0.06, 0.34)
+      shape(wall, new T.CylinderGeometry(0.13, 0.15, 0.44, 10), '#e02d40', hx, 0.4, 1.04)
+      ball(wall, '#ff3d52', hx, 0.62, 1.04, 0.28, 0.2, 0.28)
+      box(wall, '#cbd5e8', hx, 0.72, 1.04, 0.09, 0.08, 0.09)
+      box(wall, '#cbd5e8', hx, 0.44, 1.04, 0.4, 0.09, 0.09)
+      // Upright iron streetlamp with warm glowing globe
+      const lx = side * 8.1
+      box(wall, '#1f2842', lx, 0.22, 1.12, 0.28, 0.18, 0.28)
+      box(wall, '#2b3656', lx, 1.72, 1.12, 0.1, 3.0, 0.1)
+      box(wall, '#2b3656', lx - side * 0.26, 3.16, 1.12, 0.62, 0.08, 0.08)
+      ball(wall, '!#fff2a6', lx - side * 0.52, 3.02, 1.12, 0.34, 0.3, 0.34)
+    }
+
+    // Upright 3-story terracotta/brick apartment facade (z = -1.6..0, y = 0..7.75)
+    box(wall, '#b94857', 0, 3.875, -0.8, 14.8, 7.75, 1.6)
+    box(wall, '#873140', 0, 0.275, -0.8, 14.92, 0.55, 1.66)
+    for (const sx of [-7.22, 7.22]) box(wall, '#9a3948', sx, 3.875, -0.8, 0.42, 7.75, 1.68)
+    for (const by of [3.22, 5.37]) box(wall, '#e8cda8', 0, by, -0.78, 15.05, 0.14, 1.68)
+
+    // Ground-floor entrance door, trim, wall sconces & striped canopy below middle window
+    box(wall, '#f2d9b1', 0, 0.68, 0.03, 1.88, 1.14, 0.12)
+    box(wall, '#4a2826', 0, 0.62, 0.08, 1.38, 0.96, 0.08)
+    box(wall, '#2b1716', 0, 0.62, 0.125, 0.05, 0.96, 0.02)
+    for (const kx of [-0.14, 0.14]) ball(wall, amber, kx, 0.6, 0.15, 0.08, 0.08, 0.08)
+    for (const lx of [-1.14, 1.14]) ball(wall, '!#ffe89a', lx, 0.92, 0.12, 0.18, 0.2, 0.16)
+    for (let s = 0; s < 5; s++) {
+      box(wall, s % 2 ? white : '#2a9d8f', -0.84 + s * 0.42, 1.12, 0.28, 0.41, 0.08, 0.46).rotation.x =
+        0.36
+    }
+
+    // 15 upright recessed vertical windows at (wx, facadeY(wz), 0.05)
     for (let i = 0; i < 15; i++) {
       const col = i % 5
       const row = Math.floor(i / 5)
-      const x = (col - 2) * 2.65,
-        z = (row - 1) * 2.55
-      soft(wall, '#ffc07c', x, 0.04, z, 2.32, 0.13, 2.22)
-      box(wall, navy, x, 0.12, z, 2.02, 0.08, 1.91)
-      box(wall, '#597bbf', x, 0.18, z, 0.09, 0.05, 1.91)
-      box(wall, '#597bbf', x, 0.18, z, 2.02, 0.05, 0.09)
-      box(wall, '#fff6b8', x, 0.19, z + 1, 2.47, 0.19, 0.23)
-      // Striped awning above each window
+      const wx = (col - 2) * 2.65
+      const wz = (row - 1) * 2.55
+      const wy = facadeY(wz)
+      box(wall, '#f8dfb6', wx, wy, 0.02, 2.2, 1.5, 0.08)
+      box(wall, '#1a2448', wx, wy, 0.05, 1.94, 1.28, 0.06)
+      box(wall, '#2f467a', wx - 0.34, wy + 0.26, 0.082, 0.65, 0.42, 0.012)
+      box(wall, '#6486c9', wx, wy, 0.09, 0.08, 1.28, 0.04)
+      box(wall, '#6486c9', wx, wy, 0.09, 1.94, 0.08, 0.04)
+      // Projecting cream stone sill (+Z) & flower box with colorful blossoms
+      box(wall, '#fff2c6', wx, wy - 0.72, 0.18, 2.38, 0.14, 0.34)
+      box(wall, '#9c4a3b', wx, wy - 0.58, 0.23, 1.28, 0.14, 0.2)
+      for (let f = -2; f <= 2; f++) {
+        ball(wall, '#3cb371', wx + f * 0.22, wy - 0.46, 0.23, 0.2, 0.16, 0.18)
+        if (f % 2 === 0)
+          ball(
+            wall,
+            (col + Math.abs(f)) % 2 ? '#ff69b4' : '#ffe066',
+            wx + f * 0.22,
+            wy - 0.38,
+            0.27,
+            0.12,
+            0.1,
+            0.12,
+          )
+      }
+      // Angled striped cloth awning projecting outward (+Z) above window
       const awningColor = (col + row) % 2 ? '#e63946' : '#2a9d8f'
       for (let s = 0; s < 5; s++) {
         box(
           wall,
           s % 2 ? white : awningColor,
-          x - 0.84 + s * 0.42,
-          0.32,
-          z - 1.0,
-          0.41,
-          0.14,
-          0.34,
-        ).rotation.x = 0.35
-      }
-      // Flower box under each window
-      box(wall, '#9c4a3b', x, 0.28, z + 1.08, 1.38, 0.16, 0.24)
-      for (let f = -2; f <= 2; f++) {
-        ball(wall, '#3cb371', x + f * 0.24, 0.39, z + 1.08, 0.22, 0.16, 0.2)
-        if (f % 2 === 0)
-          ball(wall, col % 2 ? '#ff69b4' : '#ffe066', x + f * 0.24, 0.46, z + 1.1, 0.12, 0.1, 0.12)
+          wx - 0.8 + s * 0.4,
+          wy + 0.8,
+          0.22,
+          0.39,
+          0.07,
+          0.44,
+        ).rotation.x = 0.42
       }
     }
+
+    // Rooftop cornice, parapet wall & upright wooden water tank at (5.4, 8.3, -0.35)
+    box(wall, '#f5d7a8', 0, 7.66, -0.78, 15.2, 0.24, 1.92)
+    box(wall, '#fff6d6', 0, 7.82, -0.76, 15.4, 0.12, 2.04)
+    box(wall, '#6b2c3b', 0, 8.05, -1.52, 14.8, 0.42, 0.16)
+    for (const sx of [-7.32, 7.32]) box(wall, '#6b2c3b', sx, 8.02, -0.8, 0.16, 0.36, 1.56)
+    for (const sx of [-0.32, 0.32])
+      for (const sz of [-0.28, 0.28]) box(wall, '#6c4936', 5.4 + sx, 8.0, -0.35 + sz, 0.1, 0.56, 0.1)
+    shape(wall, new T.CylinderGeometry(0.55, 0.55, 0.82, 12), '#c99363', 5.4, 8.62, -0.35)
+    shape(wall, new T.CylinderGeometry(0.57, 0.57, 0.06, 12), '#3d3028', 5.4, 8.42, -0.35)
+    shape(wall, new T.CylinderGeometry(0.57, 0.57, 0.06, 12), '#3d3028', 5.4, 8.82, -0.35)
+    shape(wall, new T.ConeGeometry(0.66, 0.38, 12), '#5c6b82', 5.4, 9.22, -0.35)
     batch(wall)
 
-    // Rotating rooftop emergency beacon along top edge
-    const roofBeacon = group(g, -5.6, 0.78, -4.3)
-    box(roofBeacon, navy, 0, -0.14, 0, 0.46, 0.16, 0.46)
-    const beaconSpin = group(roofBeacon, 0, 0.06, 0)
-    ball(beaconSpin, red, -0.22, 0, 0, 0.26, 0.22, 0.26)
-    ball(beaconSpin, amber, 0.22, 0, 0, 0.26, 0.22, 0.26)
+    // Rotating red/amber rooftop emergency beacon at (-5.2, 8.15, -0.25)
+    const roofBeacon = group(g, -5.2, 8.15, -0.25)
+    box(roofBeacon, navy, 0, -0.2, 0, 0.46, 0.22, 0.46)
+    const beaconSpin = group(roofBeacon, 0, 0, 0)
+    ball(beaconSpin, red, -0.22, 0, 0, 0.28, 0.24, 0.28)
+    ball(beaconSpin, amber, 0.22, 0, 0, 0.28, 0.24, 0.28)
 
-    // Two mini red fire trucks parked along the bottom street curb
-    const trucks = [fireTruck(g, kit, -4.6, 4.9), fireTruck(g, kit, 4.6, 4.9)]
+    // Two upright 3D red fire trucks parked symmetrically on the street
+    const trucks = [fireTruck(g, kit, -4.2, 2.75, 1), fireTruck(g, kit, 4.2, 2.75, -1)]
 
-    const cone = new T.ConeGeometry(0.54, 1.64, 8)
+    // Upright 3D flickering flame cones roaring upward (+Y) out of lit windows
+    const cone = new T.ConeGeometry(0.46, 1.42, 8)
     const bigRing = new T.TorusGeometry(0.76, 0.09, 6, 18)
     const flames = Array.from({ length: 15 }, () => {
       const m = group(g)
-      for (const x of [-0.39, 0, 0.39]) {
-        const f = shape(m, cone, '!#ff5425', x, 0, 0, 0.93, x ? 0.71 : 1, 1)
-        f.rotation.x = -0.98
-        f.rotation.z = -x * 0.55
+      for (const x of [-0.36, 0, 0.36]) {
+        const f = shape(m, cone, '!#ff5425', x, 0.38, 0, 0.9, x ? 0.68 : 1, 0.82)
+        f.rotation.x = 0.08
+        f.rotation.z = -x * 0.45
       }
-      ball(m, amber, 0, 0.3, 0.2, 1.05, 0.77, 0.91)
+      ball(m, amber, 0, 0.08, 0.1, 1.02, 0.72, 0.62)
       const crown = group(m)
-      const tall = shape(crown, cone, amber, 0, 0.42, -0.12, 0.95, 1.42, 0.95)
-      tall.rotation.x = -0.82
-      for (const sx of [-0.46, 0.46]) {
-        const side = shape(crown, cone, white, sx, 0.26, -0.05, 0.48, 1.02, 0.48)
-        side.rotation.x = -0.9
+      const tall = shape(crown, cone, amber, 0, 0.78, 0.04, 0.92, 1.38, 0.85)
+      tall.rotation.x = 0.08
+      for (const sx of [-0.42, 0.42]) {
+        const side = shape(crown, cone, white, sx, 0.56, 0.06, 0.46, 0.95, 0.46)
+        side.rotation.x = 0.1
         side.rotation.z = -sx * 0.4
       }
-      shape(crown, bigRing, amber, 0, -0.12, 0.06).rotation.x = Math.PI / 2
+      shape(crown, bigRing, amber, 0, 0.24, -0.02)
       crown.visible = false
       return { m, crown }
     })
 
-    // Rising white steam puff pool
+    // Rising white 3D steam puff pool
     const puffs = Array.from({ length: 12 }, () => {
       const p = group(g)
       ball(p, white, -0.26, 0.05, 0.05, 0.56, 0.48, 0.52)
-      ball(p, '#eef8ff', 0.28, 0.14, -0.06, 0.5, 0.44, 0.48)
+      ball(p, '#eef8ff', 0.28, 0.14, -0.04, 0.5, 0.44, 0.48)
       ball(p, white, 0, 0.32, 0, 0.62, 0.54, 0.58)
       p.visible = false
       return p
     })
 
-    const ring = new T.TorusGeometry(0.4, 0.055, 6, 18)
+    // Camera-facing vertical crosshairs & curved parabolic cyan water-stream droplets
+    const ring = new T.TorusGeometry(0.42, 0.055, 6, 18)
     const sights = palette.map((color) => {
       const m = group(g)
-      shape(m, ring, '!' + color, 0, 0, 0).rotation.x = Math.PI / 2
-      ball(m, white, 0, 0, 0, 0.125, 0.125, 0.125)
-      const arcDrops = Array.from({ length: 10 }, () => {
+      shape(m, ring, '!' + color, 0, 0, 0)
+      box(m, white, 0, 0.56, 0, 0.06, 0.22, 0.04)
+      box(m, white, 0, -0.56, 0, 0.06, 0.22, 0.04)
+      box(m, white, 0.56, 0, 0, 0.22, 0.06, 0.04)
+      box(m, white, -0.56, 0, 0, 0.22, 0.06, 0.04)
+      ball(m, white, 0, 0, 0, 0.13, 0.13, 0.13)
+      const arcDrops = Array.from({ length: 12 }, () => {
         const d = ball(g, cyan, 0, -5, 0, 0.19, 0.19, 0.24)
         d.visible = false
         return d
@@ -532,7 +687,7 @@ const alarm = {
       if (!m.visible) return
       const isBig = !!w.big
       crown.visible = isBig
-      m.position.set(w.x, isBig ? 0.58 : 0.48, w.z)
+      m.position.set(w.x, facadeY(w.z) - 0.15, 0.28)
       const baseScale = isBig ? 1.24 : 0.91
       m.scale.setScalar(baseScale + (isBig ? 0.14 : 0.1) * Math.sin(t * 14 + i))
     })
@@ -543,7 +698,7 @@ const alarm = {
       p.visible = !!show
       if (!show) return
       const progress = Math.max(0, Math.min(1, 1 - (pf.until - a.elapsed) / 0.75))
-      p.position.set(pf.x, 0.52 + progress * 1.35, pf.z - progress * 0.35)
+      p.position.set(pf.x, facadeY(pf.z) + progress * 1.45, 0.38 + progress * 0.16)
       const sc =
         progress < 0.3 ? 0.6 + progress * 2.2 : Math.max(0.15, 1.26 * (1 - (progress - 0.3) / 0.7))
       p.scale.setScalar(sc)
@@ -552,18 +707,21 @@ const alarm = {
       const c = a.aim[i]
       m.visible = !!c && s.players.some((p) => p.active && p.color === i)
       const spraying = m.visible && c.next > a.elapsed + 0.03
-      if (m.visible) m.position.set(c.x, 0.91, c.z + 0.41)
-      const originX = i % 2 === 0 ? -4.2 : 4.2
-      const originZ = 4.65
+      const targetY = c ? facadeY(c.z) : 4.2
+      if (m.visible) m.position.set(c.x, targetY, 0.42)
+      const truckX = c && Math.abs(c.x + 4.2) <= Math.abs(c.x - 4.2) ? -4.2 : 4.2
+      const originY = 1.15
+      const originZ = 2.55
+      const destZ = 0.32
       arcDrops.forEach((d, idx) => {
         d.visible = spraying
         if (!spraying) return
         const u = (idx / arcDrops.length + t * 4.2) % 1
-        const px = originX + (c.x - originX) * u
-        const pz = originZ + (c.z - originZ) * u
-        const py = 0.72 + Math.sin(u * Math.PI) * 1.85
+        const px = truckX + (c.x - truckX) * u
+        const pz = originZ + (destZ - originZ) * u
+        const py = originY + (targetY - originY) * u + Math.sin(u * Math.PI) * 1.45
         d.position.set(px, py, pz)
-        d.scale.setScalar(0.8 + 0.5 * u)
+        d.scale.setScalar(0.78 + 0.55 * u)
       })
     })
   },
