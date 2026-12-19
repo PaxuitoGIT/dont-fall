@@ -443,8 +443,8 @@ function updateGifts(m, s, t, { palette }) {
     }
 
     const emberScale = 0.78 + urg * 0.85 + Math.sin(t * 4.5 + i * 1.2) * 0.09
-    emberOuter.scale.setScalar(emberScale)
-    emberCore.scale.setScalar(emberScale * 0.92)
+    emberOuter.scale.setScalar(0.2 * emberScale)
+    emberCore.scale.setScalar(0.11 * emberScale * 0.92)
     emberOuter.material.color.copy(colors.emberLow).lerp(colors.emberHigh, urg * 0.65)
     emberCore.material.color.copy(colors.emberHigh)
   })
@@ -735,11 +735,11 @@ function updateClimb(m, s, t) {
   beacons.forEach((b, i) => {
     const glow = 0.5 + 0.5 * Math.sin(t * 3.8 + i * 1.7)
     b.material.color.copy(colors.ledOff).lerp(colors.ledOn, glow)
-    b.scale.setScalar(0.92 + glow * 0.16)
+    b.scale.setScalar(0.12 * (0.88 + glow * 0.35))
   })
   billboards.forEach((screen, i) => {
     const glow = 0.85 + 0.15 * Math.sin(t * 3.4 + i * 2.1)
-    screen.scale.setScalar(0.98 + glow * 0.02)
+    screen.scale.set(1.02, 0.42 * (0.96 + glow * 0.04), 0.025)
   })
   bannerSegs.forEach((seg) => {
     const idx = seg.userData.idx
@@ -866,7 +866,7 @@ function floorTick(m, s, t) {
   beacons.forEach((b) => {
     const glow = 0.5 + 0.5 * Math.sin(t * 3.8 + b.userData.idx * 1.4)
     b.material.color.copy(colors.beaconOff).lerp(colors.beaconOn, glow)
-    b.scale.setScalar(0.92 + glow * 0.16)
+    b.scale.setScalar(0.28 * (0.92 + glow * 0.16))
   })
 
   a.collapse.forEach((when, i) => {

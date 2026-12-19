@@ -1786,8 +1786,8 @@ export function init(canvas) {
       targetPos.set(fx, 13.4 * zoom, fz + 10.6 * zoom)
       targetLook.set(fx, 0, fz - 3.6)
     } else if (s.game === 13) {
-      targetPos.set(0, 4.1, 14.8 * zoom)
-      targetLook.set(0, 3.85, 0)
+      targetPos.set(0, 4.4, 18.6 * zoom)
+      targetLook.set(0, 4.35, 0)
     } else {
       const followed = s.phase === 'play' && s.players.find((p) => p.id === watch && p.active)
       if (followed && !pointerGame) {
@@ -2216,7 +2216,7 @@ export function init(canvas) {
         const a = s.arena,
           d = arenas[s.game]
         if (extras[s.game]) {
-          extras[s.game].update(d.model, s, t, arenaKit)
+          extras[s.game].update(d.model, s, t, { ...arenaKit, myId: meta.myId })
         } else if (s.game === 4) {
           const lanes = a.lanes || []
           const camRow = Math.max(0, Math.round(-crossyFocusZ / 2))
