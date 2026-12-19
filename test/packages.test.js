@@ -122,9 +122,9 @@ test('S5 dive and push work in Lluvia de paquetes while jump is disabled and Pix
   assert.ok(Math.hypot(rBot.players[1].input.x || 0, rBot.players[1].input.z || 0) > 0)
 })
 
-test('U3 Room draws all 15 unique districts and avoids 3 identical draws in a row', () => {
+test('U3 Room draws all 14 unique districts and avoids 3 identical draws in a row', () => {
   const seen = new Set()
-  const ids = Array.from({ length: 15 }, (_, id) => id)
+  const ids = Array.from({ length: 14 }, (_, id) => id)
   for (const id of ids) {
     const r = new Room('ABCDE', [{ id: 'x', topic: 'T', difficulty: 'Fácil', options: [], answer: 'A' }])
     r.random = () => (id + 0.5) / ids.length
@@ -145,11 +145,11 @@ test('U3 Room draws all 15 unique districts and avoids 3 identical draws in a ro
   r2.random = () => 0.99
   for (let i = 0; i < 3; i++) r2.add(String(i), 'Ada' + i)
   r2.handle('0', { type: 'start' }, 0)
-  r2.history = [14, 14]
+  r2.history = [13, 13]
   for (const p of r2.players) r2.answers.set(p.id, 'A')
   r2.reveal(0)
   r2.tick(r2.end, 0.05)
-  assert.notEqual(r2.game, 14)
+  assert.notEqual(r2.game, 13)
   assert.equal(r2.drawGames.length, ids.length)
   assert.deepEqual(new Set(r2.drawGames), new Set(ids))
   assert.ok(r2.drawGames.includes(r2.game))

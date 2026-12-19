@@ -41,7 +41,7 @@ function portArt() {
 <path stroke-width="14" stroke-linecap="round" d="M31 98l167-54"/><path stroke="#ff4637" stroke-width="9" stroke-linecap="round" d="M31 98l167-54"/><path stroke="white" stroke-width="9" stroke-dasharray="9 13" d="M31 98l167-54"/><circle cx="113" cy="71" r="11" fill="#ffd532"/></g><path fill="none" stroke="#fff9ae" stroke-width="3" d="M159 44q32-17 49-7m-39-5 19-6M52 105l27-7"/>`
 }
 export function districtArt(index) {
-  const art = index === 14 ? portArt() : (extras[index]?.art() ?? posterArt(index))
+  const art = index === 3 ? portArt() : (extras[index]?.art() ?? posterArt(index))
   return '<svg aria-hidden="true" viewBox="0 0 220 122">' + art + '</svg>'
 }
 

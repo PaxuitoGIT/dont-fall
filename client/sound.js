@@ -1,6 +1,22 @@
 const tracks = {}
-let current, voice
+let current, voice, seekCancel
 const defaults = { music: 0.32, voice: 0.7, fx: 0.42 }
+const DISTRICT_MUSIC = [
+  'mercado', // 0 · Mercado a la fuga
+  'neon', // 1 · Plaza Neón
+  'paquetes', // 2 · Lluvia de paquetes
+  'neon', // 3 · Puerto Grúa
+  'mercado', // 4 · Hora punta
+  'mercado', // 5 · Rey del parque
+  'mercado', // 6 · Memoria musical
+  'paquetes', // 7 · Obra exprés
+  'neon', // 8 · Estallido en cadena
+  'paquetes', // 9 · Salto de altura
+  'paquetes', // 10 · Suelo en obras
+  'neon', // 11 · Vuelo rasante
+  'neon', // 12 · Bomba de confeti
+  'paquetes', // 13 · Alarma de incendios
+]
 const mix = { ...defaults }
 try {
   const saved = JSON.parse(localStorage.getItem('mix'))
@@ -44,19 +60,38 @@ export function volume(key, value) {
   refresh()
   if (current?.paused && mix.music) current.play().catch(() => {})
 }
-function music(name, loop = false) {
+export function unlockAudio() {
+  if (!context && mix.fx && typeof AudioContext === 'function') context = new AudioContext()
+  if (context?.state === 'suspended') context.resume?.().catch(() => {})
+  if (typeof Audio !== 'undefined') clip('entrada').preload = 'auto'
+  if (current?.paused && mix.music > 0) current.play().catch(() => {})
+}
+function music(name, loop = false, rate = 1, elapsed = 0) {
+  seekCancel?.()
+  seekCancel = null
   current?.pause()
   current = name ? clip(name) : null
   if (!current) return
-  current.currentTime = 0
+  const targetTime = Math.max(0, elapsed * rate)
   current.loop = loop
-  current.playbackRate = 1
+  current.playbackRate = rate
   if ('preservesPitch' in current) current.preservesPitch = true
+  if (targetTime > 0 && current.readyState < 1 && typeof current.addEventListener === 'function') {
+    const track = current
+    const onMeta = () => {
+      seekCancel = null
+      if (current === track) track.currentTime = targetTime
+    }
+    track.addEventListener('loadedmetadata', onMeta, { once: true })
+    seekCancel = () => track.removeEventListener?.('loadedmetadata', onMeta)
+  } else {
+    current.currentTime = targetTime
+  }
   refresh()
   current.play().catch(() => {})
 }
 export function musicRate(rate = 1) {
-  if (!current || !Number.isFinite(rate)) return
+  if (!current || current === tracks.entrada || !Number.isFinite(rate)) return
   const clamped = Math.max(0.5, Math.min(2, Number(rate.toFixed(3))))
   if (Math.abs((current.playbackRate || 1) - clamped) >= 0.008) current.playbackRate = clamped
 }
@@ -243,11 +278,15 @@ export function robotSad() {
     o.stop(at + dur + 0.04)
   })
 }
-export function sound(phase, game, overtime, hasWinner = false) {
+export function sound(phase, game, overtime, hasWinner = false, elapsed = 0) {
   voice?.pause()
   if (phase === 'lobby') {
+    clip('entrada').preload = 'auto'
     music('sala', true)
     speak('saludo')
+  } else if (phase === 'intro') {
+    // Fit the local eight-second fanfare to the shared 6.2 s camera clock.
+    music('entrada', false, 8 / 6.2, Math.max(0, Math.min(6.2, elapsed)))
   } else if (phase === 'question') music('pregunta')
   else if (phase === 'reveal') {
     music('trampilla')
@@ -264,10 +303,7 @@ export function sound(phase, game, overtime, hasWinner = false) {
     if (hasWinner) winJingle()
     else tieCue()
   } else if (phase === 'play') {
-    music(
-      overtime ? 'prorroga' : ['mercado', 'neon', 'paquetes', 'neon', 'mercado'][game] || 'mercado',
-      true,
-    )
+    music(overtime ? 'prorroga' : DISTRICT_MUSIC[game] || 'mercado', true)
     beep(850)
   } else if (phase === 'final') {
     music('final')

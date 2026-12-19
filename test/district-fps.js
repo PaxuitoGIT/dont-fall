@@ -46,7 +46,7 @@ try {
   console.log(JSON.stringify({ renderer, headed, software, viewport: [1280, 720], bots: 3 }))
   await click('sandbox')
   const names = await page.locator('[data-act="sandbox-go"] strong').allTextContents()
-  assert.equal(names.length, 15)
+  assert.equal(names.length, 14)
   assert.ok(names.includes('Hora punta'))
   assert.equal(new Set(names).size, names.length)
   for (const [id, district] of names.entries()) {

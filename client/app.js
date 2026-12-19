@@ -14,6 +14,7 @@ import {
   robotSad,
   audioSettings,
   volume,
+  unlockAudio,
 } from './sound.js'
 import {
   $,
@@ -237,7 +238,7 @@ function draw(s) {
       }
     }
     if (s.phase === 'draw' && fromPhase === 'reveal') triggerCurtain('curtain-draw')
-    sound(s.phase, s.game, s.arena?.overtime, !!s.winner)
+    sound(s.phase, s.game, s.arena?.overtime, !!s.winner, (s.now - s.start) / 1000)
   }
   document.body.className = s.phase + (s.sandbox ? ' sandbox' : '')
   ui.innerHTML =
@@ -270,7 +271,7 @@ socket.on('state', (s) => {
     if (s.players.some((p) => p.stun > 0 && !(state.players.find((q) => q.id === p.id)?.stun > 0)))
       bonk()
     if (
-      (s.game === 1 || s.game === 3 || s.game === 14 || s.game === 4) &&
+      (s.game === 1 || s.game === 3 || s.game === 4) &&
       s.players.some((p) => !p.active && state.players.find((q) => q.id === p.id)?.active)
     )
       fallWhistle()
@@ -667,6 +668,7 @@ document.addEventListener('click', async (e) => {
       break
     }
     case 'start':
+      unlockAudio()
       send('start', { intro: true })
       break
     case 'skip-intro':
@@ -696,6 +698,7 @@ function movement() {
   })
 }
 window.addEventListener('keydown', (e) => {
+  unlockAudio()
   if (modal.open || !state || e.target.tagName === 'INPUT') return
   if (state.phase === 'question') {
     if (e.key === 'Enter') {
@@ -791,6 +794,7 @@ window.addEventListener('pointermove', (e) => {
   }
 })
 window.addEventListener('pointerdown', (e) => {
+  unlockAudio()
   if (e.button !== 0 || !state || modal.open) return
   if (isGhostTurn()) {
     if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
@@ -860,7 +864,7 @@ function simple(s) {
   }
   scene.innerHTML = s.question
     ? ''
-    : s.game === 3 || s.game === 14
+    : s.game === 3
       ? `<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="-7.5 -4.5 15 9" preserveAspectRatio="none"><circle r="4" fill="#20325e" stroke="#55ffcd" stroke-width=".08"/><path d="M-4 0H4" stroke="#ff592a" stroke-width=".28" transform="rotate(${((a?.angle ?? 0) * 180) / Math.PI})"/></svg>`
       : s.game === 2
         ? Array.from({ length: 15 }, (_, i) => {
@@ -979,7 +983,7 @@ function frame(t) {
           (me()?.active
             ? '🏁 ' + (me().progress || 0) + ' m · ¡Esquiva coches y usa las grúas!'
             : '🏁 Carrera · Máx. ' + Math.max(0, ...s.players.map((p) => p.progress || 0)) + ' m')
-        : s.game === 3 || s.game === 14
+        : s.game === 3
           ? (a.overtime ? 'PRÓRROGA · ' : '') +
             (a.turning
               ? 'Barra desactivada · Cambio de giro'

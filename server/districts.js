@@ -25,11 +25,11 @@ export const DISTRICTS = [
   },
   {
     id: 3,
-    name: 'Barrido municipal',
-    short: 'Barrido',
+    name: 'Puerto Grúa',
+    short: 'Puerto',
     category: 'Supervivencia',
     duration: '24 s',
-    desc: 'Salta la barra giratoria y empuja',
+    desc: 'Salta la barra giratoria del puerto cada vez más rápida',
   },
   {
     id: 4,
@@ -46,7 +46,7 @@ export const DISTRICTS = [
     category: 'Control',
     duration: '24 s',
     desc: 'Mantén el centro más tiempo que tus rivales',
-    keys: 'WASD · Mover   E o clic · Empujar',
+    keys: 'WASD · Mover   Clic izq. · Empujar',
   },
   {
     id: 6,
@@ -73,7 +73,7 @@ export const DISTRICTS = [
     category: 'Supervivencia',
     duration: '24 s',
     desc: 'Coloca bombas y evita las explosiones en cruz',
-    keys: 'WASD · Mover   E o clic · Bomba',
+    keys: 'WASD · Mover   Clic izq. · Bomba',
   },
   {
     id: 9,
@@ -91,7 +91,7 @@ export const DISTRICTS = [
     category: 'Supervivencia',
     duration: '24 s',
     desc: 'Corre antes de que caigan las baldosas',
-    keys: 'WASD · Mover   Espacio · Saltar   E o clic · Empujar',
+    keys: 'WASD · Mover   Espacio · Saltar   Clic izq. · Empujar',
   },
   {
     id: 11,
@@ -99,7 +99,7 @@ export const DISTRICTS = [
     short: 'Vuelo',
     category: 'Supervivencia',
     duration: '24 s',
-    desc: 'Esquiva los proyectiles con tu avión',
+    desc: 'Esquiva los proyectiles con tu helicóptero',
     keys: 'Ratón o WASD · Pilotar',
   },
   {
@@ -109,7 +109,7 @@ export const DISTRICTS = [
     category: 'Supervivencia',
     duration: '24 s',
     desc: 'Pasa la bomba antes de que estalle',
-    keys: 'WASD · Tocar al rival   E o clic · Empujar',
+    keys: 'WASD · Tocar al rival   Clic izq. · Empujar',
   },
   {
     id: 13,
@@ -119,14 +119,5 @@ export const DISTRICTS = [
     duration: '24 s',
     desc: 'Apaga más incendios que tus rivales',
     keys: 'Ratón · Apuntar   Clic · Apagar',
-  },
-  {
-    id: 14,
-    name: 'Puerto Grúa',
-    short: 'Puerto',
-    category: 'Supervivencia',
-    duration: '24 s',
-    desc: 'Salta la barra del puerto cada vez más rápida',
-    keys: 'WASD · Mover   Espacio · Saltar   E o clic · Empujar',
   },
 ]

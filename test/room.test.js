@@ -62,7 +62,7 @@ test('I4 host handover, qualifier abandonment win reason and last player returns
       100,
     )
   r.tick(120, 0.05)
-  r.random = () => 0.5 / 15
+  r.random = () => 0.5 / 14
   r.tick(4200, 0.05)
   assert.equal(r.phase, 'draw')
   assert.equal(r.game, 0)

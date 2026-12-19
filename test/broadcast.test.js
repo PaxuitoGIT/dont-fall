@@ -17,7 +17,7 @@ import {
   line,
 } from '../client/broadcast.js'
 test('S3 3-quadrant reel rotates all districts, decelerates monotonically and lands on the server choice', () => {
-  const ids = Array.from({ length: 15 }, (_, id) => id)
+  const ids = Array.from({ length: 14 }, (_, id) => id)
   assert.deepEqual(
     DISTRICTS.map((d) => d.id),
     ids,

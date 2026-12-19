@@ -179,7 +179,7 @@ try {
     // Choose the district on the first roll, preserving the original arena fixtures.
     room.random = () => {
       room.random = () => [0.11, 0.35, 0.59, 0.79][i] ?? 0.11
-      return (i + 0.5) / 15
+      return (i + 0.5) / 14
     }
     if (i === 0) {
       assert.equal(room.q.id, 'Q001')
@@ -208,7 +208,7 @@ try {
         const gamesSeen = await a
           .locator('.wheel-card')
           .evaluateAll((els) => new Set(els.map((el) => el.dataset.game)).size)
-        assert.equal(gamesSeen, 15)
+        assert.equal(gamesSeen, 14)
         await a.waitForTimeout(450)
         await capture('draw')
       }
@@ -287,7 +287,7 @@ try {
   assert.equal(report.rounds, 5)
   assert.equal(report.rehearsal, true)
   assert.equal(report.players[0].score, 5)
-  assert.equal(report.fpsByDistrict.length, 15)
+  assert.equal(report.fpsByDistrict.length, 14)
   assert.ok(report.fpsByDistrict.every((n) => n === null || n > 0))
   assert.doesNotMatch(JSON.stringify(report), /Binhao|Canberra|Daniel/)
   await click(a, 'rematch')
@@ -315,7 +315,7 @@ try {
   await wait('lobby')
   assert.deepEqual(errors, [])
   console.log(
-    'PASS · two browsers, filter, 15-district draw, five districts played, movement, 5 points, rematch (accelerated server fixture)',
+    'PASS · two browsers, filter, 14-district draw, five districts played, movement, 5 points, rematch (accelerated server fixture)',
   )
 } finally {
   await browser?.close()

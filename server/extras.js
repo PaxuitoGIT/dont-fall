@@ -3,7 +3,7 @@ import { hazards } from './hazards.js'
 import { arcade } from './arcade.js'
 
 export const extras = { ...park, ...hazards, ...arcade }
-export const isSweep = (game) => game === 3 || game === 14
+export const isSweep = (game) => game === 3
 
 export function extraResult(game, arena, winner, solo) {
   if (!winner) {

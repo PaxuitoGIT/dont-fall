@@ -491,7 +491,7 @@ export function action(r, p, type) {
     p.vx = p.dx * 13
     p.vz = p.dz * 13
     p.cool = 1.15
-  } else if (type === 'use' && (lobby || [1, 2, 3, 4, 5, 10, 12, 14].includes(r.game))) {
+  } else if (type === 'use' && (lobby || [1, 2, 3, 4, 5, 10, 12].includes(r.game))) {
     if (isSweep(r.game)) {
       if (p.pushWait > 0) return
       p.pushWait = 2
@@ -761,8 +761,8 @@ export function simulate(r, dt) {
       if (a.finishIn <= 0) return a.outcome
       return
     }
-    const reverse = r.game === 14 ? Infinity : a.overtime ? 4.5 : 12
-    const pace = (a.overtime ? 1.65 : 1.04) + a.elapsed * (r.game === 14 ? 0.1 : 0.064)
+    const reverse = a.overtime ? 4.5 : 12
+    const pace = (a.overtime ? 1.65 : 1.04) + a.elapsed * 0.075
     a.speed = a.elapsed < 0.85 ? 0 : pace * Math.max(-1, Math.min(1, (reverse - a.elapsed) / 0.8))
     a.turning = Math.abs(reverse - a.elapsed) < 0.85
     a.warning = reverse - a.elapsed < 2.2 && reverse > a.elapsed

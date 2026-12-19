@@ -173,7 +173,7 @@ test('Lluvia de paquetes ghost unleashes unlimited mild radial gusts on a 3-seco
   assert.equal(r.arena.ghostFx[0].mode, 'gust')
 })
 
-test('Barrido municipal ghost gives unlimited mild pushes on a 3-second cooldown', () => {
+test('Puerto Grúa ghost gives unlimited mild pushes on a 3-second cooldown', () => {
   const r = setupGhostMatch(3)
   const human = r.players[0]
   const target = r.players[1]
@@ -189,8 +189,8 @@ test('Barrido municipal ghost gives unlimited mild pushes on a 3-second cooldown
   assert.ok(human.ghost.reveal > 0)
 })
 
-test('I5 shields and cooldowns limit ghost actions across 15 districts', () => {
-  for (let game = 0; game < 15; game++) {
+test('I5 shields and cooldowns limit ghost actions across 14 districts', () => {
+  for (let game = 0; game < 14; game++) {
     const cooldown = game === 0 ? 4 : 3
     for (const overtime of [false, true]) {
       const r = setupGhostMatch(game)

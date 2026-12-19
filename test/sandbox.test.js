@@ -67,7 +67,7 @@ test('solo sandbox launches the original five districts directly without scoring
       for (let t = 1310; t <= 2500 && r.phase === 'play'; t += 50) r.tick(t, 0.05)
       assert.equal(r.phase, 'result')
       assert.equal(r.winner, null)
-      assert.match(r.winReason, /Eliminado en Barrido municipal/)
+      assert.match(r.winReason, /Eliminado en Puerto Grúa/)
     } else {
       const works = r.arena.lanes.find((l) => l.type === 'works')
       r.players[0].row = works.row
@@ -85,7 +85,7 @@ test('solo sandbox launches the original five districts directly without scoring
 })
 
 test('solo sandbox supports normal play and overtime in each expansion district', () => {
-  for (let game = 5; game < 15; game++) {
+  for (let game = 5; game < 14; game++) {
     for (const overtime of [false, true]) {
       const r = new Room('SBX' + game, sampleBank, () => 0.25)
       r.add('solo', 'Daniel')
@@ -162,7 +162,7 @@ test('sandbox enforces host authorization, ignores invalid games, blocks competi
   assert.equal(r.phase, 'lobby')
   assert.equal(r.sandbox, null)
 
-  r.handle('host', { type: 'sandboxStart', game: 15, overtime: false }, 20)
+  r.handle('host', { type: 'sandboxStart', game: 14, overtime: false }, 20)
   assert.equal(r.phase, 'lobby')
   assert.equal(r.sandbox, null)
 

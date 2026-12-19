@@ -16,7 +16,7 @@ function practice(game, bots = 0, overtime = false) {
   return r
 }
 
-for (let game = 5; game <= 14; game++) {
+for (let game = 5; game <= 13; game++) {
   test(
     'district ' + game + ' completes solo and with three bots without awarding practice points',
     () => {
@@ -37,7 +37,7 @@ for (let game = 5; game <= 14; game++) {
 }
 
 test('a real draw can select each new district and award at most one point, including overtime', () => {
-  for (let game = 5; game <= 14; game++) {
+  for (let game = 5; game <= 13; game++) {
     const r = new Room(
       'MATCH',
       bank,
@@ -48,7 +48,7 @@ test('a real draw can select each new district and award at most one point, incl
     r.handle('host', { type: 'bot' }, 0)
     r.handle('host', { type: 'start' }, 0)
     r.set('reveal', 10, 4000)
-    r.random = () => (game + 0.5) / 15
+    r.random = () => (game + 0.5) / 14
     r.tick(4010, 0.033)
     assert.equal(r.game, game)
     assert.ok(r.drawGames.includes(game))
@@ -119,18 +119,4 @@ test('a push transfers the bomb only after shield expiry', () => {
   r.handle('host', push, 4300)
   assert.equal(r.arena.carrier, q.id)
   assert.equal(q.shield, 1)
-})
-
-test('the port crane accelerates through the usual reversal in both modes', () => {
-  for (const overtime of [false, true]) {
-    const r = practice(14, 0, overtime)
-    r.arena.elapsed = overtime ? 4.1 : 11.6
-    r.tick(1233, 0.033)
-    const speed = r.arena.speed
-    r.arena.elapsed += 1
-    r.tick(1266, 0.033)
-    assert.ok(r.arena.speed > speed && speed > 0)
-    assert.equal(r.arena.turning, false)
-    assert.equal(r.arena.warning, false)
-  }
 })
