@@ -37,6 +37,9 @@ jobs:
       - run: npm run smoke
         env:
           PW_CHANNEL: ${{ steps.browser.outputs.channel }}
+      - run: npm run mobile
+        env:
+          PW_CHANNEL: ${{ steps.browser.outputs.channel }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

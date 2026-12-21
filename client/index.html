@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Don't Fall! · El concurso</title>
     <link rel="icon" href="data:," />
     <link rel="preload" href="/cover.png" as="image" />
@@ -18,6 +18,14 @@
     <nav id="tools" aria-label="Controles"></nav>
     <dialog id="modal"></dialog>
     <div id="toast" role="status" hidden></div>
+    <div id="touch-controls" hidden></div>
+    <div
+      id="rotate-lock"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Orientación horizontal requerida"
+      hidden
+    ></div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

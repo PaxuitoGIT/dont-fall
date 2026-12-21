@@ -317,7 +317,10 @@ export class Room {
         recent.length === 2 && recent[0] === recent[1]
           ? ALL_GAMES.filter((g) => g !== recent[0])
           : ALL_GAMES
-      this.game = pool[Math.floor(this.random() * pool.length)]
+      this.game =
+        this.config.rehearsal && this.q?.id === 'Q001'
+          ? 11
+          : pool[Math.floor(this.random() * pool.length)]
       this.drawGames = pickDrawGames(this.game, this.random)
       this.history.push(this.game)
       arena(

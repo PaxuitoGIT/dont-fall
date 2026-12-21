@@ -16,7 +16,7 @@ Use Node.js 24 to match CI. From the project root, run `npm ci`, `npm run build`
 
 Choose **Crear sala**, enter a name and share the five-character code. A second window can join with **Unirse a sala**. For solo practice select **Añadir rival de práctica** to add up to three bots (Pixel, Byte and Chip) and adjust the **Dificultad de la IA** slider from **Fácil** to **Muy difícil**. Bots know the answer in rehearsal-style practice, though lower AI profiles introduce misses across formats; two or more bots guarantee a duel even when every human misses. Hosts can also open **Probar minijuegos** to launch any of the 14 playable districts directly without affecting scores. Avoid including practice matches in balance measurements.
 
-For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia** in the question settings. Enable the monitor icon before projecting. Use 1–4 or click once to submit an option. Enter submits a typed answer. The answer order changes. For a live duel at least two people must select Canberra.
+For a classroom rehearsal, keep Cultura general and Mixta or Fácil enabled and select **Ensayo · Empezar con Australia (Vuelo rasante)** in the question settings; answering Australia scripts the first roulette draw to **Vuelo rasante** (`11`). Enable the monitor icon before projecting. Use 1–4 or click once to submit an option. Enter submits a typed answer. The answer order changes. For a live duel at least two people must select Canberra. On mobile touch devices, rotate horizontally to unlock the virtual joystick, **Hora punta** D-pad, per-district action buttons and direct touch aiming.
 
 The default server only accepts local connections. For a permitted classroom network, run `npm.cmd run preflight` after building, then `npm.cmd run lan`. Use the printed URL on all machines. See the [demo runbook](Docs/en/Demo-runbook.md) for adapter selection and fallback. Other participants open the host laptop's LAN address on port 3173. All browsers must reach the same server. No external API or CDN is needed after installation. Rooms are temporary and a process restart ends every match.
 
@@ -27,6 +27,7 @@ The default server only accepts local connections. For a permitted classroom net
 | `npm run check` | Consistent formatting across JS, HTML and CSS |
 | `npm test` | Rules, all 300 question keys, mixed pools, deadlines and isolated Socket.IO rooms |
 | `npm run smoke` | Two isolated browser contexts, all playable districts, accelerated round ends, victory and rematch |
+| `npm run mobile` | Emulated mobile portrait lock, landscape touch HUD, lobby, all 14 districts (`0..13`), ghost tap and rehearsal draw |
 | `node test/studio.js` | Projection and audience controls with one browser and three socket clients |
 | `npm run group` | Three then four Chrome contexts on one machine, accelerated direct scoring, standings and rematch |
 | `npm run fps` | Measure all 14 playable 1280 × 720 district rounds with three bots. Use `npm run fps -- --headed` on the classroom laptop. See [field checks](Docs/en/Field-check.md). |

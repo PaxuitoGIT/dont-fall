@@ -16,7 +16,7 @@ Base de revisión del [GDD](GDD.md). Los requisitos recogen la experiencia solic
 | RF-08 | Saber qué pasa al perder un compañero. | Tras perder la conexión, se reserva el puesto 12 segundos sin detener el reloj. El primer humano conectado asume el control. Salir explícitamente libera el puesto al instante. Con menos de dos jugadores al expirar la reserva durante la partida, se vuelve a la sala. |
 | RF-09 | Ver las reacciones de todos. | Con 2, 3 o 4 participantes hay un primer plano por avatar, nombre, puntos, reloj y pregunta debajo. La revelación precede a la vista de las trampillas. |
 | RF-10 | Resolver preguntas variadas. | El objetivo son 300 preguntas revisadas en castellano. Se pueden jugar test, huecos, verdadero o falso, anagramas, retos visuales, banderas, imágenes y operaciones. Un recurso ausente no penaliza al grupo. |
-| RF-11 | Interactuar físicamente. | Entre las catorce pruebas hay saltos, choques, empujones, planchas, lanzamientos, turbo, bombas y control con ratón (vuelo y disparo de agua en la fachada vertical) mediante clic izquierdo como acción principal. Cada zona explica sus acciones y ofrece un encuadre adecuado. |
+| RF-11 | Interactuar físicamente. | Entre las catorce pruebas hay saltos, choques, empujones, planchas, lanzamientos, turbo, bombas y control con ratón o toque directo (vuelo y disparo de agua en la fachada vertical) mediante clic izquierdo o botones táctiles por distrito en móvil horizontal. Cada zona explica sus acciones y ofrece un encuadre adecuado. |
 | RF-12 | Reconocer al presentador. | El robot con cabeza de televisor y traje de gala presenta la pregunta y reacciona al resultado sin dar pistas. |
 | RF-13 | Tener algo que hacer al caer. | La cámara y las reacciones son visuales. El fantasma puede apartar monedas o empujar cada 4 s en Mercado, salvo la moneda de prórroga. En los otros distritos dispone de acciones ilimitadas con recarga de 3 s. El servidor aplica recargas y escudos. Los empujones pueden influir en el resultado, sin conceder puntos ni cambiar el reloj directamente. |
 | RF-14 | Personalizar mi avatar. | El vestuario muestra nombre, color, peinado, expresión y accesorios con previsualización. El aspecto elegido se mantiene en sala, ronda y revancha. No cambia la física. |
@@ -43,7 +43,7 @@ Base de revisión del [GDD](GDD.md). Los requisitos recogen la experiencia solic
 
 | ID | Criterio propuesto | Comprobación |
 |---|---|---|
-| RNF-01 | Acceso sin instalación de juego desde navegador de escritorio. | Abrir la URL desde dos equipos sin entorno de desarrollo y anotar navegador, versión y sistema. |
+| RNF-01 | Acceso sin instalación de juego desde navegador de escritorio o móvil en horizontal. | Abrir la URL desde dos equipos o teléfonos en horizontal sin entorno de desarrollo y anotar navegador, versión y sistema. En móvil táctil en vertical se bloquea la vista hasta rotar a apaisado. |
 | RNF-02 | Consistencia de la sesión. | En una partida de cuatro clientes no hay discrepancias de distrito, ganador o puntos al cerrar cada ronda. |
 | RNF-03 | Fluidez en el equipo de demostración. | Medir una prueba completa con cuatro personajes. Objetivo de al menos 30 imágenes por segundo de media a 1280 × 720. |
 | RNF-04 | Privacidad e independencia entre partidas. | Antes del cierre, los mensajes a otros clientes excluyen respuestas y solución. Una segunda sala no recibe eventos de la primera. |

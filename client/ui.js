@@ -90,7 +90,7 @@ export function entry(join) {
 export const instructions = `<h2>Cómo jugar</h2>
  <h3>1 · Reúne al equipo</h3><p>Crea una sala y comparte su código. Podéis jugar de 2 a 4 personas, cada una desde su navegador. Para practicar, añade hasta tres rivales de IA y ajusta su nivel.</p>
  <h3>2 · ¡No te caigas!</h3><p>Confirma tu respuesta en 10 segundos. Si solo aciertas tú, ganas el punto. Si fallas, caes por la trampilla y vuelves en la siguiente pregunta.</p>
- <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre todos los minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Puerto Grúa salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras.</p>
+ <h3>3 · Gana el duelo</h3><p>Si hay varios aciertos, la ruleta sortea entre todos los minijuegos. En Mercado recoge monedas, en Plaza quédate sobre el símbolo, en Lluvia de paquetes esquiva las zonas marcadas, en Puerto Grúa salta la barra con Espacio y en Hora punta cruza casilla a casilla evitando coches y usando grúas sobre las obras. En móvil juega siempre en horizontal usando el joystick, las flechas y los botones táctiles en pantalla.</p>
  <h3>4 · Llega a cinco puntos</h3><p>El primer concursante que lo consiga se lleva la copa.</p>${button('close', '¡Entendido!', 'primary')}`
 export function mixer(mix) {
   return (
@@ -202,7 +202,7 @@ export function filters(s, id) {
   return `<h2>Preguntas</h2><fieldset ${host ? '' : 'disabled'}><label>Dificultad<select id="level">${['Mixta', 'Fácil', 'Media', 'Difícil'].map((l) => '<option ' + (l === s.config.level ? 'selected' : '') + '>' + l + '</option>').join('')}</select></label>
  <div class="topic-head"><h3>Temas</h3><div>${button('all', 'Marcar todos', 'plain')}${button('none', 'Desmarcar todos', 'plain')}</div></div>
  <div class="topics">${s.topics.map((v, i) => `<label><input type="checkbox" value="${i}" ${s.config.topics.includes(v) ? 'checked' : ''}>${esc(v)}</label>`).join('')}</div>
- <label style="display:flex"><input type="checkbox" id="rehearsal" ${s.config.rehearsal ? 'checked' : ''} ${rehearsalOk ? '' : 'disabled'}>Ensayo · Empezar con Australia</label>
+ <label style="display:flex"><input type="checkbox" id="rehearsal" ${s.config.rehearsal ? 'checked' : ''} ${rehearsalOk ? '' : 'disabled'}>Ensayo · Empezar con Australia (Vuelo rasante)</label>
  <p id="pool">${poolText(s.count)}</p></fieldset>${button('close', 'Listo', 'primary')}`
 }
 export function wardrobe(s, id) {
@@ -340,11 +340,12 @@ export function ghostHud(s, p) {
     : exhausted
       ? 0
       : 100
+  const isTouch = typeof document !== 'undefined' && document.body?.dataset?.touch === 'yes'
   const status = exhausted
     ? '<span class="ghost-state empty">Sin usos en esta prueba</span>'
     : cooling
       ? '<span class="ghost-state wait">Recargando ' + g.cool.toFixed(1) + ' s</span>'
-      : '<span class="ghost-state ready">¡Listo! Haz clic</span>'
+      : '<span class="ghost-state ready">' + (isTouch ? '¡Listo! Toca' : '¡Listo! Haz clic') + '</span>'
   const pips =
     g.maxCharges != null
       ? '<div class="ghost-charges">' +
@@ -360,8 +361,10 @@ export function ghostHud(s, p) {
       : '<div class="ghost-charges"><span>' + meta.rule + '</span></div>'
   const followed = g.follow ? s.players.find((q) => q.id === g.follow && q.active) : null
   const hint = followed
-    ? 'Siguiendo a ' + esc(followed.name) + ' · Clic para actuar'
-    : 'Mueve el ratón · Clic izquierdo para actuar'
+    ? 'Siguiendo a ' + esc(followed.name) + (isTouch ? ' · Toca para actuar' : ' · Clic para actuar')
+    : isTouch
+      ? 'Toca la arena para actuar'
+      : 'Mueve el ratón · Clic izquierdo para actuar'
   return `<div class="ghost-kicker">👻 MODO FANTASMA</div><strong>${meta.title}</strong><p>${meta.desc}</p>${pips}<div class="ghost-bar"><i style="width:${pct}%"></i></div>${status}<small>${hint}</small>`
 }
 export function competition(s, id) {

@@ -13,7 +13,7 @@ En el ordenador que ejecuta el servidor, abre [el juego local](http://127.0.0.1:
 5. Mientras esperas puedes correr con **WASD** o las flechas, saltar con **Espacio** y empujar con **clic izquierdo** (el indicador inferior muestra la recarga). Las acciones de la sala no cuentan para los premios.
 6. El anfitrión elige la dificultad y marca una o varias temáticas. Puede seleccionar todas. En Mixta se busca un 50 % de preguntas fáciles, un 30 % medias y un 20 % difíciles. Si hay menos de 17 preguntas veréis un aviso. Podéis añadir temas o seguir con la selección si queda al menos una pregunta. Al agotarlas se vuelven a barajar solo las elegidas. Cuando estéis entre dos y cuatro, pulsa **Empezar** y cada personaje vuelve a su atril. Comienza el vuelo de cámara de `6,2 s` acompañado de la música de entrada; todos los jugadores humanos pueden votar **Saltar** (si estás solo con bots basta un voto) para pasar directamente a la primera pregunta.
 
-Para ensayar en clase elige Cultura general y Mixta o Fácil, y marca **Ensayo · Empezar con Australia**. El icono del monitor oculta tu selección. En el proyector usa el teclado para que el ratón no dé pistas.
+Para ensayar en clase elige Cultura general y Mixta o Fácil, y marca **Ensayo · Empezar con Australia (Vuelo rasante)**; cuando varios jugadores acierten Australia, la ruleta aterrizará directamente en **Vuelo rasante**. El icono del monitor oculta tu selección. En el proyector usa el teclado para que el ratón no dé pistas.
 
 ## Consigue cinco puntos
 
@@ -47,6 +47,13 @@ Si acertáis varios, la ruleta horizontal de tres cuadrantes (`4,2 s`) recorre l
 Los personajes chocan entre sí. Las acciones disponibles se explican antes de cada salida. Si caes, mueve el fantasma con el ratón o elige **Cambiar foco** para colocarte junto a un rival. Con un clic puedes apartar una moneda o empujar en Mercado cada 4 s (la moneda de desempate está protegida). En los demás distritos puedes actuar de forma ilimitada con recarga de 3 s (empuje cercano o ráfaga radial en Lluvia de paquetes). Espera a que se recargue y evita los escudos. También puedes reaccionar con 👏 o 👻 sobre tu fantasma.
 
 En Mercado a la fuga, Rey del parque, Memoria musical, Obra exprés y Alarma de incendios decide la puntuación de la prueba; en Hora punta y Salto de altura decide el avance o llegar a la meta; en el resto gana el último en pie. Si hay empate, solo los empatados siguen en muerte súbita (hasta dos prórrogas de nueve segundos). Si continúa el empate nadie puntúa. Quien consiga cinco puntos gana el concurso. Tras la victoria veréis el podio 3D, las estadísticas (con exportación JSON) y premios humorísticos que no alteran el marcador. Elegid **Revancha** para volver a jugar con los marcadores a cero.
+
+## Jugar desde el móvil
+
+- **Orientación horizontal obligatoria:** en móviles y dispositivos táctiles, si sujetas el teléfono en vertical verás un aviso para girarlo en horizontal (con botón de **Pantalla completa y horizontal**) antes de entrar o seguir jugando.
+- **Joystick y botones por distrito:** en el plató y en los minijuegos de movimiento libre dispones de un joystick virtual a la izquierda y botones circulares a la derecha adaptados a cada prueba (**Saltar**, **Plancha**, **Empujar**, **Lanzar**, **Turbo** o **Bomba**, con indicador de recarga).
+- **Hora punta (`4`):** sustituye el joystick por una cruceta direccional de cuatro flechas para saltar casilla a casilla.
+- **Control táctil directo:** en **Vuelo rasante (`11`)** puedes usar tanto el joystick como arrastrar el dedo sobre el cielo; en **Alarma de incendios (`13`)** basta con tocar directamente las llamas de la fachada, y en **modo fantasma** toca la arena (o pulsa **Cambiar foco**) para actuar.
 
 ## Si algo va mal
 

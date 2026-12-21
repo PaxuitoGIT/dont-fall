@@ -18,7 +18,8 @@
   "fps": "node test/district-fps.js",
   "practice": "node test/practice.js",
   "build": "node scripts/build.js",
-  "smoke": "node test/browser.js"
+  "smoke": "node test/browser.js",
+  "mobile": "node test/mobile.js"
  },
  "dependencies": {
   "@fontsource-variable/nunito": "5.3.1",
