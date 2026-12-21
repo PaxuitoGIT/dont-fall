@@ -42,6 +42,8 @@ try {
   await click('start')
   await page.waitForSelector('.choice')
   assert.equal(r.q.id, 'Q001')
+  // Disable rehearsal before reveal so the forced Mercado draw tests ghost movement and side follow.
+  r.config.rehearsal = false
   // Keep the three idle finalists on screen while the spectator tries both controls.
   const originalRandom = r.random
   r.random = () => {

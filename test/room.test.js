@@ -88,3 +88,50 @@ test('I8/I10 only host can filter before the match', () => {
   r.handle('1', { type: 'start' }, 13)
   assert.equal(r.phase, 'lobby')
 })
+test('rehearsal scripts Q001 Australia draw to Vuelo rasante (11) then resumes random draws', () => {
+  const bank = [
+    {
+      id: 'Q001',
+      topic: 'Cultura general',
+      difficulty: 'Fácil',
+      options: ['Canberra', 'Sídney'],
+      prompt: 'Capital de Australia',
+      answer: 'Canberra',
+    },
+    {
+      id: 'Q002',
+      topic: 'Cultura general',
+      difficulty: 'Fácil',
+      options: ['Madrid', 'Sevilla'],
+      prompt: 'Capital de España',
+      answer: 'Madrid',
+    },
+  ]
+  for (const rVal of [0, 0.99]) {
+    const r = new Room('REHRS', bank, () => rVal)
+    r.add('1', 'Ana')
+    r.add('2', 'Beto')
+    r.handle('1', { type: 'config', topics: ['Cultura general'], level: 'Mixta', rehearsal: true }, 1)
+    assert.equal(r.config.rehearsal, true)
+    r.handle('1', { type: 'start' }, 2)
+    assert.equal(r.q.id, 'Q001')
+    r.handle('1', { phase: 'question', round: 1, type: 'answer', value: 'Canberra' }, 10)
+    r.handle('2', { phase: 'question', round: 1, type: 'answer', value: 'Canberra' }, 11)
+    r.tick(12, 0.02)
+    assert.equal(r.phase, 'reveal')
+    r.tick(4020, 0.02)
+    assert.equal(r.phase, 'draw')
+    assert.equal(r.game, 11)
+    assert.ok(r.drawGames.includes(11))
+    r.score(r.players[0], 4100)
+    r.tick(7250, 0.02)
+    assert.equal(r.phase, 'question')
+    assert.equal(r.q.id, 'Q002')
+    r.handle('1', { phase: 'question', round: 2, type: 'answer', value: 'Madrid' }, 7260)
+    r.handle('2', { phase: 'question', round: 2, type: 'answer', value: 'Madrid' }, 7261)
+    r.tick(7270, 0.02)
+    r.tick(11280, 0.02)
+    assert.equal(r.phase, 'draw')
+    assert.equal(r.game, rVal === 0 ? 0 : 13)
+  }
+})

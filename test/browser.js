@@ -176,10 +176,11 @@ try {
   }
   for (let i = 0; i < 5; i++) {
     await wait('question')
-    // Choose the district on the first roll, preserving the original arena fixtures.
+    // Round 0 (Q001 Australia rehearsal) scripts Vuelo rasante (11); rounds 1..3 exercise 0, 1, 2.
+    const scriptedDistrict = [11, 0, 1, 2][i]
     room.random = () => {
       room.random = () => [0.11, 0.35, 0.59, 0.79][i] ?? 0.11
-      return (i + 0.5) / 14
+      return (scriptedDistrict + 0.5) / 14
     }
     if (i === 0) {
       assert.equal(room.q.id, 'Q001')
@@ -201,7 +202,7 @@ try {
     if (room.phase === 'reveal') expire()
     if (i < 4) {
       await wait('draw')
-      assert.equal(room.game, i)
+      assert.equal(room.game, scriptedDistrict)
       if (i === 2) {
         room.end += 8000
         assert.equal(await a.locator('.roulette-window[data-slots="3"]').count(), 1)
@@ -218,18 +219,20 @@ try {
       await wait('ready')
       if (room.phase === 'ready') expire()
       await wait('play')
-      if (i === 3) room.arena.elapsed = -60
+      if (scriptedDistrict === 3) room.arena.elapsed = -60
       const before = room.players[0].x
       await a.keyboard.down('d')
       await a.waitForTimeout(360)
       await a.keyboard.up('d')
       assert.ok(room.players[0].x > before)
-      await capture(['market', 'tiles', 'packages', 'sweep'][i])
+      await capture(['flight', 'market', 'tiles', 'packages'][i])
       // Deterministic terminal positions for a short smoke test.
-      if (i === 0) {
+      if (scriptedDistrict === 11) {
+        room.players[1].active = false
+      } else if (scriptedDistrict === 0) {
         room.players[0].coins = 20
         expire()
-      } else if (i === 1) {
+      } else if (scriptedDistrict === 1) {
         const ar = room.arena
         assert.equal(room.phase, 'play')
         assert.equal(ar.closed, false)
@@ -240,7 +243,7 @@ try {
           p.z = Math.floor(at / 5) * 3 - 3
         }
         ar.closing = 1
-      } else if (i === 3) {
+      } else if (scriptedDistrict === 3) {
         room.players[1].x = 5
       } else {
         const ar = room.arena

@@ -1,5 +1,6 @@
 import { extras } from './extras.js'
 import { wheelPos, wheelStep, REEL_LAND } from './broadcast.js'
+import { initTouchControls } from './touch.js'
 import { io } from 'socket.io-client'
 import {
   sound,
@@ -51,6 +52,8 @@ const socket = io(),
 import { frameCounter } from './results.js'
 let frames = frameCounter()
 const held = new Set()
+let touchMove = { x: 0, z: 0 },
+  lastMoveSent = ''
 let seatId, ticket, curtainTimer
 function triggerCurtain(cls, label = '') {
   if (!curtain) return
@@ -147,9 +150,14 @@ function popup(body, kind = '') {
   modal.dataset.kind = kind
   if (!modal.open) modal.showModal()
   held.clear()
+  touch.reset()
   movement()
+  touch.sync(state, me(), 0, true)
 }
-modal.addEventListener('close', () => (modal.innerHTML = ''))
+modal.addEventListener('close', () => {
+  modal.innerHTML = ''
+  touch.sync(state, me(), 0, false)
+})
 function tools() {
   $('#tools').innerHTML =
     (state && ['question', 'lobby'].includes(state.phase)
@@ -163,6 +171,8 @@ function reset() {
   state = null
   watch = null
   view = ''
+  lastMoveSent = ''
+  touch.reset()
   document.body.className = 'menu'
   delete document.body.dataset.project
   ui.innerHTML = menu()
@@ -170,6 +180,7 @@ function reset() {
   modal.close()
   sound()
   tools()
+  touch.sync(null, null, 0, false)
 }
 function startScene() {
   if (loading) return
@@ -230,6 +241,8 @@ function draw(s) {
     $('#toast').hidden = true
     choice = -1
     held.clear()
+    lastMoveSent = ''
+    touch.reset()
     if (s.phase === 'intro') whoosh()
     if (s.phase === 'lobby') frames = frameCounter()
     if (s.phase === 'question') {
@@ -255,7 +268,8 @@ function draw(s) {
           : competition(s, id)
   names.replaceChildren()
   tools()
-  if ($('#typed')) $('#typed').focus()
+  touch.sync(s, me(), 0, modal.open)
+  if ($('#typed') && !touch.isTouch()) $('#typed').focus()
 }
 socket.on('state', (s) => {
   const newHost = state && state.host !== s.host && s.host === myId()
@@ -577,7 +591,10 @@ document.addEventListener('click', async (e) => {
     case 'full':
       try {
         if (document.fullscreenElement) await document.exitFullscreen()
-        else await document.documentElement.requestFullscreen()
+        else {
+          await document.documentElement.requestFullscreen()
+          if (touch.isTouch()) await screen.orientation?.lock?.('landscape')?.catch(() => {})
+        }
       } catch {
         notice('Pantalla completa no disponible.')
       }
@@ -694,13 +711,40 @@ document.addEventListener('click', async (e) => {
   }
 })
 const down = (a, b) => Number(held.has(a) || held.has(b))
-function movement() {
+function movement(force = false) {
   if (!state) return
-  send('move', {
-    x: down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft'),
-    z: down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp'),
-  })
+  const kx = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')
+  const kz = down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp')
+  const x = kx || touchMove.x
+  const z = kz || touchMove.z
+  const sig = state.phase + ':' + state.round + ':' + x + ',' + z
+  if (!force && sig === lastMoveSent) return
+  lastMoveSent = sig
+  send('move', { x, z })
 }
+const touch = initTouchControls({
+  controlsEl: $('#touch-controls'),
+  lockEl: $('#rotate-lock'),
+  onMove: (x, z) => {
+    touchMove = { x, z }
+    movement()
+  },
+  onHop: (x, z) => {
+    if (state?.phase === 'play' && state.game === 4) send('hop', { x, z })
+  },
+  onAction: (value) => {
+    if (state && ['lobby', 'play'].includes(state.phase)) send('action', { value })
+  },
+  onUnlockAudio: unlockAudio,
+  onRequestFullscreen: async () => {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.()
+      await screen.orientation?.lock?.('landscape')?.catch(() => {})
+    } catch {
+      notice('Gira el dispositivo en horizontal para jugar.')
+    }
+  },
+})
 window.addEventListener('keydown', (e) => {
   unlockAudio()
   if (modal.open || !state || e.target.tagName === 'INPUT') return
@@ -753,6 +797,7 @@ window.addEventListener('keyup', (e) => {
 })
 window.addEventListener('blur', () => {
   held.clear()
+  touch.reset()
   movement()
 })
 function pickArena(clientX, clientY) {
@@ -775,8 +820,8 @@ function aim(e, kind) {
   send('aim', { kind, x: pos.x, z: pos.z })
 }
 window.addEventListener('pointermove', (e) => {
-  if (!state || !['ready', 'play'].includes(state.phase) || modal.open) return
-  if (e.target.closest?.('#audience,button,#tools')) return
+  if (touch.isLocked() || !state || !['ready', 'play'].includes(state.phase) || modal.open) return
+  if (e.target.closest?.('#audience,button,#tools,#touch-controls,#rotate-lock')) return
   const self = me()
   if (self?.active && [11, 13].includes(state.game)) {
     const pos = pickArena(e.clientX, e.clientY)
@@ -800,9 +845,14 @@ window.addEventListener('pointermove', (e) => {
 })
 window.addEventListener('pointerdown', (e) => {
   unlockAudio()
-  if (e.button !== 0 || !state || modal.open) return
+  if (touch.isLocked() || e.button !== 0 || !state || modal.open) return
   if (isGhostTurn()) {
-    if (e.target.closest('button, #tools, #ghost-hud, #audience, #sandbox-bar, dialog')) return
+    if (
+      e.target.closest(
+        'button, #tools, #ghost-hud, #audience, #sandbox-bar, #touch-controls, #rotate-lock, dialog',
+      )
+    )
+      return
     const g = me().ghost
     const canAct = g.cool <= 0 && (g.charges === null || g.charges > 0)
     if (g.follow) {
@@ -821,7 +871,7 @@ window.addEventListener('pointerdown', (e) => {
   if (state.phase === 'play' && state.game === 4) return
   if (
     e.target.closest(
-      'button, a, input, select, label, aside, dialog, nav, #tools, #audience, #ghost-hud, #sandbox-bar, .roomcode, .scores, .center, .result-banner, .keys',
+      'button, a, input, select, label, aside, dialog, nav, #tools, #audience, #ghost-hud, #sandbox-bar, #touch-controls, #rotate-lock, .roomcode, .scores, .center, .result-banner, .keys',
     )
   )
     return
@@ -830,6 +880,7 @@ window.addEventListener('pointerdown', (e) => {
     if (state.game === 13 && now >= aimSprayUntil - 40) aimSprayUntil = now + 240
     return aim(e, 'click')
   }
+  if (e.pointerType === 'touch' && touch.isTouch()) return
   send('action', { value: 'use' })
 })
 function simple(s) {
@@ -910,6 +961,7 @@ function frame(t) {
   if (!s) return
   frames.sample(t, s.phase === 'play' && !document.hidden ? s.game : null)
   const sinceState = Math.max(0, Math.min(150, t - stamp))
+  touch.sync(s, me(), sinceState, modal.open)
   const left = Math.max(0, s.end - s.now - t + stamp)
   document.body.classList.toggle('fall', s.phase === 'reveal' && left < 2300)
   if (s.phase === 'reveal' && left < 2050 && !fallPlayed && s.players.some((p) => !p.active)) {
