@@ -2,7 +2,7 @@
 
 [English report](Dont-Fall-Capstone.pdf) · [Technical appendix](../Capstone.md) · [Test record](../Testing.md) · [Classroom setup](../Demo-runbook.md) · [Source tree](../../../)
 
-The PDF covers the eight written sections in the UAX Checkpoint 3 brief. For the matching game, use the reviewed combination of the [question changes](https://github.com/PaxuitoGIT/dont-fall/pull/55) and [podium fix](https://github.com/PaxuitoGIT/dont-fall/pull/56) on base `e13a5bb`. The team confirmed LAN gameplay and the question review. The [animated PowerPoint](Dont-Fall.pptx), [presentation outline](../Pitch.md) and [Spanish speaking script](../../Guion.md) are ready for rehearsal. The report predates presentation preparation.
+The report covers the eight written sections in the UAX Checkpoint 3 brief. The mobile update in [PR #59](https://github.com/PaxuitoGIT/dont-fall/pull/59) adds landscape touch controls for all 14 districts. See pages 8 and 11 for validation and controls. The slides are distributed separately in the submission ZIP.
 
 | Required area | Pages | Supporting evidence |
 | --- | --- | --- |

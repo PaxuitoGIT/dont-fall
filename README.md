@@ -40,6 +40,6 @@ Build first for browser tests. Tests use installed Chrome on Windows. On Linux, 
 
 Use short branches and submit pull requests to [PaxuitoGIT/dont-fall → main](https://github.com/PaxuitoGIT/dont-fall/pulls). Keep the requirement, code, tests and a short review note together. The [workflow](.github/workflows/game.yml) runs checks and packages the game on pull requests and main pushes. [Check current runs](https://github.com/PaxuitoGIT/dont-fall/actions/workflows/game.yml). Fork PRs use read-only access without repository secrets. Deployments remain off unless the project explicitly configures the demo environment, the ENABLE_DEPLOY variable and the DEPLOY_HOOK secret. A hosted instance needs the same Node build, a public interface through HOST, the assigned PORT and WebSocket support. Check the health endpoint and a complete round after deployment. Use the last rehearsed commit for rollback.
 
-- [Checkpoint 3 package](Docs/en/Capstone.md) · [Test report](Docs/en/Testing.md) · [Pitch](Docs/en/Pitch.md)
+- [Checkpoint 3 package](Docs/en/Capstone.md) · [Test report](Docs/en/Testing.md)
 - [Spanish user guide](Docs/Guia.md) · [Game design](Docs/GDD.md) · [Question review sheet](Docs/Banco-editorial.csv)
 - [AI evidence](Docs/IA.md) · [Third-party notices](Docs/en/Notices.md)
