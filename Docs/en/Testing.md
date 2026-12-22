@@ -1,5 +1,9 @@
 # Testing report · Classroom MVP
 
+## Mobile support · 21 December 2026
+
+The [mobile release](https://github.com/PaxuitoGIT/dont-fall/pull/59) passed 182 automated tests. In Chromium, `npm run mobile` checked the portrait prompt at 390 × 844 and landscape play at 844 × 390, including all 14 districts, ghost actions and the guided flight draw. Physical phones remain unverified. The earlier team LAN session covered desktop play.
+
 ## Release checks · 19 December 2026
 
 Windows, Node 24.22.3 and local Chrome. Source baseline `e13a5bb` with the editorial and podium changes later committed as `0d92883` and `538e871`. The latter two are separate topic branches. The automated observations below do not describe the team's own LAN session.
